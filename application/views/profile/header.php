@@ -37,7 +37,7 @@
         <form id="state-form" action="<?= site_url('users/processLocation') ?>" style="display:none">
           <? if ( $user->address()->country()->exists() ): ?>
             <? if ( $user->address()->country()->code == 'CA' or $user->address()->country()->code == 'US' ): ?>
-              <?= form_dropdown('state', $provinces, $user->address()->_html->state, 'class="input-small"') ?>
+              <?= form_dropdown('state', $provinces, $user->address()->_html->state, 'class="input-medium"') ?>
             <? else: ?>
              <?= form_input('state', $user->address()->state, '') ?>
             <? endif ?>
@@ -52,7 +52,7 @@
           <span class="unfilled <?= $edit ?>" id="country">Country</span>
         <? endif ?>
         <form id="country-form" action="<?= site_url('users/processLocation') ?>" style="display:none">
-           <?= form_dropdown_with_separator('country_id', $countries, $user->address()->country_id, 'class="input-small"') ?>
+           <?= form_dropdown_with_separator('country_id', $countries, $user->address()->country_id, 'class="input-medium"') ?>
         </form>
       </span>
 

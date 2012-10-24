@@ -29,6 +29,8 @@ function saveField(ev) {
   var original_val = $.trim(orig_field.text());
 
   if ( new_val != original_val ) {
+    if ( $(this).is('select') ) 
+      new_val = $(this).children('option:selected').html();
     form.ajaxSubmit(function(data) {
       orig_field.text(new_val);
       // TODO: funky success feedback states

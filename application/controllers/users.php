@@ -671,7 +671,6 @@ class Users extends CI_Controller {
   {
     if($this->auth_user->loggedIn())
     {
-      $this->load->model('address', 'address', true);
       $this->address = $this->auth_user->address();
       $this->address->populate($this->input);
       $this->address->save();
@@ -1513,6 +1512,14 @@ class Users extends CI_Controller {
     $data['update_data'] = $this->getUserFeedback($this->user);
     $data['update_view'] = 'profile/update';
     $data['filter_type'] = 'all';
+    
+    $data['countries'] = $this->country->countryDropDownList();
+    if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
+      {
+      $this->load->model('province', 'province', true);
+      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
+      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
+    }
     $this->load->view('includes/main', $data);
   }
 
