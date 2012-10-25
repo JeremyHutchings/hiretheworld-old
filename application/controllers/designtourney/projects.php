@@ -2610,6 +2610,14 @@ class Projects extends CI_Controller {
           redirect('start-a-design-contest/'.$this->pt->url_name);
           return;
         }
+
+        // If the contest has ended, don't allow them here
+        if( $this->project->ended() )
+        {
+          redirect( createProjectURL($this->project) );
+          return;
+        }
+
         $this->load->model('file');
         $data['fileObj'] = $this->file;
         $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();

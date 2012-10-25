@@ -100,7 +100,9 @@
     <? // ACTION LINKS ?>
     <ul>
     <? if( $project->published() ): ?>
-      <li><a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" id="edit-brief" class="icon-edit">Update Brief</a></li>
+      <? if( $this->auth_user->owns($project) && !$project->ended() ): ?>
+        <li><a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" id="edit-brief" class="icon-edit">Update Brief</a></li>
+      <? endif ?>
       <li><a href="#" id="showStats" class="icon-statistics statistics">Show Statistics</a></li>
       <? if ( !$this->auth_user->owns($project) && $project->isHoNUnlocked() &&
                 (($project->hot_or_not_designers != NULL && $this->auth_user->designedFor($project)) || $project->hot_or_not_public != NULL)
