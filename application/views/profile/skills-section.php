@@ -1,22 +1,19 @@
 <?
-  $skills = $user->skills(null, 'desc');
-  $empty_skills = empty($skills);
-  $empty_linkedin_skills = 0;
-  $htw_skills = array();
-  $li_skills = array();
-  //If linkedin skills don't have a rating, then set a flag
-  foreach($skills as $skill)
-  {
-    if( $skill->in_li && $skill->level == 0 )
-    {
-      $empty_linkedin_skills = 1;
-      break;
-    }
-  }
+$skills = $user->skills(null, 'desc');
+$edit = '';
+if($owns): $edit = "editable"; endif
 ?>
 
-<? if( $edit or (!$empty_skills and $user->sectionVisible('skills')) ): ?>
-  <div class = "span-17 append-bottom skills" id = "section-container">
+
+<? if( $owns or !$empty_skills ): ?>
+  <div class="sub-section" id="skills-section">
+    <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
+      <?= $skill->_html->name ?>
+    <? endforeach ?>
+  </div>
+
+<? endif ?>
+<!--
     <h3 class = "span-5 header-lg" id = "add-new-featured-skill">Skills</h3>
     <?= $this->load->view_escaped('profile/icon-row', array('sort_order' => $order['sort_order'], 'section_name' => $section_name, 'addicon' => true)); ?>
     <hr class = "section-divider span-16">
@@ -70,5 +67,4 @@
       <? if ( $edit ): ?>
       <? endif ?>
     </div>
-  </div>
-<? endif ?>
+-->
