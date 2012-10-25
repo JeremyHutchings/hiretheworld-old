@@ -1,26 +1,11 @@
 function activate_browse_tips()
 {
-  // $('.browse-contests-container [title]').qtip({
-  //   style: {
-  //     classes: 'ui-tooltip-white ui-tooltip-rounded'
-  //   },
-  //   position: {
-  //     my: 'left center',
-  //     at: 'right center',
-  //     viewport: true
-  //   },
-  //   show: 'mouseover',
-  //   hide: {
-  //     fixed: true,
-  //     delay: 100
-  //   }
-  // });
-  $('.browse-contests-container [title]').tooltip({ placement: 'right' });
+  $('.browse-contests-container [title]').tooltip({ 'placement':'right' });
 }
 
 function change_browse_parameters()
 {
-  $('#ajax-loader').modal({backdrop: 'static', keyboard: false, close: false, containerCss: { maxHeight: 50, maxWidth: 50 }});
+  $('#working-modal').modal('show');
 
   var baseUrl = $('#base_url').val();
 
@@ -65,7 +50,7 @@ $(function() {
   $('#content a[href]').click(function(ev)
   {
     ev.preventDefault();
-    $('#ajax-loader').modal({backdrop: 'static', keyboard: false, close: false, containerCss: { maxHeight: 50, maxWidth: 50 }});
+    $('#working-modal').modal('show');
     window.location = $(this).attr('href');
   });
 

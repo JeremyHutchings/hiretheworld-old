@@ -21,17 +21,21 @@
     {
       $sort_class = "sort-{$direction}";
       $new_direction = ($direction == 'up') ? 'down' : 'up';
+      $caret = ' <i class="icon-caret-'.$direction.'"></i>';
     }
     else
     {
       $new_direction = $sort_default_direction[$sort_field];
     }
 
+
+
     return (object)array(
       'field' => $sort_field,
       'class' => $sort_class,
       'url' => site_url("browse/projects/{$category}/{$url_search}/{$sort_field}/{$new_direction}"),
       'direction' => $new_direction,
+      'caret' => $caret
     );
   };
 ?>
@@ -71,16 +75,16 @@
                   </div>
                   <div class="span2">
                     <? $sort_ctl = $create_sort_control('time'); ?>
-                    <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Time Left</a><i class="icon-caret-<?= $sort_ctl->direction ?>"></i>
+                    <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Time Left<?= $sort_ctl->caret ?></a>
                   </div>
                   <div class="span1-5">
                     <? $sort_ctl = $create_sort_control('entries'); ?>
-                    <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Entries</a><i class="icon-caret-<?= $sort_ctl->direction ?>"></i>
+                    <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Entries<?= $sort_ctl->caret ?></a>
                   </div>
                   <div class="span1-5">
                     <? $sort_ctl = $create_sort_control('prize'); ?>
                     <div class="prize-offset">
-                      <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Prize</a>
+                      <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Prize<?= $sort_ctl->caret ?></a>
                     </div>
                   </div>
                 </div>
@@ -94,7 +98,12 @@
                 $project = $systemProject->project_factory();
 
                 $timeLeft = remainingTimeString($systemProject->project_date);
-                $timeLeft = ($timeLeft === '0') ? 'Closed' : $timeLeft;
+                if ($timeLeft === '0') {
+                  $timeLeft = 'Closed';
+                  $ends = 'ended';
+                } else {
+                  $ends = 'ends';
+                }
               ?>
               <div class="row">
                 <div class="span12 element text-center <?= ($systemProject->project_display) ? 'highlight' : '' ?>">
@@ -127,7 +136,7 @@
                     </div>
                     <div class="span2">
                       <div class="element-block">
-                        <span title="Contest ends <?= format_GMT($systemProject->project_date) ?> GMT"><?= $timeLeft ?></span>
+                        <span title="Contest <?= $ends.' '.format_GMT($systemProject->project_date) ?> GMT"><?= $timeLeft ?></span>
                       </div>
                     </div>
                     <div class="span1-5">
