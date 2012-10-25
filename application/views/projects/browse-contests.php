@@ -17,6 +17,8 @@
     $url_search = (empty($search)) ? '*' : $search;
 
     $sort_class = 'sort-none';
+    $caret = '';
+
     if ($sort_field == $sort)
     {
       $sort_class = "sort-{$direction}";
@@ -26,7 +28,6 @@
     else
     {
       $new_direction = $sort_default_direction[$sort_field];
-      $caret = ' <i class="icon-caret-' . $new_direction . '"></i>';
     }
 
     return (object)array(
