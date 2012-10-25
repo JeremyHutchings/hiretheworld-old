@@ -6,11 +6,7 @@ if($owns): $edit = "editable"; endif
   <div class="sub-section" id="about-section">
 
     <div class="<?= $edit ?>" id="about">
-      <? if ($empty_about): ?>
-        Tell us who you are in 100 characters or less
-      <? else: ?>
-        <?= nl2br($user->_html->about) ?>
-      <? endif ?>
+      <?= nl2br($user->_html->about) ?>
     </div>
 
     <form id="about-form" action="<?= site_url('users/processAbout') ?>" method="post" style="display:none;">
@@ -20,7 +16,8 @@ if($owns): $edit = "editable"; endif
                               'value' => $user->about,
                               'maxlength' => '100',
                               'rows' => '3',
-                              'placeholder="Tell us about yourself in 100 words or less" class="char-limit span7"')); ?>
+                              'placeholder' => 'Tell us who you are in 100 words or less',
+                              'class'=>'char-limit span7')); ?>
     </form>
 
   </div>

@@ -5,13 +5,26 @@ if( window.location.hash == '#portfolio' || window.location.hash == '#feedback' 
   window.location.hash = '';
 }
 
-function hiliteArea()
+
+/**
+ * Show the placeholder text in the spans when the field is blank when the page loads
+ */
+function showPlaceholders()
 {
+  $('.editable').each( function() {
+    if ( $.trim($(this).html()) == '' )
+    {
+      var placeholder_text = $(this).next('form').children().first().attr('placeholder_html') || $(this).next('form').children().first().attr('placeholder');
+      $(this).addClass('placeholder').html(placeholder_text);
+    }
+  });
+}
+
+function hiliteArea() {
   $(this).addClass('hoveredit');
 }
 
-function unhiliteArea()
-{
+function unhiliteArea() {
   $(this).removeClass('hoveredit');
 }
 
@@ -26,15 +39,21 @@ function saveField(ev) {
   var new_val = $.trim($(this).val());
   var form = $(this).parents('form');
   var orig_field = form.prev('.editable');
-  var original_val = $.trim(orig_field.text());
+  var orig_val = $.trim(orig_field.text());
 
-  if ( new_val != original_val ) {
-    if ( $(this).is('select') ) 
-      new_val = $(this).children('option:selected').html();
-    form.ajaxSubmit(function(data) {
-      orig_field.text(new_val);
-      // TODO: funky success feedback states
-    });
+  // if new val is blank, we don't do anything
+  if ( new_val != '' ) {
+
+    if ( new_val != orig_val ) {
+      // if it's a select, get the option's text rather than the val
+      if ( $(this).is('select') ) 
+        new_val = $(this).children('option:selected').html();
+
+      form.ajaxSubmit(function(data) {
+        orig_field.text(new_val);
+        // TODO: funky success feedback states
+      });
+    }
   }
   cancelField(ev);
   return false; // return false to prevent normal browser submit
@@ -61,6 +80,7 @@ $(function(){
     .keyup(function(ev) {
       if (ev.keyCode == 27) { cancelField(ev); } // escape cancels the field
     });
+  showPlaceholders();
 
 /*
   $('a.portfolio-detail').live('click', function(ev){
