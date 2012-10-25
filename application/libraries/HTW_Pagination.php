@@ -11,8 +11,8 @@ class HTW_Pagination extends CI_Pagination {
   var $num_links        =  4; // Number of "digit" links to show before/after the currently viewed page
   var $cur_page         =  0; // The current page being viewed
   var $first_link       = '&laquo;';
-  var $next_link        = '&gt;';
-  var $prev_link        = '&lt;';
+  var $next_link        = '&rsaquo;';
+  var $prev_link        = '&lsaquo;';
   var $last_link        = '&raquo;';
   var $uri_segment      =  3;
   var $full_tag_open    = '';
@@ -79,10 +79,10 @@ class HTW_Pagination extends CI_Pagination {
   {
     $this->bootstrap = true;
 
-    $this->first_link = '<img src="' . site_url('application/images/icon/paginator-first.png') . '">';
-    $this->prev_link = '<img src="' . site_url('application/images/icon/paginator-prev.png') . '">';
-    $this->next_link = '<img src="' . site_url('application/images/icon/paginator-next.png') . '">';
-    $this->last_link = '<img src="' . site_url('application/images/icon/paginator-last.png') . '">';
+    // $this->first_link = '<img src="' . site_url('application/images/icon/paginator-first.png') . '">';
+    // $this->prev_link = '<img src="' . site_url('application/images/icon/paginator-prev.png') . '">';
+    // $this->next_link = '<img src="' . site_url('application/images/icon/paginator-next.png') . '">';
+    // $this->last_link = '<img src="' . site_url('application/images/icon/paginator-last.png') . '">';
 
     $this->full_tag_open    = '<ul>';
     $this->full_tag_close   = '</ul>';

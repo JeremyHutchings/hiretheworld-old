@@ -71,11 +71,11 @@
                   </div>
                   <div class="span2">
                     <? $sort_ctl = $create_sort_control('time'); ?>
-                    <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Time Left</a>
+                    <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Time Left</a><i class="icon-caret-<?= $sort_ctl->direction ?>"></i>
                   </div>
                   <div class="span1-5">
                     <? $sort_ctl = $create_sort_control('entries'); ?>
-                    <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Entries</a>
+                    <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Entries</a><i class="icon-caret-<?= $sort_ctl->direction ?>"></i>
                   </div>
                   <div class="span1-5">
                     <? $sort_ctl = $create_sort_control('prize'); ?>
@@ -115,13 +115,13 @@
                     <div class="span1">
                       <div class="element-block">
                         <? if ($systemProject->project_display): ?>
-                          <img src="<?= site_url('application/images/icon/browse-icons-star.png') ?>" title="Featured Contest">
+                          <i class="icon-star icon-large" title="Featured Contest"></i>
                         <? endif ?>
                         <? if ($systemProject->project_auth_required): ?>
-                          <img src="<?= site_url('application/images/icon/browse-icons-lock.png') ?>" title="You must be logged in to view this contest">
+                          <i class="icon-lock icon-large" title="You must be logged in to view this contest"></i>
                         <? endif ?>
                         <? if ($project->has('ps')): ?>
-                          <img src="<?= site_url('application/images/icon/browse-icons-blind.png') ?>" title="Blind Contest<br>Designs hidden during contest">
+                          <i class="icon-eye-close icon-large" title="Blind Contest<br>Designs hidden during contest"></i>
                         <? endif ?>
                       </div>
                     </div>
