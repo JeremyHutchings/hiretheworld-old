@@ -45,9 +45,8 @@ function saveField(ev) {
   // if new val is blank on a required field, we don't do anything
   // if new val is blank and it was blank to begin with, we don't do anything
   if ( new_val == '' && ( $(this).is('.required') || orig_val == placeholder_text) ) {
-    if ( orig_val != placeholder_text )
-      $(this).val(orig_val);
   } else if ( new_val != orig_val ) { // if new val has been changed
+
     // if it's a select, get the option's text rather than the val
     if ( $(this).is('select') ) 
       new_val = $(this).children('option:selected').html();
