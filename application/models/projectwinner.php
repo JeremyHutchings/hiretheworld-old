@@ -200,6 +200,23 @@ class ProjectWinner extends BaseModel
     return $this->_fileUploaded;
   }
 
+  /****************************************************************
+   * Rating FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return object
+   */
+  public function rating()
+  {
+    return parent::rating();
+  }
+
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;
