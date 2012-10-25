@@ -150,7 +150,7 @@
               </div>
             <? endforeach ?>
 
-            <div class="pagination">
+            <div class="pagination pagination-centered">
               <?= $this->pagination->create_links() ?>
             </div>
 
