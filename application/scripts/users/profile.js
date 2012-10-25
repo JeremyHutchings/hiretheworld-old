@@ -31,18 +31,22 @@ function unhiliteArea() {
 function transformIntoField() {
   $(this).hide();
   $(this).next('form').show()
-    .children().first().focus();
+    .children().first().focus().select();
 }
 
 function saveField(ev) {
   // only save if the stuff has changed
   var new_val = $.trim($(this).val());
+  var placeholder_text = $(this).attr('placeholder_html') || $(this).attr('placeholder');
   var form = $(this).parents('form');
   var orig_field = form.prev('.editable');
   var orig_val = $.trim(orig_field.text());
 
   // if new val is blank, we don't do anything
-  if ( new_val != '' ) {
+  if ( new_val == '' ) {
+    if ( orig_val != placeholder_text )
+      $(this).val(orig_val);
+  } else {
 
     if ( new_val != orig_val ) {
       // if it's a select, get the option's text rather than the val
@@ -50,7 +54,7 @@ function saveField(ev) {
         new_val = $(this).children('option:selected').html();
 
       form.ajaxSubmit(function(data) {
-        orig_field.text(new_val);
+        orig_field.text(new_val).removeClass('placeholder');
         // TODO: funky success feedback states
       });
     }
