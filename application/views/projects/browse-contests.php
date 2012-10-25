@@ -17,18 +17,18 @@
     $url_search = (empty($search)) ? '*' : $search;
 
     $sort_class = 'sort-none';
+    $caret = '';
+
     if ($sort_field == $sort)
     {
       $sort_class = "sort-{$direction}";
       $new_direction = ($direction == 'up') ? 'down' : 'up';
-      $caret = ' <i class="icon-caret-'.$direction.'"></i>';
+      $caret = ' <i class="icon-caret-' . $direction . '"></i>';
     }
     else
     {
       $new_direction = $sort_default_direction[$sort_field];
     }
-
-
 
     return (object)array(
       'field' => $sort_field,
