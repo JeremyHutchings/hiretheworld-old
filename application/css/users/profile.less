@@ -37,12 +37,24 @@
         #name { .field-padding; }
         #loc-org-container {
           form { display: inline; }
+        #city:after, #state:after { content: ','; }
           #city, #state, #country, #company { font-weight: bold; .field-padding; }
           #company:before { content: "@ "; }
         }
         #about-section {
-          margin-top: 0.5em; margin-bottom: 0.5em;
+          margin: 0.5em auto;
           #about { .field-padding; }
+        }
+        #skills-section {
+          margin: 0.5em auto 1em auto;
+          font-size: @baseFontSize * 0.9;
+          .skill-item {
+            color: white;
+            background-color: @htwGray;
+            .rounded-corners(5px);
+            .field-padding;
+            margin-left: 0;
+          }
         }
       }
       #profile-feedback-infobox {

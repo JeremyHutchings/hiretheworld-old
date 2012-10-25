@@ -676,7 +676,6 @@ class Users extends CI_Controller {
       $this->address->save();
       $ret = array(
         'success' => true,
-        'empty' => empty($this->address),
         'view' => 'profile/view'
       );
     }
@@ -688,6 +687,7 @@ class Users extends CI_Controller {
     if($this->auth_user->loggedIn())
     {
       $this->auth_user->populate($this->input);
+      $this->auth_user->company_name = $this->input->post('company_name');
       $this->auth_user->save();
       $ret = array(
         'success' => true,

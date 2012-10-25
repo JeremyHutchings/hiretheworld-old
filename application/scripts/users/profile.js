@@ -42,22 +42,21 @@ function saveField(ev) {
   var orig_field = form.prev('.editable');
   var orig_val = $.trim(orig_field.text());
 
-  // if new val is blank, we don't do anything
-  if ( new_val == '' ) {
+  // if new val is blank on a required field, we don't do anything
+  // if new val is blank and it was blank to begin with, we don't do anything
+  if ( new_val == '' && $(this).is('.required') || orig_val == placeholder_text ) {
     if ( orig_val != placeholder_text )
       $(this).val(orig_val);
-  } else {
+  } else if ( new_val != orig_val ) { // if new val has been changed
+    // if it's a select, get the option's text rather than the val
+    if ( $(this).is('select') ) 
+      new_val = $(this).children('option:selected').html();
 
-    if ( new_val != orig_val ) {
-      // if it's a select, get the option's text rather than the val
-      if ( $(this).is('select') ) 
-        new_val = $(this).children('option:selected').html();
-
-      form.ajaxSubmit(function(data) {
-        orig_field.text(new_val).removeClass('placeholder');
-        // TODO: funky success feedback states
-      });
-    }
+    form.ajaxSubmit(function(data) {
+      orig_field.text(new_val);
+      showPlaceholders();
+      // TODO: funky success feedback states
+    });
   }
   cancelField(ev);
   return false; // return false to prevent normal browser submit
