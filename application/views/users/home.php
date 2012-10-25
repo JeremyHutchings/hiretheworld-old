@@ -181,11 +181,17 @@
               <td> <?= $timeRemaining ?>
                 <? if (!$contest->winnersSelected() and $contest->numberOfEntries() > 0): ?>
                   <br /><a class="action yellow tiny" href = "<?= site_url(contest_uri($contest).'entries/rate/'.$contest->id) ?>" >pick a winner!</a>
-                <? elseif( $contest->winnersSelected() and !$this->auth_user->rated($contest) and $contest->requiresRating() ): ?>
+                <?
+                  elseif
+                  (
+                    $contest->winnersSelected() &&
+                    (!$contest->rating()->ratedBy($this->auth_user)) &&
+                    $contest->requiresRating()
+                  ):
+                ?>
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">provide feedback</a>
-                  <? endif ?>
+                <? endif ?>
                 </td>
-
             <? elseif ($contest->status('Complete') or $contest->status('Refund')): ?>
                 <td> <?= dateShort($contest->end_date()) ?></td>
             <? else :?>
@@ -430,7 +436,7 @@
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                     <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "upload files!" : "click here!" ?>
                   </a>
-                <? elseif( !$this->auth_user->rated($contest) and $contest->requiresRating() ): ?>
+                <? elseif ((!$contest->rating()->ratedBy($this->auth_user)) && $contest->requiresRating()): ?>
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                     <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "provide feedback!" : "click here!" ?>
                   </a>
@@ -523,8 +529,10 @@
 
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/mine/hired') ?>" class="bluelink">View All</a></div>
+        <!--
         <span class="divide"></span>
         <div class="bluetext"><a href="<?= site_url('browse/projects/FREELANCE/') ?>" class="bluelink">Browse Projects</a></div>
+        -->
       </div>
     </div>
 
@@ -598,8 +606,10 @@
       <? endif ?>
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/') ?>" class="bluelink">View All</a></div>
+        <!--
         <span class="divide"></span>
         <div class="bluetext"><a href="<?= site_url('browse/projects/FREELANCE/') ?>" class="bluelink">Browse Projects</a></div>
+        -->
       </div>
     </div>
     <? endif ?>

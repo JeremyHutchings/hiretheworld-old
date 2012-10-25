@@ -2020,6 +2020,14 @@ class HTW_User extends BaseModel
   /**
    * determines whether user has rated the $object and $type
    *
+   * DEPRECATED!
+   *
+   * This function should not be used anymore.  Use ratedBy instead
+   * which is defined as protected in baseModel and made public by
+   * models which may be rated.
+   *
+   * @deprecated use baseModel::ratedBy instead
+   *
    * @param mixed $object valid inputs are Assignment or ProjectWinner objects
    * @param string $type valid inputs are 'user' and 'site'
    * @access public
@@ -2027,6 +2035,8 @@ class HTW_User extends BaseModel
    */
   public function rated($object, $type = 'user', $site = null)
   {
+    error_log('use of deprecated function htw_user::rated');
+
     $ci = &get_instance();
 
     $index = '_rated_'.$type.'_'.$this->id.'_'.$object->id.'_'.$site;
@@ -4339,7 +4349,7 @@ class HTW_User extends BaseModel
       // Generate a random password if no password was specified in the input
       if( !isset($this->password) )
       {
-        $password = randomString(5);
+        $password = (ENVIRONMENT == 'production') ? randomString(5) : '1234';
         $this->reset_password = 1;
       }
       else

@@ -1476,6 +1476,14 @@ class Projects extends CI_Controller {
                 // Store that contest was extended
                 $extended = true;
                 $this->project->extended = $date;
+
+                // if a project is ended, bring the project up to date
+                // with the current time (as close as we can at least)
+                if ($this->project->ended())
+                {
+                  $this->project->length = (int)(((time() - strtotime($this->project->start_date)) / (24 * 60 * 60)) + 1);
+                }
+
                 $this->project->length += project::$_EXTENSION_LENGTH;
               }
             }
@@ -2074,12 +2082,14 @@ class Projects extends CI_Controller {
     if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
     {
       $this->load->model('rating', 'rating', true);
+
       if( $provider_rating = $this->input->post('provider_rating') )
-        Rating::rateProvider($this->projectWinner->entry()->designer_id, $this->projectWinner, $provider_rating);
+        $this->projectWinner->rating()->rateFreelancer($provider_rating);
       elseif( $client_rating = $this->input->post('client_rating') )
-        Rating::rateClient($this->projectWinner->project()->owner_id, $this->projectWinner, $client_rating );
+        $this->projectWinner->rating()->rateEmployer($client_rating);
+
       if( $site_rating = $this->input->post('site_rating') )
-        Rating::rateSite($this->auth_user->id, $this->projectWinner, $site_rating);
+        $this->projectWinner->rating()->rateSite($this->auth_user, $site_rating);
 
       $this->load->model('comment', 'comment', true);
       if( trim( $this->input->post('comments_for_provider') ) != '' )
@@ -2371,11 +2381,17 @@ class Projects extends CI_Controller {
       foreach($entries as $e)
       {
         $this->entry->load($e);
-        if( $thumbs )
-          $data['entries'][] = $this->entry->file()->thumb();
+        if ($thumbs)
+        {
+          $data['entries'][] = $this->entry->thumbFile();
+        }
         else
+        {
           $data['entries'][] = $this->entry->file()->link();
+        }
+
       }
+
     }
     else
     {

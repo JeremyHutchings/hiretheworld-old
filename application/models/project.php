@@ -184,6 +184,24 @@ class Project extends BaseProject
   }
 
   /**
+   * Overrides the load method from the Application model and runs
+   * initializeProject() as well
+   *
+   * @param $id integer
+   * @return boolean true if object is created, otherwise false
+   */
+  public function load($data)
+  {
+    if(parent::load($data))
+    {
+      $this->initializeProject($this->project_type_id, $this->budget_type_id);
+      return $this;
+    }
+
+    return false;
+  }
+
+  /**
    * handles aliases for complex statuses by generating a list of associated IDs
    *
    * @param {mixed} $status : a status to check
@@ -3387,6 +3405,27 @@ class Project extends BaseProject
   public function project_get_entries()
   {
     return $this->numberOfEntries();
+  }
+
+  /****************************************************************
+   * Rating FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return object
+   */
+  public function rating()
+  {
+    $self = $this;
+    return $this->cache(__METHOD__, function() use ($self)
+    {
+      $ci = &get_instance();
+      $ci->load->model_only('Rating');
+
+      return new RatingProxyRestricted($self);
+    }, array($this->getPK()));
   }
 
   /****************************************************************

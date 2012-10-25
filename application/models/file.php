@@ -248,7 +248,16 @@ class File extends BaseModel
       'bucket'              => 'client-installer/x11',
       'retain_name'         => true,
       's3_acl'              => 'public-read'
-      )
+      ),
+    array(
+      'id'                  => 26,
+      'purpose'             => 'design_contest_entry_cropped_thumbnails',
+      'code'                => 'dccf',
+      'bucket'              => 'dt-contest-entries/cropped',
+      'local_bucket_path'   => true,
+      'retain_name'         => true,
+      's3_acl'              => 'public-read'
+    ),
  );
 
   static $_HTW_FILES = array(
@@ -309,15 +318,23 @@ class File extends BaseModel
     $ci = &get_instance();
     $ci->load->helper('s3_auth');
 
-    if( $this->hashed_name ) $name = $this->hashed_name;
-    else $name = $this->name;
+    $name = ($this->hashed_name) ? $this->hashed_name : $this->name;
+    $type = $this->type();
+    $auth = ($type->s3_acl == 'authenticated-read');
 
-    ( $this->type()->s3_acl == 'authenticated-read' )? $auth = true : $auth = false;
-
-    if( $this->is('confirmed') )
+    if ($this->is('confirmed'))
+    {
       return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$name, $auth);
+    }
+    elseif (isset($type->local_bucket_path) && $type->local_bucket_path)
+    {
+      return site_url(self::$_TEMP_PATH . $type->bucket) . $name;
+    }
     else
+    {
       return site_url(self::$_TEMP_PATH).$name;
+    }
+
   }
 
   /**
@@ -374,16 +391,21 @@ class File extends BaseModel
    */
   public function type($param = null)
   {
-    if( is_null($param) )
-      $param = $this->type;
+    $param = (is_null($param)) ? $this->type : $param;
 
-    foreach( self::$_TYPES as $type)
-    {
-      if ( $param == $type['id'] or $param == $type['code'] or $param == $type['purpose'] )
-        return (object)$type;
-    }
+    $self = $this;
+    return $this->scache(__METHOD__, function($param = null) use ($self) {
+      foreach ($self::$_TYPES as $type)
+      {
+        if (($param == $type['id']) || ($param == $type['code']) || ($param == $type['purpose']))
+        {
+          return (object)$type;
+        }
 
-    return false;
+      }
+
+      return false;
+    }, array($param));
   }
 
   /**
@@ -708,7 +730,7 @@ class File extends BaseModel
     $this->source_id = $sourceId;
     $this->owner_id = $this->auth_user->id;
     $this->date = dbtime();
-    $this->name =  preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $file_data['orig_name']);
+    $this->name = preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $file_data['orig_name']);
     $this->hashed_name = $file_data['file_name'];
     $this->temp_path =  $file_data['full_path'];
     $this->mime_type = $this->get_mime_by_info( $this->temp_path );
@@ -750,7 +772,7 @@ class File extends BaseModel
         $this->hashed_name = $name;
         $this->name = $name;
       }
-      else
+      else if (!isset($file_data['no_rename']) || (!$file_data['no_rename']))
       {
         // modify hashed name to be used for s3
         $hash = $this->hashed_name;
@@ -761,10 +783,7 @@ class File extends BaseModel
         // modify temp_path, move file, and create the target directory if
         // it doesn't already exist
         $temp_dir = preg_replace('/(\/[^\/]+)$/', '', $this->temp_path) . '/' . $hash;
-        if (!is_dir($temp_dir))
-        {
-          mkdir($temp_dir);
-        }
+        mkdir_p($temp_dir);
 
         $temp_path = $temp_dir . '/' . $this->name;
         rename($this->temp_path, $temp_path);

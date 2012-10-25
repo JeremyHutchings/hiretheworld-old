@@ -120,8 +120,15 @@
                         {
                           $ret = 'pick a winner!';
                         }
-                        elseif ($project->winnersSelected() and !$this->auth_user->rated($project) and $project->requiresRating())
+                        elseif
+                        (
+                          $project->winnersSelected() &&
+                          (!$project->rating()->ratedBy($this->auth_user)) &&
+                          $project->requiresRating()
+                        )
+                        {
                           $ret = 'provide feeback!';
+                        }
                       }
                     }
                     else
@@ -131,7 +138,7 @@
                         {
                           $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'upload files!' : 'click here!';
                         }
-                        elseif( !$this->auth_user->rated($project) and $project->requiresRating())
+                        elseif ((!$project->rating()->ratedBy($this->auth_user)) && $project->requiresRating())
                         {
                           $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'provide feedback!' : 'click here!';
                         }

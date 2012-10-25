@@ -1681,7 +1681,7 @@ class Admin extends CI_Controller {
       // Insert into database
       $this->db->query('INSERT INTO `mkt_metadata_contest_thumbs` (`entry_id`, `x1`, `y1`, `x2`, `y2`)
       VALUES ('.$entry_id.', '.$x1.', '.$y1.', '.$x2.', '.$y2.') ON DUPLICATE KEY UPDATE x1='.$x1.
-      ', y1='.$y1.', x2='.$x2.', y2='.$y2.';');
+      ', y1='.$y1.', x2='.$x2.', y2='.$y2.', changed=1;');
 
       redirect('admin/mkt');
       return;

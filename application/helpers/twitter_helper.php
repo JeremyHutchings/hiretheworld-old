@@ -7,48 +7,65 @@
 
     if (ENVIRONMENT == 'production')
     {
-      if($account=='design')
+      switch ($account)
       {
-        $ci->config->item('tweet_access_token');
-        $ci->tweet->set_tokens(array('user_token' => $ci->config->item('tweet_dc_access_token'), 'user_secret' => $ci->config->item('tweet_dc_token_secret'), 'oauth_token' => $ci->config->item('tweet_dc_access_token'), 'oauth_token_secret' => $ci->config->item('tweet_dc_token_secret')));
-
-        $ci->tweet->call('post', 'statuses/update', array('status' => $message));
-        $ci->tweet->logout();
+        case 'design' :
+          $ci->tweet->set_tokens(array(
+            'user_token'          => $ci->config->item('tweet_dc_access_token'),
+            'user_secret'         => $ci->config->item('tweet_dc_token_secret'),
+            'oauth_token'         => $ci->config->item('tweet_dc_access_token'),
+            'oauth_token_secret'  => $ci->config->item('tweet_dc_token_secret')
+          ));
+          break;
+        case 'projects' :
+          $ci->tweet->set_tokens(array(
+            'user_token'          => $ci->config->item('tweet_fr_access_token'),
+            'user_secret'         => $ci->config->item('tweet_fr_token_secret'),
+            'oauth_token'         => $ci->config->item('tweet_fr_access_token'),
+            'oauth_token_secret'  => $ci->config->item('tweet_fr_token_secret')
+          ));
+          break;
+        case 'main' :
+          $ci->tweet->set_tokens(array(
+            'user_token'          => $ci->config->item('tweet_htw_access_token'),
+            'user_secret'         => $ci->config->item('tweet_htw_token_secret'),
+            'oauth_token'         => $ci->config->item('tweet_htw_access_token'),
+            'oauth_token_secret'  => $ci->config->item('tweet_htw_token_secret')
+          ));
+          break;
+        default :
+          // invalid account
+          return;
       }
-      elseif($account=='projects')
-      {
-        $ci->config->item('tweet_access_token');
-        $ci->tweet->set_tokens(array('user_token' => $ci->config->item('tweet_fr_access_token'), 'user_secret' => $ci->config->item('tweet_fr_token_secret'), 'oauth_token' => $ci->config->item('tweet_fr_access_token'), 'oauth_token_secret' => $ci->config->item('tweet_fr_token_secret')));
 
-        $ci->tweet->call('post', 'statuses/update', array('status' => $message));
-        $ci->tweet->logout();
-      }
-      elseif($account=='main')
-      {
-        $ci->config->item('tweet_access_token');
-        $ci->tweet->set_tokens(array('user_token' => $ci->config->item('tweet_htw_access_token'), 'user_secret' => $ci->config->item('tweet_htw_token_secret'), 'oauth_token' => $ci->config->item('tweet_htw_access_token'), 'oauth_token_secret' => $ci->config->item('tweet_htw_token_secret')));
-
-        $ci->tweet->call('post', 'statuses/update', array('status' => $message));
-        $ci->tweet->logout();
-      }
     }
     elseif (ENVIRONMENT != 'production')
     {
-      // var_dump($ci->config->item('tweet_dev_access_token'));
-      // var_dump($ci->config->item('tweet_dev_token_secret'));
-      // die;
-      $ci->config->item('tweet_access_token');
-      $ci->tweet->set_tokens(array('user_token' => $ci->config->item('tweet_dev_access_token'), 'user_secret' => $ci->config->item('tweet_dev_token_secret'), 'oauth_token' => $ci->config->item('tweet_dev_access_token'), 'oauth_token_secret' => $ci->config->item('tweet_dev_token_secret')));
+      $ci->tweet->set_tokens(array(
+        'user_token'          => $ci->config->item('tweet_dev_access_token'),
+        'user_secret'         => $ci->config->item('tweet_dev_token_secret'),
+        'oauth_token'         => $ci->config->item('tweet_dev_access_token'),
+        'oauth_token_secret'  => $ci->config->item('tweet_dev_token_secret')
+      ));
 
-      if($account=='design')
-        $message= 'DESIGN: ' . $message;
-      elseif($account=='projects')
-        $message= 'PROJECTS: ' . $message;
-      elseif($account=='main')
-        $message= 'MAIN: ' . $message;
+      switch ($account)
+      {
+        case 'design' :
+          $message = 'DESIGN: ' . $message;
+          break;
+        case 'projects' :
+          $message = 'PROJECTS: ' . $message;
+          break;
+        case 'main' :
+          $message = 'MAIN: ' . $message;
+          break;
+        default :
+          // retain $message as-is
+          break;
+      }
 
-      $ci->tweet->call('post', 'statuses/update', array('status' => $message));
-      $ci->tweet->logout();
     }
+
+    $ci->tweet->call('post', '1/statuses/update', array('status' => $message));
+    $ci->tweet->logout();
   }
-?>
