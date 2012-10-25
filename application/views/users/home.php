@@ -529,8 +529,10 @@
 
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/mine/hired') ?>" class="bluelink">View All</a></div>
+        <!--
         <span class="divide"></span>
         <div class="bluetext"><a href="<?= site_url('browse/projects/FREELANCE/') ?>" class="bluelink">Browse Projects</a></div>
+        -->
       </div>
     </div>
 
@@ -604,8 +606,10 @@
       <? endif ?>
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/') ?>" class="bluelink">View All</a></div>
+        <!--
         <span class="divide"></span>
         <div class="bluetext"><a href="<?= site_url('browse/projects/FREELANCE/') ?>" class="bluelink">Browse Projects</a></div>
+        -->
       </div>
     </div>
     <? endif ?>
