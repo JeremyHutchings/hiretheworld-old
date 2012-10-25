@@ -99,8 +99,8 @@
   <div id="status-bar"  class="frame toolbar grey span-23 append-bottom last">
     <? // ACTION LINKS ?>
     <ul>
-    <? if( $project->published() && !$project->ended() ): ?>
-      <? if( $this->auth_user->owns($project) ): ?>
+    <? if( $project->published() ): ?>
+      <? if( $this->auth_user->owns($project) && !$project->ended() ): ?>
         <li><a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" id="edit-brief" class="icon-edit">Update Brief</a></li>
       <? endif ?>
       <li><a href="#" id="showStats" class="icon-statistics statistics">Show Statistics</a></li>
