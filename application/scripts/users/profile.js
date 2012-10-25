@@ -44,7 +44,7 @@ function saveField(ev) {
 
   // if new val is blank on a required field, we don't do anything
   // if new val is blank and it was blank to begin with, we don't do anything
-  if ( new_val == '' && $(this).is('.required') || orig_val == placeholder_text ) {
+  if ( new_val == '' && ( $(this).is('.required') || orig_val == placeholder_text) ) {
     if ( orig_val != placeholder_text )
       $(this).val(orig_val);
   } else if ( new_val != orig_val ) { // if new val has been changed
@@ -53,7 +53,7 @@ function saveField(ev) {
       new_val = $(this).children('option:selected').html();
 
     form.ajaxSubmit(function(data) {
-      orig_field.text(new_val);
+      orig_field.text(new_val).removeClass('placeholder');
       showPlaceholders();
       // TODO: funky success feedback states
     });
