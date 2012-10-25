@@ -673,6 +673,8 @@ class Users extends CI_Controller {
     {
       $this->address = $this->auth_user->address();
       $this->address->populate($this->input);
+      $this->address->city = $this->input->post('city');
+      $this->address->state = $this->input->post('state');
       $this->address->save();
       $ret = array(
         'success' => true,
