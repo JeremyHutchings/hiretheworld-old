@@ -66,6 +66,6 @@
 
     }
 
-    $ci->tweet->call('post', 'statuses/update', array('status' => $message));
+    $ci->tweet->call('post', '1/statuses/update', array('status' => $message));
     $ci->tweet->logout();
   }

@@ -894,6 +894,7 @@ class Projects extends CI_Controller
 
         if( $this->project->has('tp') and ENVIORNMENT == 'production' )
         {
+          /* twitter changed their api, so this won't work any more
           $this->load->library('tweet');
           $this->config->item('tweet_access_token');
           $this->tweet->set_tokens( array('oauth_token'=>$this->config->item('tweet_access_token'), 'oauth_secret'=>$this->config->item('tweet_token_secret')) );
@@ -901,6 +902,7 @@ class Projects extends CI_Controller
           $message = money($this->project->combinedPrizeAmounts(), true).' up for grabs! New '.$this->project->projectType()->name.' contest for "'.$this->project->name.'" : '.$this->bitly->shorten(site_url('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id));
           $this->tweet->call('post', 'statuses/update', array('status' => $message));
           $this->tweet->logout();
+          */
         }
 
         if( ENVIRONMENT == 'production' )
