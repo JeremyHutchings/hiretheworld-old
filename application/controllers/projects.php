@@ -38,6 +38,7 @@ class Projects extends CI_Controller
   {
     $this->db
       ->where('project_visible >', 0)
+      ->where('project_global_status >', 0)
       ->where('project_deleted', 0)
       ->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney'])
       ->where('project_job_id >', 0)
