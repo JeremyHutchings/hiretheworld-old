@@ -21,14 +21,13 @@
     {
       $sort_class = "sort-{$direction}";
       $new_direction = ($direction == 'up') ? 'down' : 'up';
-      $caret = ' <i class="icon-caret-'.$direction.'"></i>';
+      $caret = ' <i class="icon-caret-' . $direction . '"></i>';
     }
     else
     {
       $new_direction = $sort_default_direction[$sort_field];
+      $caret = ' <i class="icon-caret-' . $new_direction . '"></i>';
     }
-
-
 
     return (object)array(
       'field' => $sort_field,
