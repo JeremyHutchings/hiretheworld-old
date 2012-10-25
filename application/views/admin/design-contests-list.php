@@ -75,6 +75,7 @@
             <a href="<?= site_url('designtourney/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
             <br/>
             <a href="<?= site_url('admin/sendToZoho/contest/'.$project->id) ?>" ><?=empty($this->project->systemProject()->project_zoho_id) ? '[Add to Zoho]' : '[Update Zoho]' ?></a>
+            <a href="<?= site_url('designtourney/projects/designerList/' . $project->id) ?>">[Designer List]</a>
           <? endif ?>
          </td>
       </tr>

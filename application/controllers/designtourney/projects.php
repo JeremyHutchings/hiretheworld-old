@@ -2628,7 +2628,7 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function sendNewsletter($target='freelancer', $type = 'email', $emailName = '', $campaignCode = '')
+  public function sendNewsletter($target='freelancer', $type = 'email', $emailName = '', $campaignCode = '', $coupon_code = '')
   {
     if( ENVIRONMENT == 'production' )
     {
@@ -2649,8 +2649,9 @@ class Projects extends CI_Controller {
       } else {
         // returns the latest 4 open jobs
         $data['jobs'] = $this->job->get(array('status' => 'open', 'private' => 0), null, 4);
-        $data['view'] = 'emails/newsletters/employer-newsletter-march-2012';
+        $data['view'] = 'emails/newsletters/coupon-code-october-2012';
         $data['exclude_header'] = true;
+        $data['exclude_footer'] = true;
       }
 
       $data['contests'] = $this->project->exampleProjects(null,2);
@@ -2665,6 +2666,7 @@ class Projects extends CI_Controller {
         $campaignCode = $target.'_newsletter_'.date('Y_m_d');
       }
       $data['campaignCode'] = $campaignCode;
+      $data['coupon_code'] = $coupon_code;
 
       if ($emailName != '' && $emailName != 'NULL') {
         $data['user']->email_address = $emailName.'@hiretheworld.com';
@@ -2674,6 +2676,30 @@ class Projects extends CI_Controller {
 
       $this->load->view('emails/email', $data);
     }
+  }
+
+  /**
+   * get list of designers for a contest in csv format
+   *
+   * @param int
+   */
+  public function designerList($project_id)
+  {
+    if (!$this->auth_user->hasAdmin())
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+      return;
+    }
+
+    $project_id = (int)$project_id;
+    $sql = "
+      SELECT user_name, first_name, last_name, email_address FROM users WHERE id IN
+        (SELECT DISTINCT designer_id FROM dt_entries WHERE project_id = {$project_id})
+    ";
+
+    $data = $this->db->query($sql)->result_array();
+    view_csv_response($data, true, "{$project_id}_designer_list.csv");
   }
 
 /**********************************************************
