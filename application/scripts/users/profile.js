@@ -48,7 +48,7 @@ function saveField(ev) {
   } else if ( new_val != orig_val ) { // if new val has been changed
 
     // if it's a select, get the option's text rather than the val
-    if ( $(this).is('select') ) 
+    if ( $(this).is('select') )
       new_val = $(this).children('option:selected').html();
 
     form.ajaxSubmit(function(data) {
@@ -86,7 +86,7 @@ $(function(){
   // escape cancels the field
   $('form').submit(function(ev) { ev.preventDefault(); })
     .keyup(function(ev) {
-      if (ev.keyCode == 27) { cancelField(ev); } 
+      if (ev.keyCode == 27) { cancelField(ev); }
     });
 
   // set up chosen for skills

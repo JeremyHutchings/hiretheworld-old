@@ -1,4 +1,4 @@
-<? if($owns): $edit = "editable"; endif ?>
+<? $edit = ($owns) ? "editable" : ""; ?>
 <? // PROFILE HEADER ?>
 <div class="row" id="profile-header" itemscope="itemscope" itemtype="http://schema.org/Person">
 
