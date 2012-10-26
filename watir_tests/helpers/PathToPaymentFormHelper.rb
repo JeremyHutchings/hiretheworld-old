@@ -118,7 +118,7 @@ module PathToPaymentFormHelper
     if type.include? 'good'
 
       $b.driver[:id => 'promo-link'].click
-      $b.text_field(:id, 'promo-code').set('cr001');
+      $b.text_field(:id, 'promo_code').set('cr001');
       $b.driver[:id => 'save-promo'].click
 
       $b.text_field(:name, 'cardOwner').set('Han Solo')

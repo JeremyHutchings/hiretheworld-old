@@ -216,9 +216,6 @@ class TestPathToHired < Test::Unit::TestCase
 #    browse_to_admin_jobs
  #   click $driver[:link_text, '[Approve]']
 #    wait_for_jquery
-
-    browse_to_jobs
-    assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
   end
 
   def test_highlighted_job_logged_out_autofill
@@ -254,9 +251,6 @@ class TestPathToHired < Test::Unit::TestCase
 #    browse_to_admin_jobs
 #    click $driver[:link_text, '[Approve]']
 #    wait_for_jquery
-
-    browse_to_jobs
-    assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
   end
 
   def test_highlighted_job_logged_out_different_billing
@@ -280,9 +274,6 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_settings
     p2hprofile_asserts 'Canada'
-
-    browse_to_jobs
-    assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
   end
 
   def test_free_logged_in
@@ -412,9 +403,6 @@ class TestPathToHired < Test::Unit::TestCase
 #    browse_to_admin_jobs
 #    click $driver[:link_text, '[Approve]']
 #    wait_for_jquery
-
-    browse_to_jobs
-    assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
   end
 
   def test_verified_logged_in_verified_payment_method

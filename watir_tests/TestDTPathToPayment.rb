@@ -102,7 +102,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.text_field(:name, 'name').set('Wicked Logo Design for a Magical Company')
     $b.driver[:id => 'save-name'].click
 
-    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:class => 'edit-privacy-link'].click
     $b.driver[:id => 'standard-package'].click
     sleep 1 #wait for animation
 
@@ -141,7 +141,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.text_field(:name, 'name').set('Wicked Web Page Design for a Magical Company')
     $b.driver[:id => 'save-name'].click
 
-    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:class => 'edit-privacy-link'].click
     $b.driver[:id => 'standard-package'].click
     sleep 1 #wait for animation
 
@@ -180,7 +180,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.text_field(:name, 'name').set('Wicked Book Cover Design for a Magical Company')
     $b.driver[:id => 'save-name'].click
 
-    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:class => 'edit-privacy-link'].click
     $b.driver[:id => 'standard-package'].click
     sleep 1 #wait for animation
 
@@ -219,7 +219,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.text_field(:name, 'name').set('Wicked Business Card Design for a Magical Company')
     $b.driver[:id => 'save-name'].click
 
-    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:class => 'edit-privacy-link'].click
     $b.driver[:id => 'standard-package'].click
     sleep 1 #wait for animation
 
@@ -255,7 +255,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.text_field(:name, 'name').set('Wicked Logo Design for a Magical Company')
     $b.driver[:id => 'save-name'].click
 
-    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:class => 'edit-privacy-link'].click
     $b.driver[:id => 'standard-package'].click
     sleep 1 #wait for animation
 
@@ -304,7 +304,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.text_field(:name, 'name').set('Wicked Logo Design for a Magical Company')
     $b.driver[:id => 'save-name'].click
 
-    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:class => 'edit-privacy-link'].click
     $b.driver[:id => 'standard-package'].click
     sleep 1 #wait for animation
 
@@ -349,7 +349,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.text_field(:name, 'name').set('Wicked Logo Design for a Magical Company')
     $b.driver[:id => 'save-name'].click
 
-    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:class => 'edit-privacy-link'].click
     $b.driver[:id => 'standard-package'].click
     sleep 1 #wait for animation
 
@@ -405,7 +405,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.text_field(:name, 'name').set('Wicked Logo Design for a Magical Company')
     $b.driver[:id => 'save-name'].click
 
-    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:class => 'edit-privacy-link'].click
     $b.driver[:id => 'standard-package'].click
     sleep 1 #wait for animation
 

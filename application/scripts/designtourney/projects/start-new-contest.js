@@ -623,8 +623,6 @@ $(function() {
         $('#promo-box').hide();
         $('#promo-link').show();
       },0);
-    } else {
-      $(this).val('');
     }
   });
 
