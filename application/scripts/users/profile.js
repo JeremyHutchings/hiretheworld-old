@@ -81,7 +81,7 @@ $(function(){
     .click(transformIntoField);
 
   // save on blur
-  $('form').children().blur(saveField);
+  $('form').children().live('blur', saveField);
 
   // escape cancels the field
   $('form').submit(function(ev) { ev.preventDefault(); })
@@ -90,7 +90,7 @@ $(function(){
     });
 
   // set up chosen for skills
-  $('skills').chosen({add_new_options: true, required: true, default_text: ''});
+  $('#skills').chosen({add_new_options: true, required: true, default_text: ''});
 
   // Adjust the chosen's width, based on the size of the textarea above it
   $('#skills_chzn').css( 'width', $('textarea:first').outerWidth() - 4);

@@ -11,14 +11,14 @@ if($owns): $edit = "editable"; endif
       <span class="skill-item"><?= $skill->_html->name ?></span>
     <? endforeach ?>
   </div>
-  
-  <form method="post" id="skill-form" action="<?= site_url('users/addSkill') ?>" style="display:none;">
-    <select id="skills" class="skills-dropdown save-field required desktop-hidden" multiple="multiple" name="skills[]" data-placeholder="Enter your top 5 skills">
-      <? foreach($skills as $skill) : ?>
-        <option value="<?= $skill ?>" <?= ( in_array($skill, $project_skills) ) ? 'selected' : '' ?> ><?= $skill ?></option>
+
+  <form method="post" id="skill-form" action="<?= site_url('users/processSkills') ?>" style="display:none;">
+    <select id="skills" class="skills-dropdown required desktop-hidden" multiple="multiple" name="skills[]" data-placeholder="Enter your top 5 skills">
+      <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
+        <option value="<?= $skill->_html->name ?>" <?= ( array_key_exists($skill->_html->name, $user_skills) ) ? 'selected' : '' ?> ><?= $skill->_html->name ?></option>
       <? endforeach ?>
     </select>
-
   </form>
+
 <? endif ?>
 

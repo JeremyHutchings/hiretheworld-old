@@ -61,6 +61,7 @@
     </div>
     <?= $this->load->view_escaped('profile/about-section'); ?>
     <?= $this->load->view_escaped('profile/skills-section'); ?>
+    <!--
     <?
       if( !$user->private )
       {
@@ -70,6 +71,7 @@
         $this->load->view_escaped('includes/social-widgets/social-widget-hor', $data);
       }
     ?>
+    -->
   </div>
 
   <div class="span3">
