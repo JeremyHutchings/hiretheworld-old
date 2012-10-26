@@ -684,7 +684,7 @@ class Users extends CI_Controller {
     view_json_response($ret);
   }
 
-  function processOrganization() 
+  function processOrganization()
   {
     if($this->auth_user->loggedIn())
     {
@@ -933,6 +933,16 @@ class Users extends CI_Controller {
       return;
     }
 
+  }
+
+  /**
+   * processSkills used to process the new skill field
+   * 
+   * @access public
+   * @return void
+   */
+  function processSkills()
+  {
   }
 
   function edit_employment($id = null)
@@ -1514,7 +1524,7 @@ class Users extends CI_Controller {
     $data['update_data'] = $this->getUserFeedback($this->user);
     $data['update_view'] = 'profile/update';
     $data['filter_type'] = 'all';
-    
+
     $data['countries'] = $this->country->countryDropDownList();
     if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
       {

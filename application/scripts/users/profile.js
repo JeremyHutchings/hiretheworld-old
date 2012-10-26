@@ -72,16 +72,33 @@ $(function(){
   // Set the page title
   page_title = $('title').html();
 
-  //$('ul#tabs li#overview').addClass('current');
+  $('ul#tabs li#portfolio').addClass('current');
 
   // Set up fields to be editable on the fly
+
+  // set up hover, unhover and click states
   $('.editable').hover(hiliteArea, unhiliteArea)
     .click(transformIntoField);
-  $('form').children().focusout(saveField);
+
+  // save on blur
+  $('form').children().blur(saveField);
+
+  // escape cancels the field
   $('form').submit(function(ev) { ev.preventDefault(); })
     .keyup(function(ev) {
-      if (ev.keyCode == 27) { cancelField(ev); } // escape cancels the field
+      if (ev.keyCode == 27) { cancelField(ev); } 
     });
+
+  // set up chosen for skills
+  $('skills').chosen({add_new_options: true, required: true, default_text: ''});
+
+  // Adjust the chosen's width, based on the size of the textarea above it
+  $('#skills_chzn').css( 'width', $('textarea:first').outerWidth() - 4);
+  $(window).resize( function(ev) {
+    $('#skills_chzn').css( 'width', $('textarea:first').outerWidth() - 4);
+  });
+
+  // everything else is ready... show placeholder text for fields which are still blank
   showPlaceholders();
 
 /*
