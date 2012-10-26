@@ -8,7 +8,7 @@
 
   <!-- OTHER TAB BUTTONS -->
   <ul id="tabs" class="buttons dark-grey light-grey">
-    <? if( $this->auth_user->owns($project) and !$project->ended() and $page != 'designer' ): ?>
+    <? if( $this->auth_user->owns($project) && !$project->ended() && $page != 'designer' ): ?>
     <li class="first <?= ($page == 'view') ? 'current' : '' ?>">
       <a href="<?= createProjectURL($project) ?>" >View Entries</a>
     </li>
@@ -74,7 +74,7 @@
       <? if( !$this->auth_user->loggedIn() ): ?>
         <!-- START A CONTEST BUTTON -->
         <div id="contest-button" class="span-5">
-          <a href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>" class="action">Start Your Own Contest</a>
+          <a href="<?= site_url('start-a-design-contest/'.$project->projectType()->url_name) ?>" class="action">Start Your Own Contest</a>
         </div>
       <? endif ?>
     <? endif ?>
@@ -95,7 +95,11 @@
       ?>
       <p><?= $desc ?></p>
       <hr/>
-      <h3>Project Name</h3>
+      <? if( $project->projectType()->url_name == 'book-cover' ): ?>
+        <h3>Book Title</h3>
+      <? else: ?>
+        <h3>Project Name</h3>
+      <? endif ?>
       <p><?= $project->_html->organization_name ?></p>
       <? $leftquestions = $project->briefQuestions(0); ?>
       <? foreach( $leftquestions as $question ): ?>
@@ -158,11 +162,11 @@
         <h3> What values should our <?= strtolower( $project->projectType()->_html->name ) ?> communicate </h3>
         <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
             <div class="span-22 last prepend-top prepend-1">
-              <div class="span-3"><?=$label[0]?></div>
-              <div class="span-8 append-1">
+              <div class="span-2 label"><?=$label[0]?></div>
+              <div class="span-10">
                 <div id="<?='question_'.$slider->id?>" class="value-slider"></div>
               </div>
-              <div class="span-3 last"><?=$label[1]?></div>
+              <div class="span-2 last label align-right"><?=$label[1]?></div>
             </div>
             <? $slider_val = $project->getAnswer($slider->id); if ($slider_val == ''): $slider_val = 50; endif; ?>
             <input type="hidden" name="<?='question_'.$slider->id?>" value="<?=$slider_val?>">

@@ -36,7 +36,7 @@
         <? endif ?>
       </ul>
       <? if($user_type == 'client'): ?>
-        <a href="/designtourney/projects/new" class="action-tab right">Start a Contest</a>
+        <a href="/start-a-design-contest/" class="action-tab right">Start a Contest</a>
       <? else: ?>
         <a class="action-tab right" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" title="Browse Contests">Browse Contests</a>
       <? endif ?>
@@ -53,7 +53,7 @@
 
           if( $project->status('Draft') )
             if( $project->isType('dt_project') )
-              $link = site_url('designtourney/projects/new/'.$this->project->id);
+              $link = site_url('designtourney/projects/edit/'.$this->project->id);
             else
               $link = site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id );
 
@@ -120,8 +120,15 @@
                         {
                           $ret = 'pick a winner!';
                         }
-                        elseif ($project->winnersSelected() and !$this->auth_user->rated($project) and $project->requiresRating())
+                        elseif
+                        (
+                          $project->winnersSelected() &&
+                          (!$project->rating()->ratedBy($this->auth_user)) &&
+                          $project->requiresRating()
+                        )
+                        {
                           $ret = 'provide feeback!';
+                        }
                       }
                     }
                     else
@@ -131,7 +138,7 @@
                         {
                           $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'upload files!' : 'click here!';
                         }
-                        elseif( !$this->auth_user->rated($project) and $project->requiresRating())
+                        elseif ((!$project->rating()->ratedBy($this->auth_user)) && $project->requiresRating())
                         {
                           $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'provide feedback!' : 'click here!';
                         }
@@ -156,7 +163,7 @@
       <? if( $user_type == 'client' ): ?>
         <h4 class="span-10">Run a creative contest and get hundreds of designers working for you on demand, but only pay for the one finished product you love.</h4>
         <div class="span-8">
-          <a href="/designtourney/projects/new" class="action medium">Start a Contest</a>
+          <a href="/start-a-design-contest/" class="action medium">Start a Contest</a>
         </div>
       <? else: ?>
         <h3 class="prepend-1 span-17 last append-bottom">HiretheWorld allows you to work <strong>when</strong> you want,<br/><strong>where</strong> you want and <strong>how</strong> you want. Here's how:</h3>

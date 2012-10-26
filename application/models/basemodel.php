@@ -586,7 +586,7 @@ class BaseModel extends CI_Model
     if ($this->cache_get($value, __METHOD__, array_slice(func_get_args(), 0, 2)) && (!$force))
     {
       // Descendant classes could've set some extra joins and/or where conditions
-      // before caling this function, so we need to remove them if we don't perform
+      // before calling this function, so we need to remove them if we don't perform
       // the actual database request
       $ci->db->reset_query();
 
@@ -1414,6 +1414,34 @@ class BaseModel extends CI_Model
   public function validateChild()
   {
     return false;
+  }
+
+  /****************************************************************
+   * Rating FUNCTIONALITY
+   *
+   * These functions are intended to be exposed as public by models that
+   * tie into the rating system (currently Assignment and
+   * ProjectWinner).
+   *
+   * Ideally, this section should have gone in BaseProject, but
+   * ProjectWinner is subclassed from BaseModel.
+   ****************************************************************/
+
+  /**
+   * creates a RatingProxy object
+   *
+   * @return object
+   */
+  protected function rating()
+  {
+    $self = $this;
+    return $this->cache(__METHOD__, function() use ($self)
+    {
+      $ci = &get_instance();
+      $ci->load->model_only('Rating');
+
+      return new RatingProxy($self);
+    }, array($this->getPK()));
   }
 
 }

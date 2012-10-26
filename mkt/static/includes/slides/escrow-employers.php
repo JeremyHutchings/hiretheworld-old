@@ -9,7 +9,7 @@
   </ul>
 </div>
 <div id="about-design-contests" class="span-12">
-*Design Contests do have associated <a href="<?= site_url('designtourney/projects/new/') ?>" rel="Design Contest Fees">fees</a>
+*Design Contests do have associated <a href="<?= site_url('pricing') ?>" rel="Design Contest Fees">fees</a>
 </div>
 <div class="span-8 center">
   <a href="<?= site_url('freelance/jobs/create') ?>" class="action medium wide" onclick="_gaq.push(['_trackPageview', '/homepage_v'+hv+'/slides/escrow_for_employers/button_click']);">Start a Project</a>

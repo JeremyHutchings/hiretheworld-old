@@ -14,7 +14,7 @@
       </div>
       <div id="sub-tabs" class="icons">
         <ul>
-          <li class="design"><a href="<?= site_url('designtourney/projects/new/') ?>">Design Contests</a></li>
+          <li class="design"><a href="<?= site_url('start-a-design-contest') ?>">Design Contests</a></li>
           <li class="current idea"><a href="<?= site_url('idea-contests/projects/new/') ?>">Idea Contests</a></li>
           <? if ( false ): ?>
             <li class="video"><a href="<?= site_url('viral-contests/contests/new/') ?>">Video Contests</a></li>

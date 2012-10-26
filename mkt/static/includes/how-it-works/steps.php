@@ -2,7 +2,7 @@
   <div class="top span-24">
     <h1 class="span-6">How it Works</h1>
     <p class="v-divider span-9">Don't wait for 1 designer to deliver your design<br/>Tell our community what you need and get over <br/> <strong class="yellow">100 designs</strong> from dozens of designers.</p>
-    <a href="<?= site_url('designtourney/projects/new') ?>" class="action medium">Get Started Now</a>
+    <a href="<?= site_url('start-a-design-contest') ?>" class="action medium">Get Started Now</a>
     <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/step123.png" />
   </div>
   <div class="bottom prepend-top span-24">

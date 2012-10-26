@@ -9,7 +9,16 @@
             <div class="prize-dashboard">
               <div class="prize-status">
                 <a href="#prize-<?= $winner->prize_rank ?>">Prize <?= $winner->prize_rank ?></a>
-                <? if( $winner->confirmed and ( !$winner->requiresRating() or $this->auth_user->rated($winner) ) ): ?>
+                <?
+                  if
+                  (
+                    $winner->confirmed &&
+                    (
+                      (!$winner->requiresRating()) ||
+                      $winner->rating()->ratedBy($this->auth_user)
+                    )
+                  ):
+                ?>
                   <p>Status: <img src="<?= site_url('application/images/status-3.png') ?>" alt="Done" /></p>
                   <p class="status-text">complete</p>
                 <? else: ?>
@@ -48,7 +57,7 @@
                   <? if( $this->auth_user->owns($project) ): ?>
                     <? if( !$projectWinner->confirmed ): ?>
                       <img src="<?= site_url('application/images/wrapup-progressbar-client-step2.png') ?>" alt="Step 2" />
-                    <? elseif( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
+                    <? elseif ($projectWinner->requiresRating() && (!$projectWinner->rating()->ratedBy($this->auth_user))): ?>
                       <img src="<?= site_url('application/images/wrapup-progressbar-client-step3.png') ?>" alt="Step 3" />
                     <? else: ?>
                       <img src="<?= site_url('application/images/wrapup-progressbar-client-complete.png') ?>" alt="Complete" />
@@ -56,7 +65,7 @@
                   <? else: ?>
                     <? if( !$projectWinner->confirmed ): ?>
                       <img src="<?= site_url('application/images/wrapup-progressbar-designer-step2.png') ?>" alt="Step 2" />
-                    <? elseif( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
+                    <? elseif ($projectWinner->requiresRating() && (!$projectWinner->rating()->ratedBy($this->auth_user))): ?>
                       <img src="<?= site_url('application/images/wrapup-progressbar-designer-step3.png') ?>" alt="Step 3" />
                     <? else: ?>
                       <img src="<?= site_url('application/images/wrapup-progressbar-designer-complete.png') ?>" alt="Complete" />
@@ -67,7 +76,7 @@
                   <? if( $this->auth_user->owns($project) ): ?>
                     <? if( !$projectWinner->confirmed ): ?>
                       <p>You will be notified when your winning contractor uploads the requested files. You may communicate directly with your contractor using the form below. When you are happy with the files, please continue to next step to confirm the files and obtain your contract.</p>
-                    <? elseif( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
+                    <? elseif ($projectWinner->requiresRating() && (!$projectWinner->rating()->ratedBy($this->auth_user))): ?>
                       <p>Please fill out the feedback form below to complete the wrap up for this prize and obtain your contract.</p>
                     <? else: ?>
                       <p>Awesome! You've completed the wrap up for this prize. We'll always keep the files and the contract here for you, in case you need them in the future.</p>
@@ -75,7 +84,7 @@
                   <? else: ?>
                     <? if( !$projectWinner->confirmed ): ?>
                       <p>Congratulations! Please include your <strong><?= commaDelimit($project->fileFormats(),'name') ?></strong> files into a <strong>.zip</strong> file and upload them. The sooner you upload the files the faster we can issue payment.</p>
-                    <? elseif( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
+                    <? elseif ($projectWinner->requiresRating() && (!$projectWinner->rating()->ratedBy($this->auth_user))): ?>
                       <p>Please fill out the feedback from below to transfer the prize into your account</p>
                     <? else: ?>
                       <p>The prize has been transferred to your account.</p>
@@ -148,7 +157,7 @@
                     <? endif ?>
                   </div>
                 <? elseif( $this->auth_user->owns($project) ): ?>
-                  <? if( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
+                  <? if ($projectWinner->requiresRating() && (!$projectWinner($this->auth_user))): ?>
                     <form class="rating-form" method="post" action="<?= site_url('idea-contests/projects/saveRating') ?>">
                       <div class="span-22 last">
                         <div class="span-22 last">
@@ -178,7 +187,7 @@
                             <?= form_textarea('comments_for_provider','','class="span-9 last"') ?>
                           </div>
                         </div>
-                        <? if( $project->requiresRating() and !$this->auth_user->rated($project,'site') ): ?>
+                        <? if ($project->requiresRating() && (!$project->rating()->ratedBy($this->auth_user, 'site'))): ?>
                           <div class="span-22 last">
                             <div class="span-22 last">
                               <?= form_label('How would you rate Hiretheworld.com?') ?>
@@ -233,7 +242,7 @@
                     </div>
                   <? endif ?>
                 <? elseif( $this->auth_user->owns($projectWinner->entry() ) ): ?>
-                  <? if( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
+                  <? if ($projectWinner->requiresRating() && (!$projectWinner->rating()->ratedBy($this->auth_user))): ?>
                     <form class="rating-form" method="post" action="<?= site_url('idea-contests/projects/saveRating') ?>">
                       <div class="span-22 last">
                         <div class="span-22 last">

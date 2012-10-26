@@ -263,19 +263,7 @@ class Jobs extends CI_Controller {
   */
   public function startProject()
   {
-    // Reirect all even IPs to create
-    // and all the odd ones to new_job
-    if( (ip2long($this->session->userdata('ip_address')) & 1) === 0 ) // Even ips
-    {
-      redirect('freelance/jobs/create');
-      return;
-    }
-    else
-    {
-      redirect('freelance/jobs/new_job');
-      return;
-    }
-
+    redirect('freelance/jobs/new_job');
   }
 
   /**

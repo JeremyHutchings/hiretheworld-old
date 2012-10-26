@@ -1,8 +1,16 @@
 <?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
+/****************************************************************
+ * also see RatingProxy as the SECOND class in this file
+ ****************************************************************/
+
 /**
  * the rating model
  *
  * This class manages the table for ratings.
+ *
+ * - providerRatings are left by employers for freelancers
+ * - clientRatings are left by freelancers for employers
+ * - siteRatings are left by employers or freelancers for the site
  *
  * @package Application
  * @subpackage Models
@@ -82,7 +90,7 @@ class Rating extends BaseModel
    * @param object
    * @return integer
    */
-  protected static function siteFromSource($source, $site = null)
+  public static function siteFromSource($source, $site = null)
   {
     $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
     if ((!empty($site)) || (!is_object($source)))
@@ -281,41 +289,102 @@ class Rating extends BaseModel
    */
   public static function rated($user, $source, $site = null)
   {
-    $user_id = (is_object($user)) ? $user->id : $user;
-    $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
-
-    $ci = &get_instance();
-    $ci->db->select('count(*) cnt')->where('rated_by', $user_id);
-
-    if (is_object($source))
+    if
+    (
+      (is_object($user) && (!$user->exists())) ||
+      (is_object($source) && (!$source->exists())) ||
+      ((!is_object($source)) && empty($site))
+    )
     {
-      switch( $source->getClass() )
+      return false;
+    }
+
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user, $source) use ($self)
+    {
+      $ci = &get_instance();
+
+      if (is_object($source))
+      {
+        switch ($source->getClass())
+        {
+          case 'Assignment':
+          case 'ProjectWinner':
+            $ci->db->where(array('source_id' => $source->getPK(), 'site' => $self::siteFromSource($source)));
+            break;
+          case 'Project':
+            $ci->db->where(array('project_id' => $source->getPK(), 'site' => $self::$_SITES['designtourney']));
+            break;
+          default:
+            error_log("invalid source object provided for rating::rated");
+            return false;
+        }
+
+      }
+      else
+      {
+        $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
+        if (empty($site))
+        {
+          error_log("no site provided for rating::rated");
+          $site = 0;
+        }
+
+        $ci->db->where(array('source_id' => $source, 'site' => $site));
+      }
+
+      $user_id = (is_object($user)) ? $user->id : $user;
+      $ci->db->where('rated_by', $user_id);
+
+      $ret = $ci->db->from('summary_rating')->count_all_results();
+
+      return ($ret > 0);
+    }, func_get_args());
+  }
+
+  /**
+   * checks to see if a user has given site ratings associated with
+   * $source
+   *
+   * @param mixed object|integer
+   * @param object
+   * @return boolean
+   */
+  public static function ratedSite($user, $source)
+  {
+    if
+    (
+      (is_object($user) && (!$user->exists())) ||
+      (is_object($source) && (!$source->exists())) ||
+      (!is_object($source))
+    )
+    {
+      return false;
+    }
+
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user, $source) use ($self)
+    {
+      $ci = &get_instance();
+
+      switch ($source->getClass())
       {
         case 'Assignment':
-          $ci->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['freelance']));
-          break;
         case 'ProjectWinner':
-          $ci->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
+          $ci->db->where(array('source_id' => $source->getPK(), 'site' => $self::siteFromSource($source)));
           break;
-        case 'Project':
-          $ci->db->where(array('project_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
-          break;
-      }
-    }
-    else
-    {
-      if (empty($site))
-      {
-        error_log("no site provided for rating::rated");
-        $site = 0;
+        default:
+          error_log("invalid source object provided for rating::ratedSite");
+          return false;
       }
 
-      $ci->db->where(array('source_id' => $source, 'site' => $site));
-    }
+      $user_id = (is_object($user)) ? $user->id : $user;
+      $ci->db->where('user_id', $user_id);
 
-    $ret = $ci->db->get('summary_rating')->row()->cnt;
+      $ret = $ci->db->from('site_ratings')->count_all_results();
 
-    return ($ret > 0);
+      return ($ret > 0);
+    }, func_get_args());
   }
 
   /**
@@ -355,12 +424,21 @@ class Rating extends BaseModel
   /**
    * adds a rating's data for a provider into the provider_ratings table
    *
-   * @param integer $user_id
-   * @param object $source
-   * @param array $ratings
+   * @param mixed object|integer
+   * @param object
+   * @param array
    */
-  public static function rateProvider($user_id, $source, $ratings)
+  public static function rateFreelancer($user, $source, $ratings)
   {
+    if
+    (
+      (is_object($source) && (!$source->exists())) ||
+      (!is_object($source))
+    )
+    {
+      return;
+    }
+
     $ci = &get_instance();
     $site = self::siteFromSource($source);
 
@@ -377,12 +455,21 @@ class Rating extends BaseModel
   /**
    * adds a rating's data for a client into the client_ratings table
    *
-   * @param integer $user_id
-   * @param object $source
-   * @param array $ratings
+   * @param mixed object|integer
+   * @param object
+   * @param array
    */
-  public static function rateClient($user_id, $source, $ratings)
+  public static function rateEmployer($user, $source, $ratings)
   {
+    if
+    (
+      (is_object($source) && (!$source->exists())) ||
+      (!is_object($source))
+    )
+    {
+      return;
+    }
+
     $ci = &get_instance();
     $site = self::siteFromSource($source);
 
@@ -399,13 +486,25 @@ class Rating extends BaseModel
   /**
    * adds a rating's data for a site into the corresponding table
    *
-   * @param integer $user_id
-   * @param object $source
-   * @param array $ratings
+   * @param mixed object|integer
+   * @param object
+   * @param array
    */
-  public static function rateSite($user_id, $source, $ratings)
+  public static function rateSite($user, $source, $ratings)
   {
+    if
+    (
+      (is_object($user) && (!$user->exists())) ||
+      (is_object($source) && (!$source->exists())) ||
+      (!is_object($source))
+    )
+    {
+      return;
+    }
+
     $ci = &get_instance();
+
+    $user_id = (is_object($user)) ? $user->id : $user;
     $site = self::siteFromSource($source);
 
     foreach($ratings as $key=>$value)
@@ -458,3 +557,107 @@ class Rating extends BaseModel
   }
 }
 
+/****************************************************************
+ * Rating Proxy
+ ****************************************************************/
+
+/**
+ * rating proxy
+ *
+ * This class proxies calls to the rating model to make rating calls
+ * more clear.  It also allows us to make calls using the same function
+ * names as expected.
+ *
+ * Initializing classes should set the $source object through the
+ * constructor, and future calls will use the stored $source.
+ *
+ * RatingProxyRestricted only supports method ratedBy
+ *
+ * @package Application
+ * @subpackage STANDARD-CLASS!
+ */
+class RatingProxyRestricted
+{
+  protected $_source;
+
+  public function __construct($source)
+  {
+    $this->_source = $source;
+  }
+
+  /**
+   * determines whether this object has been rated by $user
+   *
+   * If $type is 'site', return if there is a site rating given by the
+   * $user associated with this object.
+   *
+   * @param mixed object|integer
+   * @param string
+   * @access public
+   * @return bolean
+   */
+  public function ratedBy($user, $type = 'user')
+  {
+    switch ($type)
+    {
+      case 'user' :
+        return Rating::rated($user, $this->_source);
+      case 'site' :
+        return Rating::ratedSite($user, $this->_source);
+        break;
+      default :
+        return false;
+    }
+
+  }
+
+}
+
+class RatingProxy extends RatingProxyRestricted
+{
+  public function __construct($source)
+  {
+    parent::__construct($source);
+  }
+
+  /**
+   * rate the freelancer
+   *
+   * Store $ratings for freelancer from $user for this object.
+   *
+   * @param mixed object|integer
+   * @param array
+   */
+  public function rateFreelancer($ratings)
+  {
+    Rating::rateFreelancer(null, $this->_source, $ratings);
+  }
+
+  /**
+   * rate the employer
+   *
+   * Store $ratings for freelancer from $user for this object.
+   *
+   * @param mixed object|integer
+   * @param array
+   */
+  public function rateEmployer($ratings)
+  {
+    Rating::rateEmployer(null, $this->_source, $ratings);
+  }
+
+  /**
+   * rate the site
+   *
+   * Store $ratings for the site from $user for this object.  $user is
+   * the user providing ratings to the site.
+   *
+   * @param mixed object|integer
+   * @param array
+   */
+  public function rateSite($user, $ratings)
+  {
+    Rating::rateSite($user, $this->_source, $ratings);
+  }
+
+}

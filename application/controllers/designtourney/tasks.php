@@ -59,12 +59,18 @@ class Tasks extends CI_Controller {
       $this->project->read($project->id);
       foreach( $this->project->winners() as $winner )
       {
-
         $this->projectWinner->load($winner);
-        if( //If this winner has a prize greater than minimum but one or both parties has not completed wrapup, or not all prizes are given out, stay in wrapup
-           ($this->projectWinner->requiresRating()
-           and !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner)))
-           or ( count($this->project->prizes(true)) > 0 ) )
+        if
+        ( // If this winner has a prize greater than minimum but one or both parties has not completed wrapup, or not all prizes are given out, stay in wrapup
+          (
+            $this->projectWinner->requiresRating() &&
+            (!(
+              $this->projectWinner->rating()->ratedBy($this->project->owner()) &&
+              $this->projectWinner->rating()->ratedBy($this->projectWinner->entry()->designer())
+            ))
+          ) ||
+          (count($this->project->prizes(true)) > 0)
+        )
         {
           $this->project->status = project::$_STATUS['Wrap Up'];
           break;

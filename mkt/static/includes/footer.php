@@ -19,7 +19,7 @@
           <li><a href="<?=site_url('users/signup')?>" class="btn">Sign up as a Designer</a></li>
           <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How it Works</a></li>
           <li><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
-          <li><a href="<?= site_url('designtourney/projects/new/') ?>">Pricing</a></li>
+          <li><a href="<?= site_url('pricing') ?>">Pricing</a></li>
         </ul>
         <ul class="span-4">
           <li><a href="<?= site_url('blog/about-us') ?>">About Us</a></li>
@@ -33,7 +33,6 @@
         </ul>
         <ul class="span-4">
           <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
-          <li><a href="<?= site_url('tools') ?>">Virtual Design Studio</a></li>
           <li><a href="<?= site_url('referrals/affiliate-program') ?>">Affiliate Program</a></li>
           <li><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
         </ul>
@@ -59,7 +58,6 @@
       <div class="span-16 last footer-mid-bottom">
         <ul class="span-4 ">
           <li><a href="<?= site_url('graphic-design/examples/all') ?>">Design Contest Examples</a></li>
-          <li><a href="<?= site_url('start-a-design-project') ?>">Start a Design Project</a></li>
         </ul>
         <ul class="span-4 ">
           <li><a href="<?= site_url('book-cover-design') ?>">Book Cover Design</a></li>

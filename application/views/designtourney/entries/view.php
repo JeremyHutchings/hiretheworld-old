@@ -104,7 +104,7 @@
       <? if( $entry->project()->winnersSelected() ): ?>
         <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
         <div class="span-18 prepend-2 center last">
-          <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>">Get Your Perfect <?= ($name=='custom' ? ucwords($name).' Design' : ucwords($name) ) ?> Now!</a>
+          <a class="action span-18 prepend-3 large" href="<?= site_url('start-a-design-contest/'.$project->projectType()->url_name) ?>">Get Your Perfect <?= ($name=='custom' ? ucwords($name).' Design' : ucwords($name) ) ?> Now!</a>
         </div>
         <? $this->load->view('includes/did-you-know') ?>
       <? endif ?>

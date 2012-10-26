@@ -1,0 +1,86 @@
+@import "./bootstrap/variables.less";
+@import "./bootstrap/mixins.less";
+
+/* placeholder label color - this is ALSO hardcoded into JS */
+label.placeholder
+{
+  color: @grayLight;
+}
+
+/* red star for required fields */
+label.placeholder .required-star
+{
+  color: #ffcccc;
+  padding-left: 8px;
+}
+input[type="text"], input[type="password"], textarea, select
+{
+  border-color: @htwGray;
+  border-width: 3px;
+  margin-left: -3px;
+  margin-top: -3px;
+  .border-radius(3px);
+  &[class*="span"] {
+    margin-left: -3px;
+  }
+  @media (min-width: 1200px) {
+    padding: 12px;
+    line-height: @baseLineHeight + 22;
+    .border-radius(6px);
+    font-size: @baseFontSize + 8;
+  }
+  @media (max-width: 767px) {
+    margin-left: 0 !important;
+    margin-top: 0;
+  }
+}
+
+textarea + .placeholder
+{
+  @media (min-width: 1200px) {
+    padding: 12px;
+    line-height: @baseLineHeight + 22;
+  }
+
+}
+
+select,
+select [class*="span"] {
+  min-height: 34px !important;
+  @media (min-width: 1200px) {
+    height: 51px;
+    margin-top: -2px;
+    padding: 5px;
+  }
+}
+
+.row label input[type="radio"],
+.row label input[type="checkbox"]
+{
+  width: 20px;
+  height: 20px;
+
+  margin-top: -2px;
+  margin-right: 8px;
+  -moz-appearance: none;
+}
+
+// For chosen fields
+.chzn-container ul.chzn-choices {
+  padding: 12px;
+  font-size: @baseFontSize + 2;
+  line-height: @baseLineHeight + 22;
+  border-color: @htwGray;
+  border-width: 3px;
+  margin-left: -3px;
+  margin-top: -3px;
+  .border-radius(6px);
+}
+
+form .chzn-container-multi .chzn-choices .search-choice {
+  #gradient .vertical(lighten(@blue, 10%), darken(@blue, 10%));
+  padding: 16px;
+  font-size: @baseFontSize + 4;
+  font-weight: bold;
+  color: @white;
+}

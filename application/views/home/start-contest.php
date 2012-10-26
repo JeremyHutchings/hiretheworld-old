@@ -4,19 +4,19 @@
     <h1 class="align-center prepend-top">Choose your contest type:</h1>
     <div class="frame grey span-24">
       <div class="span-24 prepend-top text-center ">
-        <a href= <?= site_url("designtourney/projects/new/?pti=1&step=2", true) ?>><img src="<?= site_url('application/images/choose-contest-logos.png') ?>" alt="Logo design example" /></a>
-        <a href= <?= site_url("designtourney/projects/new/?pti=33&step=2", true) ?>><img src="<?= site_url('application/images/choose-contest-websites.png') ?>" alt="Web page design example" /></a>
-        <a href= <?= site_url("designtourney/projects/new/?pti=13&step=2", true) ?>><img src="<?= site_url('application/images/choose-contest-stationery.png') ?>" alt="staionery design example" /></a>
-        <a href= <?= site_url("designtourney/projects/new") ?>><img src="<?= site_url('application/images/choose-contest-other.png') ?>" alt="custom design example" /></a>
+        <a href= <?= site_url("start-a-design-contest/logo") ?>><img src="<?= site_url('application/images/choose-contest-logos.png') ?>" alt="Logo design example" /></a>
+        <a href= <?= site_url("start-a-design-contest/website") ?>><img src="<?= site_url('application/images/choose-contest-websites.png') ?>" alt="Web page design example" /></a>
+        <a href= <?= site_url("start-a-design-contest/business-card") ?>><img src="<?= site_url('application/images/choose-contest-stationery.png') ?>" alt="staionery design example" /></a>
+        <a href= <?= site_url("start-a-design-contest/custom") ?>><img src="<?= site_url('application/images/choose-contest-other.png') ?>" alt="custom design example" /></a>
       </div>
       <div class="span-24 text-center" id="design">
-        <a href= <?= site_url("designtourney/projects/new/?pti=1&step=2", true) ?>><h2>Logos</h2></a>
-        <a href= <?= site_url("designtourney/projects/new/?pti=33&step=2", true) ?>><h2>Websites</h2></a>
-        <a href= <?= site_url("designtourney/projects/new/?pti=13&step=2", true) ?>><h2>Business Cards</h2></a>
-        <a href= <?= site_url("designtourney/projects/new") ?>><h2 class="last">Other</h2></a>
+        <a href= <?= site_url("start-a-design-contest/logo") ?>><h2>Logos</h2></a>
+        <a href= <?= site_url("start-a-design-contest/website") ?>><h2>Websites</h2></a>
+        <a href= <?= site_url("start-a-design-contest/business-card") ?>><h2>Business Cards</h2></a>
+        <a href= <?= site_url("start-a-design-contest/custom") ?>><h2 class="last">Other</h2></a>
       </div>
       <div class="span-24 text-center prepend-top append-bottom">
-        <a href="<?= site_url('designtourney/projects/new') ?>" title="Start a design contest" class="action large">Start a Design Contest</a>
+        <a href="<?= site_url('start-a-design-contest') ?>" title="Start a design contest" class="action large">Start a Design Contest</a>
         <br />
         <a href="<?= site_url('how-it-works/contests') ?>" title="see how it works">How Design Contests Work</a>
       </div>

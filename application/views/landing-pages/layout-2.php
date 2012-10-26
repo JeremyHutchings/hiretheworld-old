@@ -53,7 +53,7 @@
     $keyword_data['keywords'] = $ci->db->select('seo_contest.*, '.$weighting, false)->order_by('weighting DESC, c2 DESC')->limit(20)->get('seo_contest')->result();
   }
 
-  $call_to_action = site_url("/designtourney/projects/new/").(!is_numeric($page_data['page_config']["project_type_id"]) ? '' : '?pti='.$page_data['page_config']["project_type_id"].'&amp;step=2');
+  $call_to_action = site_url("start-a-design-contest/").(!is_numeric($page_data['page_config']["project_type_id"]) ? '' : $page_data['page_config']["project_type_id"].'/');
 ?>
 <div id="content" class="how-it-works contests">
       <div id="contest-page" class="container">

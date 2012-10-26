@@ -1,70 +1,104 @@
-<div class="container" id="content">
-  <div class="span-24 prepend-top append-bottom">
-    <div class="span-18">
-      <form id="register-form" action="<?= site_url('users/add') ?>" method="post">
-        <div class="register-header span-19">
-          <h1>Sign Up for a Free Account in Seconds!</h1>
-          <h2>Facilitating graphic design projects around the world.</h2>
-        </div>
+<div id="content" class="registration-container">
+  <div class="container">
 
-        <div class="register-box">
-          <fieldset>
-            <ul>
-              <li class="fieldrow">
-                <?= form_label('Username:', 'user_name', array('class'=>'font-dark')) ?>
-                <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name',$user_name), 'class'=>'register-input jesusbig required', 'id'=>'user_name', 'maxlength'=>20, 'placeholder'=>"Create a username")) ?>
-              </li>
-              <li class="fieldrow">
-                <?= form_label('Email:','email_address', array('class'=>'font-dark')) ?>
-                <?= form_input(array('name'=>'email_address', 'value'=>set_value('email_address',$email_address), 'class'=>'register-input jesusbig required email', 'id'=>'email_address', 'placeholder'=>"Enter your email")) ?>
-              </li>
-              <li class="fieldrow">
-                <?= form_label('Password:', 'password', array('class'=>'font-dark')) ?>
-                <?= form_password(array('name'=>'password', 'value'=>'', 'class'=>'register-input jesusbig required', 'id'=>'password', 'placeholder'=>"Create a password")) ?>
-              </li>
-              <li class="fieldrow">
-                <?= form_label('Confirm Password:', 'confirm_password', array('class'=>'font-dark')) ?>
-                <?= form_password(array('name'=>'confirm_password', 'value'=>'', 'class'=>'register-input jesusbig required', 'id'=>'confirm_password', 'placeholder'=>"Reenter the password")) ?>
-              </li>
-            </ul>
-          </fieldset>
-          <div class="span-10 prepend-7 margin-bottom-small">
-            <div class="span-1">
-              <?= form_checkbox(array('name'=>'newsletter', 'id'=>'newsletter', 'checked'=>'checked', 'value'=>'1')); ?>
-            </div>
-            <div class="span-8">
-              <label for="newsletter">Send me the HiretheWorld newsletter!</label>
-            </div>
-          </div>
+    <div class="row">
+      <div class="page-header">
+        <h1 class="span12">Sign In</h1>
+      </div>
+    </div>
 
-          <div class="span-10 prepend-7 append-bottom">
-            <div class="span-1">
-              <?= form_checkbox(array('name'=>'user_agreement', 'id'=>'user_agreement', 'value'=>0, 'class'=>'required')); ?>
+    <div class="row">
+      <div class="span12">
+        <div class="well well-white">
+
+          <form id="register-form" action="<?= site_url('users/add') ?>" method="post">
+
+            <div class="row">
+              <div class="span5 offset3 pagination-centered">
+                <a class="btn btn-large btn-fb fb-login" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Connect with Facebook</a>
+              </div>
             </div>
-            <div class="span-8">
-              <label for="user_agreement">I agree to HiretheWorld's User Agreement.<br /> <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">Preview User Agreement</a></label>
+
+            <div class="row">
+              <div class="span11 pagination-centered">
+                <hr class="hr-or">
+                <div class="hr-or">
+                  OR
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="span-15 last">
-            <a id="sign-up-button" class="btn-submit action align-right medium right" href="#">Sign Up</a>
-          </div>
-          <div class="login-link span-15 text-align-right">
-            <p>Already have an account? <a href="<?= site_url('users/login') ?>">Login here</a></p>
-          </div>
+
+            <div class="row">
+              <div class="span5 offset3">
+                <?= form_input(array('name'=>'first_name', 'value'=>set_value('user_name', $first_name), 'class'=>'span5 register-input required', 'id'=>'first_name', 'maxlength'=>20, 'placeholder'=>"First Name")) ?>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span5 offset3">
+                <?= form_input(array('name'=>'last_name', 'value'=>set_value('user_name', $last_name), 'class'=>'span5 register-input required', 'id'=>'last_name', 'maxlength'=>20, 'placeholder'=>"Last Name")) ?>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span5 offset3">
+                <?= form_input(array('name'=>'email_address', 'value'=>set_value('email_address', $email_address), 'class'=>'span5 register-input required email', 'id'=>'email_address', 'placeholder'=>"Email Address")) ?>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span5 offset3">
+                <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name',$user_name), 'class'=>'span5 register-input', 'id'=>'user_name', 'maxlength'=>20, 'placeholder'=>"User Name")) ?>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span5 offset3">
+                <?= form_password(array('name'=>'password', 'value'=>'', 'class'=>'span5 register-input required', 'id'=>'password', 'placeholder'=>"Password")) ?>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span5 offset3">
+                <div class="row">
+                  <div class="span5">
+                    <?= form_label(form_radio(array('name'=>'user_type_id', 'id'=>'user_type_id_1', 'value'=>'1', 'checked'=>true)) . 'I need something designed', 'user_type_id_1') ?>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="span5">
+                    <?= form_label(form_radio(array('name'=>'user_type_id', 'id'=>'user_type_id_2', 'value'=>'2', 'checked'=>false)) . 'I am a designer', 'user_type_id_2') ?>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span3 tips visible-desktop">
+                <div class="span2 pull-right free-to-signup handwriting arrow-right-down slanted-down">
+                Free to sign up!
+                </div>
+              </div>
+              <div class="span5">
+                <button type="button" class="btn btn-submit btn-primary btn-large" id="signup-form-button">Create Account</button>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span5 offset3">
+                <p class="bold-font well pagination-centered">
+                  Already have an account?
+                  &nbsp;
+                  <a href="<?= site_url('users/login') ?>">Log In Now</a>
+                </p>
+              </div>
+            </div>
+
+          </form>
+
         </div>
-        <?= form_hidden('confirmed','0') ?>
-        <?= form_hidden('selected_product',$selected_product) ?>
-      </form>
+      </div>
     </div>
-    <div class="span-6 last" id="social-login">
-      <? if( !$this->auth_user->loggedIn() ): ?>
-        <h3>Already on Facebook?</h3><br />
-        <div class="span-5">
-          Save time and sign in with Facebook!<br />
-          <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a>
-        </div>
-        <iframe src="//www.facebook.com/plugins/facepile.php?href=http%3A%2F%2Ffacebook.com%2Fhiretheworld&amp;size=small&amp;width=230&amp;max_rows=2&amp;colorscheme=light&amp;appId=212001708841924" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:230px;" allowTransparency="true"></iframe>
-      <? endif ?>
-    </div>
+
   </div>
 </div>

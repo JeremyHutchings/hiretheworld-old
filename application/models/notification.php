@@ -1422,7 +1422,7 @@ class Notification extends BaseModel
         $ci->load->model('project', 'project', true);
         $ci->project->read($contest->id);
         if( $ci->project->is('dt_project') )
-          return site_url('designtourney/projects/new/'.$ci->project->id);
+          return site_url('start-a-design-contest/'.$ci->project->projectType()->url_name.'/'.$ci->project->id);
         else
           return site_url( contest_uri($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
       break;

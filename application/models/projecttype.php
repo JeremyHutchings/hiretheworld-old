@@ -17,6 +17,8 @@ class ProjectType extends BaseModel
   /** @var string */
   var $name;
   /** @var string */
+  var $url_name;
+  /** @var string */
   var $hash_tag;
   /** @var string */
   var $description;
@@ -30,10 +32,22 @@ class ProjectType extends BaseModel
   var $_table;
 
   /** dt_project_types constructor */
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'dt_project_types';
+  }
+
+  /**
+   * Returns all contest project types
+   */
+  public static function contestTypes()
+  {
+    return self::scache(__METHOD__, function() {
+      $ci = &get_instance();
+      $ci->db->select('t.*')->from('dt_project_types AS t')->join('categories AS c', 't.category_id = c.id AND c.type = 3');
+      return $ci->db->get()->result();
+    }, func_get_args());
   }
 
   /**
@@ -41,7 +55,7 @@ class ProjectType extends BaseModel
    *
    * @return Category object
    */
-  function category()
+  public function category()
   {
     return $this->getRelatedModel('category', 'category_id');
   }
@@ -53,7 +67,7 @@ class ProjectType extends BaseModel
    *
    * @return integer
    */
-  function numberOfProjects($status = null)
+  public function numberOfProjects($status = null)
   {
     $ci = &get_instance();
 
@@ -78,7 +92,7 @@ class ProjectType extends BaseModel
    *
    * @return array : stdClass (fr_projects)
    */
-  function projects($status = null)
+  public function projects($status = null)
   {
     $ci = &get_instance();
 
@@ -110,8 +124,8 @@ class ProjectType extends BaseModel
        strtolower($this->name) == 'packaging');
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -144,5 +158,5 @@ class ProjectType extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 }
