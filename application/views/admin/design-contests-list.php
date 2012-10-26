@@ -25,6 +25,41 @@
         <td>
           <a href="<?= createProjectURL($project) ?>" title="View Contest"><?= $project->_html->name ?></a><br />
           Type: <?= $project->projectType()->_html->name ?>
+          <?
+            if ($project->status() == 'Open') {
+              $health = $project->healthiness();
+
+              if ((diff('now', $project->start_date)->days <= 2) && ($project->numberOfEntries() <= 20))
+              {
+                $health_color = 'info';
+                $health_text = 'AWAITING ENTRIES';
+                $health_active = false;
+              }
+              elseif( $health > 50 )
+              {
+                $health_color = 'success';
+                $health_text = 'HEALTHY';
+                $health_active = true;
+              }
+              elseif ($health > 40)
+              {
+                $health_color = 'warning';
+                $health_text = 'NEEDS ATTENTION';
+                $health_active = true;
+              }
+              else
+              {
+                $health_color = 'danger';
+                $health_text = 'UNHEALTHY';
+                $health_active = true;
+              }
+            ?>
+            <div class="health-progress progress <?= $health_active ? 'active' : '' ?> span-4 progress-<?= $health_color ?>">
+              <div class="bar" style="width: 100%; padding-top: 2px; cursor: default;"><?= $health_text ?></div>
+            </div>
+            <?
+            }
+          ?>
         </td>
         <td>
           <? if( $project->deleted ): ?>

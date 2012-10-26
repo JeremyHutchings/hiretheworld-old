@@ -981,7 +981,7 @@ class Admin extends CI_Controller {
 
     $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
 
-    $data['assets'] = get_assets('admin/jobs');
+    $data['assets'] = get_assets('admin/designContests');
     $data['view'] = 'admin/wrapper';
     $data['view_page'] = 'admin/design-contests-filter';
     $data['page'] = 'design-contests';
