@@ -3,7 +3,11 @@
     <!--- Page Header Starts -->
     <div class="page-header">
       <div class="row">
-        <h1 class="span10">Post Your <?= $project_type_name ?> Design Contest</h1>
+        <? if( $editing ): ?>
+          <h1 class="span10">Update Your <?= $project_type_name ?> Design Contest</h1>
+        <? else: ?>
+          <h1 class="span10">Post Your <?= $project_type_name ?> Design Contest</h1>
+        <? endif ?>
         <div class="span2 text-right guarantee-badge">
           <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/money-back.png" alt="100% Money Back Guarantee" />
         </div>
@@ -12,20 +16,22 @@
     </div>
 
     <!-- Progress Steps Start -->
-    <div class="row" id="steps">
-      <div class="inactive span first">
-        <span class="step">1</span>
-        <a href="<?= site_url('start-a-design-contest/logo/'.$project->id) ?>">What Do You Need?</a>
+    <? if( !$editing ): ?>
+      <div class="row" id="steps">
+        <div class="inactive span first">
+          <span class="step">1</span>
+          <a href="<?= site_url('start-a-design-contest/logo/'.$project->id) ?>">What Do You Need?</a>
+        </div>
+        <div class="active span">
+          <span class="step">2</span>
+          Design Brief
+        </div>
+        <div class="inactive span">
+          <span class="step">3</span>
+          Review &amp; Finalize
+        </div>
       </div>
-      <div class="active span">
-        <span class="step">2</span>
-        Design Brief
-      </div>
-      <div class="inactive span">
-        <span class="step">3</span>
-        Review &amp; Finalize
-      </div>
-    </div>
+    <? endif ?>
 
     <div class="row" id="project-brief-step-two">
       <div class="span12">
@@ -69,7 +75,7 @@
 
               <? $question = $project->question('audience_description'); ?>
               <?= form_label('Describe your target audience:', 'question_'.$question->id) ?>
-              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
+              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length, 'placeholder'=>'What sorts of people should your design or brand appeal to?') ) ?>
 
               <hr />
 

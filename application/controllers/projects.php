@@ -38,6 +38,7 @@ class Projects extends CI_Controller
   {
     $this->db
       ->where('project_visible >', 0)
+      ->where('project_global_status >', 0)
       ->where('project_deleted', 0)
       ->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney'])
       ->where('project_job_id >', 0)
@@ -148,7 +149,7 @@ class Projects extends CI_Controller
     $this->browseContestsQueryFilter($search);
     $this->db->limit($per_page, ($page_number - 1) * $per_page);
 
-    $this->db->order_by('project_global_status');
+    $this->db->order_by('IF(project_global_status = ' . SystemProject::$_GLOBAL_STATUS['open'] . ', 0, 1)', 'ASC', false);
     $this->db->order_by('project_rank', 'DESC');
     $this->db->order_by('project_display', 'DESC');
 
