@@ -772,33 +772,6 @@ class Users extends CI_Controller {
     view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
-  function delete_about()
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->auth_user->about = '';
-      $this->auth_user->save();
-
-      $data['section'] = 'about';
-      $data['user'] = $this->auth_user;
-
-      $ret = array(
-          'success' => true,
-          'view' => ''
-      );
-      $this->auth_user->updateProfileCompleteness();
-    }
-    else
-    {
-      $ret = array(
-          'success' => false,
-          'action' => 'login'
-      );
-    }
-
-    view_json_response($ret);
-  }
-
   function edit_skills($skillId = '')
   {
     if( $this->auth_user->loggedIn() )
