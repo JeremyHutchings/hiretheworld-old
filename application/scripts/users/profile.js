@@ -81,7 +81,7 @@ $(function(){
     .click(transformIntoField);
 
   // save on blur
-  $('form').children().live('blur', saveField);
+  $('form').on('blur', 'input, select, textarea', saveField);
 
   // escape cancels the field
   $('form').submit(function(ev) { ev.preventDefault(); })
