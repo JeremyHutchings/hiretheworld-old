@@ -54,6 +54,8 @@ Thanks to...
 HTW Modified to support HTML inside placeholders:
 - remove the placeholder attribute and replace it with placeholder_html
 - use .html to create labels instead of .text
+- exclude elements with class "placeholder-exclude"
+- set the 'placeholder' attribute on focus
 
 *****************************************************************************/
 
@@ -79,7 +81,17 @@ HTW Modified to support HTML inside placeholders:
         ,input=$(this)
         ,label=$('<label style="position:absolute;display:none;top:0;left:0;"></label>');
 
+      // support the placeholder-exclude flag
+      if (input.hasClass('placeholder-exclude') || input.hasClass('placeholder-initialized'))
+      {
+        return;
+      }
+
+      // flag that we've been initialized
+      input.addClass('placeholder-initialized');
+
       // convert placeholder attribute to placeholder_html
+      input.attr('placeholder_text', input.attr('placeholder'));
       input.attr('placeholder_html', input.attr('placeholder'));
       input.removeAttr('placeholder');
 
@@ -188,6 +200,11 @@ HTW Modified to support HTML inside placeholders:
   }
 
   function itemFocus() {
+    // set the placeholder attribute before hiding the label
+    var placeholder_text = $(this).attr('placeholder_text');
+    placeholder_text += ($(this).hasClass('required')) ? ' *' : '';
+    $(this).attr('placeholder', placeholder_text);
+
     $($(this).data(ph+'FOCUSED',1).data(phl)).hide();
   };
 
@@ -249,6 +266,9 @@ HTW Modified to support HTML inside placeholders:
         .css('top', input.position().top + 'px')
         .css('left', input.position().left + 'px')
         .css('display', 'block');
+
+      // now that the label is visible, remove the placeholder
+      input.removeAttr('placeholder');
     }
 
   }

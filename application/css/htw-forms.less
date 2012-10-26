@@ -35,6 +35,15 @@ input[type="text"], input[type="password"], textarea, select
   }
 }
 
+textarea + .placeholder
+{
+  @media (min-width: 1200px) {
+    padding: 12px;
+    line-height: @baseLineHeight + 22;
+  }
+
+}
+
 select,
 select [class*="span"] {
   min-height: 34px !important;
