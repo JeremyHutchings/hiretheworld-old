@@ -75,7 +75,7 @@
 
               <? $question = $project->question('audience_description'); ?>
               <?= form_label('Describe your target audience:', 'question_'.$question->id) ?>
-              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
+              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length, 'placeholder'=>'What sorts of people should your design or brand appeal to?') ) ?>
 
               <hr />
 
