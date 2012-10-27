@@ -1,0 +1,29 @@
+.show-online-minutes
+{
+  display: inline-block;
+  font-size: 16px;
+  margin: 12px 0px;
+}
+
+#minutes
+{
+  padding: 0px 4px;
+  width: 24px;
+}
+
+#data-container tr th
+{
+  border-top: 1px solid #000000;
+  border-left: 1px solid #000000;
+}
+
+#data-container tr td
+{
+  border-top: 1px solid #888888;
+  border-left: 1px solid #888888;
+}
+
+#template-container
+{
+  display: none;
+}

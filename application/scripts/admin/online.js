@@ -1,0 +1,90 @@
+$(function() {
+  var base_url = $('#base_url').val();
+  var data_url = base_url + 'admin/online_data/';
+
+  var template_row = $('#template-container .template-row');
+
+  var server_time = null;
+  var server_offset = null;
+
+  function update_online(minutes)
+  {
+    var url = data_url;
+    if (typeof(minutes) !== 'undefined')
+    {
+      url += minutes + '/';
+    }
+
+    // insert new rows
+    $.getJSON(url, function(data) {
+      server_time = data.time;
+      server_offset = data.offset;
+      for (var key in data.data)
+      {
+        var row = data.data[key];
+        if ($('#user-' + row.user_id).length == 0)
+        {
+          insert_row(row);
+        }
+        else if ($('#user-' + row.user_id).attr('u_modified') < row.u_modified)
+        {
+          $('#user-' + row.user_id).remove();
+          insert_row(row);
+        }
+
+      }
+    });
+
+    // delete expired rows
+    var minutes = parseInt($('#minutes').val());
+    if (minutes)
+    {
+      var time_begin = server_time - (minutes * 60);
+      $('#data-container tr[u_modified]').each(function() {
+        var row = $(this);
+        if (row.attr('u_modified') < time_begin)
+        {
+          row.remove();
+        }
+
+      });
+
+    }
+
+  }
+
+  function insert_row(data)
+  {
+    var new_row = template_row.clone();
+
+    new_row.attr('class', 'data-row');
+    new_row.attr('id', 'user-' + data.user_id);
+    new_row.attr('u_modified', data.u_modified);
+
+    $('td', new_row).each(function() {
+      var el = $(this);
+      var el_class = el.attr('class');
+
+      if (data[el_class])
+      {
+        el.text(data[el_class]);
+      }
+      else
+      {
+        el.text('');
+      }
+
+    });
+
+    $('.full_name', new_row).html('<a href="' + base_url + 'admin/loginAs/' + data.user_id + '/" target="_blank">' + data.user_name + '</a> (' + data.first_name + ' ' + data.last_name + ')');
+
+    $('#data-container .header-row').after(new_row);
+  }
+
+  $('#minutes').change(function() {
+    update_online(parseInt($('#minutes').val()));
+  });
+
+  update_online(parseInt($('#minutes').val()));
+  setInterval(update_online, 5000);
+});
