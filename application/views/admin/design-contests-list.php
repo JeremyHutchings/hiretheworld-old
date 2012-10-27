@@ -28,6 +28,10 @@
           <?
             if ($project->status() == 'Open') {
               $health = $project->healthiness();
+              $highest_rated = $project->highestRatedEntry()->rating;
+              if (is_null($highest_rated)) {
+                $highest_rated = 0;
+              }
 
               if ((diff('now', $project->start_date)->days <= 2) && ($project->numberOfEntries() <= 20))
               {
@@ -74,6 +78,9 @@
         <td><?= money($project->combinedPrizeAmounts()) ?></td>
         <td>
           <a href="<?= createProjectURL($project) ?>" title="View Contest"><?= $project->numberOfEntries() ?></a>
+          <? if (isset($highest_rated)) {
+            echo '<p title="Highest Rating so far">'.$highest_rated.'*</p>';
+          }?>
         </td>
         <td><? if( $project->start_date ) echo format($project->start_date, 'm/d/y g:ia'); ?></td>
         <td><? if( $project->end_date() ) echo format($project->end_date(), 'm/d/y g:ia'); ?></td>
