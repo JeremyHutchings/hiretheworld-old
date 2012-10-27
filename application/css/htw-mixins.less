@@ -1,0 +1,176 @@
+// Button backgrounds
+// ------------------
+.buttonBackground(@startColor, @endColor, @textColor: @white, @textShadow: 0 2px 2px rgba(0,0,0,.20)) {
+  // gradientBar will set the background to a pleasing blend of these, to support IE<=9
+  .gradientBar(@startColor, @endColor, @textColor, @textShadow);
+  *background-color: @endColor; /* Darken IE7 buttons by default so they stand out more given they won't have borders */
+  .reset-filter();
+
+  // in these cases the gradient won't cover the background, so we override
+  &:hover, &:active, &.active, &.disabled, &[disabled] {
+    *background-color: darken(@endColor, 5%);
+  }
+
+  // IE 7 + 8 can't handle box-shadow to show active, so we darken a bit ourselves
+  &:active,
+  &.active {
+    background-color: darken(@endColor, 10%) e("\9");
+  }
+}
+
+#gradient {
+  .split-vertical(@topColor: #475D75, @bottomColor: #546A81) {
+    background: @topColor;
+    background: -moz-linear-gradient(top, @topColor 50%, @bottomColor 50%);
+    background: -webkit-gradient(linear, left top, left bottom, color-stop(50%,@topColor), color-stop(50%,@bottomColor));
+    background: -webkit-linear-gradient(top, @topColor 50%,@bottomColor 50%);
+    background: -o-linear-gradient(top, @topColor 50%,@bottomColor 50%);
+    background: -ms-linear-gradient(top, @topColor 50%,@bottomColor 50%);
+    background: linear-gradient(to bottom, @topColor 50%,@bottomColor 50%);
+    filter: e(%("progid:DXImageTransform.Microsoft.gradient(startColorstr='%d', endColorstr='%d', GradientType=0)",argb(@topColor),argb(@bottomColor))); // IE9 and down
+  }
+}
+
+
+/*
+ * support for half spans and offsets
+ */
+
+
+// The Half Grid
+#grid-half {
+
+  .core (@gridColumnWidth, @gridGutterWidth) {
+
+    .spanX (@index) when (@index > 0) {
+      (%(~".span%s-5", @index - 1)) { .span(@index - 1); }
+      .spanX(@index - 1);
+    }
+    .spanX (0) {}
+
+    .offsetX (@index) when (@index > 0) {
+      (%(~"[class*=span].offset%s-5", @index - 1)) { .offset(@index - 1); }
+      .offsetX(@index - 1);
+    }
+    .offsetX (0) {}
+
+    .span (@columns) {
+      width: (@gridColumnWidth * (@columns + 0.5)) + (@gridGutterWidth * (@columns - 0.5));
+    }
+
+    .offset (@columns) {
+      margin-left: (@gridColumnWidth * (@columns + 0.5)) + (@gridGutterWidth * (@columns + 1.5));
+    }
+
+    // generate .spanX and .offsetX
+    .spanX (@gridColumns);
+    .offsetX (@gridColumns);
+  }
+
+  .fluid (@fluidGridColumnWidth, @fluidGridGutterWidth) {
+
+    .spanX (@index) when (@index > 0) {
+      (%(~".span%s-5", @index - 1)) { .span(@index - 1); }
+      .spanX(@index - 1);
+    }
+    .spanX (0) {}
+
+    .offsetX (@index) when (@index > 0) {
+      (%(~".offset%s-5", @index - 1)) { .offset(@index - 1); }
+      (%(~".offset%s-5:first-child", @index - 1)) { .offsetFirstChild(@index - 1); }
+      .offsetX(@index - 1);
+    }
+    .offsetX (0) {}
+
+    .span (@columns) {
+      width: (@fluidGridColumnWidth * (@columns + 0.5)) + (@fluidGridGutterWidth * (@columns - 0.5));
+      *width: (@fluidGridColumnWidth * (@columns + 0.5)) + (@fluidGridGutterWidth * (@columns - 0.5)) - (0.5 / @gridRowWidth * 100 * 1%);
+    }
+
+    .offset (@columns) {
+      margin-left: (@fluidGridColumnWidth * (@columns + 0.5)) + (@fluidGridGutterWidth * (@columns + 1.5));
+      *margin-left: (@fluidGridColumnWidth * (@columns + 0.5)) + (@fluidGridGutterWidth * (@columns + 1.5)) - (1.0 / @gridRowWidth * 100 * 1%);
+    }
+
+    .offsetFirstChild (@columns) {
+      margin-left: (@fluidGridColumnWidth * (@columns + 0.5)) + (@fluidGridGutterWidth * (@columns - 0.5));
+      *margin-left: (@fluidGridColumnWidth * (@columns + 0.5)) + (@fluidGridGutterWidth * (@columns - 0.5)) - (1.0 / @gridRowWidth * 100 * 1%);
+    }
+
+    .row-fluid {
+      // generate .spanX and .offsetX
+      .spanX (@gridColumns);
+      .offsetX (@gridColumns);
+    }
+
+  }
+
+  .input(@gridColumnWidth, @gridGutterWidth) {
+
+    .spanX (@index) when (@index > 0) {
+      (%(~"input.span%s-5, textarea.span%s-5, .uneditable-input%s-5", @index - 1, @index - 1, @index - 1)) { .span(@index - 1); }
+      .spanX(@index - 1);
+    }
+    .spanX (0) {}
+
+    .span(@columns) {
+      width: (@gridColumnWidth * (@columns + 0.5)) + (@gridGutterWidth * (@columns - 0.5)) - 14;
+    }
+
+    // generate .spanX
+    .spanX (@gridColumns);
+  }
+
+}
+
+// Fixed (940px)
+#grid-half > .core(@gridColumnWidth, @gridGutterWidth);
+#grid-half > .fluid(@fluidGridColumnWidth, @fluidGridGutterWidth);
+#grid-half > .input(@gridColumnWidth, @gridGutterWidth);
+
+// Reset utility classes due to specificity
+[class*="span"].hide,
+.row-fluid [class*="span"].hide {
+  display: none;
+}
+
+[class*="span"].pull-right,
+.row-fluid [class*="span"].pull-right {
+  float: right;
+}
+
+/*
+ * responsive support for half spans and offsets
+ */
+
+// Responsive: Large desktop and up
+@media (min-width: 1200px) {
+  // Fixed grid
+  #grid-half > .core(@gridColumnWidth1200, @gridGutterWidth1200);
+
+  // Fluid grid
+  #grid-half > .fluid(@fluidGridColumnWidth1200, @fluidGridGutterWidth1200);
+
+  // Input grid
+  #grid-half > .input(@gridColumnWidth1200, @gridGutterWidth1200);
+}
+
+// Responsive: Tablet to desktop
+@media (min-width: 768px) and (max-width: 979px) {
+  // Fixed grid
+  #grid-half > .core(@gridColumnWidth768, @gridGutterWidth768);
+
+  // Fluid grid
+  #grid-half > .fluid(@fluidGridColumnWidth768, @fluidGridGutterWidth768);
+
+  // Input grid
+  #grid-half > .input(@gridColumnWidth768, @gridGutterWidth768);
+}
+
+// Responsive: Landscape phone to desktop/tablet
+@media (max-width: 767px) {
+  [class*="span"] [class*="offset"] {
+    margin-left: 0px;
+  }
+
+}

@@ -59,7 +59,7 @@
       <? $seen_cta = true ?>
       <div class="design-wrapper">
         <div class="design cta-box" >
-          <a href="<?= site_url('designtourney/projects/new/') ?>" class="action huge cta">Start a Design Contest</a>
+          <a href="<?= site_url('start-a-design-contest') ?>" class="action huge cta">Start a Design Contest</a>
         </div>
       </div>
     <? endif ?>
@@ -72,7 +72,7 @@
           <div class="runner-up-ribbon hidden"></div>
           <div class="winner-ribbon hidden"></div>
           <div class="thumbs" style="display: inline-block;">
-            <img alt="Design Contest Entry" src="<?= $winner_entry->file()->thumb() ?>" style="width: <?= $width ?>px;" width="<?= $width ?>" height="<?= $width ?>" class="project-thumb">
+            <img alt="Design Contest Entry" src="<?= $winner_entry->thumbFile() ?>" style="width: <?= $width ?>px;" width="<?= $width ?>" height="<?= $width ?>" class="project-thumb">
           </div>
           <div class="hover-project-info hidden">
             <p>

@@ -945,6 +945,7 @@ class Projects extends CI_Controller {
       $data['content_file'] = 'projects/add-ons';
       $data['view'] = 'projects/view';
 
+      $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-completion');
       $data['assets'] = get_assets('projects/addOns');
       $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Add-Ons';
       $data['page_description'] = '';
@@ -1246,8 +1247,7 @@ class Projects extends CI_Controller {
       $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
-
-    if( $this->auth_user->owns($this->project) or $type == 'paypal')
+    if( $this->auth_user->owns($this->project) || $type == 'paypal')
     {
       $this->load->library('operation');
 
@@ -1387,6 +1387,7 @@ class Projects extends CI_Controller {
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
             }
           }
+          $redirect = site_url('designtourney/projects/add-ons/'.$this->project->id);
           break;
         }
         case 'features':
@@ -1475,6 +1476,14 @@ class Projects extends CI_Controller {
                 // Store that contest was extended
                 $extended = true;
                 $this->project->extended = $date;
+
+                // if a project is ended, bring the project up to date
+                // with the current time (as close as we can at least)
+                if ($this->project->ended())
+                {
+                  $this->project->length = (int)(((time() - strtotime($this->project->start_date)) / (24 * 60 * 60)) + 1);
+                }
+
                 $this->project->length += project::$_EXTENSION_LENGTH;
               }
             }
@@ -1535,7 +1544,10 @@ class Projects extends CI_Controller {
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
 
-        redirect(createProjectURL($this->project));
+        if( !empty($redirect) )
+          redirect( $redirect );
+        else
+          redirect(createProjectURL($this->project));
         return;
       }
       else
@@ -1558,7 +1570,8 @@ class Projects extends CI_Controller {
         switch ($purpose)
         {
           case 'publish':
-            redirect('designtourney/projects/new/'.$this->project->id.'?pti='.$this->project->project_type_id.'&step=4', true);
+            $project_type = $this->project->projectType()->url_name;
+            redirect('start-a-design-contest/'.$project_type.'/'.$this->project->id.'/?step=3', true);
             return;
 
             break;
@@ -2069,12 +2082,14 @@ class Projects extends CI_Controller {
     if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
     {
       $this->load->model('rating', 'rating', true);
+
       if( $provider_rating = $this->input->post('provider_rating') )
-        Rating::rateProvider($this->projectWinner->entry()->designer_id, $this->projectWinner, $provider_rating);
+        $this->projectWinner->rating()->rateFreelancer($provider_rating);
       elseif( $client_rating = $this->input->post('client_rating') )
-        Rating::rateClient($this->projectWinner->project()->owner_id, $this->projectWinner, $client_rating );
+        $this->projectWinner->rating()->rateEmployer($client_rating);
+
       if( $site_rating = $this->input->post('site_rating') )
-        Rating::rateSite($this->auth_user->id, $this->projectWinner, $site_rating);
+        $this->projectWinner->rating()->rateSite($this->auth_user, $site_rating);
 
       $this->load->model('comment', 'comment', true);
       if( trim( $this->input->post('comments_for_provider') ) != '' )
@@ -2256,180 +2271,19 @@ class Projects extends CI_Controller {
     $this->load->view('projects/budget_box', $data);
   }
 
-
+  /**
+  * Only used to redirect to the new
+  * funnel
+  */
   public function newProject( $id = null )
   {
-    $this->load->helper( array('encoding', 'form', 'cookie') );
-    $this->load->model('file');
-    $this->load->model('country');
-    $this->load->model('province');
-    $this->load->model('category');
-    $this->load->model('paymentmethod');
-
-    if( is_numeric( $id ) )
-      $this->project->read( $id );
-    if( $this->project->exists() and !$this->project->isDeleted() and !$this->input->get('step') )
+    $this->project->read( $id );
+    if( $this->project->exists() )
     {
-      redirect( 'designtourney/projects/new/'.$this->project->id.'/?pti='.$this->project->project_type_id.'&step=2', true );
-      return;
+      redirect('start-a-design-contest/'.$this->project->projectType()->url_name.'/'.$this->project->id, 'location', 301);
     }
-    elseif ($this->project->isDeleted())
-    {
-      redirect(site_url('designtourney/projects/new/?clear_old_contest=1', true));
-      return;
-    }
-
-    if( !$this->project->exists() and !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
-    {
-      $this->project->read( $contest_cookie->id );
-
-      // If the project exists and it's published then let's just
-      // delete the cookie
-      if( $this->project->exists() and ( $this->project->published() or $this->project->isDeleted() ) )
-      {
-        redirect('designtourney/projects/new/?clear_old_contest=1');
-        return;
-      }
-      if( $this->project->exists() and !$this->project->isDeleted() and !$this->input->get('step') )
-      {
-        $link = '';
-        if( $contest_cookie->step <= 2 or !isset( $contest_cookie->step ) )
-          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=2', true);
-        elseif( $contest_cookie->step == 3 )
-          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=3', true);
-        elseif( $contest_cookie->step == 4 )
-          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=4', true);
-
-        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>";
-        $buttons = json_encode
-        (
-          array
-          (
-            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'"'),
-            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.$link.'"')
-          )
-        );
-        $this->session->set_fallr('info', $message, $buttons);
-      }
-    }
-
-    if( $this->input->get('pti') and $this->project->project_type_id != $this->input->get('pti') )
-    {
-      $this->project->project_type_id = $this->input->get('pti');
-      $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
-      if( $this->project->exists() and !$this->project->isDeleted() )
-      {
-        $this->project->save();
-        $budgetType = $this->project->budgetType( 'standard' );
-        $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) );
-        $this->project->saveFeatures( null, $budgetType->features );
-      }
-    }
-    $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
-
-    $contest_cookie_name = 'htw_design_contest';
-
-    if( $this->input->get('clear_old_contest') ) {
-      $contest_cookie_expire = 0;
-    } else {
-      $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
-    }
-
-    $cookie_object = new stdClass();
-    $cookie_object->id = $this->project->id;
-
-    if( $this->input->get('step') ) {
-      $cookie_object->step = $this->input->get('step');
-    } elseif( isset( $contest_cookie ) and $contest_cookie !== false ) {
-      $cookie_object->step = $contest_cookie->step;
-    } else {
-      $cookie_object->step = 2;
-    }
-
-    $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
-    setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
-
-    if( $this->input->get('clear_old_contest') )
-    {
-      redirect('designtourney/projects/new');
-      return;
-    }
-
-    $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
-    $data['showOlark'] = true;
-    $data['project'] = $this->project;
-    $data['paymentMethodObject'] = $this->paymentmethod;
-    $data['fileObj'] = $this->file;
-    $data['categoryObject'] = $this->category;
-    $data['categories'] = $this->category->all(category::$_TYPES['dt_project']);
-    $data['project_type'] = $this->project->projectType();
-    $data['view'] = 'projects/new';
-    $data['styles'] = $this->getStyles();
-    $data['assets'] = get_assets('projects/newProject');
-    $data['page_title'] = 'Start a New Contest';
-    $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
-
-    // Do step specific stuff
-    $step = $this->input->get('step');
-    switch ($step) {
-      case 2:
-        // Put the google adwords conversion code in.
-        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-2');
-
-        $data['mandatoryQuestions'] = $this->project->questions('mandatory');
-        $data['optionalQuestions'] = $this->project->questions('optional');
-        $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
-        $data['paymentMethodObject'] = $this->paymentmethod;
-        break;
-
-      case 3:
-        // Put the google adwords conversion code in.
-        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-3');
-        break;
-
-      case 4:
-        if( !$this->project->exists() )
-        {
-          redirect('home');
-          return;
-        }
-        // Put the google adwords conversion code in.
-        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-4');
-
-        // #3333 reverted
-        $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
-        $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-        $data['years'] = payment_years();
-
-        if( $this->auth_user->loggedIn() )
-        {
-          $this->load->model('ledger');
-          $balance_credit = Ledger::userBalance($this->auth_user->id);
-          if ( $balance_credit <= 0 )
-            $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-        }
-        else {
-          $balance_credit = 0;
-        }
-
-        if( ENVIRONMENT == 'production' ) {
-          create_conversion_cookie( $this->project );
-        }
-
-        $data['balance_credit'] = $balance_credit;
-        $data['amount'] = $this->project->amount();
-        $custom['amount'] = $data['amount'];
-        $data['custom'] = json_encode( $custom );
-        break;
-
-      default:
-        // Unknown step, or step requires no custom actions; do nothing.
-        break;
-    } // end switch on $step
-
-    $this->load->view('includes/main', $data);
+    redirect('start-a-design-contest', 'location', 301);
   }
-
   private function get_rating_user()
   {
     if($this->auth_user->loggedIn())
@@ -2527,11 +2381,17 @@ class Projects extends CI_Controller {
       foreach($entries as $e)
       {
         $this->entry->load($e);
-        if( $thumbs )
-          $data['entries'][] = $this->entry->file()->thumb();
+        if ($thumbs)
+        {
+          $data['entries'][] = $this->entry->thumbFile();
+        }
         else
+        {
           $data['entries'][] = $this->entry->file()->link();
+        }
+
       }
+
     }
     else
     {
@@ -2679,6 +2539,440 @@ class Projects extends CI_Controller {
   }
 
   /**
+  * Function for starting a new design contest
+  */
+  public function startNewContest( $project_type_name = null, $project_id = null )
+  {
+    // If we have a project_type_name, then we are
+    // looking at the form for a specific design
+    // contest. Otherwise, show the first step for
+    // choosing the type of contest
+    if( !empty($project_type_name) )
+    {
+      $this->load->model('projecttype', 'pt');
+      if( is_numeric($project_type_name) )
+      {
+        $this->pt->read( $project_type_name );
+        if( $this->pt->exists() )
+          redirect('start-a-design-contest/'.$this->pt->url_name);
+        else
+          redirect('start-a-design-contest');
+        return;
+      }
+      else
+      {
+        $this->pt->read( array('url_name'=>$project_type_name) );
+
+        if( ! $this->pt->exists() )
+        {
+          redirect('start-a-design-contest');
+          return;
+        }
+
+      }
+
+      // If there exists a project_id, then we already have
+      // a project saved in the database. Let's read it
+      if( !empty($project_id) && is_numeric($project_id) )
+      {
+        $this->project->read( $project_id );
+      }
+
+      // Initialize the project features and budget types
+      $this->project->initializeProject($this->pt->id);
+
+      // Don't allow other poeple to edit my project
+      if( $this->project->exists() && !$this->auth_user->owns($this->project) )
+      {
+        $this->session->set_usermsg(4, 'You can\'t edit this project');
+        redirect();
+      }
+
+      $data['project_type_name'] = $this->pt->name;
+      $data['project_type_url_name'] = $this->pt->url_name;
+      $data['project_type_id'] = $this->pt->id;
+      if( !$this->input->get('step') )
+      {
+        if( $this->project->published() )
+        {
+          redirect( createProjectURL($this->project) );
+          return;
+        }
+
+        $data['view'] = 'projects/page-one';
+      }
+      elseif( $this->input->get('step') == 2 )
+      {
+        // if we don't have a project, we can't proceed
+        // to step two
+        if( !$this->project->exists() )
+        {
+          redirect('start-a-design-contest/'.$this->pt->url_name);
+          return;
+        }
+
+        // If the contest has ended, don't allow them here
+        if( $this->project->ended() )
+        {
+          redirect( createProjectURL($this->project) );
+          return;
+        }
+
+        $this->load->model('file');
+        $data['fileObj'] = $this->file;
+        $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
+        $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
+        $data['logo_styles'] = $this->getStyles();
+        $data['view'] = 'projects/page-two';
+        if( $this->project->published() )
+          $data['editing'] = true;
+        else
+          $data['editing'] = false;
+      }
+      elseif( $this->input->get('step') == 3 )
+      {
+        // if we don't have a project, we can't proceed
+        // to step three
+        if( !$this->project->exists() )
+        {
+          redirect('start-a-design-contest/'.$this->pt->url_name);
+          return;
+        }
+        if( $this->project->published() )
+        {
+          $this->session->set_usermsg(2, 'Your project was successfully updated!');
+          redirect( createProjectURL($this->project) );
+          return;
+        }
+
+        $this->load->model('country');
+        $this->load->model('ledger');
+        $this->load->model('paymentmethod');
+        $data['view'] = 'projects/page-three';
+        $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
+        $data['exp_months'] = prepare_for_dropdown(paymentMethod::$_MONTHS, null, null, null);
+        $data['exp_years'] = payment_years();
+        $balance_credit = Ledger::userBalance($this->project->owner()->id);
+        if ( $balance_credit <= 0 )
+          $balance_credit = 0;
+        $data['balance_credit'] = $balance_credit;
+        $data['pmObj'] = $this->paymentmethod;
+      }
+
+      // If there are information in the session for a design contest
+      // and we have a logged in user, let's save those into the database
+      if( $this->auth_user->loggedIn() && $this->session->userdata('design-contest-info') )
+      {
+        $this->project->organization_name = $this->session->userdata('design-contest-info')->organization_name;
+        $this->project->project_type_id = $this->pt->id;
+        $this->project->owner_id = $this->auth_user->id;
+        $this->project->status = project::$_STATUS['Draft'];
+        $this->project->saved = dbtime();
+        $this->project->save();
+        if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
+        {
+          $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
+          $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('free')->id );
+        }
+        $this->session->unset_userdata('design-contest-info');
+        if( !empty( $this->project->organization_name) )
+        {
+          redirect('start-a-design-contest/'.$this->pt->url_name.'/'.$this->project->id.'/?step=2');
+          return;
+        }
+      }
+    }
+
+    if( $this->input->get('project_id') )
+    {
+      $this->project->read( $this->input->get('project_id') );
+    }
+    $data['project'] = $this->project;
+    $data['assets'] = get_assets('projects/startNewContest');
+    if( empty($data['view']) )
+      $data['view'] = 'projects/start-new-contest';
+    $data['page_description'] = 'Start a new design contest';
+    $data['page_title'] = 'Start a new design contest';
+    $this->load->view('includes/main', $data);
+  }
+
+  /**
+  * Save project info into the database as
+  * they come ine
+  */
+  public function saveNewBrief()
+  {
+
+    $return = new stdClass();
+
+    // If we have an id coming in through the form
+    // Then read the project. This could be the case for
+    // When we're past step one, or editing an existing
+    // project
+    if( is_numeric($this->input->post('project_id')) )
+      $this->project->read( $this->input->post('project_id') );
+
+    if( $this->project->exists() )
+      $this->project->initializeProject($this->project->project_type_id);
+    else
+      $this->project->initializeProject( $this->input->post('project_type_id') );
+
+
+    // Don't allow other poeple to edit my project
+    if( $this->project->exists() && !$this->auth_user->owns($this->project) )
+    {
+      return;
+    }
+
+    // If the organization name is any different than what we currently have
+    // then let's give this contest a new title
+    if( $this->input->post('organization_name') )
+    {
+      if( $this->project->organization_name != $this->input->post('organization_name')  )
+        $this->project->name = str_replace( $this->project->organization_name, $this->input->post('organization_name'), $this->project->name );
+    }
+
+    // Save the basice project information first
+    $this->project->populate( $this->input->post() );
+    if( empty($this->project->owner_id) )
+      $this->project->owner_id = $this->auth_user->id;
+    if( empty($this->project->status) )
+      $this->project->status = project::$_STATUS['Draft'];
+    $this->project->saved = dbtime();
+
+    // Is this the first time we're assigning a name to this contest?
+    if( empty($this->project->name) )
+    {
+      $this->load->model('projectType', 'pt');
+      $this->pt->read( $this->input->post('project_type_id') );
+
+      $project_name_index = mt_rand( 1, count(project::$_GENERATED_TITLES) );
+      $this->project->name = project::$_GENERATED_TITLES[ $project_name_index ];
+      $this->project->name = str_replace(array('company_name', 'project_type_name'), array($this->project->organization_name, $this->pt->name), $this->project->name);
+    }
+
+    // Deal with step one form submissions
+    if( $this->input->post('step') == 1 )
+    {
+      if( !$this->project->exists() )
+        $this->project->save();
+      // is this a private contest? if so add the see and nda features
+      if( $this->input->post('is_private') )
+      {
+        $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
+        $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('free')->id );
+      }
+      else
+      {
+        $this->project->deleteFeature( $this->project->feature('see', true)->id );
+        $this->project->deleteFeature( $this->project->feature('nda', true)->id );
+      }
+    }
+
+    // Deal with second setp submissions
+    elseif( $this->input->post('step') == 2 )
+    {
+      // Save the answers
+      foreach ($this->project->questions(null, null) as $question)
+      {
+        if( $answer = $this->input->post('question_'.$question->id) )
+        {
+          $this->project->saveAnswer( $question->id, $answer );
+        }
+        else
+          $this->project->deleteAnswer( $question->id );
+      }
+
+      $org_desc = $this->project->question('organization_description');
+      $this->project->public_description = $this->project->getAnswer($org_desc->id);
+
+      // Save the stylels
+      $this->project->saveStyles( $this->input->post('style_id') );
+
+      // Save the industries
+      if( $this->input->post('industries') )
+      {
+        if( $this->input->post('industries') == 'null' )
+          $this->project->deleteIndustries();
+        else
+          $this->project->saveIndustries($this->input->post('industries'));
+      }
+    }
+
+    // Deal with third step submission
+    elseif( $this->input->post('step') == 3 )
+    {
+      if( !empty($this->project->budget_type_id) )
+      {
+        $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
+        $budgetType = $this->project->budgetType();
+
+        $is_private = ( $this->project->has('see') || $this->project->has('nda') );
+        $this->project->length = $budgetType['max_length'];
+
+        // Save all the free features of this package
+        $this->project->saveFeatures( null, $budgetType['features'] );
+
+        if( $is_private )
+        {
+          $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
+          $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('free')->id );
+        }
+
+        // Save the appropriate prize amount
+        $this->project->savePrizes( array( round($budgetType['prize_multiplier'] * $this->project->minimumPrize()) ) );
+      }
+      else
+        $budgetType = false;
+
+      // Promo codes
+      if( $code = $this->input->post('promo_code') )
+      {
+        $this->load->model('promocode', 'promoCode', true);
+        $this->promoCode->readByCode($code);
+        $this->promoCode->register($this->project->owner(), config_item('sites')->designtourney, $this->project);
+      }
+      elseif( $this->project->owner()->promoCode()->exists() )
+        $this->project->owner()->promoCode()->register($this->project->owner(), config_item('sites')->designtourney, $this->project);
+
+      // Taxes
+      if( $this->input->post('provinceCode') )
+        $tax = $this->project->tax( null, $this->input->post('provinceCode') );
+      elseif( $this->project->owner()->exists() && $this->project->owner()->address()->exists() )
+      {
+        $tax = $this->project->tax();
+      }
+      else
+        $tax = 0;
+
+      $this->load->model('ledger');
+      $balance_credit = Ledger::userBalance($this->project->owner()->id);
+      if ( $balance_credit <= 0 )
+        $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+
+      $subtotal =  $this->project->combinedPrizeAmounts() + $this->project->adminFee();
+      $privacy_fee = $this->project->featuresFee();
+      $discount =  $this->project->adjustment();
+      $total = $tax +  $subtotal + $discount + $privacy_fee - $balance_credit;
+      if( $total < 0 )
+        $total = 0;
+
+      if( $budgetType )
+      {
+        $budgetType = (object) $budgetType;
+        $return->package_type = $budgetType->name;
+        if( $tax > 0 )
+          $return->tax = money( $tax );
+        if( $discount < 0 )
+          $return->discount = money( $discount );
+        $return->subtotal = money( $subtotal, true );
+        if( $privacy_fee > 0 )
+          $return->privacy = money( $this->project->feature('nda', true)->price, true );
+        $return->total = money( $total );
+        if( $balance_credit > 0 )
+          $return->balance_credit = money( $balance_credit );
+      }
+    }
+
+    // Save this son of a gun
+    $this->project->save();
+
+    $return->success = true;
+    $return->project_id = $this->project->id;
+    view_json_response($return);
+  }
+
+  /**
+  * This function allows editing by redirecting
+  * to the second step of the new project funnel
+  */
+  public function edit( $id )
+  {
+    $this->project->read( $id );
+    if( $this->project->exists() && $this->auth_user->owns( $this->project ) )
+    {
+      redirect( 'start-a-design-contest/'.$this->project->projectType()->url_name.'/'.$this->project->id.'/?step=2', true);
+      return;
+    }
+    $this->session->set_usermsg(4, 'You cannot edit this project');
+    if( $this->project->exists() )
+      redirect( createProjectURL( $this->project ) );
+    else
+      redirect();
+  }
+
+  /**
+  * Save an incoming file into the database
+  * for this file
+  */
+  public function uploadFile()
+  {
+    $data['success'] = false;
+    if( !empty( $_FILES ) )
+    {
+      $this->project->read( $this->input->post('project_id') );
+      $this->load->model('file');
+      foreach($_FILES as $key => $val)
+      {
+        $ret = $this->file->upload($key, $this->project, 'dcbf');
+        if( !$ret['success'] )
+          $errors = $ret['message'];
+        else
+        {
+          $data['file'] = $ret['file'];
+          $data['success'] = true;
+        }
+
+        // we only expect one file to be in the foreach - ever
+        break;
+      }
+    }
+    view_json_response($data);
+  }
+
+  /**
+  * Save initial project info into
+  * sessions
+  */
+  public function saveToSession()
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $project = new stdClass();
+      $project->organization_name = $this->input->post('organization_name');
+      $project->is_private = $this->input->post('is_private');
+      $this->session->set_userdata('design-contest-info', $project);
+    }
+  }
+
+  /**
+  * Toggle the privacy of a project
+  */
+  public function togglePrivacy()
+  {
+    $data['success'] = false;
+    $data['msg'] = '';
+    $this->project->read( $this->input->get('project_id') );
+    $this->project->initializeProject($this->project->project_type_id);
+    if( $this->project->has('nda') || $this->project->has('see') )
+    {
+      $this->project->deleteFeature( $this->project->feature('see', true)->id );
+      $this->project->deleteFeature( $this->project->feature('nda', true)->id );
+      $data['success'] = true;
+      $data['msg'] = 'Public Project';
+    }
+    else
+    {
+      $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
+      $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('paid')->id );
+      $data['success'] = true;
+      $data['msg'] = 'Private Project ( '.money( $this->project->feature('nda', true)->price, true ).' )';
+      $data['privacy'] = money( $this->project->feature('nda', true)->price, true );
+    }
+    view_json_response($data);
+  }
+
+  /**
    * get list of designers for a contest in csv format
    *
    * @param int
@@ -2726,7 +3020,7 @@ class Projects extends CI_Controller {
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
 
-    $this->paypal_lib->add_field('return', createProjectURL($this->project));
+    $this->paypal_lib->add_field('return', site_url('designtourney/projects/add-ons/'.$this->project->id));
     $this->paypal_lib->add_field('cancel_return', HTW);
 
     if( $type == 'initial' )

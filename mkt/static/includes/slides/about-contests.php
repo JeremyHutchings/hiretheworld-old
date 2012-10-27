@@ -8,5 +8,5 @@
   </ul>
 </div>
 <div class="span-8 center">
-  <a href="<?= site_url('designtourney/projects/new') ?>" class="action medium wide" onclick="_gaq.push(['_trackPageview', '/homepage_v'+hv+'/slides/graphic_design_contests/button_click']);">Start a Design Contest</a>
+  <a href="<?= site_url('start-a-design-contest') ?>" class="action medium wide" onclick="_gaq.push(['_trackPageview', '/homepage_v'+hv+'/slides/graphic_design_contests/button_click']);">Start a Design Contest</a>
 </div>

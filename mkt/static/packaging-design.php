@@ -38,7 +38,7 @@
         </div>
         <div class="span-13 last prepend-top center">
           <img src="<?=$img_path?>/how-it-works/design/packaging-graphics-contests/packaging-pics-top.png" alt="" />
-          <div class="button-container short"><a href="/designtourney/projects/new/?pti=<?= $project_type_id ?>&amp;step=2" class="action align-right large">Start Your Contest Now</a></div>
+          <div class="button-container short"><a href="/start-a-design-contest/<?= $project_type_id ?>/" class="action align-right large">Start Your Contest Now</a></div>
 
           <div class="quiet prepend-top">
             <p class="small">As featured in:<br/>
@@ -61,7 +61,7 @@
           <h4 class="large">This is really the best way to get custom package graphics designed.</h4>
           <h5 class="large">We eliminate the risk and make the process a lot of fun!</h5>
           <div class="button-container center">
-            <a href="/designtourney/projects/new/?pti=<?= $project_type_id ?>&amp;step=2" class="action align-right large long">Start Your Packaging Contest Now</a>
+            <a href="/start-a-design-contest/<?= $project_type_id ?>/" class="action align-right large long">Start Your Packaging Contest Now</a>
           </div>
         </div>
 

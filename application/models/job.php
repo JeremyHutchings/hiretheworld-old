@@ -1837,6 +1837,16 @@ class Job extends BaseProject
   }
 
   /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_auth_required()
+  {
+    return ($this->private || $this->has('sej')) ? 1 : 0;
+  }
+
+  /**
   * Returns 1 if the current job is featured
   * See superclass definition
   */

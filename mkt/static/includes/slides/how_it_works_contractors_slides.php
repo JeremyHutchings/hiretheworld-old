@@ -5,7 +5,7 @@
     <p><b>Increase Your Exposure</b> - Upload your portfolio so that users can see how good you really are!</p>
   </div>
   <div class="span-11 center">
-    <a href="<?= site_url('designtourney/projects/new') ?>" class="action medium">Sign Up Now - FREE</a><br />
+    <a href="<?= site_url('start-a-design-contest') ?>" class="action medium">Sign Up Now - FREE</a><br />
   </div>
 </div>
 
@@ -16,7 +16,7 @@
     <p><b>Secure Communications</b> - Rest assured that all communications with project owners are kept confidential and are not revealed to anayone but you and the project owner!</p>
   </div>
   <div class="span-11 center">
-    <a href="<?= site_url('designtourney/projects/new') ?>" class="action medium">Sign Up Now - FREE</a><br />
+    <a href="<?= site_url('start-a-design-contest') ?>" class="action medium">Sign Up Now - FREE</a><br />
   </div>
 </div>
 
@@ -28,7 +28,7 @@
     <p><b>Share Files</b> - Using HTW's advanced communication platform, share files with your client and capture their feedback to ensure that projects are delivered in scope, on time and within budget.</p>
   </div>
   <div class="span-11 center">
-   <a href="<?= site_url('designtourney/projects/new') ?>" class="action medium">Sign Up Now - FREE</a><br />
+   <a href="<?= site_url('start-a-design-contest') ?>" class="action medium">Sign Up Now - FREE</a><br />
   </div>
 </div>
 
@@ -40,7 +40,7 @@
     <p><b>Obtain Approval</b> - Once you have completed the project, let the project owner know you are done and seek for final approval of the project.</p>
   </div>
   <div class="span-11 center">
-   <a href="<?= site_url('designtourney/projects/new') ?>" class="action medium">Sign Up Now - FREE</a><br />
+   <a href="<?= site_url('start-a-design-contest') ?>" class="action medium">Sign Up Now - FREE</a><br />
   </div>
 </div>
 
@@ -52,6 +52,6 @@
     <p><b>Safe N' Secure Payment</b> - HTW takes the risk of our getting paid. Once you've been hired onto a project, the client can make the project payment to HTW with holds the payment in escrow. Once your client is satisfied with your work, HTW will deposit the payment to your account. No more bounced cheques or dealing with net 30 payments! Make sure your request Safe N' Secure payments before you begin your project!</p>
   </div>
   <div class="span-11 center">
-   <a href="<?= site_url('designtourney/projects/new') ?>" class="action medium">Sign Up Now - FREE</a><br />
+   <a href="<?= site_url('start-a-design-contest') ?>" class="action medium">Sign Up Now - FREE</a><br />
   </div>
 </div>

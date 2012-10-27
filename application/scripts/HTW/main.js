@@ -24,7 +24,7 @@ function checkUserMsgs() {
         $('#countUnreadMessages').html(unreadMessages).show();
         // $('#navMessages').removeClass('nothingNew');
       } else {
-        $('div#messages').hide()
+        $('div#messages').hide();
         $('#countUnreadMessages').html(unreadMessages).hide();
         // $('#navMessages').addClass('nothingNew');
       }
@@ -44,6 +44,33 @@ function checkUserMsgs() {
         $('#sid').val(data.sessionID);
       }
       setTimeout(checkUserMsgs, checkTimeout);
+    }
+  });
+}
+
+function getNotifications() {
+  var d = new Date();
+  var timezone = d.getTimezoneOffset();
+  var time = d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2);
+
+  $.getJSON('/ajax/pollMsgs/', {'time': time, 'timezone':timezone}, function(data) {
+    if (data.loggedIn !== false) {
+      unreadNotifications = parseInt(data.newNotifications, 10);
+      unreadNotifications = isNaN(unreadNotifications) ? 0 : unreadNotifications;
+      $('#countUnreadNotifications').html(unreadNotifications);
+      if (unreadNotifications !== 0) {
+        $('#countUnreadNotifications').addClass('badge-important');
+        $('#notificationsDropdown').load('/notifications/showUnread/3/2');
+      } else {
+        $('#countUnreadNotifications').removeClass('badge-important');
+        $('#notificationsDropdown').load('/notifications/showUnread/3/2');
+      }
+
+      if(data.sessionID)
+      {
+        $('#sid').val(data.sessionID);
+      }
+      setTimeout(getNotifications, checkTimeout);
     }
   });
 }
@@ -199,6 +226,7 @@ function displayFallr() {
 }
 
 function displayNotificationMessage() {
+  var style_version = parseInt($('#style-version').text());
   var global_message_container = $('#global-message');
   if (global_message_container.length === 1) {
     var notification_message_container = $('#notification-message-container');
@@ -207,39 +235,17 @@ function displayNotificationMessage() {
       notification_message_container.html('');
     } else {
       // no notifications exist yet
-      var content_container;
-
-      var header_yellow_container = $('#header-yellow');
-      if (header_yellow_container.length === 1) {
-        content_container = $('<div class="container"></div>');
-        header_yellow_container.after(content_container);
-      } else {
-        var dashboard_container = $('#dashboard');
-        content_container = $('#content');
-
-        // This is a hack just to make sure that the notifications show up
-        // Please clean up this file and get rid of this mess
-
-        if( typeof content_container.attr('class') === 'undefined' )
-          content_container.attr('class', '');
-
-        if (dashboard_container.length === 1) {
-          content_container = dashboard_container;
-        } else if (content_container.length === 1) {
-          if ($.inArray('container', content_container.attr('class').split(/\s+/)) === -1) {
-            content_container = $('.container', content_container).first();
-          }
-        } else {
-          $('.container').each(function() {
-            if ( $(this).attr('id') === 'header-nav' ) {
-              content_container = $(this);
-              return false;
-            }
-          });
-        }
+      var content_container = $('#start-of-content .container');
+      switch (style_version)
+      {
+        case 2 :
+          content_container.prepend('<div class="row"><div id="notification-messages" class="span12"></div></div>');
+          break;
+        default :
+          content_container.prepend('<div id="notification-messages" class="span-24"></div>');
+          break;
       }
 
-      content_container.prepend('<div id="notification-messages" class="span-24"></div>');
       notification_message_container = $('#notification-messages');
     }
 
@@ -253,6 +259,7 @@ function displayNotificationMessage() {
       var notification_message_x = $('<a href="#" class="notification-message-x">X</a>');
       notification_message_x.click(function() {
         $(this).parent().css('display', 'none');
+        $(window).resize();
         return false;
       });
       notification_message_div.prepend(notification_message_x);
@@ -342,6 +349,17 @@ function replaceDummyButtons()
   }
 }
 
+// activate placeholders
+function activatePlaceholders()
+{
+  var style_version = parseInt($('#style-version').text());
+  if (style_version == 2)
+  {
+    $('input[placeholder], textarea[placeholder]').placeholder();
+  }
+
+}
+
 /**
  * This function makes sure that the field in question contains only
  * numeric data, and if it doesn't, erases all non-numeric characters.
@@ -379,6 +397,7 @@ $(function() {
   displayFallr();
   closeWindow( 'fb_login|li_import|social_connect' );
   replaceDummyButtons();
+  activatePlaceholders();
 
   $('a#confirm-email').live('click', function(ev) {
     ev.preventDefault();
@@ -441,53 +460,31 @@ $(function() {
 
   $("ul.dropdown li ul li:has(ul)").find("a:first").append(" &raquo; ");
   $('input[type="password"],input.forget').attr('autocomplete','off');
-  // Hide or show the top nav header messages & notifications dropdown
-  $('#navMessages').hover(getTopMessages, hideTopMessages);
-  $('#navNotifications').hover(getTopNotifications, hideTopNotifications);
 
-  setTimeout(checkUserMsgs, 0);
+
+  if (style_version == 2) {
+    // Update notification dropdown
+    setTimeout(getNotifications, 0);
+  } else {
+    // Hide or show the top nav header messages & notifications dropdown
+    $('#navMessages').hover(getTopMessages, hideTopMessages);
+    $('#navNotifications').hover(getTopNotifications, hideTopNotifications);
+    setTimeout(checkUserMsgs, 0);
+
+    // Show the little red undread counter boxes, if required.
+    if( $('#countUnreadMessages').html() !== '0' ) {
+      $('div#messages').css('display', 'inline-block');
+      $('#countUnreadMessages').show();
+    }
+    if( $('#countUnreadNotifications').html() !== '0' ) {
+      $('#countUnreadNotifications').show();
+    }
+  }
 
   $('#goBack').click(function(ev) {
     ev.preventDefault();
     window.history.back();
   });
-
-  // Show the little red undread counter boxes, if required.
-  if( $('#countUnreadMessages').html() !== '0' ) {
-    $('div#messages').css('display', 'inline-block');
-    $('#countUnreadMessages').show();
-  }
-  if( $('#countUnreadNotifications').html() !== '0' ) {
-    $('#countUnreadNotifications').show();
-  }
-
-  // Anthony, 03/2012
-  // The following code used to deal with the topnav 'help search' feature.
-  // Since we are not using it any more, the code is commented out.
-  //
-  // search stuff
-  // $('#searchText').val("Search...").css("font-style", "italic");
-  // $('#searchText').focus(function(ev) {
-  //   $(this).val("").css("font-style", "");
-  // });
-  // $('#searchText').click(function(ev) {
-  //   ev.stopPropagation();
-  // });
-  // $('#searchText').keypress(function(ev) {
-  //   if (ev.which === 13) {
-  //     $('#searchBtn').click();
-  //     ev.preventDefault();
-  //   }
-  // });
-  // $('#searchBtn').click(function(ev) {
-  //   ev.preventDefault();
-
-  //   var searchTxtCtrl = $('#searchText');
-  //   var searchTxt = searchTxtCtrl.val();
-  //   searchTxtCtrl.val("Search...").css("font-style", "italic");
-
-  //   window.open("http://hiretheworld.zendesk.com/search?query=" + encodeURIComponent(searchTxt));
-  // });
 
   positionFooter();
 
@@ -518,8 +515,7 @@ $(function() {
     ev.preventDefault();
     var url = $(this).attr('href');
     var size = "width=800, height=600, scrollbars=yes";
-
-    var popup = window.open(url, 'Facebook Login', size);
+    var popup = window.open(url, '', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
   });
 
@@ -545,7 +541,7 @@ $(function() {
 
     baseURL = baseURL.replace(/https?:\/\//, '');
 
-    if (web_link && (link.indexOf(baseURL) != 0) && (target != '_blank'))
+    if (web_link && (link.indexOf(baseURL) !== 0) && (target != '_blank'))
     {
       $(this).attr('target', '_blank');
     }
@@ -594,8 +590,8 @@ $(function() {
  */
 function positionFooter()
 {
-  var  footer = $('#sticky-footer')
-      ,footer_height = 0;
+  var footer = $('#sticky-footer');
+  var footer_height = 0;
 
   if(footer.length)
     footer_height = footer.outerHeight(true);

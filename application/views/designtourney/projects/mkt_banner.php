@@ -35,7 +35,7 @@
     </div>
 
       <div class="span-14 prepend-top append-bottom prepend-1 align-center">
-        <a href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>" class="action large">Start a <?= $button_label ?> Design Contest</a>
+        <a href="<?= site_url('start-a-design-contest/'.$project->projectType()->url_name) ?>" class="action large">Start a <?= $button_label ?> Design Contest</a>
         <br/>
         <? if($name == 'custom'): ?>
           <? $name_plural = $name.' designs'; ?>

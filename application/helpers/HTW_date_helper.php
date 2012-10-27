@@ -62,7 +62,9 @@
         $date->hours   = $hours;
         $date->minutes = $minutes;
       }
+
     }
+
     return $date;
   }
 

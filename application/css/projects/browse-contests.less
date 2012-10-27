@@ -1,0 +1,172 @@
+.browse-contests-container
+{
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
+
+  .well
+  {
+    margin-top: 12px;
+    margin-bottom: 96px;
+
+    padding-left: 0px;
+    padding-right: 0px;
+
+    &.well-white
+    {
+      padding-left: 0px;
+      padding-right: 0px;
+
+      .well-inner
+      {
+        margin-left: -1px;
+        padding-left: 0px;
+
+        margin-right: 1px;
+        padding-right: 0px;
+      }
+
+      #search
+      {
+        background: url('/application/images/icon/browse-icons-search.png') 99% no-repeat;
+        margin-left: 48px;
+        padding-right: 36px;
+      }
+
+      .row
+      {
+        .categories
+        {
+          margin-left: 12px;
+        }
+
+        .project-name
+        {
+          padding-left: 24px;
+        }
+
+        .header,
+        .element
+        {
+          border: 1px solid @grayLight;
+          border-left: 0px;
+          border-right: 0px;
+
+          color: @htwGray;
+
+          font-size: @baseFontSize + 1;
+          font-weight: bold;
+
+          line-height: 125%;
+        }
+
+        .header
+        {
+          color: @grayBlue;
+
+          margin-top: 48px;
+
+          padding-top: 20px;
+          padding-bottom: 20px;
+
+          a, a:hover
+          {
+            color: @grayBlue;
+            text-decoration: none;
+
+            &.sort-up, &.sort-down
+            {
+              color: @grayBlueDark;
+            }
+
+          }
+
+          .sort-up, .sort-down
+          {
+            color: @grayBlueDark;
+            i {
+              padding-left: 5px;
+            }
+          }
+        }
+
+        .element
+        {
+          border-top: 0px;
+
+          padding-top: 0.2em;
+          padding-bottom: 0.2em;
+
+          &.highlight
+          {
+            background-color: #fffde5;
+          }
+
+          .category
+          {
+            font-size: @baseFontSize - 4;
+            font-weight: normal;
+
+            margin-left: 12px;
+          }
+
+          a.design-jury
+          {
+            color: @white;
+            background-color: @linkColor;
+
+            font-size: @baseFontSize - 3;
+            font-weight: bold;
+
+            padding: 3px 12px 3px 12px;
+            border-radius: 6px;
+          }
+
+          a.design-jury:hover
+          {
+            background-color: #6ebfff;
+            text-decoration: none;
+          }
+
+          .pro
+          {
+            margin-bottom: 4px;
+          }
+
+          i {
+            display: inline-block;
+          }
+
+          /* vertical centering: see http://css-tricks.com/centering-in-the-unknown/ */
+          .element-block:before
+          {
+            content: '';
+            display: inline-block;
+            height: 66px;
+            margin-right: -0.25em; /* Adjusts for spacing */
+            vertical-align: middle;
+          }
+
+          .element-block > [class*="span"]
+          {
+            display: inline-block;
+            float: none;
+            margin-left: -1px;
+            vertical-align: middle;
+          }
+
+        }
+
+        /* fix for firefox */
+        .header .prize-offset, .element .element-block > .prize-offset
+        {
+          margin-left: -6px;
+        }
+
+      }
+
+    }
+
+  }
+
+}
+
+@import "../bootstrap/responsive.less";

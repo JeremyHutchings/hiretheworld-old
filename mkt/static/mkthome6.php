@@ -79,13 +79,13 @@
         </div>
         <ul>
           <li class="blue"><img src="<?=site_url('mkt/images/home5/').'ribbon-left-small.png' ?>" alt="" class="ribbon-left"/><p>Start a Design Contest</p></li>
-          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/?pti=1&step=2') ?>">Logo Contest</a></p></li>
-          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/?pti=33&step=2') ?>">Website Contest</a></p></li>
-          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/?pti=15&step=2') ?>">Book Cover Contest</a></p></li>
-          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/?pti=13&step=2') ?>">Business Card Contest</a></p></li>
-          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/?pti=33&step=2') ?>">Blog Contest</a></p></li>
-          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/?pti=17&step=2') ?>">Print Design</a></p></li>
-          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/') ?>">Other</a></p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('start-a-design-contest/1') ?>">Logo Contest</a></p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('start-a-design-contest/33') ?>">Website Contest</a></p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('start-a-design-contest/15') ?>">Book Cover Contest</a></p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('start-a-design-contest/13') ?>">Business Card Contest</a></p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('start-a-design-contest/33') ?>">Blog Contest</a></p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('start-a-design-contest/17') ?>">Print Design</a></p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('start-a-design-contest') ?>">Other</a></p></li>
           <li class="spacer"></li>
           <li class="blue"><img src="<?=site_url('mkt/images/home5/').'ribbon-left-small.png' ?>" alt="" class="ribbon-left"/><p>Or hire a designer directly</p></li>
           <li class="menu last">

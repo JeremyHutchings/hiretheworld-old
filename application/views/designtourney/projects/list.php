@@ -27,7 +27,7 @@
       <? endif ?>
       <? if( !$this->auth_user->loggedIn() ): ?>
         <div class="span-10 last">
-          <a href="<?= site_url('designtourney/projects/new') ?>" class="action right">Start Your Contest Now!</a>
+          <a href="<?= site_url('start-a-design-contest') ?>" class="action right">Start Your Contest Now!</a>
         </div>
       <? endif ?>
     </div>

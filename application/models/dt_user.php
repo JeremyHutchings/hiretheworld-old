@@ -413,6 +413,11 @@ class DT_User extends HTW_User {
    */
   public function designedFor($project)
   {
+    if (!$this->exists())
+    {
+      return false;
+    }
+
     $ci = &get_instance();
 
     $index = '_designed_for_'.$this->id.'_'.$project->id;
@@ -516,11 +521,6 @@ class DT_User extends HTW_User {
     $ci = &get_instance();
 
     $ci->db->delete('dt_clients_logos', array('user_id'=>$this->id, 'image'=>$image));
-  }
-
-  public function rated($object, $type = 'user', $site = 'designtourney')
-  {
-    return parent::rated($object, $type, $site);
   }
 
   /**

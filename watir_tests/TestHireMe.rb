@@ -15,7 +15,7 @@ ARGV.each { |arg|
     elsif arg.downcase.include? 'internetexplorer'
         $browser = 'ie'
     elsif arg.downcase.include? 'headless'
-        $headless = true 
+        $headless = true
     end}
 
 # require all the helper files, but...
@@ -172,7 +172,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_signup 'employer'
 
-    $b.link(:id, 'sign-up-button').click
+    $b.driver[:id => 'signup-form-button'].click
 
     browse_to_people
 
@@ -216,7 +216,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_signup 'employer'
 
-    $b.link(:id, 'sign-up-button').click
+    $b.driver[:id => 'signup-form-button'].click
 
     browse_to_people
 
@@ -258,7 +258,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_signup 'employer'
 
-    $b.link(:id, 'sign-up-button').click
+    $b.driver[:id => 'signup-form-button'].click
 
     browse_to_payment
 
@@ -301,7 +301,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_signup 'employer'
 
-    $b.link(:id, 'sign-up-button').click
+    $b.driver[:id => 'signup-form-button'].click
 
     browse_to_payment
 
@@ -352,7 +352,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_signup 'employer'
 
-    $b.link(:id, 'sign-up-button').click
+    $b.driver[:id => 'signup-form-button'].click
 
     create_job
 
@@ -396,7 +396,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_signup 'employer'
 
-    $b.link(:id, 'sign-up-button').click
+    $b.driver[:id => 'signup-form-button'].click
 
     create_job
 
@@ -445,7 +445,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_signup 'employer'
 
-    $b.link(:id, 'sign-up-button').click
+    $b.driver[:id => 'signup-form-button'].click
 
     create_job
 
@@ -505,7 +505,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_signup 'employer'
 
-    $b.link(:id, 'sign-up-button').click
+    $b.driver[:id => 'signup-form-button'].click
 
     create_job 'hourly'
 
@@ -545,7 +545,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_signup 'employer'
 
-    $b.link(:id, 'sign-up-button').click
+    $b.driver[:id => 'signup-form-button'].click
 
     browse_to_payment
 
@@ -609,7 +609,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_signup 'employer'
 
-    $b.link(:id, 'sign-up-button').click
+    $b.driver[:id => 'signup-form-button'].click
 
     browse_to_logout
 
@@ -624,7 +624,7 @@ class TestHireMe < Test::Unit::TestCase
     fill_input $b.form(:id, 'login-form').text_field(:name, 'user_name'), 'commissioner_gordon'
     fill_input $b.form(:id, 'login-form').text_field(:name, 'password'), '1234'
     $b.button(:name, 'login').click
-    
+
     $b.text_field(:name, 'first_name').wait_until_present
 
     form_fill_account
@@ -754,7 +754,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_signup 'employer'
 
-    $b.link(:id, 'sign-up-button').click
+    $b.driver[:id => 'signup-form-button'].click
 
     browse_to_people
 
@@ -885,7 +885,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_signup
 
-    $b.link(:id, 'sign-up-button').click
+    $b.driver[:id => 'signup-form-button'].click
 
     browse_to_profile
 
@@ -898,7 +898,7 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_login
     fill_input $b.form(:id, 'login-form').text_field(:name, 'user_name'), user_name
     fill_input $b.form(:id, 'login-form').text_field(:name, 'password'), '1234'
-    $b.form(:id, 'login-form').link(:class, 'btn-login').click
+    $b.driver[:id => 'login-link'].click
   end
 
   def job_asserts type='regular'
@@ -941,7 +941,7 @@ class TestHireMe < Test::Unit::TestCase
       assert_equal 'Criminals', $b.text_field(:id, 'unit_name').value
       assert_equal '10.00', $b.text_field(:id, 'budget_general').value
     else
-      assert_equal 'Fixed Budget', $b.select(:id, 'choose_job_type').selected_options[0].text 
+      assert_equal 'Fixed Budget', $b.select(:id, 'choose_job_type').selected_options[0].text
       assert_equal '10.00', $b.text_field(:id, 'budget_general').value
     end
   end

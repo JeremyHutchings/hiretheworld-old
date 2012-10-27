@@ -25,7 +25,7 @@
 
 <div class="span-19 contests align-center prepend-top append-bottom last">
   <div class="span-9 align-center">
-    <a class="action align-right medium center" href="<?= site_url('/designtourney/projects/new/') ?>">Start a Contest Today</a>
+    <a class="action align-right medium center" href="<?= site_url('start-a-design-contest') ?>">Start a Contest Today</a>
   </div>
   <div class="span-9 prepend-left align-center last">
     <a class="action-right medium center" href="<?= site_url('start-a-design-project') ?>">Start a Design Project</a>

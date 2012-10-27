@@ -89,7 +89,7 @@ $autoload['libraries'] = array('session', 'history', 'database', 'facebook', 'co
 | $autoload['helper'] = array('url', 'file');
 */
 
-$autoload['helper'] = array('url', 'asset', 'number', 'string', 'date', 'zenhelp', 'share', 'profilelink', 'array', 'exit', 'view');
+$autoload['helper'] = array('url', 'asset', 'number', 'string', 'date', 'zenhelp', 'share', 'profilelink', 'array', 'exit', 'view', 'system');
 
 /*
 | -------------------------------------------------------------------

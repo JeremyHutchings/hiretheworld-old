@@ -11,8 +11,8 @@ class HTW_Pagination extends CI_Pagination {
   var $num_links        =  4; // Number of "digit" links to show before/after the currently viewed page
   var $cur_page         =  0; // The current page being viewed
   var $first_link       = '&laquo;';
-  var $next_link        = '&gt;';
-  var $prev_link        = '&lt;';
+  var $next_link        = '&rsaquo;';
+  var $prev_link        = '&lsaquo;';
   var $last_link        = '&raquo;';
   var $uri_segment      =  3;
   var $full_tag_open    = '';
@@ -70,6 +70,34 @@ class HTW_Pagination extends CI_Pagination {
         }
       }
     }
+  }
+
+  /**
+   * setup bootstrap mode
+   */
+  function use_bootstrap()
+  {
+    $this->bootstrap = true;
+
+    // $this->first_link = '<img src="' . site_url('application/images/icon/paginator-first.png') . '">';
+    // $this->prev_link = '<img src="' . site_url('application/images/icon/paginator-prev.png') . '">';
+    // $this->next_link = '<img src="' . site_url('application/images/icon/paginator-next.png') . '">';
+    // $this->last_link = '<img src="' . site_url('application/images/icon/paginator-last.png') . '">';
+
+    $this->full_tag_open    = '<ul>';
+    $this->full_tag_close   = '</ul>';
+    $this->first_tag_open   = '<li class="first-link">';
+    $this->first_tag_close  = '</li>';
+    $this->last_tag_open    = '<li class="last-link">';
+    $this->last_tag_close   = '</li>';
+    $this->cur_tag_open     = '<li class="current-link current active"><span>';
+    $this->cur_tag_close    = '</span></li>';
+    $this->next_tag_open    = '<li class="next-link">';
+    $this->next_tag_close   = '</li>';
+    $this->prev_tag_open    = '<li class="previous-link">';
+    $this->prev_tag_close   = '</li>';
+    $this->num_tag_open     = '<li class="page-(:num)-link">';
+    $this->num_tag_close    = '</li>';
   }
 
   // --------------------------------------------------------------------

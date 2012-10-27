@@ -61,7 +61,7 @@
               <span class="white-slide" name="url('<?=$img_path?>/generic/sample-logo-RHMassageTherapy.png')">5</span>
             </div>
             <h5>Join our thousands of satisfied customers...</h5>
-            <a class="action medium" href="/designtourney/projects/new/?pti=<?= $project_type_id ?>&amp;step=2">Get Your Perfect Logo Now!</a>
+            <a class="action medium" href="/start-a-design-contest/<?= $project_type_id ?>/">Get Your Perfect Logo Now!</a>
           </div>
         </div>
 
@@ -183,7 +183,7 @@
         </div>
 
         <div class="button-container center">
-          <a class="action large" href="/designtourney/projects/new/?pti=<?= $project_type_id ?>&amp;step=2">Get Your Perfect Logo Now!</a>
+          <a class="action large" href="/start-a-design-contest/<?= $project_type_id ?>/">Get Your Perfect Logo Now!</a>
         </div>
 
         <div class="span-24 examples">
@@ -212,7 +212,7 @@
         </div>
 
         <div class="button-container center">
-          <a class="action large" href="/designtourney/projects/new/?pti=<?= $project_type_id ?>&amp;step=2">Get Your Perfect Logo Now!</a>
+          <a class="action large" href="/start-a-design-contest/<?= $project_type_id ?>/">Get Your Perfect Logo Now!</a>
         </div>
 
         <div class="span-24 recent-contests append-bottom">
@@ -246,7 +246,7 @@
         </div>
 
         <div class="center">
-          <a class="action large" href="/designtourney/projects/new/?pti=<?= $project_type_id ?>&amp;step=2">Get Your Perfect Logo Now!</a>
+          <a class="action large" href="/start-a-design-contest/<?= $project_type_id ?>/">Get Your Perfect Logo Now!</a>
         </div>
 
       </div> <!-- end container  -->

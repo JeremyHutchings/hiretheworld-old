@@ -81,7 +81,7 @@ function saveJob( params ) {
 
     ajax_running = true;
     if( showLoader )
-      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
+      $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50}});
 
     var budgetField = $('input[name="budget"]');
     if( budgetField.length > 0 ) {
@@ -468,7 +468,7 @@ $(function() {
   $('#account-info .confirm').click( function(ev) {
     ev.preventDefault();
 
-    $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
+    $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50}});
     if( $('#job-form').valid() )
     {
       submitRegistration();

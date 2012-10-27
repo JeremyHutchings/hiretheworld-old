@@ -94,23 +94,8 @@ class Home extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
 
-      // If they haven't seen the destiny page, show it.  Otherwise, go to dashboard.
-      if ( $this->auth_user->mustSee('destiny_page') && !$this->auth_user->hasRole('client') )
-      {
-        $this->load->model('category', 'category', true);
-        $this->category->readByName('Graphic Design');
-        $skills = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $this->category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
-        $data['view'] = 'users/home-choose';
-        $data['assets'] = get_assets('users/home-choose');
-        $data['split_point'] = ceil(sizeof($skills) / 3);  //The amount of skills in each column.
-        $data['skills'] = array("Graphic Design" => $skills);
-      }
-      else
-      {
-
-        $data['view'] = 'users/home';
-        $data['assets'] = get_assets('users/home');
-      }
+      $data['view'] = 'users/home';
+      $data['assets'] = get_assets('users/home');
 
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
@@ -215,35 +200,48 @@ class Home extends CI_Controller {
 
   function contactUs()
   {
-    $this->load->library('recaptcha');
-    $this->lang->load('recaptcha');
+    // Not using captcha for now
+    //$this->load->library('recaptcha');
+    //$this->lang->load('recaptcha');
+    //// If we're on production use the secure connection
+    //$data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
 
     $data['view'] = 'home/contact-us';
     $data['assets'] = get_assets('home/contactUs');
     $data['page_title'] ='Contact Us';
     $data['page_description'] = 'Contact us through our community or our helpdesk';
 
-    // If we're on production use the secure connection
-    $data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
+    $interested = preg_split('/,\s*/', 'Logo Design, Web Design, T-shirt Design, Icon Design, Business Cards, Stationery Design, Print and Packaging, Banner Ads, App Design, Other');
+    $interested = array_combine($interested, $interested);
+    $data['interested'] = prepare_for_dropdown($interested, null, null, null, null);
 
     $this->load->view('includes/main', $data);
   }
 
   function contactUsSubmit()
   {
-    $this->load->library('form_validation');
-    if (!$this->auth_user->loggedIn())
+    // don't need to support captcha for now
+    //$this->load->library('form_validation');
+    //if (!$this->auth_user->loggedIn())
+    //{
+    //  $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
+    //  $this->input->post();
+    //
+    //  if ($this->form_validation->run() == FALSE)
+    //  {
+    //    $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
+    //    redirect('contact-us');
+    //    return;
+    //  }
+    //
+    //}
+
+    // require 'js_active' to be set to help prevent automated spam
+    if (!$this->input->post('js_active'))
     {
-      $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
-      $this->input->post();
-
-      if ($this->form_validation->run() == FALSE)
-      {
-        $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
-        redirect('contact-us');
-        return;
-      }
-
+      $this->session->set_usermsg(4, 'Please enable javascript in your browser.');
+      redirect('contact-us');
+      return;
     }
 
     $this->load->helper('email');
@@ -255,11 +253,13 @@ class Home extends CI_Controller {
     $data['name'] = $this->input->post('full_name');
     $data['user_name'] = $this->input->post('user_name');
     $data['email'] = $this->input->post('email_address');
+    $data['phone'] = $this->input->post('phone');
     $data['from'] = $this->input->post('email_address');
     $data['reply_to'] = $this->input->post('email_address');
     $data['view'] = 'emails/contact-us';
     $data['exclude_footer'] = true;
     $data['email_type'] = 95;
+
     sendEmail($data, false);
     $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
 

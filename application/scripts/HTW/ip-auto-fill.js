@@ -6,7 +6,7 @@
 
     // Use some default settings here
     var settings = $.extend(  {
-      'url'           : $('#base_url').val()+'ajax/getLocationByIP',
+      'url'           : $('#base_url').val()+'ajax/getLocationByIP/',
       'type'          : 'country',
       'callChange'    : false,
       'useID'         : false
@@ -25,7 +25,7 @@
         clearTimeout( timer );
         timer = setTimeout(wait, 100);
       }
-      else 
+      else
         setProperty();
     }
 

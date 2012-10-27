@@ -12,7 +12,7 @@ MAILTO=""
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendFilesToS3/
 */30 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/confirmFilesOnS3/
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/generateXMLSitemap/
-0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/generateMarketingThumbnails/
+*/5 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/generateMarketingThumbnails/
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/updateCredibilityNumbers/
 0 */12 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processUserWelcome/
 0 12 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processUploadReminder/
