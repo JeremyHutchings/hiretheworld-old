@@ -52,8 +52,8 @@ MAILTO=""
 # update bp_* tables
 0 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process/
 */4 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_online/
-*/5 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_iptracking/
-*/5 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_ipgeo/
+*/1 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_iptracking/
+*/3 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_ipgeo/
 # Pending Ledger Transactions
 0 */8 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processLedgerPendingTransactions/
 # Tweet when 48 hours left in contest

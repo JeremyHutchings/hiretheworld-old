@@ -95,6 +95,10 @@ class Regenerate_BP extends CI_Controller
     $iptrack_insert = array();
 
     // query from session table where last_activity > $modified
+    // - if we need more speed, we can store the ip address in the
+    //   session_length table and query off that instead
+    // - currently, we don't do that to keep the session_length table as
+    //   small as possible
     $sessions = $this->db->select('ip_address, last_activity, user_data')->like('user_data', 'auth_user_id')->where('last_activity >', $modified)->get('sessions')->result();
     foreach ($sessions as $session)
     {
