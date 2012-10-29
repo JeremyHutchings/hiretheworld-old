@@ -1,6 +1,6 @@
 $(function() {
   var online_requery_default_time = 5000;
-  var online_requery_default_length = 2;
+  var online_requery_default_length = 1;
 
   var base_url = $('#base_url').val();
   var data_url = base_url + 'admin/online_data/';
