@@ -61,7 +61,29 @@ $(function() {
 
     });
 
+    // override fields
     $('.full_name', new_row).html('<a href="' + base_url + 'admin/loginAs/' + data.user_id + '/" target="_blank">' + data.user_name + '</a> (' + data.first_name + ' ' + data.last_name + ')');
+
+    if ((data.lat !== null) && (data.long !== null))
+    {
+      var geo_data = Array();
+      if (data.city)
+      {
+        geo_data.push(data.city);
+      }
+      if (data.region)
+      {
+        geo_data.push(data.region);
+      }
+      if (data.country)
+      {
+        geo_data.push(data.country);
+      }
+
+      var geo_string = (geo_data.length) ? ('+(' + geo_data.join(',+') + ')') : '';
+      var geo_url = 'https://maps.google.com/maps?q=' + data.lat + ',+' + data.long + geo_string;
+      $('.lat', new_row).html('<a href="' + geo_url + '" target="_blank">' + data.lat + '</a>');
+    }
 
     $('#data-container .header-row').after(new_row);
   }
