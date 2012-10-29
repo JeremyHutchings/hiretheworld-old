@@ -35,22 +35,7 @@ $(function() {
       }
     });
 
-    // delete expired rows
-    var minutes = parseInt($('#minutes').val());
-    if (minutes)
-    {
-      var time_begin = server_time - (minutes * 60);
-      $('#data-container tr[u_modified]').each(function() {
-        var row = $(this);
-        if (row.attr('u_modified') < time_begin)
-        {
-          row.remove();
-        }
-
-      });
-
-    }
-
+    delete_expired_rows();
   }
 
   function insert_row(data)
@@ -79,6 +64,26 @@ $(function() {
     $('.full_name', new_row).html('<a href="' + base_url + 'admin/loginAs/' + data.user_id + '/" target="_blank">' + data.user_name + '</a> (' + data.first_name + ' ' + data.last_name + ')');
 
     $('#data-container .header-row').after(new_row);
+  }
+
+  function delete_expired_rows()
+  {
+    // delete expired rows
+    var minutes = parseInt($('#minutes').val());
+    if (minutes)
+    {
+      var time_begin = server_time - (minutes * 60);
+      $('#data-container tr[u_modified]').each(function() {
+        var row = $(this);
+        if (row.attr('u_modified') < time_begin)
+        {
+          row.remove();
+        }
+
+      });
+
+    }
+
   }
 
   $('#minutes').change(function() {

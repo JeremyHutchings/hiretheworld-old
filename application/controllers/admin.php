@@ -2522,6 +2522,8 @@ class Admin extends CI_Controller {
       ORDER BY i1.modified ASC;
     ';
 
+    // create new fields u_begin and u_modified so that we don't have
+    // to do time calculations on the client side
     $dbdata = $this->db->query($query)->result();
     foreach ($dbdata as &$row)
     {
