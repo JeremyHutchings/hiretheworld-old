@@ -29,8 +29,8 @@ function unhiliteArea() {
 }
 
 function transformIntoField() {
-  $(this).hide();
-  $(this).next('form').show()
+  $(this).hide()
+    .next('form').show()
     .children().first().focus().select();
 }
 
@@ -50,9 +50,11 @@ function saveField(ev) {
     // if it's the skills select, wrap the items in spans
     if ( form.is('#skill-form') ) {
       var val_array = $('#skills').val();
-      new_val = "";
-      for ( i=0; i < val_array.length; i++) {
-        new_val += '<span class="skill-item">' + val_array[i] + '</span>';
+      if (val_array.length > 0) {
+        new_val = "";
+        for ( i=0; i < val_array.length; i++) {
+          new_val += '<span class="skill-item">' + val_array[i] + '</span>';
+        }
       }
     // if it's any other select, get the option's text rather than the val
     } else if ( $(this).is('select') ) {
@@ -72,6 +74,19 @@ function saveField(ev) {
 function cancelField(ev) {
   $(ev.target).parents('form').hide()
     .siblings('.editable').show();
+}
+
+function resizeChzn() {
+  // make the box as wide as the last textarea
+  $('#skills_chzn').css('width', $('#about-edit-box').outerWidth());
+  // put the input box on the same line as the choices and adjust the width according to what's left
+  var box_width = $('#skills_chzn').width();
+  var skills_widths = 0;
+  $('.search-choice').each(function(i) { 
+    var w = $(this).width();
+    skills_widths += parseInt(w, 10); 
+  });
+  $('.search-field').css('width', box_width - skills_widths);
 }
 
 var page_title;
@@ -100,34 +115,12 @@ $(function(){
   // set up chosen for skills
   $('#skills').chosen({add_new_options: true, required: true, default_text: ''});
 
-  // Adjust the chosen's width, based on the size of the textarea above it
-  $('#skills_chzn').css( 'width', $('textarea:first').outerWidth() - 4);
-  $(window).resize( function(ev) {
-    $('#skills_chzn').css( 'width', $('textarea:first').outerWidth() - 4);
-  });
+  // Adjust the chosen's width
+  resizeChzn();
+  $(window).resize(resizeChzn);
 
   // everything else is ready... show placeholder text for fields which are still blank
   showPlaceholders();
-
-/*
-  $('a.portfolio-detail').live('click', function(ev){
-    ev.preventDefault();
-    var id = $(this).parents('.portfolio-box').find('input[name="field_id"]').val();
-    var parent = $(this).parents('#section-container');
-    $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id+'/', function(data)
-    {
-      parent.hide();
-      parent.next('#portfolio-detail').html(data.view).show();
-
-      var image = $('div#image-container').find('img');
-      $('a#show-portfolio').click(function(ev){
-        ev.preventDefault();
-        parent.show();
-        parent.next('#portfolio-detail').html('').hide();
-      });
-    }).error(function(){alert('Sorry, the image you are trying to view does not exist.');})
-  });
-*/
 
   $('ul#tabs li').live('click', function(ev){
     ev.preventDefault();
