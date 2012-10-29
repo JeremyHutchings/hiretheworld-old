@@ -1,4 +1,7 @@
 $(function() {
+  var online_requery_default_time = 5000;
+  var online_requery_default_length = 2;
+
   var base_url = $('#base_url').val();
   var data_url = base_url + 'admin/online_data/';
 
@@ -114,5 +117,7 @@ $(function() {
   });
 
   update_online(parseInt($('#minutes').val()));
-  setInterval(update_online, 5000);
+  setInterval(function() {
+    update_online(online_requery_default_length);
+  }, online_requery_default_time);
 });
