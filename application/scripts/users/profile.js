@@ -47,12 +47,20 @@ function saveField(ev) {
   if ( new_val == '' && ( $(this).is('.required') || orig_val == placeholder_text) ) {
   } else if ( new_val != orig_val ) { // if new val has been changed
 
-    // if it's a select, get the option's text rather than the val
-    if ( $(this).is('select') )
+    // if it's the skills select, wrap the items in spans
+    if ( form.is('#skill-form') ) {
+      var val_array = $('#skills').val();
+      new_val = "";
+      for ( i=0; i < val_array.length; i++) {
+        new_val += '<span class="skill-item">' + val_array[i] + '</span>';
+      }
+    // if it's any other select, get the option's text rather than the val
+    } else if ( $(this).is('select') ) {
       new_val = $(this).children('option:selected').html();
+    }
 
     form.ajaxSubmit(function(data) {
-      orig_field.text(new_val).removeClass('placeholder');
+      orig_field.empty().append(new_val).removeClass('placeholder');
       showPlaceholders();
       // TODO: funky success feedback states
     });
