@@ -83,8 +83,7 @@ function resizeChzn() {
   var box_width = $('#skills_chzn').width();
   var skills_widths = 0;
   $('.search-choice').each(function(i) { 
-    var w = $(this).width();
-    skills_widths += parseInt(w, 10); 
+    skills_widths += parseInt($(this).outerWidth(), 10); 
   });
   $('.search-field').css('width', box_width - skills_widths);
 }
@@ -104,7 +103,13 @@ $(function(){
     .click(transformIntoField);
 
   // save on blur
-  $('form').on('blur', 'input, select, textarea', saveField);
+  var onFormBlur;
+  $('#skill-form').on('blur', 'input, select', function() {
+    onFormBlur = setTimeout(saveField, 500)
+  }).on('focus', 'input, select', function(){
+    clearTimeout(onFormBlur);
+  });
+  $('form.autosave').on('blur', 'input, select, textarea', saveField);
 
   // escape cancels the field
   $('form').submit(function(ev) { ev.preventDefault(); })

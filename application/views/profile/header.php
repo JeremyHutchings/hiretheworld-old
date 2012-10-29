@@ -20,14 +20,14 @@
         <? if(!empty($user->address()->city) or $owns): ?>
           <span itemprop="addressLocality" itemscope="itemscope" class="<?= $edit ?>" itemprop="name" id="city"><?= $user->address()->_html->city ?></span>
         <? endif ?>
-        <form method="post" id="city-form" action="<?= site_url('users/processLocation') ?>" style="display:none">
+        <form method="post" id="city-form" action="<?= site_url('users/processLocation') ?>" class="autosave" style="display:none">
           <?= form_input(array('name' => 'city', 'id' => 'city', 'value' => $user->address()->_html->city, 'placeholder' => 'City/Town', 'class' => 'input-medium')); ?>
         </form>
 
         <? if(!empty($user->address()->state) or $owns): ?>
           <span itemprop="addressRegion" itemscope="itemscope" class="<?= $edit ?>" itemprop="name" id="state"><?= $user->address()->_html->state ?></span>
         <? endif ?>
-        <form method="post" id="state-form" action="<?= site_url('users/processLocation') ?>" style="display:none">
+        <form method="post" id="state-form" action="<?= site_url('users/processLocation') ?>" class="autosave" style="display:none">
           <? if ( $user->address()->country()->exists() ): ?>
             <? if ( $user->address()->country()->code == 'CA' or $user->address()->country()->code == 'US' ): ?>
               <?= form_dropdown('state', $provinces, $user->address()->_html->state, 'class="input-medium"') ?>
@@ -42,7 +42,7 @@
         <? if(!empty($user->address()->country()->_html->name) or $owns): ?>
           <span itemprop="nationality" itemscope="itemscope" itemtype="Country" class="<?= $edit ?>" itemprop="name" id="country"><?= $user->address()->country()->_html->name ?></span>
         <? endif ?>
-        <form method="post" id="country-form" action="<?= site_url('users/processLocation') ?>" style="display:none">
+        <form method="post" id="country-form" action="<?= site_url('users/processLocation') ?>" class="autosave" style="display:none">
            <?= form_dropdown_with_separator('country_id', $countries, $user->address()->country_id, 'class="input-medium required"') ?>
         </form>
       </span>
@@ -50,7 +50,7 @@
       <? if(!empty($user->company_name) or $owns): ?>
         <span itemprop="worksFor" itemscope="itemscope" itemtype="Organization" class="<?= $edit ?>" itemprop="name" id="company"><?= $user->_html->company_name ?></span>
       <? endif ?>
-      <form method="post" id="compnay-form" action="<?= site_url('users/processOrganization') ?>" style="display:none">
+      <form method="post" id="compnay-form" action="<?= site_url('users/processOrganization') ?>" class="autosave" style="display:none">
         <?= form_input(array('name' => 'company_name',
           'id' => 'company_name',
           'placeholder' => 'Company or school',

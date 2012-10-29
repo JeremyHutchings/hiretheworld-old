@@ -9,7 +9,7 @@ if($owns): $edit = "editable"; endif
       <?= nl2br($user->_html->about) ?>
     </div>
 
-    <form id="about-form" action="<?= site_url('users/processAbout') ?>" method="post" style="display:none;">
+    <form id="about-form" action="<?= site_url('users/processAbout') ?>" method="post" class="autosave" style="display:none;">
       <?= form_textarea(array('name' => 'about',
                               'id' => 'about-edit-box',
                               'style' => 'resize: none',
