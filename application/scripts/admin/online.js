@@ -83,6 +83,7 @@ $(function() {
       var geo_string = (geo_data.length) ? ('+(' + geo_data.join(',+') + ')') : '';
       var geo_url = 'https://maps.google.com/maps?q=' + data.lat + ',+' + data.long + geo_string;
       $('.lat', new_row).html('<a href="' + geo_url + '" target="_blank">' + data.lat + '</a>');
+      $('.long', new_row).html('<a href="' + geo_url + '" target="_blank">' + data.long + '</a>');
     }
 
     $('#data-container .header-row').after(new_row);
