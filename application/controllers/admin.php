@@ -2477,15 +2477,15 @@ class Admin extends CI_Controller {
     $time = dbtime(time() - ($minutes * 60));
     $query = '
       SELECT
-        i1.id,
-        i1.user_id,
+        l.id,
+        l.user_id,
         u.user_name,
         u.first_name,
         u.last_name,
         l.time_begin,
         l.modified,
         l.update_count,
-        INET_NTOA(i1.ip_address) AS ip_address,
+        INET_NTOA(i2.ip_address) AS ip_address,
         g.id AS g_id,
         g.city,
         g.region,
@@ -2493,19 +2493,7 @@ class Admin extends CI_Controller {
         g.lat,
         g.long
 
-      FROM bp_iptrack AS i1
-      INNER JOIN
-      (
-        SELECT MAX(i.id) AS id
-        FROM bp_iptrack AS i
-        INNER JOIN
-        (
-          SELECT DISTINCT user_id FROM session_length
-          WHERE modified >= "' . $time . '"
-        ) AS u ON i.user_id = u.user_id
-        GROUP BY i.user_id
-      ) AS i2 ON i1.id = i2.id
-      INNER JOIN
+      FROM
       (
         SELECT l1.*
         FROM session_length AS l1
@@ -2513,11 +2501,24 @@ class Admin extends CI_Controller {
         (
           SELECT MAX(id) AS id
           FROM session_length
+          WHERE modified >= "' . $time . '"
           GROUP BY user_id
         ) AS l2 ON l1.id = l2.id
-      ) AS l ON i1.user_id = l.user_id
-      INNER JOIN users AS u ON i1.user_id = u.id
-      LEFT JOIN bp_ipgeo AS ig ON i1.ipgeo_id = ig.id
+      ) AS l
+      INNER JOIN users AS u ON l.user_id = u.id
+      LEFT JOIN
+      (
+        SELECT i.user_id, MAX(i.id) AS id
+        FROM bp_iptrack AS i
+        INNER JOIN
+        (
+          SELECT DISTINCT user_id FROM session_length
+          WHERE modified >= "' . $time . '"
+        ) AS u ON i.user_id = u.user_id
+        GROUP BY i.user_id
+      ) AS i1 ON l.user_id = i1.user_id
+      LEFT JOIN bp_iptrack AS i2 ON i1.id = i2.id
+      LEFT JOIN bp_ipgeo AS ig ON i2.ipgeo_id = ig.id
       LEFT JOIN bp_geo AS g ON ig.geo_id = g.id
       ORDER BY l.modified ASC;
     ';
