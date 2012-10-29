@@ -2519,7 +2519,7 @@ class Admin extends CI_Controller {
       INNER JOIN users AS u ON i1.user_id = u.id
       LEFT JOIN bp_ipgeo AS ig ON i1.ipgeo_id = ig.id
       LEFT JOIN bp_geo AS g ON ig.geo_id = g.id
-      ORDER BY i1.modified ASC;
+      ORDER BY l.modified ASC;
     ';
 
     // create new fields u_begin and u_modified so that we don't have
