@@ -140,7 +140,8 @@ class Project extends BaseProject
     'all_winners_selected'        => 211,   //All winning entries have been selected (not used yet)
     'files_uploaded'              => 220,   //The first files have been uploaded
     'contest_complete'            => 240,   //Contest Complete.
-    'hot_or_not_unlocked'         => 260    //Hot Or Not is unlocked.
+    'hot_or_not_unlocked'         => 260,    //Hot Or Not is unlocked.
+    'first_draft'                 => 280    // First ever draft
 
   );
 

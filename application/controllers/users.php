@@ -119,11 +119,6 @@ class Users extends CI_Controller {
 
     if( $this->user->createNew($this->input->post('email_address'), $this->input, $this->input->post('newsletter'))->exists() )
     {
-      // Log that the user is created and send email if no action after 24 hours
-      $this->load->model(array('Subscription','SystemLog'));
-      $this->Subscription->add($this->user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']), $this->user->id, 1, true, Subscription::generateTrigger(1));
-      $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
-
       // add a subscription to new contests if this is a new designer
       if ($this->input->post('user_type_id') == 2)
       {
@@ -214,7 +209,7 @@ class Users extends CI_Controller {
         $this->session->set_userdata('auth_user_id', $this->auth_user->id);
       }
       // If the username already exists, then make one from their other information
-      elseif( !empty($fb_user->username) and $this->auth_user->read(array('user_name'=>$fb_user->username)) )
+      elseif( !empty($fb_user->username) && $this->auth_user->read(array('user_name'=>$fb_user->username)) )
       {
         if( $this->auth_user->fb_id == $fb_user->id )
           $this->session->set_userdata('auth_user_id', $this->auth_user->id);

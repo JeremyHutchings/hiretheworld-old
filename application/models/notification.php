@@ -1052,6 +1052,10 @@ class Notification extends BaseModel
       'email' => 'emails/messages-received',
       'label' => 'New message digest email.'
     ),
+    '132' => array(
+      'parent' => '',
+      'email' => 'emails/new-employer',
+      'label' => 'Welcome email to new employer')
   );
 
   /** @var static array */

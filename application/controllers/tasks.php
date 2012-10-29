@@ -889,11 +889,9 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * Sends an email if 24 hours have passed since the user signed up and they have done no actions
-   *
-   * @param  int $verification
-   */
-  function processUserWelcome($verification = null)
+  * Welcome email to potential employers
+  */
+  public function welcomeEmail()
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'fr_user', 'Subscription', 'SystemLog', 'notification'));
@@ -904,24 +902,13 @@ class Tasks extends CI_Controller {
     {
       $this->Subscription->load($subscription);
       $this->HTW_User->read($this->Subscription->user_id);
-      $this->fr_user->read($this->Subscription->user_id);
 
-      if($this->HTW_User->numberOfActivities() == 0 && isset($this->fr_user) && $this->fr_user->numberOfJobsApplied() == 0)
-      {
-        $data['recipients'] = $this->HTW_User->email_address;
-        $data['pending'] = true;
+      $data['subject'] = 'Welcome to HiretheWorld';
+      $data['view'] = 'emails/new-employer';
+      $data['user_name'] = $this->user_name;
+      $data['email_type'] = 132;
+      sendEmail($data);;
 
-        $data['subject'] = 'Welcome to HiretheWorld!';
-        $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
-        $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
-        $data['reply_to']['email_address']  = 'support@hiretheworld.com';
-        $data['reply_to']['name'] = 'HiretheWorld Team';
-        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-        $data['exclude_footer'] = true;
-        $data['exclude_header'] = true;
-        $data['email_type'] = 125;
-        sendMassEmail('emails/welcome', $data);
-      }
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
     }

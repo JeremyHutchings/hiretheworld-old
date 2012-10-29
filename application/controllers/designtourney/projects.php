@@ -2669,6 +2669,12 @@ class Projects extends CI_Controller {
         $this->project->status = project::$_STATUS['Draft'];
         $this->project->saved = dbtime();
         $this->project->save();
+
+        // If this is their first contest ever,
+        // then subscribe them to lead nurturing
+        if( $this->user->numberOfContests() == 1 )
+          $this->subscription->add($this->id, 'Poject', SystemLog::getMessageOffset('Project', HTW_User::$_LOG_TYPES['first_draft']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+
         if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
         {
           $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
@@ -2876,6 +2882,17 @@ class Projects extends CI_Controller {
 
     // Save this son of a gun
     $this->project->save();
+    // If this user has a new_user subscription, let's delete it and add the
+    // new_user_draft subscription.
+    $this->load->model('subscription');
+    $this->load->model('systemlog');
+    // Only add the first draft subscription, if it doesn't already exist
+    if( $this->project->owner()->numberOfContests() == 1 )
+    {
+      $this->subscription->readByObjectClass( $this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_draft']) );
+      if( !$this->subscription->exists() )
+        $this->subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_draft']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+    }
 
     $return->success = true;
     $return->project_id = $this->project->id;

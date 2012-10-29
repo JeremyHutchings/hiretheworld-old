@@ -4381,25 +4381,34 @@ class HTW_User extends BaseModel
         // Default profile sections
         $this->defaultProfileOrder();
 
+        // Log that the user is created, so we can use for lead nurturing campaigns
+        $ci->load->model(array('Subscription','SystemLog'));
+        $ci->Subscription->add($this->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', self::$_LOG_TYPES['new_user']), $this->id, 1, true, dbtime( strtotime('+1 minute')));
+        $this->logClassMessage(self::$_LOG_TYPES['new_user']);
+
         if( !is_numeric( $this->fb_id ) )
         {
-          // Send a confirmation email
-          $ci->load->helper('email');
-          $data['user'] = $this;
-          $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
-          if( $nameGenerated )
+          // Send a confirmation email, only if they are a designer
+          // Otherwise, we weill email them through the lead nurturing campaign
+          if( $this->user_type_id == 2 )
           {
-            $data['view'] = 'emails/new-user';
-            $data['temp_password'] = $password;
-            $data['user_name'] = $this->user_name;
-            $data['email_type'] = 101;
+            $ci->load->helper('email');
+            $data['user'] = $this;
+            $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
+            if( $nameGenerated )
+            {
+              $data['view'] = 'emails/new-user';
+              $data['temp_password'] = $password;
+              $data['user_name'] = $this->user_name;
+              $data['email_type'] = 101;
+            }
+            else
+            {
+              $data['view'] = 'emails/confirmation';
+              $data['email_type'] = 100;
+            }
+            sendEmail($data);
           }
-          else
-          {
-            $data['view'] = 'emails/confirmation';
-            $data['email_type'] = 100;
-          }
-          sendEmail($data);
 
           //Log that confirmation email was sent
           $ci->load->model('systemlog', 'systemlog', true);
