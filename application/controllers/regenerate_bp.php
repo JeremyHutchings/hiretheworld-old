@@ -240,6 +240,51 @@ class Regenerate_BP extends CI_Controller
   }
 
   /**
+   * create summary stats for elite designers
+   *
+   * Only needs to be run about once per day since these numbers should
+   * not change much.
+   *
+   */
+  public function process_elite($verification = null)
+  {
+    // Elite designers are currently defined as meeting at least one of:
+    // - has won at least 4 times
+    // - has won at least $1000
+    // - has at least 30 entries rated >= 4
+    $this->createTable('bp_elite_freelancers', '
+    SELECT user_id, MIN(level) AS level
+    FROM
+    (
+      SELECT user_id, 1 AS level
+      FROM bp_earned
+      WHERE dt_count >= 4
+
+      UNION ALL
+
+      SELECT user_id, 2 AS level
+      FROM bp_earned
+      WHERE dt_amount >= 1000
+
+      UNION ALL
+
+      SELECT user_id, 3 AS level
+      FROM bp_ch_summary
+      WHERE g4_count >= 30
+    ) as t
+    GROUP BY t.user_id;
+    ', 'PRIMARY KEY (user_id)', null, 'bp_earned, bp_ch_summary');
+
+    // bulk rename temporary tables into real tables
+    if (!$this->bulkRename())
+    {
+      // show grant
+      $this->showGrant();
+    }
+
+  }
+
+  /**
    * This is the last public function in this controller: all subsequent
    * functions should be protected or private, and should be run from
    * this function.
@@ -2792,6 +2837,10 @@ class Regenerate_BP extends CI_Controller
    * this class.  All bp_* tables should be constructed as tmp_bp_*
    * tables until the rename phase.
    *
+   * Un-rename table names if they exactly matches something in the list
+   * of $excludes.  $excludes must only contain alpha-numeric characters
+   * (i.e. don't need to be escaped).
+   *
    * If $options is not null, insert that AFTER the CREATE TABLE part of
    * the statement.  This should normally be used to specify the primary
    * key of the table.  For example, "PRIMARY KEY (user_id)".
@@ -2805,17 +2854,32 @@ class Regenerate_BP extends CI_Controller
    * @param string
    * @param string
    * @param string
+   * @param array
    * @return boolean
    */
-  protected function createTable($name, $sql, $options = null, $engine = null)
+  protected function createTable($name, $sql, $options = null, $engine = null, $excludes = null)
   {
     $name = trim($name);
     $sql = trim($sql);
     $options = trim($options);
     $engine = (empty($engine)) ? 'MyISAM' : trim($engine);
+    $exclude = (empty($exclude)) ? array() : $exclude;
 
     $sql = preg_replace('/([^;])\s*$/', '$1;', $sql);
-    $sql = preg_replace('/(\s)(bp_\w)/', '$1tmp_$2', $sql);
+    $sql = preg_replace('/([\W])(bp_\w)/', '$1tmp_$2', $sql);
+
+    if (!empty($excludes))
+    {
+      $excludes = (is_string($excludes)) ? preg_split('/,\s/', $excludes, null, PREG_SPLIT_NO_EMPTY) : $excludes;
+
+      // generate a preg_replace expression for exclude because we want
+      // to make sure that a space precedes the string
+      foreach ($excludes as $exclude)
+      {
+        $sql = preg_replace('/([\W])tmp_(' . $exclude . ')([\W])/', '$1$2$3', $sql);
+      }
+
+    }
 
     // drop table needs to be run separately from create table because
     // query() can only run one command at a time
