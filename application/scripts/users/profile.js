@@ -111,8 +111,6 @@ $(function(){
   // Set the page title
   page_title = $('title').html();
 
-  $('ul#tabs li#portfolio').addClass('current');
-
   // Set up fields to be editable on the fly
 
   // set up hover, unhover and click states

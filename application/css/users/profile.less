@@ -1,4 +1,4 @@
-
+@import "../style.less";
 
 #profile-container {
   background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
@@ -75,6 +75,18 @@
     
       #member-since { text-transformation: uppercase; font-weight: bold; }
 
+    }
+
+    .nav-tabs {
+      li { 
+        h2 { 
+        font-size: @baseFontSize * 1.2; 
+          a { 
+            color: inherit; 
+            padding: 2em 1.5em;
+          }
+        }
+      }
     }
   }
 }

@@ -25,11 +25,11 @@
         <? endif ?>
       -->
       <? if(!empty($portfolio) or ($owns)): ?>
-        <div class="page-container container <?= !$user->overviewEmpty() || $numberOfActivities != 0 || empty($portfolio) ? 'hidden' :''  ?>" id="portfolio">
+        <div class="tab-pane fade" id="portfolio">
           <? $this->load->view_escaped('profile/portfolio') ?>
         </div>
       <? endif ?>
-      <div class="page-container container hidden" id="feedback">
+      <div class="tab-pane fade" id="feedback">
         <? $this->load->view_escaped('profile/feedback') ?>
       </div>
     </div>
