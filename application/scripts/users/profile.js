@@ -1,10 +1,10 @@
-var hash;
+/*var hash;
 if( window.location.hash == '#portfolio' || window.location.hash == '#feedback' )
 {
   hash = window.location.hash;
   window.location.hash = '';
 }
-
+*/
 
 /**
  * Show the placeholder text in the spans when the field is blank when the page loads
@@ -158,17 +158,6 @@ $(function(){
   // everything else is ready... show placeholder text for fields which are still blank
   showPlaceholders();
 
-  $('ul#tabs li').live('click', function(ev){
-    ev.preventDefault();
-    var name = $(this).attr('id');
-    window.History.pushState({state:name}, null, '?'+name);
-  });
-
-  $('a.view-tabs').live('click', function(ev){
-    ev.preventDefault();
-    $('ul#tabs li#'+$(this).attr('id')).click();
-  });
-
   $("img.approval_badge").each(function(){
     $(this).qtip({
       content: $(this).next('.approval_badge_tooltip').html(),
@@ -182,6 +171,19 @@ $(function(){
       show: 'mouseover',
       hide: 'mouseout'
     });
+  });
+
+/*
+
+  $('ul#tabs li').live('click', function(ev){
+    ev.preventDefault();
+    var name = $(this).attr('id');
+    window.History.pushState({state:name}, null, '?'+name);
+  });
+
+  $('a.view-tabs').live('click', function(ev){
+    ev.preventDefault();
+    $('ul#tabs li#'+$(this).attr('id')).click();
   });
 
   //setRequired();
@@ -230,4 +232,5 @@ $(function(){
     window.History.Adapter.trigger(window, 'statechange');
   else
     window.History.replaceState({state:'portfolio'}, page_title, '?portfolio');
+*/
 })

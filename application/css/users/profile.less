@@ -10,10 +10,10 @@
     border-radius: @radius;
   }
 
-  .hoveredit { 
-    background-color: @grayLighter; 
-    cursor: pointer; 
-    .border-radius(5px); 
+  .hoveredit {
+    background-color: @grayLighter;
+    cursor: pointer;
+    .border-radius(5px);
   }
 
   .placeholder { color: @htwGray; }
@@ -26,7 +26,7 @@
 
     #profile-header {
       #avatar-container {
-        float: left; height: 120px; width: 120px; 
+        float: left; height: 120px; width: 120px;
         .approval_badge { position: relative; left: 100px; top: -20px; }
       }
 
@@ -63,8 +63,8 @@
         .rounded-corners(5px);
         padding: 1em 1em 2em 1em;
         font-weight: bold;
-        .info-container { 
-          clear: both; 
+        .info-container {
+          clear: both;
           min-height: 1em;
           line-height: 2em;
           div:first-child { float: left; }
@@ -72,18 +72,21 @@
         }
       }
       #last-seen, #member-since { font-size: @baseFontSize * 0.9; color: @grayBlueLight; margin: 0; }
-    
+
       #member-since { text-transformation: uppercase; font-weight: bold; }
 
     }
 
-    .nav-tabs {
-      li { 
-        h2 { 
-        font-size: @baseFontSize * 1.2; 
-          a { 
-            color: inherit; 
-            padding: 2em 1.5em;
+    #profile-tab-container {
+      margin-right: -30px;
+      .nav-tabs {
+        li {
+          h2 {
+          font-size: @baseFontSize * 1.2;
+            a {
+              color: inherit;
+              padding: 2em 1em;
+            }
           }
         }
       }
