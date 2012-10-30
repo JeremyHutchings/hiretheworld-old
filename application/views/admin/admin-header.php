@@ -9,7 +9,8 @@
     <!-- communication -->
     <li <?= ($page == 'notifications')? 'class="current"' : '' ?>><a href="<?= site_url('admin/notifications') ?>">Notifications</a></li>
     <li <?= ($page == 'comments')? 'class="current"' : '' ?>><a href="<?= site_url('admin/comments') ?>">Comments</a></li>
-    <li <?= ($page == 'simulation')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/simulation') ?>">Simulation</a></li>
+    <li <?= ($page == 'simulation')? 'class="current"' : '' ?>><a href="<?= site_url('admin/simulation') ?>">Simulation</a></li>
+    <li <?= ($page == 'online')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/online') ?>">Online</a></li>
   </ul>
 
   <ul id="tabs" class="buttons compact dark-grey">

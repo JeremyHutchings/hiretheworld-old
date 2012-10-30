@@ -19,6 +19,11 @@
     <li><a href="<?= site_url('admin/simulation') ?>">Email Simulation</a></li>
   </ul>
 
+  <h2>Live Data</h2>
+  <ul>
+    <li><a href="<?= site_url('admin/online') ?>">Online</a></li>
+  </ul>
+
   <h2>Reports</h2>
   <ul>
     <li><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>

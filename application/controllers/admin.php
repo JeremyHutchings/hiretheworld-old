@@ -2435,6 +2435,109 @@ class Admin extends CI_Controller {
 
   }
 
+  /**
+   * show online users
+   *
+   * Filter by modified within $minutes.
+   *
+   * @param int
+   */
+  public function online($minutes = 15)
+  {
+    $this->checkAccess();
+
+    $minutes = (int)$minutes;
+    $minutes = ($minutes <= 0) ? 15 : $minutes;
+
+    $data['assets'] = get_assets('admin/online');
+    $data['view'] = 'admin/wrapper';
+    $data['view_page'] = 'admin/online';
+    $data['page'] = 'online';
+    $data['page_description'] = '';
+    $data['page_title'] = 'Users online from the last ' . $minutes . ' minutes';
+
+    $data['minutes'] = $minutes;
+
+    $this->load->view('includes/main', $data);
+  }
+
+  /**
+   * json data for show online users
+   *
+   * Filter by modified within $minutes.
+   *
+   * @param int
+   */
+  public function online_data($minutes = 1)
+  {
+    $this->checkAccess();
+
+    $minutes = (int)$minutes;
+    $minutes = ($minutes <= 0) ? 1 : $minutes;
+    $time = dbtime(time() - ($minutes * 60));
+    $query = '
+      SELECT
+        l.id,
+        l.user_id,
+        u.user_name,
+        u.first_name,
+        u.last_name,
+        l.time_begin,
+        l.modified,
+        l.update_count,
+        INET_NTOA(i2.ip_address) AS ip_address,
+        g.id AS g_id,
+        g.city,
+        g.region,
+        g.country,
+        g.lat,
+        g.long
+
+      FROM
+      (
+        SELECT l1.*
+        FROM session_length AS l1
+        INNER JOIN
+        (
+          SELECT MAX(id) AS id
+          FROM session_length
+          WHERE modified >= "' . $time . '"
+          GROUP BY user_id
+        ) AS l2 ON l1.id = l2.id
+      ) AS l
+      INNER JOIN users AS u ON l.user_id = u.id
+      LEFT JOIN
+      (
+        SELECT i.user_id, MAX(i.id) AS id
+        FROM bp_iptrack AS i
+        INNER JOIN
+        (
+          SELECT DISTINCT user_id FROM session_length
+          WHERE modified >= "' . $time . '"
+        ) AS u ON i.user_id = u.user_id
+        GROUP BY i.user_id
+      ) AS i1 ON l.user_id = i1.user_id
+      LEFT JOIN bp_iptrack AS i2 ON i1.id = i2.id
+      LEFT JOIN bp_ipgeo AS ig ON i2.ipgeo_id = ig.id
+      LEFT JOIN bp_geo AS g ON ig.geo_id = g.id
+      ORDER BY l.modified ASC;
+    ';
+
+    // create new fields u_begin and u_modified so that we don't have
+    // to do time calculations on the client side
+    $dbdata = $this->db->query($query)->result();
+    foreach ($dbdata as &$row)
+    {
+      $row->u_begin = strtotime($row->time_begin);
+      $row->u_modified = strtotime($row->modified);
+    }
+
+    $data['data'] = $dbdata;
+    $data['time'] = strtotime(dbtime());
+    $data['offset'] = $data['time'] - strtotime(dbgmtime());
+    view_json_response($data);
+  }
+
   public function simulation($post = '', $id = 1)
   {
     $this->checkAccess();
