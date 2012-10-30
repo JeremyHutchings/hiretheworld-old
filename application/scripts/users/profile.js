@@ -34,17 +34,26 @@ function transformIntoField() {
     .children().first().focus().select();
 }
 
+/**
+ * saveField only saves the first field in the form. This limit is OK for the
+ * profile page because only one field should be editable at a time.
+ *
+ * @param ev event
+ * @access public
+ * @return void
+ */
 function saveField(ev) {
   // only save if the stuff has changed
-  var new_val = $.trim($(this).val());
-  var placeholder_text = $(this).attr('placeholder_html') || $(this).attr('placeholder');
-  var form = $(this).parents('form');
+  var form = $(ev.target);
+  var field = form.children('input:first, select:first, textarea:first');
+  var new_val = $.trim(field.val());
+  var placeholder_text = field.attr('placeholder_html') || field.attr('placeholder');
   var orig_field = form.prev('.editable');
   var orig_val = $.trim(orig_field.text());
 
   // if new val is blank on a required field, we don't do anything
   // if new val is blank and it was blank to begin with, we don't do anything
-  if ( new_val == '' && ( $(this).is('.required') || orig_val == placeholder_text) ) {
+  if ( new_val == '' && ( field.is('.required') || orig_val == placeholder_text) ) {
   } else if ( new_val != orig_val ) { // if new val has been changed
 
     // if it's the skills select, wrap the items in spans
@@ -57,8 +66,8 @@ function saveField(ev) {
         }
       }
     // if it's any other select, get the option's text rather than the val
-    } else if ( $(this).is('select') ) {
-      new_val = $(this).children('option:selected').html();
+    } else if ( field.is('select') ) {
+      new_val = field.children('option:selected').html();
     }
 
     form.ajaxSubmit(function(data) {
@@ -72,7 +81,7 @@ function saveField(ev) {
 }
 
 function cancelField(ev) {
-  $(ev.target).parents('form').hide()
+  $(ev.target).hide()
     .siblings('.editable').show();
 }
 
@@ -82,8 +91,8 @@ function resizeChzn() {
   // put the input box on the same line as the choices and adjust the width according to what's left
   var box_width = $('#skills_chzn').width();
   var skills_widths = 0;
-  $('.search-choice').each(function(i) { 
-    skills_widths += parseInt($(this).outerWidth(), 10); 
+  $('.search-choice').each(function(i) {
+    skills_widths += parseInt($(this).outerWidth(), 10);
   });
   $('.search-field').css('width', box_width - skills_widths);
 }
@@ -102,27 +111,36 @@ $(function(){
   $('.editable').hover(hiliteArea, unhiliteArea)
     .click(transformIntoField);
 
-  // save on blur
-  var onFormBlur;
-  $('#skill-form').on('blur', 'input, select', function() {
-    onFormBlur = setTimeout(saveField, 500)
-  }).on('focus', 'input, select', function(){
-    clearTimeout(onFormBlur);
-  });
-  $('form.autosave').on('blur', 'input, select, textarea', saveField);
-
-  // escape cancels the field
-  $('form').submit(function(ev) { ev.preventDefault(); })
-    .keyup(function(ev) {
-      if (ev.keyCode == 27) { cancelField(ev); }
-    });
-
   // set up chosen for skills
   $('#skills').chosen({add_new_options: true, required: true, default_text: ''});
 
   // Adjust the chosen's width
   resizeChzn();
   $(window).resize(resizeChzn);
+
+  // escape cancels the field
+  $('form').submit(function(ev) {
+    ev.preventDefault();
+    saveField(ev);
+  })
+  .keyup(function(ev) {
+    if (ev.keyCode == 27) { cancelField(ev); }
+  });
+
+  // save on blur
+  $('form.autosave').on('blur', saveField);
+
+  // if user's just switching between the input and select, don't autosave
+  // this is necessary because the form's blur event is triggered when a field
+  // is blurred
+  var onFormBlur;
+  $('#skill-form').on('blur', 'input, select', function() {
+    onFormBlur = setTimeout(function() {
+      $('#skill-form').submit();
+    }, 500)
+  }).on('focus', 'input, select', function(){
+    clearTimeout(onFormBlur);
+  });
 
   // everything else is ready... show placeholder text for fields which are still blank
   showPlaceholders();
