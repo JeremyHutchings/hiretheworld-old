@@ -95,6 +95,10 @@ class Regenerate_BP extends CI_Controller
     $iptrack_insert = array();
 
     // query from session table where last_activity > $modified
+    // - if we need more speed, we can store the ip address in the
+    //   session_length table and query off that instead
+    // - currently, we don't do that to keep the session_length table as
+    //   small as possible
     $sessions = $this->db->select('ip_address, last_activity, user_data')->like('user_data', 'auth_user_id')->where('last_activity >', $modified)->get('sessions')->result();
     foreach ($sessions as $session)
     {
@@ -1556,10 +1560,42 @@ class Regenerate_BP extends CI_Controller
 
     // entries summary (from contest holder)
     $this->createTable('bp_ch_summary', '
-      SELECT t.user_id, COUNT(*) AS project_count, SUM(t.entry_count) AS entry_count, SUM(t.entry_count * t.rating) / SUM(t.entry_count) AS rating, MAX(t.date) AS date
+      SELECT
+        t.user_id,
+        COUNT(*) AS project_count,
+        SUM(t.entry_count) AS entry_count,
+        SUM(t.r1_count) AS r1_count,
+        SUM(t.r2_count) AS r2_count,
+        SUM(t.r3_count) AS r3_count,
+        SUM(t.r4_count) AS r4_count,
+        SUM(t.r5_count) AS r5_count,
+        SUM(t.g1_count) AS g1_count,
+        SUM(t.g2_count) AS g2_count,
+        SUM(t.g3_count) AS g3_count,
+        SUM(t.g4_count) AS g4_count,
+        SUM(t.g5_count) AS g5_count,
+        SUM(t.entry_count * t.rating) / SUM(t.entry_count) AS rating,
+        MAX(t.date) AS date
+
       FROM
       (
-        SELECT e.designer_id AS user_id, e.project_id, COUNT(*) AS entry_count, AVG(e.rating) AS rating, MAX(e.date) AS date
+        SELECT
+          e.designer_id AS user_id,
+          e.project_id,
+          COUNT(*) AS entry_count,
+          SUM(IF(e.rating = 1, 1, 0)) AS r1_count,
+          SUM(IF(e.rating = 2, 1, 0)) AS r2_count,
+          SUM(IF(e.rating = 3, 1, 0)) AS r3_count,
+          SUM(IF(e.rating = 4, 1, 0)) AS r4_count,
+          SUM(IF(e.rating = 5, 1, 0)) AS r5_count,
+          SUM(IF(e.rating >= 1, 1, 0)) AS g1_count,
+          SUM(IF(e.rating >= 2, 1, 0)) AS g2_count,
+          SUM(IF(e.rating >= 3, 1, 0)) AS g3_count,
+          SUM(IF(e.rating >= 4, 1, 0)) AS g4_count,
+          SUM(IF(e.rating >= 5, 1, 0)) AS g5_count,
+          AVG(e.rating) AS rating,
+          MAX(e.date) AS date
+
         FROM dt_entries AS e
         WHERE e.rating > 0
         GROUP BY e.designer_id, e.project_id

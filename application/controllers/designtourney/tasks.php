@@ -578,20 +578,47 @@ class Tasks extends CI_Controller {
  */
  public function backfillNewContestPages($verification =  null)
   {
+    $this->load->helper('number');
+
+    $i = 0;
+    header( 'Content-type: text/html; charset=utf-8' );
+    echo '<pre>';
+    echo str_pad(' ', 1024)."\n"; // Extra stuff to fill buffer
+    echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
+    echo 'Memory Limit:'.ini_get('memory_limit')."\n";
+    echo "Setting memory_limit to 1G...\n";
+    ini_set('memory_limit', '1G');
+    ini_set('output_buffering', 0);
+    ini_set('zlib.output_compression', 0);
+    ini_set('default_charset', 'uft-8');
+    echo 'Memory Limit:'.ini_get('memory_limit')."\n";
+    echo "Done setting memory_limit to 1G.\n";
+    echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
+
+    echo "Start createContestMetadata\n";
     $this->createContestMetadata();
+    echo "Done createContestMetadata\n";
+    echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
 
     //get all pages where b1-b5 is null
     $pages = $this->db->select('id')->where('b1 IS NULL AND b2 IS NULL AND b3 IS NULL AND b4 IS NULL AND b5 is NULL')->get('seo_contest')->result();
+    echo count($pages)." pages to process:\n";
+    echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
+
     foreach ($pages as $page) {
+      echo 'Processing page #'.str_pad($i, 10, ' ', STR_PAD_LEFT).', Mem: '.str_pad(byte_format(memory_get_usage(), 3), 20, ' ', STR_PAD_LEFT).', GC Cycles Collected: '.gc_collect_cycles()."\n";
+      flush();
       $page = $this->db->where('id', $page->id)->get('seo_contest')->row();
 
       //create a table of all the contests and a weighting on how desirable the contest is for this page, the higher the weight, the more desirable the contest
+      echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
       $this->db->query('DROP TABLE IF EXISTS tmp_contest_weights');
       $this->db->query('CREATE TEMPORARY TABLE tmp_contest_weights (
         `contest_id` INT(11) NOT NULL,
         `desireability` FLOAT DEFAULT NULL,
         PRIMARY KEY (`contest_id`)
       )ENGINE=MEMORY');
+      echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
 
       //Initial weights are 1/the number of times a contest appears in the seo_contest table, frequently appearing contests are less desirable
       $this->db->query('INSERT INTO tmp_contest_weights (contest_id, desireability)
@@ -618,6 +645,7 @@ class Tasks extends CI_Controller {
       UNION ALL
       SELECT DISTINCT contest_id AS contest FROM contest_metadata) AS sc
       GROUP BY 1');
+      echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
 
       $contests =  array_filter(array($page->c1, $page->c2, $page->c3, $page->c4, $page->c5));
       //if the page has contests on it
@@ -629,6 +657,7 @@ class Tasks extends CI_Controller {
         {
           $geographic[] = '"'.$location->geographic.'"';
         }
+        unset($geo_locations);
         //remove the contests already on this page from the weighting table to avoid repeats
         $this->db->query('DELETE FROM tmp_contest_weights WHERE contest_id IN ('.implode(',', $contests).')');
       }
@@ -637,8 +666,10 @@ class Tasks extends CI_Controller {
         //if the page has no contests on it but has geographic data, assume the geographic data is a city and attempt to look it up
         //in the seo_cities table to get state and country
         $location = $this->db->where('city', $page->geographic)->get('seo_cities')->row();
-        if(!empty($location))
+        if(!empty($location)) {
           $geographic = array('"'.$location->city.'"', '"'.$location->state.'"', '"'.$location->country.'"');
+        }
+        unset($location);
       }
 
       //contests with matching geographic data and niche data are the most desirable so they get the largest weighting multiplier
@@ -678,10 +709,14 @@ class Tasks extends CI_Controller {
       foreach ($most_desirable as $index => $contest) {
         $this->db->where('id', $page->id)->update('seo_contest', array('b'.($index+1) => $contest->contest_id));
       }
+      unset($most_desirable);
+      echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
 
       $this->db->query('DROP TABLE IF EXISTS tmp_contest_weights');
+      $i++;
     }
     $this->db->query('DROP TABLE IF EXISTS contest_metadata');
+    echo '</pre>';
   }
 
   /* adds the next $city_count cities from the seo_cities table that do not have contest seo pages in every combination of niche and contest type */

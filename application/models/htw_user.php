@@ -5042,6 +5042,12 @@ class HTW_User extends BaseModel
   {
     $ci = &get_instance();
 
+    // admin logged in as doesn't count
+    if ($this->session->userdata('admin_id'))
+    {
+      return;
+    }
+
     // session timeout is how many minutes the user is inactive before
     // we consider the session inactive (and start a new session)
     $session_timeout = 30 * 60;

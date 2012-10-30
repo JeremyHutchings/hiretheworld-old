@@ -711,6 +711,10 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css','HTW/tooltip.css', 'admin/edit.css', 'admin/admin-header.css');
       $assets['scripts'] = array('admin/edit.js', 'admin/simulation.js');
       break;
+    case 'admin/online':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css', 'admin/online.css');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/timeago.js', 'admin/online.js');
+      break;
     case 'admin/mkt':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/jquery.Jcrop.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css','admin/mkt.css', 'HTW/chosen.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.Jcrop.js', 'jquery/jquery.color.js', 'jquery/chosen.jquery.js', 'admin/jobs.js', 'admin/mkt.js');

@@ -256,6 +256,12 @@
                           <?= form_label('Expiration', 'expMonth', array('class'=>'span2')) ?>
                           <?= form_label('Security Code', 'CVDNumber', array('class'=>'span3 text-right hidden-phone')) ?>
                         </div>
+                        <?
+                          // WACKIEST BUG in IE. I have no idea why, but the first dropdown is always messed up
+                          // with our styles ( can't figure out where or why ). So I'm just adding a dropdown
+                          // that is hidden
+                        ?>
+                        <?= form_dropdown( 'iehack', $exp_years, null,  'id="idhack" class="hidden span2"' ) ?>
                         <?= form_dropdown( 'expMonth', $exp_months, null, 'id="expMonth" class="required span1"' ) ?>
                         <?= form_dropdown( 'expYear', $exp_years, null,  'id="expYear" class="required span2"' ) ?>
                         <?= form_label('Security Code', 'CVDNumber', array('class'=>'visible-phone span3')) ?>
