@@ -894,25 +894,33 @@ class Tasks extends CI_Controller {
   public function welcomeEmail()
   {
     $this->load->helper('email');
-    $this->load->model(array('HTW_User', 'fr_user', 'Subscription', 'SystemLog', 'notification'));
+    $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
 
     $subscriptions = Subscription::getPendingSubscriptions(null, 10, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']));
     $numProcessed = 0;
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
-      $this->HTW_User->read($this->Subscription->user_id);
+      $this->dt_user->read($this->Subscription->user_id);
 
       $data['subject'] = 'Welcome to HiretheWorld';
       $data['view'] = 'emails/new-employer';
-      $data['user_name'] = $this->user_name;
+      $data['user_name'] = $this->dt_user->user_name;
       $data['email_type'] = 132;
-      sendEmail($data);;
+      $data['user'] = $this->dt_user;
+      if( $this->dt_user->numberOfContests('client', 'Draft') > 0 )
+      {
+        $this->project->read( array('owner_id'=>$this->dt_user->id, 'status'=>1, 'start_date IS NULL'=>null) );
+        if( $this->project->exists() )
+          $data['project'] = $this->project;
+      }
+      $this->load->view('emails/new-employer', $data);
+      //sendEmail($data);;
 
       $numProcessed++;
-      $this->Subscription->remove($this->Subscription->id);
+      //$this->Subscription->remove($this->Subscription->id);
     }
-    sendCronEmail(__FUNCTION__, $numProcessed);
+    //sendCronEmail(__FUNCTION__, $numProcessed);
   }
 
   /**
