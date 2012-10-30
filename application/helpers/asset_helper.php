@@ -827,8 +827,8 @@ function get_assets($path)
       break;
     case 'users/profile':
       $assets['style_version'] = 2;
-      $assets['style_sheets'] = array('bootstrap/navs.less', 'HTW/social-widgets.css', 'HTW/chosen.css', 'users/profile.less');
-      $assets['scripts'] = array('bootstrap/bootstrap-tab.js', 'jquery/jquery.history.js', 'jquery/chosen.jquery.js', 'jquery/timeago.js', 'users/profile.js');
+      $assets['style_sheets'] = array('HTW/social-widgets.css', 'HTW/chosen.css', 'users/profile.less');
+      $assets['scripts'] = array('jquery/jquery.history.js', 'jquery/chosen.jquery.js', 'jquery/timeago.js', 'users/profile.js');
       $assets['category'] = 'settings';
       break;
     case 'users/privateProfile':
