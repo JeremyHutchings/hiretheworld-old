@@ -916,6 +916,26 @@ class Users extends CI_Controller {
    */
   function processSkills()
   {
+    if($this->auth_user->loggedIn())
+    {
+      $skills = $this->input->post('skills');
+      var_dump($skills);
+      foreach($skills as $skill)
+      {
+        $this->auth_user->saveSkill($skill);
+      }
+      $ret = array(
+        'success' => true,
+        'view'    => 'profile/view'
+      );
+    }
+    else
+      $ret = array(
+          'success' => false,
+          'action'  => 'login'
+      );
+
+    view_json_response($ret);
   }
 
   function edit_employment($id = null)
