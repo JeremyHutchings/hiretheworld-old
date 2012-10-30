@@ -173,6 +173,13 @@ $(function(){
     });
   });
 
+  /* TABS */
+  $('#profile-tabs a').click(function(e) {
+    e.preventDefault();
+    $(this).tab('show');
+  });
+  $('#profile-tabs a:first').tab('show');
+
 /*
 
   $('ul#tabs li').live('click', function(ev){

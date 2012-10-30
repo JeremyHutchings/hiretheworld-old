@@ -5,9 +5,9 @@
     <div id="profile-tab-container" class="row">
 
       <ul id="profile-tabs" class="nav nav-tabs">
-        <li><h2><a href="#" id="profile-tabs-portfolio" title="Portfolio" data-toggle="tab">Portfolio</a></h2></li>
-        <li><h2><a href="#" id="profile-tabs-winningdesigns" title="Winning Designs" data-toggle="tab">Winning Designs</a></h2></li>
-        <li><h2><a href="#" id="profile-tabs-feedback" title="Feedback" data-toggle="tab">Feedback</a></h2></li>
+        <li><a href="#" id="profile-tabs-portfolio" title="Portfolio" data-toggle="tab"><h2>Portfolio</h2></a></li>
+        <li><a href="#" id="profile-tabs-winningdesigns" title="Winning Designs" data-toggle="tab"><h2>Winning Designs</h2></a></li>
+        <li><a href="#" id="profile-tabs-feedback" title="Feedback" data-toggle="tab"><h2>Feedback</h2></a></li>
       </ul>
 
       <!--
