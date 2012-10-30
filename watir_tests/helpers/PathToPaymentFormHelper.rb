@@ -3,6 +3,7 @@ module PathToPaymentFormHelper
     $b.text_field(:name, 'first_name').set('Han');
     $b.text_field(:name, 'last_name').set('Solo');
     $b.text_field(:name, 'email_address').set('han.solo@mailinator.com');
+    $b.text_field(:id, 'reg-password').set('1234');
     $b.driver[:id => 'signup-button'].click
   end
   def form_fill_first_page type = 'good logo'
