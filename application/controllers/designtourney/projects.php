@@ -2672,8 +2672,12 @@ class Projects extends CI_Controller {
 
         // If this is their first contest ever,
         // then subscribe them to lead nurturing
-        if( $this->user->numberOfContests() == 1 )
-          $this->subscription->add($this->id, 'Poject', SystemLog::getMessageOffset('Project', HTW_User::$_LOG_TYPES['first_draft']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+        if( $this->project->owner()->numberOfContests() == 1 )
+        {
+          $this->load->model('subscription');
+          $this->load->model('systemlog');
+          $this->subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_draft']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+        }
 
         if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
         {

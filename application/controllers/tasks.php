@@ -908,6 +908,7 @@ class Tasks extends CI_Controller {
       $data['user_name'] = $this->dt_user->user_name;
       $data['email_type'] = 132;
       $data['user'] = $this->dt_user;
+      $this->project->clear();
       if( $this->dt_user->numberOfContests('client', 'Draft') > 0 )
       {
         $this->project->read( array('owner_id'=>$this->dt_user->id, 'status'=>1, 'start_date IS NULL'=>null) );
