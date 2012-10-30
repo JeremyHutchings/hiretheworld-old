@@ -1,5 +1,3 @@
-PORTFOLIO
-
 <div class = "span-16 last portfolio" id = "section-container">
   <? if($owns): ?>
     <div class="align-right span-16">
