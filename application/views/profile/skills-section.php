@@ -19,6 +19,7 @@ $edit = ($owns) ? "editable" : "";
         <option value="<?= $skill->_html->name ?>" <?= ( in_array($skill->_html->name, $flat_user_skills) ) ? 'selected' : '' ?> ><?= $skill->_html->name ?></option>
       <? endforeach ?>
     </select>
+    <input type="submit" />
   </form>
 
 <? endif ?>

@@ -44,7 +44,11 @@ function transformIntoField() {
  */
 function saveField(ev) {
   // only save if the stuff has changed
-  var form = $(ev.target);
+  var form;
+  if ($(ev.target).is('form'))
+    form = $(ev.target);
+  else
+    form = $(ev.target).parents('form');
   var field = form.children('input:first, select:first, textarea:first');
   var new_val = $.trim(field.val());
   var placeholder_text = field.attr('placeholder_html') || field.attr('placeholder');
@@ -81,8 +85,12 @@ function saveField(ev) {
 }
 
 function cancelField(ev) {
-  $(ev.target).hide()
-    .siblings('.editable').show();
+  var form;
+  if ($(ev.target).is('form'))
+    form = $(ev.target);
+  else
+    form = $(ev.target).parents('form');
+  form.hide().siblings('.editable').show();
 }
 
 function resizeChzn() {
@@ -128,19 +136,26 @@ $(function(){
   });
 
   // save on blur
-  $('form.autosave').on('blur', saveField);
+  $('form.autosave').focusout(saveField);
 
-  // if user's just switching between the input and select, don't autosave
-  // this is necessary because the form's blur event is triggered when a field
-  // is blurred
+  // if user's just switching between the input and select and div (fake
+  // select), don't autosave. this is necessary because the form's blur
+  // event is triggered when a field is blurred, even if the destination
+  // field are within the same form
+  /* doesn't work because of funky event bubbling
   var onFormBlur;
-  $('#skill-form').on('blur', 'input, select', function() {
+  $('#skill-form').on('blur', 'input, select, div, ul, li', function(ev) {
+    if (ev.target != this) return true;
     onFormBlur = setTimeout(function() {
       $('#skill-form').submit();
-    }, 500)
-  }).on('focus', 'input, select', function(){
+    }, 1000);
+    ev.stopPropagation();
+  }).on('click', 'input, select, div, ul, li', function(ev) {
+    if (ev.target != this) return true;
     clearTimeout(onFormBlur);
+    ev.stopPropagation();
   });
+  */
 
   // everything else is ready... show placeholder text for fields which are still blank
   showPlaceholders();
