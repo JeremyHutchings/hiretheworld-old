@@ -906,6 +906,8 @@ class Tasks extends CI_Controller {
       $data['subject'] = 'Welcome to HiretheWorld';
       $data['view'] = 'emails/new-employer';
       $data['user_name'] = $this->dt_user->user_name;
+      $data['exclude_header'] = true;
+      $data['exclude_footer'] = true;
       $data['email_type'] = 132;
       $data['user'] = $this->dt_user;
       $this->project->clear();
@@ -952,6 +954,42 @@ class Tasks extends CI_Controller {
           $data['project'] = $this->project;
       }
       $this->load->view('emails/ceo-email', $data);
+      //sendEmail($data);;
+
+      $numProcessed++;
+      //$this->Subscription->remove($this->Subscription->id);
+    }
+    //sendCronEmail(__FUNCTION__, $numProcessed);
+  }
+
+  /**
+  * Welcome email to potential employers
+  */
+  public function contestCheckin()
+  {
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_draft']));
+    $numProcessed = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->dt_user->read($this->Subscription->user_id);
+
+      $data['subject'] = 'Contest check in';
+      $data['view'] = 'emails/contest-checkin-email';
+      $data['user_name'] = $this->dt_user->user_name;
+      $data['email_type'] = 132;
+      $data['user'] = $this->dt_user;
+      $this->project->clear();
+      if( $this->dt_user->numberOfContests('client', 'Draft') > 0 )
+      {
+        $this->project->read( array('owner_id'=>$this->dt_user->id, 'status'=>1, 'start_date IS NULL'=>null) );
+        if( $this->project->exists() )
+          $data['project'] = $this->project;
+      }
+      $this->load->view('emails/contest-checkin-email', $data);
       //sendEmail($data);;
 
       $numProcessed++;

@@ -1,107 +1,124 @@
-<div style="width: 600px; float: left; border: 1px solid #ececec; border-radius: 10px; font-family: sans-serif; color: #555; font-size: 14px;">
-  <h1 style="background-color: #ececec; margin-top: 0; padding: 10px 0 10px 30px; border-top-right-radius: 10px; border-top-left-radius: 10px; color: #888;">Welcome to <img src="<?= site_url('mkt/images/new-wrapper/logo.png') ?>" style="vertical-align: top;" /></h1>
-  <p style="padding-left: 20px;">
-    <strong>Hi <?= $user->first_name ?>!</strong>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html>
+<head>
+<style type="text/css">
+.ReadMsgBody {width: 100%;}
+.ExternalClass {width: 100%;}
+
+
+span.yshortcuts { color:#000; background-color:none; border:none;}
+span.yshortcuts:hover,
+span.yshortcuts:active,
+span.yshortcuts:focus {color:#000; background-color:none; border:none;}
+</style>
+
+
+
+</head>
+<body><div style="font-size:14px;color:#555;font-family:sans-serif;border-radius:10px;float:left;width:600px;border-style:solid;border-width:1px;">
+  <h1 style="color:#888;border-top-left-radius:10px;border-top-right-radius:10px;margin-top:0;background-color:#ececec;padding-bottom:10px;padding-left:30px;padding-right:0 ;padding-top:10px;">Welcome to <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/logo.png" style="vertical-align:top;" />
+</h1>
+  <p style="padding-left:20px;">
+    <strong>Hi Arash!</strong>
   </p>
-  <p style="padding-left: 20px;">
+  <p style="padding-left:20px;">
     Thanks for registering with HiretheWorld. You now have access to thousands of elite designers in over 132 countries.
   </p>
-  <p style="padding-left: 20px;">
-    Once you start your contest, your design needs will be instantly broadcast around the globe. Our designers are located in every timezone, so you can expect to see results within hours.
+  <p style="padding-left:20px;">
+    Once you start your project, your design needs will be instantly broadcast around the globe. Our designers are located in every timezone, so you can expect to see results within hours.
   </p>
-  <p style="padding-left: 20px;">
-    <? if( isset($project) && $project->exists() ): ?>
-      To start your contest, finish your design brief by clicking <a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" style="color: #39AEF1">here</a>.
-    <? else: ?>
-      To start your contest, click <a href="<?= site_url('start-a-design-contest') ?>" style="color: #39AEF1">here</a>.
-    <? endif ?>
-  </p>
-
-  <h2 style="text-align: center; margin-bottom: 5px;">Your login details</h2>
-  <div style="background-color: #ececec; width: 300px; margin: 0 150px 10px 150px; padding: 10px;">
-    <p style="margin: 0">Username: <span style="color: #39AEF1"><?= $user->user_name ?></span></p>
+  <p style="padding-left:20px;">
+          To begin your design project, finish your design brief by clicking <a href="http://local.hiretheworld.com/designtourney/projects/edit/2838/" style="color:#39AEF1;">here</a>.
+      </p>
+  <h2 style="margin-bottom:5px;text-align:center;">Your login details</h2>
+  <div style="width:300px;background-color:#ececec;padding-bottom:10px;padding-left:10px;padding-right:10px;padding-top:10px;margin-bottom:10px;margin-left:150px;margin-right:150px;margin-top:0 ;">
+    <p style="margin-bottom:0;margin-left:0;margin-right:0;margin-top:0;">Username: <span style="color:#39AEF1;">afrooze</span></p>
   </div>
-
-  <p style="padding-left: 20px; clear: left;">
+  <p style="clear:left;padding-left:20px;">
     A few reasons why we've completed over 60,000 designs:
   </p>
-  <p style="padding-left: 20px; clear: left; margin-bottom: 10px; line-height: 45px;">
-    <img src="<?= site_url('/application/images/emails/best_value.png') ?>" style="float: left; margin-right: 5px;" /> World's Best Value - Get over 100 designs but only pay for the one you love.
+  <p style="line-height:45px;margin-bottom:10px;clear:left;padding-left:20px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/best_value.png" style="margin-right:5px;float:left;" /> World's Best Value - Get over 100 designs but only pay for the one you love.
   </p>
-  <p style="padding-left: 20px; clear: left; margin-bottom: 10px; line-height: 45px;">
-    <img src="<?= site_url('/application/images/emails/risk_free.png') ?>" style="float: left; margin-right: 5px;" /> Risk-free - Don't love your design? Our money-back guarantee has you covered!
+  <p style="line-height:45px;margin-bottom:10px;clear:left;padding-left:20px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/risk_free.png" style="margin-right:5px;float:left;" /> Risk-free - Don't love your design? Our money-back guarantee has you covered!
   </p>
-  <p style="padding-left: 20px; clear: left; margin-bottom: 10px; line-height: 45px;">
-    <img src="<?= site_url('/application/images/emails/customized.png') ?>" style="float: left; margin-right: 5px;" /> Customized - Our community tailors their designs to your unique specifications.
+  <p style="line-height:45px;margin-bottom:10px;clear:left;padding-left:20px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/customized.png" style="margin-right:5px;float:left;" /> Customized - Our community tailors their designs to your unique specifications.
   </p>
-  <p style="padding-left: 20px; clear: left; margin-bottom: 10px; line-height: 45px;">
-    <img src="<?= site_url('/application/images/emails/contact_us.png') ?>" style="float: left; margin-right: 5px;" /> We'll be right here! - Contact us if you have questsions - we love our customers.
+  <p style="line-height:45px;margin-bottom:10px;clear:left;padding-left:20px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/contact_us.png" style="margin-right:5px;float:left;" /> We'll be right here! - Contact us if you have questsions - we love our customers.
   </p>
-
-  <h2 style="text-align: center; margin-top: 40px;">Our community can handle all of your design needs</h2>
-  <p style="padding-left: 20px; width: 190px;; float:left; margin-bottom: 10px;">
-    <a href="<?= site_url('start-a-design-contest/logo') ?>" style="color: #39AEF1">Logo Design</a>
+  <h2 style="margin-top:40px;text-align:center;">Our community can handle all of your design needs</h2>
+  <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px;">
+    <a href="http://local.hiretheworld.com/start-a-design-contest/logo/" style="color:#39AEF1;">Logo Design</a>
   </p>
-  <p style="width: 180px; float:left; margin-bottom: 10px;">
-    <a href="<?= site_url('start-a-design-contest/website') ?>" style="color: #39AEF1">Web Design</a>
+  <p style="margin-bottom:10px;float:left;width:180px;">
+    <a href="http://local.hiretheworld.com/start-a-design-contest/website/" style="color:#39AEF1;">Web Design</a>
   </p>
-  <p style="width: 180px; float:right; margin-bottom: 10px;">
-    <a href="<?= site_url('start-a-design-contest/business-card') ?>" style="color: #39AEF1">Business Card Design</a>
+  <p style="margin-bottom:10px;float:right;width:180px;">
+    <a href="http://local.hiretheworld.com/start-a-design-contest/business-card/" style="color:#39AEF1;">Business Card Design</a>
   </p>
-  <p style="padding-left: 20px; width: 190px;; float:left; margin-bottom: 10px;">
-    <a href="<?= site_url('start-a-design-contest/book-cover') ?>" style="color: #39AEF1">Book Cover Design</a>
+  <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px;">
+    <a href="http://local.hiretheworld.com/start-a-design-contest/book-cover/" style="color:#39AEF1;">Book Cover Design</a>
   </p>
-  <p style="width: 180px; float:left; margin-bottom: 10px;">
-    <a href="<?= site_url('start-a-design-contest/brochure') ?>" style="color: #39AEF1">Brochure Design</a>
+  <p style="margin-bottom:10px;float:left;width:180px;">
+    <a href="http://local.hiretheworld.com/start-a-design-contest/brochure/" style="color:#39AEF1;">Brochure Design</a>
   </p>
-  <p style="width: 180px; float:right; margin-bottom: 10px;">
-    <a href="<?= site_url('start-a-design-contest/packaging') ?>" style="color: #39AEF1">Packaging Design</a>
+  <p style="margin-bottom:10px;float:right;width:180px;">
+    <a href="http://local.hiretheworld.com/start-a-design-contest/packaging/" style="color:#39AEF1;">Packaging Design</a>
   </p>
-  <p style="padding-left: 20px; width: 190px;; float:left; margin-bottom: 10px;">
-    <a href="<?= site_url('start-a-design-contest/clothing') ?>" style="color: #39AEF1">Clothing Design</a>
+  <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px;">
+    <a href="http://local.hiretheworld.com/start-a-design-contest/clothing/" style="color:#39AEF1;">Clothing Design</a>
   </p>
-  <p style="width: 180px; float:left; margin-bottom: 10px;">
-    <a href="<?= site_url('start-a-design-contest/twitter') ?>" style="color: #39AEF1">Twitter Background Design</a>
+  <p style="margin-bottom:10px;float:left;width:180px;">
+    <a href="http://local.hiretheworld.com/start-a-design-contest/twitter/" style="color:#39AEF1;">Twitter Background Design</a>
   </p>
-  <p style="width: 180px; float:right; margin-bottom: 10px;">
-    <a href="<?= site_url('start-a-design-contest/button-icon') ?>" style="color: #39AEF1">Buttons & Icons Design</a>
+  <p style="margin-bottom:10px;float:right;width:180px;">
+    <a href="http://local.hiretheworld.com/start-a-design-contest/button-icon/" style="color:#39AEF1;">Buttons & Icons Design</a>
   </p>
-  <p style="padding-left: 20px; width: 190px;; float:left; margin-bottom: 10px;">
-    <a href="<?= site_url('start-a-design-contest/banner') ?>" style="color: #39AEF1">Banner Ad Design</a>
+  <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px;">
+    <a href="http://local.hiretheworld.com/start-a-design-contest/banner/" style="color:#39AEF1;">Banner Ad Design</a>
   </p>
-  <p style="width: 180px; float:left; margin-bottom: 10px;">
-    <a href="<?= site_url('start-a-design-contest/website') ?>" style="color: #39AEF1">Blog Design</a>
+  <p style="margin-bottom:10px;float:left;width:180px;">
+    <a href="http://local.hiretheworld.com/start-a-design-contest/website/" style="color:#39AEF1;">Blog Design</a>
   </p>
-  <p style="width: 180px; float:right; margin-bottom: 10px;">
-    <a href="<?= site_url('start-a-design-contest/custom') ?>" style="color: #39AEF1">Custom Design</a>
+  <p style="margin-bottom:10px;float:right;width:180px;">
+    <a href="http://local.hiretheworld.com/start-a-design-contest/custom/" style="color:#39AEF1;">Custom Design</a>
   </p>
-
-  <div style="background-color: #ececec; float: left; width: 600px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;">
-    <p style="padding: 10px 0 10px 20px; width: 150px; float: left;">
-      <img src="<?= site_url('/mkt/images/new-wrapper/logo-gray.png') ?>" style="width: 100px;" />
+  <div style="border-bottom-left-radius:10px;border-bottom-right-radius:10px;width:600px;float:left;background-color:#ececec;">
+    <p style="float:left;width:150px;padding-bottom:10px;padding-left:20px;padding-right:0 ;padding-top:10px;">
+      <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/logo-gray.png" style="width:100px;" /></p>
+    <p style="float:left;width:89px;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
+      <a href="http://local.hiretheworld.com/contact-us/" style="text-decoration:none;color:#888;">Contact Us</a>
     </p>
-    <p style="padding: 10px 0; width: 89px; float:left;">
-      <a href="<?= site_url('contact-us') ?>" style=" color: #888; text-decoration: none;">Contact Us</a>
+    <p style="float:left;width:50px;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
+      <a href="http://local.hiretheworld.com/contact-us/" style="text-decoration:none;color:#888;">Blog</a>
     </p>
-    <p style="padding: 10px 0; width: 50px; float:left;">
-      <a href="<?= site_url('contact-us') ?>" style=" color: #888; text-decoration: none;">Blog</a>
+    <p style="float:left;width:100px;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
+      <a href="http://local.hiretheworld.com/contact-us/" style="text-decoration:none;color:#888;">How It Works</a>
     </p>
-    <p style="padding: 10px 0; width: 100px; float:left;">
-      <a href="<?= site_url('contact-us') ?>" style=" color: #888; text-decoration: none;">How It Works</a>
+    <p style="float:left;width:100px;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
+      <a href="http://local.hiretheworld.com/contact-us/" style="text-decoration:none;color:#888;">Gallery</a>
     </p>
-    <p style="padding: 10px 0; width: 100px; float:left;">
-      <a href="<?= site_url('contact-us') ?>" style=" color: #888; text-decoration: none;">Gallery</a>
-    </p>
-    <p style="padding: 10px 0; float:right; margin-right: 5px;">
-      <a href="http://facebook.com/hiretheworld" style="text-decoration: none; margin-right: 3px;">
-        <img src="<?= site_url('/application/images/emails/facebook.png') ?>" style="height: 16px;" />
-      </a>
-      <a href="http://twitter.com/hiretheworld" style="text-decoration: none; margin-right: 3px;">
-        <img src="<?= site_url('/application/images/emails/twitter.png') ?>" style="height: 16px;" />
-      </a>
-      <a href="http://hiretheworld.com/blog" style="text-decoration: none; margin-right: 3px;">
-        <img src="<?= site_url('/application/images/emails/subscribe.png') ?>" style="height: 16px;" />
-      </a>
+    <p style="margin-right:5px;float:right;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
+      <a href="http://facebook.com/hiretheworld" style="margin-right:3px;text-decoration:none;">
+        <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/facebook.png" style="height:16px;border-style:none;" /></a>
+      <a href="http://twitter.com/hiretheworld" style="margin-right:3px;text-decoration:none;">
+        <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/twitter.png" style="height:16px;border-style:none;" /></a>
+      <a href="http://hiretheworld.com/blog" style="margin-right:3px;text-decoration:none;">
+        <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/subscribe.png" style="height:16px;border-style:none;" /></a>
     </p>
   </div>
 </div>
+<style type="text/css">
+.ReadMsgBody {width: 100%;}
+.ExternalClass {width: 100%;}
+
+
+span.yshortcuts { color:#000; background-color:none; border:none;}
+span.yshortcuts:hover,
+span.yshortcuts:active,
+span.yshortcuts:focus {color:#000; background-color:none; border:none;}
+</style>
+</body></html>
