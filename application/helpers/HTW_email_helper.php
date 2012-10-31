@@ -1,6 +1,6 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
-  function sendEmail($data, $bcc = TRUE)
+  function sendEmail($data, $bcc = false)
   {
     if ( ENVIRONMENT == 'production' )
       $config = array(
@@ -44,7 +44,7 @@
     * So he can compile a list of outgoing email
     */
     $ccd_andrew = ( $ci->db->where( array('email_type'=>$data['email_type'], 'ccd_andrew'=>'1') )->get('outgoing_emails')->num_rows() > 0 );
-    if( !$ccd_andrew && $email_to != 'crons@hiretheworld.com' )
+    if( false && !$ccd_andrew && $email_to != 'crons@hiretheworld.com' )
       $ci->email->bcc('winston.langdon@gmail.com');
 
     // check to see if this is a valid address
@@ -70,7 +70,7 @@
     $user->read( array('email_address'=>$email_to) );
     if( $user->exists() )
     {
-      if( !$ccd_andrew )
+      if( false && !$ccd_andrew )
         $ci->db->set('ccd_andrew', 1);
       $ci->db->insert('outgoing_emails', array('email_type'=>$data['email_type'], 'subject'=>$data['subject'], 'receiver_email'=>$email_to, 'user_id'=>$user->id, 'date_sent'=>dbtime()));
     }
@@ -128,7 +128,7 @@
       * So he can compile a list of outgoing email
       */
       $ccd_andrew = ( $ci->db->where( array('email_type'=>$data['email_type'], 'ccd_andrew'=>'1') )->get('outgoing_emails')->num_rows() > 0 );
-      if( !$ccd_andrew )
+      if( false && !$ccd_andrew )
         $email['bcc'] = 'winston.langdon@gmail.com';
 
       // View has to be loaded for each recipient. This is because the view might be
@@ -162,7 +162,7 @@
         if( !isset($data['email_type']) )
           $data['email_type'] = '(null)';
 
-        if( !$ccd_andrew )
+        if( false && !$ccd_andrew )
           $ci->db->set('ccd_andrew', 1);
 
         $ci->db->insert('outgoing_emails', array('email_type'=>$data['email_type'], 'subject'=>$email['subject'], 'receiver_email'=>$email['to'], 'user_id'=>$user->id, 'date_sent'=>dbtime()));
