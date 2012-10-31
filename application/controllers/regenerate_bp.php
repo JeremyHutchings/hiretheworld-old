@@ -144,12 +144,15 @@ class Regenerate_BP extends CI_Controller
    * Go through all rows in bp_iptrack with ip_geo is null and populate
    * them by calling geolocation on the ip_address.  We should limit to
    * maybe 50 addresses per call because our provider doesn't give us
-   * that many calls per day
+   * that many calls per day.
+   *
+   * The current working limit is 10 lookups per call, but this function
+   * is expected to be called once a minute.
    */
   public function process_ipgeo($verification = null)
   {
     // how many times we should do a geolocation lookup per call
-    $geo_lookup_count = 20;
+    $geo_lookup_count = 10;
 
     $this->load->library('ip_validation');
 
