@@ -135,7 +135,7 @@
               <div id="ask-container" class="hidden">
                 <div id="ask-div">
                   <?= form_hidden('project_code', $project->code) ?>
-                  <form id="js-ask-form" action="<?= site_url('designtourney/hotornot/generateLink/' . $project->id .'/') ?>" method="post"<?=empty($project->code) ? '' : ' class="hidden"' ?>>
+                  <form id="js-ask-form" method="post"<?=empty($project->code) ? '' : ' class="hidden"' ?>>
                     <?= form_hidden('project_id', $project->id) ?>
                     <div class="js-ask-who">
                       <h5>First, choose who you would like to rate your entries:</h5>
