@@ -36,6 +36,11 @@
 
     $email_to = (array_key_exists('email_address', $data)) ? $data['email_address'] : $email_to = $data['user']->email_address;
     $email_to = trim($email_to);
+
+    // Skip cron emails
+    if( $email_to == 'crons@hiretheworld.com' )
+      return;
+
     $ci->email->to($email_to);
     $data['email_address'] = $email_to;
 
