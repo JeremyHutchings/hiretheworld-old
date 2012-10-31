@@ -261,7 +261,7 @@
                           // with our styles ( can't figure out where or why ). So I'm just adding a dropdown
                           // that is hidden
                         ?>
-                        <?= form_dropdown( 'iehack', $exp_years, null,  'id="idhack" class="hidden span2"' ) ?>
+                        <?= form_dropdown( 'iehack', array(), null,  'id="idhack" class="hidden span2"' ) ?>
                         <?= form_dropdown( 'expMonth', $exp_months, null, 'id="expMonth" class="required span1"' ) ?>
                         <?= form_dropdown( 'expYear', $exp_years, null,  'id="expYear" class="required span2"' ) ?>
                         <?= form_label('Security Code', 'CVDNumber', array('class'=>'visible-phone span3')) ?>
