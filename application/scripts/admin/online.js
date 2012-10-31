@@ -113,10 +113,13 @@ $(function() {
   }
 
   $('#minutes').change(function() {
-    update_online(parseInt($('#minutes').val()));
+    var minutes = parseInt($('#minutes').val());
+
+    update_online(minutes);
+    $('#header-minutes').text(minutes);
   });
 
-  update_online(parseInt($('#minutes').val()));
+  $('#minutes').change();
   setInterval(function() {
     update_online(online_requery_default_length);
   }, online_requery_default_time);
