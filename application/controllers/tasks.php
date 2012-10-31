@@ -946,6 +946,8 @@ class Tasks extends CI_Controller {
       $data['user_name'] = $this->dt_user->user_name;
       $data['email_type'] = 132;
       $data['user'] = $this->dt_user;
+      $data['from'] = 'terry@hiretheworld.com';
+      $data['from_label'] = 'Terry Beech';
       $this->project->clear();
       if( $this->dt_user->numberOfContests('client', 'Draft') > 0 )
       {
@@ -978,7 +980,7 @@ class Tasks extends CI_Controller {
       $this->dt_user->read($this->Subscription->user_id);
 
       $data['subject'] = 'Contest check in';
-      $data['view'] = 'emails/contest-checkin-email';
+      $data['view'] = 'emails/contest-checkin-1';
       $data['user_name'] = $this->dt_user->user_name;
       $data['email_type'] = 132;
       $data['user'] = $this->dt_user;
@@ -989,7 +991,7 @@ class Tasks extends CI_Controller {
         if( $this->project->exists() )
           $data['project'] = $this->project;
       }
-      $this->load->view('emails/contest-checkin-email', $data);
+      $this->load->view('emails/contest-checkin-1', $data);
       //sendEmail($data);;
 
       $numProcessed++;
@@ -1014,7 +1016,7 @@ class Tasks extends CI_Controller {
       $this->dt_user->read($this->Subscription->user_id);
 
       $data['subject'] = 'Welcome to HiretheWorld';
-      $data['view'] = 'emails/new-employer';
+      $data['view'] = 'emails/contest-reminder-1';
       $data['user_name'] = $this->dt_user->user_name;
       $data['email_type'] = 132;
       $data['user'] = $this->dt_user;
@@ -1025,7 +1027,7 @@ class Tasks extends CI_Controller {
         if( $this->project->exists() )
           $data['project'] = $this->project;
       }
-      $this->load->view('emails/contest-reminder', $data);
+      $this->load->view('emails/contest-reminder-1', $data);
       //sendEmail($data);;
 
       $numProcessed++;
