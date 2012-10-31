@@ -2454,7 +2454,7 @@ class Admin extends CI_Controller {
     $data['view_page'] = 'admin/online';
     $data['page'] = 'online';
     $data['page_description'] = '';
-    $data['page_title'] = 'Users online from the last <span id="header-minutes">' . $minutes . '</span> minutes';
+    $data['page_title'] = 'Users online from the last <span>' . $minutes . '</span> minutes';
 
     $data['minutes'] = $minutes;
 

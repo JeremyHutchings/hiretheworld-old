@@ -116,7 +116,7 @@ $(function() {
     var minutes = parseInt($('#minutes').val());
 
     update_online(minutes);
-    $('#header-minutes').text(minutes);
+    $('#users > .container > div > h1 > span').text(minutes);
   });
 
   $('#minutes').change();
