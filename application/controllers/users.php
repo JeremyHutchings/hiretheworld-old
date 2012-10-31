@@ -794,6 +794,13 @@ class Users extends CI_Controller {
 
   }
 
+  /**
+   * processSkill 
+   * 
+   * @access public
+   * @return void
+   * @deprecated
+   */
   function processSkill()
   {
     if($this->auth_user->loggedIn())
@@ -830,6 +837,14 @@ class Users extends CI_Controller {
   }
 
   // use when user type a skill in the keyword description box
+  /**
+   * addSkill 
+   * 
+   * @param mixed $skill 
+   * @access public
+   * @return void
+   * @deprecated
+   */
   function addSkill($skill)
   {
     if($this->auth_user->loggedIn())
@@ -868,6 +883,14 @@ class Users extends CI_Controller {
     view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
+  /**
+   * delete_skills 
+   * 
+   * @param mixed $skill_id 
+   * @access public
+   * @return void
+   * @deprecated
+   */
   function delete_skills($skill_id)
   {
     if( $this->auth_user->loggedIn() )
@@ -890,6 +913,13 @@ class Users extends CI_Controller {
     view_json_response($ret);
   }
 
+  /**
+   * addFeaturedSkill 
+   * 
+   * @access public
+   * @return void
+   * @deprecated
+   */
   function addFeaturedSkill()
   {
     if( $this->auth_user->loggedIn() )
@@ -909,7 +939,7 @@ class Users extends CI_Controller {
   }
 
   /**
-   * processSkills used to process the new skill field
+   * processSkills used to process the new skill field on the portfolio page
    * 
    * @access public
    * @return void
@@ -918,15 +948,33 @@ class Users extends CI_Controller {
   {
     if($this->auth_user->loggedIn())
     {
-      $skills = $this->input->post('skills');
-      var_dump($skills);
+      // check against existing skills list...
+      $skills = $this->auth_user->skills();
+      $new_skills = $this->input->post('skills');
+      $dead_skills = array();
+
       foreach($skills as $skill)
+      {
+        if( !in_array($skill->name, $new_skills ))
+        {
+          $dead_skills[] = $skill->id;
+        }
+      }
+
+      // add new ones
+      foreach($new_skills as $skill)
       {
         $this->auth_user->saveSkill($skill);
       }
+      // delete dead ones
+      foreach($dead_skills as $skill)
+      {
+        $this->auth_user->deleteSkill($skill);
+      }
       $ret = array(
-        'success' => true,
-        'view'    => 'profile/view'
+        'success'     => true,
+        'new_skills'  => $new_skills,
+        'dead_skills' => $dead_skills,
       );
     }
     else
