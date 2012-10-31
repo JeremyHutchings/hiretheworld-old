@@ -275,6 +275,74 @@ class Regenerate_BP extends CI_Controller
     GROUP BY t.user_id;
     ', 'PRIMARY KEY (user_id)', null, 'bp_earned, bp_ch_summary');
 
+    // list of contests won by elite designers
+    $this->createTable('bp_elite_contests', '
+      SELECT DISTINCT p.project_id
+      FROM dt_entries AS e
+      INNER JOIN bp_elite_freelancers AS f on e.designer_id = f.user_id
+      INNER JOIN projects AS p ON e.project_id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
+      WHERE is_winner = 1;
+    ', 'PRIMARY KEY (project_id)');
+
+    // raw entry data for elite users
+    $this->createTable('bp_elite_entries', '
+      SELECT t1.user_id, t1.project_id, t1.count, t1.count / t2.count AS ratio
+      FROM
+      (
+        SELECT p.project_id, f.user_id, COUNT(*) AS count
+        FROM dt_entries AS e
+        INNER JOIN bp_elite_freelancers AS f ON e.designer_id = f.user_id
+        INNER JOIN projects AS p ON e.project_id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
+        GROUP BY p.project_id, f.user_id
+      ) AS t1
+      INNER JOIN
+      (
+        SELECT p.project_id, COUNT(*) AS count
+        FROM dt_entries AS e
+        INNER JOIN projects AS p ON e.project_id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
+        GROUP BY p.project_id
+      ) AS t2 ON t1.project_id = t2.project_id;
+    ', 'PRIMARY KEY (project_id, user_id)');
+
+
+    // how many entries does it take elite designers to win a contest
+    // for the contests they compete in?
+    $this->createTable('bp_elite_contest_summary', '
+      SELECT * FROM
+      (
+        SELECT
+          e.project_id,
+          COUNT(user_id) AS freelancer_count,
+          SUM(count) as entry_count,
+          SUM(ratio) AS ratio,
+          1 AS elite_winner
+
+        FROM bp_elite_entries AS e
+        INNER JOIN bp_elite_contests AS c on e.project_id = c.project_id
+        GROUP BY e.project_id
+
+        UNION
+
+        SELECT
+          e.project_id,
+          COUNT(user_id) AS freelancer_count,
+          SUM(count) as entry_count,
+          SUM(ratio) AS ratio,
+          0 AS elite_winner
+
+        FROM bp_elite_entries AS e
+        INNER JOIN projects AS p ON e.project_id = p.project_id AND p.project_deleted = 0 AND p.project_fraud = 0
+        LEFT JOIN bp_elite_contests AS c on e.project_id = c.project_id
+        WHERE c.project_id IS NULL
+        GROUP BY e.project_id
+      ) AS t
+      ORDER by t.project_id;
+    ', 'PRIMARY KEY (project_id)');
+
+    // use the following query to find the overall ratio of entries for
+    // contests where elite designers win:
+    // SELECT SUM(entry_count) / SUM(entry_count / ratio) FROM bp_elite_contest_summary WHERE elite_winner = 1
+
     // bulk rename temporary tables into real tables
     if (!$this->bulkRename())
     {
