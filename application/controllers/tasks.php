@@ -927,6 +927,42 @@ class Tasks extends CI_Controller {
   /**
   * Welcome email to potential employers
   */
+  public function ceoEmail()
+  {
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_draft']));
+    $numProcessed = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->dt_user->read($this->Subscription->user_id);
+
+      $data['subject'] = 'Allow me to introduce myself';
+      $data['view'] = 'emails/ceo-email';
+      $data['user_name'] = $this->dt_user->user_name;
+      $data['email_type'] = 132;
+      $data['user'] = $this->dt_user;
+      $this->project->clear();
+      if( $this->dt_user->numberOfContests('client', 'Draft') > 0 )
+      {
+        $this->project->read( array('owner_id'=>$this->dt_user->id, 'status'=>1, 'start_date IS NULL'=>null) );
+        if( $this->project->exists() )
+          $data['project'] = $this->project;
+      }
+      $this->load->view('emails/ceo-email', $data);
+      //sendEmail($data);;
+
+      $numProcessed++;
+      //$this->Subscription->remove($this->Subscription->id);
+    }
+    //sendCronEmail(__FUNCTION__, $numProcessed);
+  }
+
+  /**
+  * Welcome email to potential employers
+  */
   public function contestReminder()
   {
     $this->load->helper('email');
