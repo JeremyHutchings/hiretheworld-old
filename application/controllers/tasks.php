@@ -921,7 +921,7 @@ class Tasks extends CI_Controller {
       //sendEmail($data);;
 
       $numProcessed++;
-      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->remove($this->Subscription->id);
     }
     //sendCronEmail(__FUNCTION__, $numProcessed);
   }
@@ -934,7 +934,7 @@ class Tasks extends CI_Controller {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
 
-    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_draft']));
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['ceo_checkin']));
     $numProcessed = 0;
     foreach($subscriptions as $subscription)
     {
@@ -947,19 +947,17 @@ class Tasks extends CI_Controller {
       $data['email_type'] = 132;
       $data['user'] = $this->dt_user;
       $data['from'] = 'terry@hiretheworld.com';
-      $data['from_label'] = 'Terry Beech';
-      $this->project->clear();
-      if( $this->dt_user->numberOfContests('client', 'Draft') > 0 )
-      {
-        $this->project->read( array('owner_id'=>$this->dt_user->id, 'status'=>1, 'start_date IS NULL'=>null) );
-        if( $this->project->exists() )
-          $data['project'] = $this->project;
-      }
+      $data['from_name'] = 'Terry Beech';
+      $data['reply_to'] = 'terry@hiretheworld.com';
       $this->load->view('emails/ceo-email', $data);
       //sendEmail($data);;
 
       $numProcessed++;
-      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->clear();
+
+      // Subscribe them to the next step of lead nurturing
+      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_marketing_checkin']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
     }
     //sendCronEmail(__FUNCTION__, $numProcessed);
   }
@@ -967,12 +965,12 @@ class Tasks extends CI_Controller {
   /**
   * Welcome email to potential employers
   */
-  public function contestCheckin()
+  public function firstContestCheckin()
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
 
-    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_draft']));
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_marketing_checkin']));
     $numProcessed = 0;
     foreach($subscriptions as $subscription)
     {
@@ -984,18 +982,14 @@ class Tasks extends CI_Controller {
       $data['user_name'] = $this->dt_user->user_name;
       $data['email_type'] = 132;
       $data['user'] = $this->dt_user;
-      $this->project->clear();
-      if( $this->dt_user->numberOfContests('client', 'Draft') > 0 )
-      {
-        $this->project->read( array('owner_id'=>$this->dt_user->id, 'status'=>1, 'start_date IS NULL'=>null) );
-        if( $this->project->exists() )
-          $data['project'] = $this->project;
-      }
       $this->load->view('emails/contest-checkin-1', $data);
       //sendEmail($data);;
 
       $numProcessed++;
-      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->remove($this->Subscription->id);
+
+      // Subscribe them to the next step of lead nurturing
+      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_reminder']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
     }
     //sendCronEmail(__FUNCTION__, $numProcessed);
   }
@@ -1003,35 +997,163 @@ class Tasks extends CI_Controller {
   /**
   * Welcome email to potential employers
   */
-  public function contestReminder()
+  public function firstContestReminder()
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
 
-    $subscriptions = Subscription::getPendingSubscriptions(null, 10, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']));
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_reminder']));
     $numProcessed = 0;
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
       $this->dt_user->read($this->Subscription->user_id);
 
-      $data['subject'] = 'Welcome to HiretheWorld';
+      $data['subject'] = 'Only 3 steps to go!';
       $data['view'] = 'emails/contest-reminder-1';
       $data['user_name'] = $this->dt_user->user_name;
       $data['email_type'] = 132;
       $data['user'] = $this->dt_user;
-      $this->project->clear();
-      if( $this->dt_user->numberOfContests('client', 'Draft') > 0 )
-      {
-        $this->project->read( array('owner_id'=>$this->dt_user->id, 'status'=>1, 'start_date IS NULL'=>null) );
-        if( $this->project->exists() )
-          $data['project'] = $this->project;
-      }
+      $this->project->read( $this->Subscription->object_key );
+      $data['project'] = $this->project;
       $this->load->view('emails/contest-reminder-1', $data);
       //sendEmail($data);;
 
       $numProcessed++;
-      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->remove($this->Subscription->id);
+
+      // Subscribe them to the next step of lead nurturing
+      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['second_reminder']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+    }
+    //sendCronEmail(__FUNCTION__, $numProcessed);
+  }
+
+  /**
+  * Welcome email to potential employers
+  */
+  public function secondContestReminder()
+  {
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['second_reminder']));
+    $numProcessed = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->dt_user->read($this->Subscription->user_id);
+
+      $data['subject'] = 'A Friendly Reminder: Your design project is minutes away from launching!';
+      $data['view'] = 'emails/contest-reminder-2';
+      $data['user_name'] = $this->dt_user->user_name;
+      $data['email_type'] = 132;
+      $data['user'] = $this->dt_user;
+      $this->project->read( $this->Subscription->object_key );
+      $data['project'] = $this->project;
+      $this->load->view('emails/contest-reminder-2', $data);
+      //sendEmail($data);;
+
+      $numProcessed++;
+      $this->Subscription->remove($this->Subscription->id);
+
+      // Subscribe them to the next step of lead nurturing
+      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['second_marketing_checkin']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+    }
+    //sendCronEmail(__FUNCTION__, $numProcessed);
+  }
+
+  /**
+  * Welcome email to potential employers
+  */
+  public function secondContestCheckin()
+  {
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['second_marketing_checkin']));
+    $numProcessed = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->dt_user->read($this->Subscription->user_id);
+
+      $data['subject'] = 'Can I help you with anything?';
+      $data['view'] = 'emails/contest-checkin-2';
+      $data['user_name'] = $this->dt_user->user_name;
+      $data['email_type'] = 132;
+      $data['user'] = $this->dt_user;
+      $this->project->read( $this->Subscription->object_key );
+      $data['project'] = $this->project;
+      $this->load->view('emails/contest-checkin-2', $data);
+      //sendEmail($data);;
+
+      $numProcessed++;
+      $this->Subscription->remove($this->Subscription->id);
+
+      // Subscribe them to the next step of lead nurturing
+      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['third_reminder']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+    }
+    //sendCronEmail(__FUNCTION__, $numProcessed);
+  }
+
+  public function thirdContestReminder()
+  {
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['third_reminder']));
+    $numProcessed = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->dt_user->read($this->Subscription->user_id);
+
+      $data['subject'] = 'We\'re feeling generous - Start and save!';
+      $data['view'] = 'emails/contest-reminder-3';
+      $data['user_name'] = $this->dt_user->user_name;
+      $data['email_type'] = 132;
+      $data['user'] = $this->dt_user;
+      $this->project->clear();
+      $this->project->read( $this->Subscription->object_key );
+      $data['project'] = $this->project;
+      $this->load->view('emails/contest-reminder-3', $data);
+      //sendEmail($data);;
+
+      $numProcessed++;
+      $this->Subscription->remove($this->Subscription->id);
+
+      // Subscribe them to the next step of lead nurturing
+      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['fourth_reminder']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+    }
+    //sendCronEmail(__FUNCTION__, $numProcessed);
+  }
+
+  public function fourthContestReminder()
+  {
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 2, SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['fourth_reminder']));
+    $numProcessed = 0;
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      $this->dt_user->read($this->Subscription->user_id);
+
+      $data['subject'] = 'Our generous offer still stands - Start and save!';
+      $data['view'] = 'emails/contest-reminder-3';
+      $data['user_name'] = $this->dt_user->user_name;
+      $data['email_type'] = 132;
+      $data['user'] = $this->dt_user;
+      $this->project->clear();
+      $this->project->read( $this->Subscription->object_key );
+      $data['project'] = $this->project;
+      $this->load->view('emails/contest-reminder-3', $data);
+      //sendEmail($data);;
+
+      $numProcessed++;
+      $this->Subscription->remove($this->Subscription->id);
+
     }
     //sendCronEmail(__FUNCTION__, $numProcessed);
   }

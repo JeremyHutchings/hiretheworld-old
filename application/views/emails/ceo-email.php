@@ -12,7 +12,7 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
 </head>
 <body>
 <p>
-  Hi Arash,
+  Hi <?= $user->first_name ?>,
 </p>
 <p>
   My name is Terry and on behalf of the whole company I wanted to welcome you to our community and make sure you get started on the right foot. I saw that you just started a design contest on HiretheWorld, so I wanted to send an email to personally thank you for giving us an opportunity to earn your business.
@@ -24,7 +24,7 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
   If there's anything further we can do please don't hesitate to ask,
 </p>
 <p>
-  Happy Wednesday!
+  Happy <?= date('l') ?>!
 </p>
 <p>
   Terry Beech, CEO.

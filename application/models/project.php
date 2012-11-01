@@ -141,8 +141,13 @@ class Project extends BaseProject
     'files_uploaded'              => 220,   //The first files have been uploaded
     'contest_complete'            => 240,   //Contest Complete.
     'hot_or_not_unlocked'         => 260,    //Hot Or Not is unlocked.
-    'first_draft'                 => 280    // First ever draft
-
+    'ceo_checkin'                 => 280,    // CEO checkin -- lead nurturing
+    'fisrt_marketing_checkin'     => 281,    // Marketing checkin -- lead nurturing
+    'first_reminder'              => 282,    // System reminder for draft -- lead nurturing
+    'second_reminder'             => 283,    // System reminder for draft -- lead nurturing
+    'second_marketing_checkin'    => 284,    // Marketing checkin -- lead nurturing
+    'third_reminder'              => 285,    // System reminder for draft -- lead nurturing
+    'fourth_reminder'             => 286,    // System reminder for draft -- lead nurturing
   );
 
   static $_REFUND_PRIZE_PCT = 0.05;

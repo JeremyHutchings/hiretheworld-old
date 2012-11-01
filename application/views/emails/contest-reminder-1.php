@@ -17,15 +17,17 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
     <strong>You are only minutes away from starting your first contest!</strong>
   </p>
   <p style="line-height:25px;padding-left:20px;">
-    Thanks for starting your "Logo" project on HiretheWorld. To launch your project, login to your account, finalize your brief, choose a package and complete payment.
+    Thanks for starting your <?= $project->projectType()->name ?> project on HiretheWorld. To launch your project, login to your account, finalize your brief, choose a package and complete payment. You can expect to start getting entries within just a few hours.
   </p>
   <p>
     <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/contest_progress.png" style="border-style:none;" /></p>
   <p style="text-align:center;padding-left:20px;">
-    Log in and complete your order <a href="http://local.hiretheworld.com/designtourney/projects/edit/2838/" style="color:#39AEF1;">here</a>
+    Log in and complete your order <a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" style="color:#39AEF1;">here</a>:
+    <br />
+    <a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" style="color:#39AEF1;"><?= site_url('designtourney/projects/edit/'.$project->id) ?></a>
   </p>
   <h2 style="text-align:center;">
-    <a href="http://local.hiretheworld.com/designtourney/projects/edit/2838/" style="color:#39AEF1;">Start your design contest now</a>
+    <a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" style="color:#39AEF1;">Start your design contest now</a>
   </h2>
   <p style="text-align:center;">
     <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/mastercard.gif" /><img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/visa.gif" /><img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/paypal.gif" /></p>
@@ -42,33 +44,34 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
     <strong>Not Sure?</strong>
     <br />
     Contact our friendly customer service team and we'll help you out.
-    <br /></p>
-<h2 style="margin-top:0;text-align:center;">
-      <a href="http://local.hiretheworld.com/contact-us/" style="color:#39AEF1;">Contact Us</a>
-    </h2>
+    <br />
+  </p>
+  <h2 style="margin-top:0;text-align:center;">
+    <a href="<?= site_url('contact-us') ?>" style="color:#39AEF1;">Contact HiretheWorld</a>
+  </h2>
 
-  <div style="background-color:#ececec;float:left;width:600px;border-bottom-right-radius:10px;border-bottom-left-radius:10px;">
-    <p style="padding-top:10px;padding-right:0;padding-left:20px;padding-bottom:10px;width:150px;float:left;">
+  <div style="border-bottom-left-radius:10px;border-bottom-right-radius:10px;width:600px;float:left;background-color:#ececec;">
+    <p style="float:left;width:150px;padding-bottom:10px;padding-left:20px;padding-right:0 ;padding-top:10px;">
       <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/logo-gray.png" style="width:100px;" /></p>
-    <p style="padding-top:10px;padding-right:0;padding-left:0;padding-bottom:10px;width:89px;float:left;">
-      <a href="http://local.hiretheworld.com/contact-us/" style="color:#888;text-decoration:none;">Contact Us</a>
+    <p style="float:left;width:89px;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
+      <a href="<?= site_url('contact-us') ?>" style="text-decoration:none;color:#888;">Contact Us</a>
     </p>
-    <p style="padding-top:10px;padding-right:0;padding-left:0;padding-bottom:10px;width:50px;float:left;">
-      <a href="http://local.hiretheworld.com/contact-us/" style="color:#888;text-decoration:none;">Blog</a>
+    <p style="float:left;width:50px;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
+      <a href="<?= site_url('blog') ?>" style="text-decoration:none;color:#888;">Blog</a>
     </p>
-    <p style="padding-top:10px;padding-right:0;padding-left:0;padding-bottom:10px;width:100px;float:left;">
-      <a href="http://local.hiretheworld.com/contact-us/" style="color:#888;text-decoration:none;">How It Works</a>
+    <p style="float:left;width:100px;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
+      <a href="<?= site_url('how-it-works/contests-employers') ?>" style="text-decoration:none;color:#888;">How It Works</a>
     </p>
-    <p style="padding-top:10px;padding-right:0;padding-left:0;padding-bottom:10px;width:100px;float:left;">
-      <a href="http://local.hiretheworld.com/contact-us/" style="color:#888;text-decoration:none;">Gallery</a>
+    <p style="float:left;width:100px;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
+      <a href="<?= site_url('graphic-design/examples/all') ?>" style="text-decoration:none;color:#888;">Gallery</a>
     </p>
-    <p style="padding-top:10px;padding-right:0;padding-left:0;padding-bottom:10px;float:right;margin-right:5px;">
-      <a href="http://facebook.com/hiretheworld" style="text-decoration:none;margin-right:3px;">
-        <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/facebook.png" style="height:16px;border-bottom-style:none;border-left-style:none;border-right-style:none;border-top-style:none;" /></a>
-      <a href="http://twitter.com/hiretheworld" style="text-decoration:none;margin-right:3px;">
-        <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/twitter.png" style="height:16px;border-bottom-style:none;border-left-style:none;border-right-style:none;border-top-style:none;" /></a>
-      <a href="http://hiretheworld.com/blog" style="text-decoration:none;margin-right:3px;">
-        <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/subscribe.png" style="height:16px;border-bottom-style:none;border-left-style:none;border-right-style:none;border-top-style:none;" /></a>
+    <p style="margin-right:5px;float:right;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
+      <a href="http://facebook.com/hiretheworld" style="margin-right:3px;text-decoration:none;">
+        <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/facebook.png" style="height:16px;border-style:none;" /></a>
+      <a href="http://twitter.com/hiretheworld" style="margin-right:3px;text-decoration:none;">
+        <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/twitter.png" style="height:16px;border-style:none;" /></a>
+      <a href="http://hiretheworld.com/blog" style="margin-right:3px;text-decoration:none;">
+        <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/subscribe.png" style="height:16px;border-style:none;" /></a>
     </p>
   </div>
 </div>
