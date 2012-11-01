@@ -124,7 +124,7 @@
           <?= form_checkbox(array('name'=>'code_of_conduct', 'id'=>'code_of_conduct', 'value'=>'code_of_conduct', 'checked'=>false, 'class'=>'required')) ?>
         </div>
         <div class="span-21 last">
-          <label for="code_of_conduct">I have read accepted HiretheWorld.com <a href="http://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" target="_blank">Code of Conduct</a></label>
+          <label for="code_of_conduct">I have read and accepted the HiretheWorld.com <a href="http://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" target="_blank">Code of Conduct</a></label>
         </div>
       </div>
       <? endif ?>
