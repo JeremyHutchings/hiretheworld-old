@@ -68,7 +68,7 @@
    *
    * @param object|array
    */
-  $show_comment = function($comment) use (&$show_comment, &$get_user, &$get_base_project) {
+  $show_comment = function($comment) use ($comment_obj, &$show_comment, &$get_user, &$get_base_project) {
     // array adapter
     if (is_array($comment))
     {
@@ -101,7 +101,24 @@
 
     echo '<span class="comment-time">' . $comment->date . '</span>';
     echo '<span class="comment-age">(<span class="comment-age-value" title="' . date('c', strtotime($comment->date)) . '"></span>)</span>';
-    echo '<span class="comment-delete-link"><a href="#" class="action tiny delete-button multi-click" id="delete_' . $comment->id . '">' . $delete_str . '</a></span>';
+
+    if ($comment->feedback)
+    {
+      switch ($comment->feedback)
+      {
+        case 2 :
+        case 3 :
+        case 4 :
+        case 5 :
+          echo '<span class="comment-feedback">feedback: ' . $comment_obj->feedbackDescription($comment->feedback) . '</span>';
+      }
+
+    }
+    else
+    {
+      echo '<span class="comment-delete-link"><a href="#" class="action tiny delete-button multi-click" id="delete_' . $comment->id . '">' . $delete_str . '</a></span>';
+    }
+
     echo '<span class="comment-id">comment id: ' . $comment->id . '</span>';
     echo '</div><!-- comment-block-header -->';
     echo '<hr>';

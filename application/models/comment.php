@@ -78,6 +78,29 @@ class Comment extends BaseModel
   }
 
   /**
+   * return a description of the feedback type
+   *
+   * @return string
+   */
+  public function feedbackDescription($type = null)
+  {
+    $self = $this;
+    return $this->scache(__METHOD__, function($type) use ($self) {
+      foreach ($self::$_FEEDBACK_TYPE as $desc => $key)
+      {
+        if ($type == $key)
+        {
+          return preg_replace('/_+/', ' ', $desc);
+        }
+
+      }
+
+      return '';
+    }, func_get_args());
+
+  }
+
+  /**
    * returns an array (of objects by default) of comments with specified conditions in a specified order of dates
    *
    * @param array $conditions
