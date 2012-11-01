@@ -2,7 +2,7 @@
 
   function sendEmail($data, $bcc = false)
   {
-    return;
+    error_log('emailing ');
     if ( ENVIRONMENT == 'production' )
       $config = array(
         'mailtype'=>'html',
