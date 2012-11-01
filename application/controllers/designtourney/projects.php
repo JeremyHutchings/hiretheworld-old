@@ -2676,7 +2676,7 @@ class Projects extends CI_Controller {
         {
           $this->load->model('subscription');
           $this->load->model('systemlog');
-          $this->subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_draft']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+          $this->subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['ceo_checkin']), $this->project->id, 1, true, dbtime( strtotime('+4 minute')));
         }
 
         if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
@@ -2893,9 +2893,9 @@ class Projects extends CI_Controller {
     // Only add the first draft subscription, if it doesn't already exist
     if( $this->project->owner()->numberOfContests() == 1 )
     {
-      $this->subscription->readByObjectClass( $this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_draft']) );
+      $this->subscription->readByObjectClass( $this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['ceo_checkin']) );
       if( !$this->subscription->exists() )
-        $this->subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_draft']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+        $this->subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['ceo_checkin']), $this->project->id, 1, true, dbtime( strtotime('+4 minute')));
     }
 
     $return->success = true;

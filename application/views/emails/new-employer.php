@@ -28,7 +28,7 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
     Once you start your project, your design needs will be instantly broadcast around the globe. Our designers are located in every timezone, so you can expect to see results within hours.
   </p>
   <p style="padding-left:20px;">
-          To begin your design project, finish your design brief by clicking <a href="http://local.hiretheworld.com/designtourney/projects/edit/2838/" style="color:#39AEF1;">here</a>.
+          To begin your design project, finish your design brief by clicking <a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" style="color:#39AEF1;">here</a>.
       </p>
   <h2 style="margin-bottom:5px;text-align:center;">Your login details</h2>
   <div style="width:300px;background-color:#ececec;padding-bottom:10px;padding-left:10px;padding-right:10px;padding-top:10px;margin-bottom:10px;margin-left:150px;margin-right:150px;margin-top:0 ;">
@@ -51,55 +51,55 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
   </p>
   <h2 style="margin-top:40px;text-align:center;">Our community can handle all of your design needs</h2>
   <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px;">
-    <a href="http://local.hiretheworld.com/start-a-design-contest/logo/" style="color:#39AEF1;">Logo Design</a>
+    <a href="<?= site_url('start-a-design-contest/logo') ?>" style="color:#39AEF1;">Logo Design</a>
   </p>
   <p style="margin-bottom:10px;float:left;width:180px;">
-    <a href="http://local.hiretheworld.com/start-a-design-contest/website/" style="color:#39AEF1;">Web Design</a>
+    <a href="<?= site_url('start-a-design-contest/website') ?>" style="color:#39AEF1;">Web Design</a>
   </p>
   <p style="margin-bottom:10px;float:right;width:180px;">
-    <a href="http://local.hiretheworld.com/start-a-design-contest/business-card/" style="color:#39AEF1;">Business Card Design</a>
+    <a href="<?= site_url('start-a-design-contest/business-card') ?>" style="color:#39AEF1;">Business Card Design</a>
   </p>
   <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px;">
-    <a href="http://local.hiretheworld.com/start-a-design-contest/book-cover/" style="color:#39AEF1;">Book Cover Design</a>
+    <a href="<?= site_url('start-a-design-contest/book-cover') ?>" style="color:#39AEF1;">Book Cover Design</a>
   </p>
   <p style="margin-bottom:10px;float:left;width:180px;">
-    <a href="http://local.hiretheworld.com/start-a-design-contest/brochure/" style="color:#39AEF1;">Brochure Design</a>
+    <a href="<?= site_url('start-a-design-contest/brochure') ?>" style="color:#39AEF1;">Brochure Design</a>
   </p>
   <p style="margin-bottom:10px;float:right;width:180px;">
-    <a href="http://local.hiretheworld.com/start-a-design-contest/packaging/" style="color:#39AEF1;">Packaging Design</a>
+    <a href="<?= site_url('start-a-design-contest/packaging') ?>" style="color:#39AEF1;">Packaging Design</a>
   </p>
   <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px;">
-    <a href="http://local.hiretheworld.com/start-a-design-contest/clothing/" style="color:#39AEF1;">Clothing Design</a>
+    <a href="<?= site_url('start-a-design-contest/clothing') ?>" style="color:#39AEF1;">Clothing Design</a>
   </p>
   <p style="margin-bottom:10px;float:left;width:180px;">
-    <a href="http://local.hiretheworld.com/start-a-design-contest/twitter/" style="color:#39AEF1;">Twitter Background Design</a>
+    <a href="<?= site_url('start-a-design-contest/twitter') ?>" style="color:#39AEF1;">Twitter Background Design</a>
   </p>
   <p style="margin-bottom:10px;float:right;width:180px;">
-    <a href="http://local.hiretheworld.com/start-a-design-contest/button-icon/" style="color:#39AEF1;">Buttons & Icons Design</a>
+    <a href="<?= site_url('start-a-design-contest/button-icon') ?>" style="color:#39AEF1;">Buttons & Icons Design</a>
   </p>
   <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px;">
-    <a href="http://local.hiretheworld.com/start-a-design-contest/banner/" style="color:#39AEF1;">Banner Ad Design</a>
+    <a href="<?= site_url('start-a-design-contest/banner') ?>" style="color:#39AEF1;">Banner Ad Design</a>
   </p>
   <p style="margin-bottom:10px;float:left;width:180px;">
-    <a href="http://local.hiretheworld.com/start-a-design-contest/website/" style="color:#39AEF1;">Blog Design</a>
+    <a href="<?= site_url('start-a-design-contest/website') ?>" style="color:#39AEF1;">Blog Design</a>
   </p>
   <p style="margin-bottom:10px;float:right;width:180px;">
-    <a href="http://local.hiretheworld.com/start-a-design-contest/custom/" style="color:#39AEF1;">Custom Design</a>
+    <a href="<?= site_url('start-a-design-contest/custom') ?>" style="color:#39AEF1;">Custom Design</a>
   </p>
   <div style="border-bottom-left-radius:10px;border-bottom-right-radius:10px;width:600px;float:left;background-color:#ececec;">
     <p style="float:left;width:150px;padding-bottom:10px;padding-left:20px;padding-right:0 ;padding-top:10px;">
       <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/logo-gray.png" style="width:100px;" /></p>
     <p style="float:left;width:89px;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
-      <a href="http://local.hiretheworld.com/contact-us/" style="text-decoration:none;color:#888;">Contact Us</a>
+      <a href="<?= site_url('contact-us') ?>" style="text-decoration:none;color:#888;">Contact Us</a>
     </p>
     <p style="float:left;width:50px;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
-      <a href="http://local.hiretheworld.com/contact-us/" style="text-decoration:none;color:#888;">Blog</a>
+      <a href="<?= site_url('blog') ?>" style="text-decoration:none;color:#888;">Blog</a>
     </p>
     <p style="float:left;width:100px;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
-      <a href="http://local.hiretheworld.com/contact-us/" style="text-decoration:none;color:#888;">How It Works</a>
+      <a href="<?= site_url('how-it-works/contests-employers') ?>" style="text-decoration:none;color:#888;">How It Works</a>
     </p>
     <p style="float:left;width:100px;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
-      <a href="http://local.hiretheworld.com/contact-us/" style="text-decoration:none;color:#888;">Gallery</a>
+      <a href="<?= site_url('graphic-design/examples/all') ?>" style="text-decoration:none;color:#888;">Gallery</a>
     </p>
     <p style="margin-right:5px;float:right;padding-bottom:10px;padding-left:0;padding-right:0;padding-top:10px;">
       <a href="http://facebook.com/hiretheworld" style="margin-right:3px;text-decoration:none;">

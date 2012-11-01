@@ -12,7 +12,7 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
 </head>
 <body>
 <p>
-  Hi Arash,
+  Hi <?= $user->first_name ?>,
 </p>
 <p>
   My name is Andrew and I just wanted to send you a courtesy email to introduce myself and check in with you.
