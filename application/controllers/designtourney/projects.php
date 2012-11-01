@@ -2600,6 +2600,7 @@ class Projects extends CI_Controller {
         }
 
         $data['view'] = 'projects/page-one';
+        $this->session->set_userdata('user_type_id', 1);
       }
       elseif( $this->input->get('step') == 2 )
       {

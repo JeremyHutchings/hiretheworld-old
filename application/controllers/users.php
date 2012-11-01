@@ -236,8 +236,7 @@ class Users extends CI_Controller {
           $change_msg .= '<br />Location: <strong>'.$this->auth_user->address()->state.', '.$this->auth_user->address()->country()->name.'</strong><br />';
         $change_msg .='</p>';
 
-        $this->session->set_usermsg( 2, $change_msg );
-        redirect('home/blank?fb_login=true', true);
+        redirect('users/setRole', true);
         return;
       }
       elseif( $this->auth_user->exists() )
@@ -275,6 +274,39 @@ class Users extends CI_Controller {
       return;
     }
 
+  }
+
+  /**
+  * After a user logs in with facebook
+  * if they're new to the site, we'll ask
+  * them to specify what kind of user they are.
+  */
+  public function setRole( $role = null )
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      redirect('home/blank?fb_login=true', true);
+      return;
+    }
+
+    $session_role = $this->session->userdata('user_type_id');
+    if( !empty($session_role) )
+      $role = $session_role;
+    if( !empty($role) )
+    {
+      $this->auth_user->setType( $role );
+      $this->session->unset_userdata('user_type_id');
+      redirect('home/blank?fb_login=true', true);
+      return;
+    }
+
+    $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
+    $data['assets'] = get_assets('users/setRole');
+    $data['page_description'] = '';
+    $data['page_title'] = '';
+    $data['view'] = 'users/set-role';
+    $this->load->view('includes/main', $data);
   }
 
   /**
