@@ -940,6 +940,7 @@ class Tasks extends CI_Controller {
     {
       $this->Subscription->load($subscription);
       $this->dt_user->read($this->Subscription->user_id);
+      $this->project->read( $this->Subscription->object_key );
 
       $data['subject'] = 'Allow me to introduce myself';
       $data['view'] = 'emails/ceo-email';
@@ -957,7 +958,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->clear();
 
       // Subscribe them to the next step of lead nurturing
-      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_marketing_checkin']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_marketing_checkin']), $this->project->id, 1, true, dbtime( strtotime('+1 second')));
     }
     //sendCronEmail(__FUNCTION__, $numProcessed);
   }
@@ -976,6 +977,7 @@ class Tasks extends CI_Controller {
     {
       $this->Subscription->load($subscription);
       $this->dt_user->read($this->Subscription->user_id);
+      $this->project->read( $this->Subscription->object_key );
 
       $data['subject'] = 'Contest check in';
       $data['view'] = 'emails/contest-checkin-1';
@@ -986,10 +988,11 @@ class Tasks extends CI_Controller {
       //sendEmail($data);;
 
       $numProcessed++;
-      $this->Subscription->remove($this->Subscription->id);
+      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->clear();
 
       // Subscribe them to the next step of lead nurturing
-      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_reminder']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_reminder']), $this->project->id, 1, true, dbtime( strtotime('+1 second')));
     }
     //sendCronEmail(__FUNCTION__, $numProcessed);
   }
@@ -1008,22 +1011,23 @@ class Tasks extends CI_Controller {
     {
       $this->Subscription->load($subscription);
       $this->dt_user->read($this->Subscription->user_id);
+      $this->project->read( $this->Subscription->object_key );
 
       $data['subject'] = 'Only 3 steps to go!';
       $data['view'] = 'emails/contest-reminder-1';
       $data['user_name'] = $this->dt_user->user_name;
       $data['email_type'] = 132;
       $data['user'] = $this->dt_user;
-      $this->project->read( $this->Subscription->object_key );
       $data['project'] = $this->project;
       $this->load->view('emails/contest-reminder-1', $data);
       //sendEmail($data);;
 
       $numProcessed++;
-      $this->Subscription->remove($this->Subscription->id);
+      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->clear();
 
       // Subscribe them to the next step of lead nurturing
-      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['second_reminder']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['second_reminder']), $this->project->id, 1, true, dbtime( strtotime('+1 second')));
     }
     //sendCronEmail(__FUNCTION__, $numProcessed);
   }
@@ -1042,22 +1046,23 @@ class Tasks extends CI_Controller {
     {
       $this->Subscription->load($subscription);
       $this->dt_user->read($this->Subscription->user_id);
+      $this->project->read( $this->Subscription->object_key );
 
       $data['subject'] = 'A Friendly Reminder: Your design project is minutes away from launching!';
       $data['view'] = 'emails/contest-reminder-2';
       $data['user_name'] = $this->dt_user->user_name;
       $data['email_type'] = 132;
       $data['user'] = $this->dt_user;
-      $this->project->read( $this->Subscription->object_key );
       $data['project'] = $this->project;
       $this->load->view('emails/contest-reminder-2', $data);
       //sendEmail($data);;
 
       $numProcessed++;
-      $this->Subscription->remove($this->Subscription->id);
+      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->clear();
 
       // Subscribe them to the next step of lead nurturing
-      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['second_marketing_checkin']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['second_marketing_checkin']), $this->project->id, 1, true, dbtime( strtotime('+1 second')));
     }
     //sendCronEmail(__FUNCTION__, $numProcessed);
   }
@@ -1076,22 +1081,23 @@ class Tasks extends CI_Controller {
     {
       $this->Subscription->load($subscription);
       $this->dt_user->read($this->Subscription->user_id);
+      $this->project->read( $this->Subscription->object_key );
 
       $data['subject'] = 'Can I help you with anything?';
       $data['view'] = 'emails/contest-checkin-2';
       $data['user_name'] = $this->dt_user->user_name;
       $data['email_type'] = 132;
       $data['user'] = $this->dt_user;
-      $this->project->read( $this->Subscription->object_key );
       $data['project'] = $this->project;
       $this->load->view('emails/contest-checkin-2', $data);
       //sendEmail($data);;
 
       $numProcessed++;
-      $this->Subscription->remove($this->Subscription->id);
+      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->clear();
 
       // Subscribe them to the next step of lead nurturing
-      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['third_reminder']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['third_reminder']), $this->project->id, 1, true, dbtime( strtotime('+1 second')));
     }
     //sendCronEmail(__FUNCTION__, $numProcessed);
   }
@@ -1107,23 +1113,23 @@ class Tasks extends CI_Controller {
     {
       $this->Subscription->load($subscription);
       $this->dt_user->read($this->Subscription->user_id);
+      $this->project->read( $this->Subscription->object_key );
 
       $data['subject'] = 'We\'re feeling generous - Start and save!';
       $data['view'] = 'emails/contest-reminder-3';
       $data['user_name'] = $this->dt_user->user_name;
       $data['email_type'] = 132;
       $data['user'] = $this->dt_user;
-      $this->project->clear();
-      $this->project->read( $this->Subscription->object_key );
       $data['project'] = $this->project;
       $this->load->view('emails/contest-reminder-3', $data);
       //sendEmail($data);;
 
       $numProcessed++;
-      $this->Subscription->remove($this->Subscription->id);
+      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->clear();
 
       // Subscribe them to the next step of lead nurturing
-      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['fourth_reminder']), $this->project->id, 1, true, dbtime( strtotime('+1 minute')));
+      $this->Subscription->add($this->dt_user->id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['fourth_reminder']), $this->project->id, 1, true, dbtime( strtotime('+1 second')));
     }
     //sendCronEmail(__FUNCTION__, $numProcessed);
   }
@@ -1139,14 +1145,13 @@ class Tasks extends CI_Controller {
     {
       $this->Subscription->load($subscription);
       $this->dt_user->read($this->Subscription->user_id);
+      $this->project->read( $this->Subscription->object_key );
 
       $data['subject'] = 'Our generous offer still stands - Start and save!';
       $data['view'] = 'emails/contest-reminder-3';
       $data['user_name'] = $this->dt_user->user_name;
       $data['email_type'] = 132;
       $data['user'] = $this->dt_user;
-      $this->project->clear();
-      $this->project->read( $this->Subscription->object_key );
       $data['project'] = $this->project;
       $this->load->view('emails/contest-reminder-3', $data);
       //sendEmail($data);;

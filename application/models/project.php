@@ -142,7 +142,7 @@ class Project extends BaseProject
     'contest_complete'            => 240,   //Contest Complete.
     'hot_or_not_unlocked'         => 260,    //Hot Or Not is unlocked.
     'ceo_checkin'                 => 280,    // CEO checkin -- lead nurturing
-    'fisrt_marketing_checkin'     => 281,    // Marketing checkin -- lead nurturing
+    'first_marketing_checkin'     => 281,    // Marketing checkin -- lead nurturing
     'first_reminder'              => 282,    // System reminder for draft -- lead nurturing
     'second_reminder'             => 283,    // System reminder for draft -- lead nurturing
     'second_marketing_checkin'    => 284,    // Marketing checkin -- lead nurturing

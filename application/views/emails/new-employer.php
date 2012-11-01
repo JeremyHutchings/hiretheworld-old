@@ -19,7 +19,7 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
   <h1 style="color:#888;border-top-left-radius:10px;border-top-right-radius:10px;margin-top:0;background-color:#ececec;padding-bottom:10px;padding-left:30px;padding-right:0 ;padding-top:10px;">Welcome to <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/logo.png" style="vertical-align:top;" />
 </h1>
   <p style="padding-left:20px;">
-    <strong>Hi Arash!</strong>
+    <strong>Hi <?= $user->first_name ?>!</strong>
   </p>
   <p style="padding-left:20px;">
     Thanks for registering with HiretheWorld. You now have access to thousands of elite designers in over 132 countries.

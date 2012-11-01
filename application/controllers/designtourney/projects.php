@@ -2836,11 +2836,14 @@ class Projects extends CI_Controller {
         $budgetType = false;
 
       // Promo codes
-      if( $code = $this->input->post('promo_code') )
+      if( ($code = $this->input->post('promo_code')) || ($code = $this->input->cookie('coupon')) )
       {
         $this->load->model('promocode', 'promoCode', true);
         $this->promoCode->readByCode($code);
         $this->promoCode->register($this->project->owner(), config_item('sites')->designtourney, $this->project);
+
+        // Expire any coupon cookies
+        $this->input->set_cookie( array('name'=>'coupon', 'value'=>null, 'expire'=>0) );
       }
       elseif( $this->project->owner()->promoCode()->exists() )
         $this->project->owner()->promoCode()->register($this->project->owner(), config_item('sites')->designtourney, $this->project);
