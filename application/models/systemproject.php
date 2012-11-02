@@ -171,8 +171,33 @@ class SystemProject extends BaseModel
   }
 
   /**
+   * return the system project id of a ($type, $id) pair
+   *
+   * @param string|integer
+   * @param integer
+   * @return integer
+   */
+  public static function scache_project_id($type, $id)
+  {
+    return self::scache(__METHOD__, function($type, $id) {
+      $type = SystemProject::type_id($type);
+
+      $ci = &get_instance();
+      $row = $ci->db
+        ->select('project_id')
+        ->where('project_type', $type)
+        ->where('project_job_id', $id)
+        ->get('projects')->row();
+
+      return (empty($row)) ? null : $row->project_id;
+    }, func_get_args());
+  }
+
+  /**
    * alternate version of read loads by project type and job id
    *
+   * @param string|integer
+   * @param integer
    * @return boolean
    */
   public function read_job($type, $id)

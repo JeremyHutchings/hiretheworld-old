@@ -303,6 +303,7 @@ class security_checks extends BaseModel
     }
 
     $this->{"c{$method}"} = $status;
+    return $status;
   }
 
   /**
@@ -366,7 +367,13 @@ class security_checks extends BaseModel
   public function earliest_entry_date($user_id)
   {
     $ci = &get_instance();
-    return $ci->db->select_min('date')->where('designer_id', $user_id)->get('dt_entries')->row()->date;
+    return
+      $ci->db
+        ->select_min('date')
+        ->where('designer_id', $user_id)
+        ->where('date !=', '0000-00-00 00:00:00')
+        ->where('date IS NOT NULL', null, true)
+        ->get('dt_entries')->row()->date;
   }
 
   /********************************************************************
@@ -378,7 +385,13 @@ class security_checks extends BaseModel
   {
     $this->load_params($project_id, $entry_id, $modified);
 
-    $date = $this->earliest_entry_date(1);
+    $date = $this->earliest_entry_date($this->_entry_baseproject->designer_id);
+    if (empty($date) || empty($this->_project_baseproject->start_date))
+    {
+      return $this->save_result(__FUNCTION__, true);
+    }
+
+    return $this->save_result(__FUNCTION__, $date > $this->_project_baseproject->start_date);
   }
 
 }

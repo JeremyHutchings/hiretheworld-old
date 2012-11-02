@@ -31,6 +31,7 @@ class security_checksTest extends CIUnit_TestCase
 
     // load models
     $this->CI->load->model('security_checks', 'security_checks', true);
+    $this->CI->load->model_only('SystemProject');
 
     // global access to models
     global $security_checks;
@@ -97,5 +98,33 @@ class security_checksTest extends CIUnit_TestCase
   /********************************************************************
    * begin individual security checks
    ********************************************************************/
+
+  public function test_c1a()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('dt_entries' => __CLASS__ . '/dt_entries_' . __FUNCTION__));
+    $this->dbfixt(array('dt_projects' => __CLASS__ . '/dt_projects_' . __FUNCTION__));
+    $this->dbfixt(array('projects' => __CLASS__ . '/projects_' . __FUNCTION__));
+
+    global $security_checks;
+
+    $max_date = "2012-08-10";
+
+    // designer submitted entries to other projects before project went
+    // live
+    $this->assertFalse($security_checks->c1a(SystemProject::scache_project_id('designtourney', 1926), SystemProject::scache_project_id('entry', 52712), $max_date), "designer submitted entries to other projects before project went live");
+
+    // designer submitted entries only to current project
+    $this->assertTrue($security_checks->c1a(SystemProject::scache_project_id('designtourney', 1926), SystemProject::scache_project_id('entry', 54543), $max_date), "designer submitted entries only to current project");
+
+    // designer submitted entries also to other projects during the
+    // contest duration
+    $this->assertTrue($security_checks->c1a(SystemProject::scache_project_id('designtourney', 1926), SystemProject::scache_project_id('entry', 54475), $max_date), "designer submitted entries also to other projects during the contest duration");
+
+    // designer submitted entries only to other projects after the
+    // contest ended
+    $this->assertTrue($security_checks->c1a(SystemProject::scache_project_id('designtourney', 1926), SystemProject::scache_project_id('entry', 58004), $max_date), "designer submitted entries only to other projects after the contest ended");
+  }
+
 }
 

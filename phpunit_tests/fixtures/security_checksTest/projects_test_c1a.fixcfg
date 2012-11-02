@@ -1,0 +1,4 @@
+SELECT *
+FROM projects
+WHERE project_job_id IN (451, 1837, 1925, 1926, 2116)
+   OR project_job_id IN (52712, 54475, 54543, 58004)
