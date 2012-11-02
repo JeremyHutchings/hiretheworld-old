@@ -903,21 +903,33 @@ class Tasks extends CI_Controller {
       $this->Subscription->load($subscription);
       $this->dt_user->read($this->Subscription->user_id);
 
-      $data['subject'] = 'Welcome to HiretheWorld';
-      $data['view'] = 'emails/new-employer';
-      $data['user_name'] = $this->dt_user->user_name;
-      $data['exclude_header'] = true;
-      $data['exclude_footer'] = true;
-      $data['email_type'] = 132;
-      $data['user'] = $this->dt_user;
-      $this->project->clear();
-      if( $this->dt_user->numberOfContests('client', 'Draft') > 0 )
+      if( $this->dt_user->isClient() )
       {
-        $this->project->read( array('owner_id'=>$this->dt_user->id, 'status'=>1, 'start_date IS NULL'=>null) );
-        if( $this->project->exists() )
-          $data['project'] = $this->project;
+        $data['subject'] = 'Welcome to HiretheWorld';
+        $data['view'] = 'emails/new-employer';
+        $data['user_name'] = $this->dt_user->user_name;
+        $data['exclude_header'] = true;
+        $data['exclude_footer'] = true;
+        $data['email_type'] = 132;
+        $data['user'] = $this->dt_user;
+        $this->project->clear();
+        if( $this->dt_user->numberOfContests('client', 'Draft') > 0 )
+        {
+          $this->project->read( array('owner_id'=>$this->dt_user->id, 'status'=>1, 'start_date IS NULL'=>null) );
+          if( $this->project->exists() )
+            $data['project'] = $this->project;
+        }
+        $this->load->view('emails/new-employer', $data);
       }
-      $this->load->view('emails/new-employer', $data);
+      else
+      {
+        // Send a confirmation email
+        $data['user'] = $this->dt_user;
+        $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
+        $data['view'] = 'emails/confirmation';
+        $data['email_type'] = 100;;
+        $this->load->view('emails/confirmation', $data);
+      }
       //sendEmail($data);;
 
       $numProcessed++;
@@ -988,7 +1000,7 @@ class Tasks extends CI_Controller {
       //sendEmail($data);;
 
       $numProcessed++;
-      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->remove($this->Subscription->id);
       $this->Subscription->clear();
 
       // Subscribe them to the next step of lead nurturing
@@ -1023,7 +1035,7 @@ class Tasks extends CI_Controller {
       //sendEmail($data);;
 
       $numProcessed++;
-      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->remove($this->Subscription->id);
       $this->Subscription->clear();
 
       // Subscribe them to the next step of lead nurturing
@@ -1058,7 +1070,7 @@ class Tasks extends CI_Controller {
       //sendEmail($data);;
 
       $numProcessed++;
-      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->remove($this->Subscription->id);
       $this->Subscription->clear();
 
       // Subscribe them to the next step of lead nurturing
@@ -1093,7 +1105,7 @@ class Tasks extends CI_Controller {
       //sendEmail($data);;
 
       $numProcessed++;
-      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->remove($this->Subscription->id);
       $this->Subscription->clear();
 
       // Subscribe them to the next step of lead nurturing
@@ -1125,7 +1137,7 @@ class Tasks extends CI_Controller {
       //sendEmail($data);;
 
       $numProcessed++;
-      //$this->Subscription->remove($this->Subscription->id);
+      $this->Subscription->remove($this->Subscription->id);
       $this->Subscription->clear();
 
       // Subscribe them to the next step of lead nurturing
