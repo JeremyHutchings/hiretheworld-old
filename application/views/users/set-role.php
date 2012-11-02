@@ -21,6 +21,6 @@
 </p>
 <div class="tips" style="margin-top: 30px;">
   <p class="text-center handwriting">
-    ( Don't worry, you can change your mind later )
+    Don't worry, you can change your mind later ;)
   </p>
 </div>
