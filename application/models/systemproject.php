@@ -516,6 +516,21 @@ class SystemProject extends BaseModel
   }
 
   /**
+   * create a new cached baseProject type object using project_factory
+   *
+   * @param integer
+   * @return object
+   */
+  public static function scache_baseProject($id)
+  {
+    $self = new self;
+    return self::scache(__METHOD__, function($id) use ($self) {
+      $new_self = $self->scache_read($id);
+      return $new_self->project_factory();
+    }, func_get_args());
+  }
+
+  /**
    * create job filter query
    *
    * Modifies $ci->db directly; mainly adds where conditions.

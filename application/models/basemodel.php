@@ -280,6 +280,28 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * create a new cached object and call read on the new object
+   *
+   * See method read for parameters and return value.
+   *
+   * Note: this function can not be static because it needs $this to
+   * find out the calling context.
+   *
+   * @param mixed
+   * @return object
+   */
+  public function scache_read($id)
+  {
+    $class = get_class($this);
+    return $this->scache($class . '::' . __METHOD__, function($id) use ($class) {
+      $self = new $class;
+      $status = $self->read($id);
+
+      return ($status) ? $self : null;
+    }, func_get_args());
+  }
+
+  /**
    * return a cached version of $class
    *
    * @param string (pass in __CLASS__)

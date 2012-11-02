@@ -2376,11 +2376,6 @@ class Admin extends CI_Controller {
     $comment_date = dbtime(time() - ($days * 24 * 60 * 60));
     $data['comment_date'] = $comment_date;
 
-    $this->load->model_only('SystemProject');
-    $this->load->model('Comment', 'comment', true);
-
-    $data['comment_obj'] = $this->comment;
-
     // get a starting point of projects to get comments for
     $query = '
       SELECT project_id, freelancer_id, MAX(id) AS comment_id, MAX(date) AS comment_date
