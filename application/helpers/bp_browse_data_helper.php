@@ -277,7 +277,7 @@
         ),
         60 * 60 * 24 => array(
           'label' => 'day',
-          'data'  => array(30 => '1 month', 60 => '2 months', 90 => '3 months', 120 => '4 months', 150 => '5 months', 180 => '5 months', 210 => '7 months', 240 => '8 months'),
+          'data'  => array(30 => '1 month', 60 => '2 months', 90 => '3 months', 120 => '4 months', 150 => '5 months', 180 => '6 months', 210 => '7 months', 240 => '8 months'),
           'color' => '#000000 #111111 #222222 #333333 #444444 #555555 #666666',
         ),
         60 * 60 * 24 * 7 => array(

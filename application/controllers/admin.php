@@ -2379,7 +2379,7 @@ class Admin extends CI_Controller {
     $this->load->model_only('SystemProject');
     $this->load->model('Comment', 'comment', true);
 
-    $data['comment'] = $this->comment;
+    $data['comment_obj'] = $this->comment;
 
     // get a starting point of projects to get comments for
     $query = '
