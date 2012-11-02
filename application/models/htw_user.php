@@ -4369,11 +4369,15 @@ class HTW_User extends BaseModel
         $ci->session->set_userdata('auth_user_id', $this->id);
         $ci->auth_user = $this;
 
-        // The user is a client by default
-        if( $this->input->post('user_type_id', true) == 2)
-          $this->setType(2);
-        else
+        // The user is a designer by default
+        if( $this->input->post('user_type_id', true) == 1 || $this->session->userdata('user_type_id') == 1)
+        {
           $this->setType(1);
+          if( empty($this->fb_id) )
+            $this->session->unset_userdata('user_type_id');
+        }
+        else
+          $this->setType(2);
 
         // Default notification settings
         $this->defaultSettings();
@@ -4385,35 +4389,6 @@ class HTW_User extends BaseModel
         $ci->load->model(array('Subscription','SystemLog'));
         $ci->Subscription->add($this->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', self::$_LOG_TYPES['new_user']), $this->id, 1, true, dbtime( strtotime('+1 minute')));
         $this->logClassMessage(self::$_LOG_TYPES['new_user']);
-
-        if( !is_numeric( $this->fb_id ) )
-        {
-          // Send a confirmation email, only if they are a designer
-          // Otherwise, we weill email them through the lead nurturing campaign
-          if( $this->user_type_id == 2 )
-          {
-            $ci->load->helper('email');
-            $data['user'] = $this;
-            $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
-            if( $nameGenerated )
-            {
-              $data['view'] = 'emails/new-user';
-              $data['temp_password'] = $password;
-              $data['user_name'] = $this->user_name;
-              $data['email_type'] = 101;
-            }
-            else
-            {
-              $data['view'] = 'emails/confirmation';
-              $data['email_type'] = 100;
-            }
-            sendEmail($data);
-          }
-
-          //Log that confirmation email was sent
-          $ci->load->model('systemlog', 'systemlog', true);
-          $ci->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
-        }
 
         $ci->load->helper('user_helper');
         register_user_to_campaign($this);

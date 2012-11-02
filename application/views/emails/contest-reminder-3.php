@@ -22,12 +22,12 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
   <p>
     <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/contest_progress.png" style="border-style:none;" /></p>
   <p style="text-align:center;padding-left:20px;">
-    By clicking this <a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" style="color:#39AEF1;">link</a>, we'll automatically add the discount to your order - you'll see it when you make your payment!
+    By clicking this <a href="<?= site_url('designtourney/projects/edit/'.$project->id.'?coupon=LENUR') ?>" style="color:#39AEF1;">link</a>, we'll automatically add the discount to your order - you'll see it when you make your payment!
     <br />
-    <a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" style="color:#39AEF1;"><?= site_url('designtourney/projects/edit/'.$project->id) ?></a>
+    <a href="<?= site_url('designtourney/projects/edit/'.$project->id.'?coupon=LENUR') ?>" style="color:#39AEF1;"><?= site_url('designtourney/projects/edit/'.$project->id.'?coupon=LENUR') ?></a>
   </p>
   <h2 style="text-align:center;">
-    <a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" style="color:#39AEF1;">Save on your design contest now</a>
+    <a href="<?= site_url('designtourney/projects/edit/'.$project->id.'?coupon=LENUR') ?>" style="color:#39AEF1;">Save on your design contest now</a>
   </h2>
   <p style="text-align:center;">
     <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/mastercard.gif" /><img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/visa.gif" /><img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/paypal.gif" /></p>

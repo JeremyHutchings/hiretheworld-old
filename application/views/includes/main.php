@@ -77,93 +77,99 @@
     <? if( empty($blank) ): ?>
 <!-- Header Starts -->
       <?
-        if ((!isset($assets['style_version']) || $assets['style_version'] == 1))
+        if( empty($exclude_header) )
         {
-          $style_version = 1;
-          $this->load->view('includes/top');
-        }
-        elseif ($assets['style_version'] == 2)
-        {
-          $style_version = 2;
-          $this->load->view('includes/top-v2');
-        }
+          if ((!isset($assets['style_version']) || $assets['style_version'] == 1))
+          {
+            $style_version = 1;
+            $this->load->view('includes/top');
+          }
+          elseif ($assets['style_version'] == 2)
+          {
+            $style_version = 2;
+            $this->load->view('includes/top-v2');
+          }
 
-        echo '<div class="hidden" id="style-version" style="display:none">' . $style_version . '</div>';
+          echo '<div class="hidden" id="style-version" style="display:none">' . $style_version . '</div>';
+        }
       ?>
 <!-- Header Ends -->
 
     <?
-      if( ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production') || ($_SERVER['REMOTE_ADDR'] = '24.84.201.210' && ENVIRONMENT == 'development') )
+      if( empty($exclude_header) )
       {
-        // stack of events
-        $events = array();
+        if( ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production') || ($_SERVER['REMOTE_ADDR'] = '24.84.201.210' && ENVIRONMENT == 'development') )
+        {
+          // stack of events
+          $events = array();
 
-        if (isset($user_events))
-        {
-          $events[] = array(0, $user_events);
+          if (isset($user_events))
+          {
+            $events[] = array(0, $user_events);
+          }
+          if ($session_messages = $this->session->get_events())
+          {
+            $events = array_merge($events, $session_messages);
+            $this->session->clear_events();
+          }
+          if (count($events) > 0)
+          {
+            echo "<div id=\"user-events\" class=\"hidden\">";
+
+            // process message stack
+            foreach ($events as $e)
+            {
+              echo '<div class="hidden">'.json_encode($e).'</div>';
+            }
+
+            echo "</div>";
+          }
         }
-        if ($session_messages = $this->session->get_events())
+
+        // stack of notification messages
+        $notification_messages = array();
+
+        if (isset($global_message))
         {
-          $events = array_merge($events, $session_messages);
-          $this->session->clear_events();
+          $notification_messages[] = array(0, $global_message);
         }
-        if (count($events) > 0)
+        if ($session_messages = $this->session->get_usermsg())
         {
-          echo "<div id=\"user-events\" class=\"hidden\">";
+          $notification_messages = array_merge($notification_messages, $session_messages);
+          $this->session->clear_usermsg();
+        }
+        if (count($notification_messages) > 0)
+        {
+          echo "<div id=\"global-message\" class=\"hidden\">";
 
           // process message stack
-          foreach ($events as $e)
+          foreach ($notification_messages as $msg)
           {
-            echo '<div class="hidden">'.json_encode($e).'</div>';
+            $notification_message_type = $msg[0];
+            $notification_message_msg = $msg[1];
+
+            $notification_message_class = "general";
+            switch ($notification_message_type)
+            {
+              case 1 : $notification_message_class = 'general'; break;
+              case 2 : $notification_message_class = 'success'; break;
+              case 3 : $notification_message_class = 'warn'; break;
+              case 4 : $notification_message_class = 'error'; break;
+            }
+
+            echo "<div class=\"hidden\" type=\"notification-class-$notification_message_class\">$notification_message_msg</div>";
           }
 
           echo "</div>";
         }
-      }
 
-      // stack of notification messages
-      $notification_messages = array();
-
-      if (isset($global_message))
-      {
-        $notification_messages[] = array(0, $global_message);
-      }
-      if ($session_messages = $this->session->get_usermsg())
-      {
-        $notification_messages = array_merge($notification_messages, $session_messages);
-        $this->session->clear_usermsg();
-      }
-      if (count($notification_messages) > 0)
-      {
-        echo "<div id=\"global-message\" class=\"hidden\">";
-
-        // process message stack
-        foreach ($notification_messages as $msg)
+        $fallr = $this->session->get_fallr();
+        if (count($fallr) > 0)
         {
-          $notification_message_type = $msg[0];
-          $notification_message_msg = $msg[1];
-
-          $notification_message_class = "general";
-          switch ($notification_message_type)
-          {
-            case 1 : $notification_message_class = 'general'; break;
-            case 2 : $notification_message_class = 'success'; break;
-            case 3 : $notification_message_class = 'warn'; break;
-            case 4 : $notification_message_class = 'error'; break;
-          }
-
-          echo "<div class=\"hidden\" type=\"notification-class-$notification_message_class\">$notification_message_msg</div>";
+          echo "<div id=\"fallr-message\" class=\"hidden\">";
+            echo json_encode($fallr, JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP);
+          echo "</div>";
         }
-
-        echo "</div>";
-      }
-
-      $fallr = $this->session->get_fallr();
-      if (count($fallr) > 0)
-      {
-        echo "<div id=\"fallr-message\" class=\"hidden\">";
-          echo json_encode($fallr, JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP);
-        echo "</div>";
       }
     ?>
 
@@ -184,7 +190,9 @@
 <!-- Middle Content Ends -->
 
 <!-- Footer Starts -->
-    <? $this->load->view('includes/bottom'); ?>
+    <? if( empty($exclude_footer) ): ?>
+      <? $this->load->view('includes/bottom'); ?>
+    <? endif ?>
 <!-- Footer Ends -->
     <? endif ?>
 <!--- JavaScript -->

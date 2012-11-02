@@ -21,7 +21,7 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
   I'm going to ask Andrew to check in on your contest and make sure everything goes smoothly. He's just 3 cubicles over, so you should expect to hear from him soon.
 </p>
 <p>
-  If there's anything further we can do please don't hesitate to ask,
+  If there's anything further we can do please don't hesitate to ask.
 </p>
 <p>
   Happy <?= date('l') ?>!
