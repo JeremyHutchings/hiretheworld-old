@@ -1,16 +1,3 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html>
-<head><style type="text/css">
-.ReadMsgBody {width: 100%;}
-.ExternalClass {width: 100%;}
-span.yshortcuts { color:#000; background-color:none; border:none;}
-span.yshortcuts:hover,
-span.yshortcuts:active,
-span.yshortcuts:focus {color:#000; background-color:none; border:none;}
-</style>
-
-</head>
-<body>
 <p>
   Hi <?= $user->first_name ?>,
 </p>
@@ -26,7 +13,7 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
   Have you found all the information you need to decide if HiretheWorld is the right place to get this project done?
 </p>
 <p>
-  Don’t hesitate to reach out if I can help you with anything.
+  Don't hesitate to reach out if I can help you with anything.
 </p>
 <p>
   Best,
@@ -35,14 +22,3 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
   Andrew
 </p>
 <table><tr><td> </td></tr></table>
-
-<style type="text/css">
-.ReadMsgBody {width: 100%;}
-.ExternalClass {width: 100%;}
-span.yshortcuts { color:#000; background-color:none; border:none;}
-span.yshortcuts:hover,
-span.yshortcuts:active,
-span.yshortcuts:focus {color:#000; background-color:none; border:none;}
-</style>
-</body>
-</html>

@@ -919,7 +919,6 @@ class Tasks extends CI_Controller {
           if( $this->project->exists() )
             $data['project'] = $this->project;
         }
-        $this->load->view('emails/new-employer', $data);
       }
       else
       {
@@ -928,12 +927,12 @@ class Tasks extends CI_Controller {
         $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
         $data['view'] = 'emails/confirmation';
         $data['email_type'] = 100;;
-        $this->load->view('emails/confirmation', $data);
       }
-      //sendEmail($data);;
+      sendEmail($data);;
 
       $numProcessed++;
-      $this->Subscription->remove($this->Subscription->id);
+      $this->load->view('emails/email', $data);
+      //$this->Subscription->remove($this->Subscription->id);
     }
     //sendCronEmail(__FUNCTION__, $numProcessed);
   }
@@ -957,13 +956,14 @@ class Tasks extends CI_Controller {
       $data['subject'] = 'Allow me to introduce myself';
       $data['view'] = 'emails/ceo-email';
       $data['user_name'] = $this->dt_user->user_name;
-      $data['email_type'] = 132;
+      $data['email_type'] = 133;
       $data['user'] = $this->dt_user;
       $data['from'] = 'terry@hiretheworld.com';
       $data['from_name'] = 'Terry Beech';
       $data['reply_to'] = 'terry@hiretheworld.com';
-      $this->load->view('emails/ceo-email', $data);
-      //sendEmail($data);;
+      $data['exclude_header'] = true;
+      $data['exclude_footer'] = true;
+      sendEmail($data);;
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
@@ -994,10 +994,13 @@ class Tasks extends CI_Controller {
       $data['subject'] = 'Contest check in';
       $data['view'] = 'emails/contest-checkin-1';
       $data['user_name'] = $this->dt_user->user_name;
-      $data['email_type'] = 132;
+      $data['email_type'] = 134;
       $data['user'] = $this->dt_user;
-      $this->load->view('emails/contest-checkin-1', $data);
-      //sendEmail($data);;
+      $data['from'] = 'andrew@hiretheworld.com';
+      $data['from_name'] = 'Andrew King';
+      $data['exclude_header'] = true;
+      $data['exclude_footer'] = true;
+      sendEmail($data);;
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
@@ -1028,11 +1031,12 @@ class Tasks extends CI_Controller {
       $data['subject'] = 'Only 3 steps to go!';
       $data['view'] = 'emails/contest-reminder-1';
       $data['user_name'] = $this->dt_user->user_name;
-      $data['email_type'] = 132;
+      $data['email_type'] = 135;
       $data['user'] = $this->dt_user;
       $data['project'] = $this->project;
-      $this->load->view('emails/contest-reminder-1', $data);
-      //sendEmail($data);;
+      $data['exclude_header'] = true;
+      $data['exclude_footer'] = true;
+      sendEmail($data);
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
@@ -1063,11 +1067,12 @@ class Tasks extends CI_Controller {
       $data['subject'] = 'A Friendly Reminder: Your design project is minutes away from launching!';
       $data['view'] = 'emails/contest-reminder-2';
       $data['user_name'] = $this->dt_user->user_name;
-      $data['email_type'] = 132;
+      $data['email_type'] = 136;
       $data['user'] = $this->dt_user;
       $data['project'] = $this->project;
-      $this->load->view('emails/contest-reminder-2', $data);
-      //sendEmail($data);;
+      $data['exclude_header'] = true;
+      $data['exclude_footer'] = true;
+      sendEmail($data);;
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
@@ -1098,11 +1103,14 @@ class Tasks extends CI_Controller {
       $data['subject'] = 'Can I help you with anything?';
       $data['view'] = 'emails/contest-checkin-2';
       $data['user_name'] = $this->dt_user->user_name;
-      $data['email_type'] = 132;
+      $data['email_type'] = 137;
       $data['user'] = $this->dt_user;
       $data['project'] = $this->project;
-      $this->load->view('emails/contest-checkin-2', $data);
-      //sendEmail($data);;
+      $data['from'] = 'andrew@hiretheworld.com';
+      $data['from_name'] = 'Andrew King';
+      $data['exclude_header'] = true;
+      $data['exclude_footer'] = true;
+      sendEmail($data);;
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
@@ -1130,11 +1138,12 @@ class Tasks extends CI_Controller {
       $data['subject'] = 'We\'re feeling generous - Start and save!';
       $data['view'] = 'emails/contest-reminder-3';
       $data['user_name'] = $this->dt_user->user_name;
-      $data['email_type'] = 132;
+      $data['email_type'] = 138;
       $data['user'] = $this->dt_user;
       $data['project'] = $this->project;
-      $this->load->view('emails/contest-reminder-3', $data);
-      //sendEmail($data);;
+      $data['exclude_header'] = true;
+      $data['exclude_footer'] = true;
+      sendEmail($data);;
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
@@ -1162,11 +1171,12 @@ class Tasks extends CI_Controller {
       $data['subject'] = 'Our generous offer still stands - Start and save!';
       $data['view'] = 'emails/contest-reminder-3';
       $data['user_name'] = $this->dt_user->user_name;
-      $data['email_type'] = 132;
+      $data['email_type'] = 139;
       $data['user'] = $this->dt_user;
       $data['project'] = $this->project;
-      $this->load->view('emails/contest-reminder-3', $data);
-      //sendEmail($data);;
+      $data['exclude_header'] = true;
+      $data['exclude_footer'] = true;
+      sendEmail($data);;
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);

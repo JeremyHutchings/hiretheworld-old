@@ -1,21 +1,4 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html>
-<head>
-<style type="text/css">
-.ReadMsgBody {width: 100%;}
-.ExternalClass {width: 100%;}
-
-
-span.yshortcuts { color:#000; background-color:none; border:none;}
-span.yshortcuts:hover,
-span.yshortcuts:active,
-span.yshortcuts:focus {color:#000; background-color:none; border:none;}
-</style>
-
-
-
-</head>
-<body><div style="font-size:14px;color:#555;font-family:sans-serif;border-radius:10px;float:left;width:600px;border-style:solid;border-width:1px;">
+<div style="font-size:14px;color:#555;font-family:sans-serif;border-radius:10px;float:left;width:600px;border-style:solid;border-width:1px;">
   <h1 style="color:#888;border-top-left-radius:10px;border-top-right-radius:10px;margin-top:0;background-color:#ececec;padding-bottom:10px;padding-left:30px;padding-right:0 ;padding-top:10px;">Welcome to <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/logo.png" style="vertical-align:top;" />
 </h1>
   <p style="padding-left:20px;">
@@ -28,8 +11,12 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
     Once you start your project, your design needs will be instantly broadcast around the globe. Our designers are located in every timezone, so you can expect to see results within hours.
   </p>
   <p style="padding-left:20px;">
-          To begin your design project, finish your design brief by clicking <a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" style="color:#39AEF1;">here</a>.
-      </p>
+    <? if( !empty($project) && $project->exists() ): ?>
+      To begin your design project, finish your design brief by clicking <a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" style="color:#39AEF1;">here</a>.
+    <? else: ?>
+      To begin your design project, click <a href="<?= site_url('start-a-design-contest') ?>" style="color:#39AEF1;">here</a>.
+    <? endif ?>
+  </p>
   <h2 style="margin-bottom:5px;text-align:center;">Your login details</h2>
   <div style="width:300px;background-color:#ececec;padding-bottom:10px;padding-left:10px;padding-right:10px;padding-top:10px;margin-bottom:10px;margin-left:150px;margin-right:150px;margin-top:0 ;">
     <p style="margin-bottom:0;margin-left:0;margin-right:0;margin-top:0;">Username: <span style="color:#39AEF1;">afrooze</span></p>
@@ -111,14 +98,3 @@ span.yshortcuts:focus {color:#000; background-color:none; border:none;}
     </p>
   </div>
 </div>
-<style type="text/css">
-.ReadMsgBody {width: 100%;}
-.ExternalClass {width: 100%;}
-
-
-span.yshortcuts { color:#000; background-color:none; border:none;}
-span.yshortcuts:hover,
-span.yshortcuts:active,
-span.yshortcuts:focus {color:#000; background-color:none; border:none;}
-</style>
-</body></html>
