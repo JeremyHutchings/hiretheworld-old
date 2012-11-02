@@ -8,12 +8,12 @@
         'newline' => "\r\n"
       );
     else
-      $config = array(
+     $config = array(
         'protocol' => 'smtp',
-        'smtp_host' => 'smtp.sendgrid.net',
-        'smtp_port' => 587,
-        'smtp_user' => 'sendgrid@hiretheworld.com',
-        'smtp_pass' => 'Tafad2009',
+        'smtp_host' => 'ssl://edge27.inmotionhosting.com',
+        'smtp_port' => 465,
+        'smtp_user' => 'sendmail@hiretheworld.com',
+        'smtp_pass' => 'i~Vd=d{tJWgS',
         'mailtype'=>'html',
         'newline' => "\r\n"
       );
