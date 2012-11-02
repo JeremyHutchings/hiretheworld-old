@@ -72,7 +72,7 @@
     <? include('analytics/head_bottom.php');?>
     <? include('social-widgets/init.php'); ?>
   </head>
-  <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
+  <body class="word-wrap<?=(ENVIRONMENT == 'local' && strpos($_SERVER['QUERY_STRING'], 'debug-css') !== false) ? ' holmes-debug' : '' ;?>" itemscope="itemscope" itemType="http://schema.org/Corporation">
     <? include('analytics/body_top.php');?>
     <? if( empty($blank) ): ?>
 <!-- Header Starts -->
