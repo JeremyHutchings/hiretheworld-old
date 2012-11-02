@@ -106,9 +106,21 @@
   float: right;
 }
 
+.comment-block .comment-feedback
+{
+  float: right;
+
+  background-color: blue;
+  border-radius: 5px;
+  color: #fff;
+
+  padding: 1px 2px;
+  margin: -1px 0px 0px 4px
+}
+
 .comment-block .comment-id
 {
-  margin: 0px 12px;
+  margin: 0px 4px
 }
 
 .project-container .project-freelancers-container
