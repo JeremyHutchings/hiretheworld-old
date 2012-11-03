@@ -37,40 +37,52 @@
     <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/contact_us.png" style="margin-right:5px;float:left;" /> We'll be right here! - Contact us if you have questsions - we love our customers.
   </p>
   <h2 style="margin-top:40px;text-align:center;">Our community can handle all of your design needs</h2>
-  <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px;">
+  <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px; height: 25px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-icon.jpg" style="border:none; width: 17px; vertical-align: bottom;" />
     <a href="<?= site_url('start-a-design-contest/logo') ?>" style="color:#39AEF1;">Logo Design</a>
   </p>
-  <p style="margin-bottom:10px;float:left;width:180px;">
+  <p style="margin-bottom:10px;float:left;width:195px; height: 25px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/website-icon.png" style="border:none; width: 17px; vertical-align: bottom;" />
     <a href="<?= site_url('start-a-design-contest/website') ?>" style="color:#39AEF1;">Web Design</a>
   </p>
-  <p style="margin-bottom:10px;float:right;width:180px;">
+  <p style="margin-bottom:10px;float:right;width:180px; height: 25px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/business-card-icon.png" style="border:none; width: 17px; vertical-align: bottom;" />
     <a href="<?= site_url('start-a-design-contest/business-card') ?>" style="color:#39AEF1;">Business Card Design</a>
   </p>
-  <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px;">
+  <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px; height: 25px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/bookcover-icon.jpg" style="border:none; width: 17px; vertical-align: bottom;" />
     <a href="<?= site_url('start-a-design-contest/book-cover') ?>" style="color:#39AEF1;">Book Cover Design</a>
   </p>
-  <p style="margin-bottom:10px;float:left;width:180px;">
+  <p style="margin-bottom:10px;float:left;width:195px; height: 25px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/print-icon.png" style="border:none; width: 17px; vertical-align: bottom;" />
     <a href="<?= site_url('start-a-design-contest/brochure') ?>" style="color:#39AEF1;">Brochure Design</a>
   </p>
-  <p style="margin-bottom:10px;float:right;width:180px;">
+  <p style="margin-bottom:10px;float:right;width:180px; height: 25px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/packaging-icon.png" style="border:none; width: 17px; vertical-align: bottom;" />
     <a href="<?= site_url('start-a-design-contest/packaging') ?>" style="color:#39AEF1;">Packaging Design</a>
   </p>
-  <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px;">
+  <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px; height: 25px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/clothing-icon.jpg" style="border:none; width: 17px; vertical-align: bottom;" />
     <a href="<?= site_url('start-a-design-contest/clothing') ?>" style="color:#39AEF1;">Clothing Design</a>
   </p>
-  <p style="margin-bottom:10px;float:left;width:180px;">
+  <p style="margin-bottom:10px;float:left;width:195px; height: 25px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/twitter-icon.jpg" style="border:none; width: 17px; vertical-align: bottom;" />
     <a href="<?= site_url('start-a-design-contest/twitter') ?>" style="color:#39AEF1;">Twitter Background Design</a>
   </p>
-  <p style="margin-bottom:10px;float:right;width:180px;">
+  <p style="margin-bottom:10px;float:right;width:180px; height: 25px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/buttons-icons-icon.jpg" style="border:none; width: 17px; vertical-align: bottom;" />
     <a href="<?= site_url('start-a-design-contest/button-icon') ?>" style="color:#39AEF1;">Buttons & Icons Design</a>
   </p>
-  <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px;">
+  <p style="margin-bottom:10px;float:left;width:190px;padding-left:20px; height: 25px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/banners-icon.jpg" style="border:none; width: 17px; vertical-align: bottom;" />
     <a href="<?= site_url('start-a-design-contest/banner') ?>" style="color:#39AEF1;">Banner Ad Design</a>
   </p>
-  <p style="margin-bottom:10px;float:left;width:180px;">
+  <p style="margin-bottom:10px;float:left;width:195px; height: 25px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/website-icon.png" style="border:none; width: 17px; vertical-align: bottom;" />
     <a href="<?= site_url('start-a-design-contest/website') ?>" style="color:#39AEF1;">Blog Design</a>
   </p>
-  <p style="margin-bottom:10px;float:right;width:180px;">
+  <p style="margin-bottom:10px;float:right;width:180px; height: 25px;">
+    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/custom-icon.jpg" style="border:none; width: 17px; vertical-align: bottom;" />
     <a href="<?= site_url('start-a-design-contest/custom') ?>" style="color:#39AEF1;">Custom Design</a>
   </p>
   <div style="border-bottom-left-radius:10px;border-bottom-right-radius:10px;width:600px;float:left;background-color:#ececec;">
