@@ -20,7 +20,7 @@
   $output_analytics = $output_analytics_live || $output_analytics_dev;
 
   // debug
-  $output_analytics = true;
+  // $output_analytics = true;
   // $output_analytics_live = false;
   // $output_analytics_dev = false;
   // echo $assets['site'];
