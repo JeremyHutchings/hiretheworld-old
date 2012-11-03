@@ -891,7 +891,7 @@ class Tasks extends CI_Controller {
   /**
   * Welcome email to potential employers
   */
-  public function welcomeEmail()
+  public function welcomeEmail($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
@@ -939,7 +939,7 @@ class Tasks extends CI_Controller {
   /**
   * Welcome email to potential employers
   */
-  public function ceoEmail()
+  public function ceoEmail($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
@@ -997,7 +997,7 @@ class Tasks extends CI_Controller {
   /**
   * Welcome email to potential employers
   */
-  public function firstContestCheckin()
+  public function firstContestCheckin($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
@@ -1054,7 +1054,7 @@ class Tasks extends CI_Controller {
   /**
   * Welcome email to potential employers
   */
-  public function firstContestReminder()
+  public function firstContestReminder($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
@@ -1095,7 +1095,7 @@ class Tasks extends CI_Controller {
   /**
   * Welcome email to potential employers
   */
-  public function secondContestReminder()
+  public function secondContestReminder($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
@@ -1136,7 +1136,7 @@ class Tasks extends CI_Controller {
   /**
   * Welcome email to potential employers
   */
-  public function secondContestCheckin()
+  public function secondContestCheckin($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
@@ -1191,7 +1191,7 @@ class Tasks extends CI_Controller {
     //sendCronEmail(__FUNCTION__, $numProcessed);
   }
 
-  public function thirdContestReminder()
+  public function thirdContestReminder($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
@@ -1229,7 +1229,7 @@ class Tasks extends CI_Controller {
     //sendCronEmail(__FUNCTION__, $numProcessed);
   }
 
-  public function fourthContestReminder()
+  public function fourthContestReminder($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'dt_user', 'Subscription', 'SystemLog', 'project'));
