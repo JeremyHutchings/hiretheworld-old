@@ -3,7 +3,7 @@
     <strong>Before you submit your design make sure to:</strong>
     <ul>
       <li>Read the <a href="#" id="open-brief">design brief</a></li>
-      <li>Review the project discussion</li>
+      <li>Review the project discussion and previous entries</li>
       <li>Read the feedback on your previous entries</li>
     </ul>
   </div>
@@ -35,6 +35,9 @@
          // one for originality and one for no stock images ?>
       <? if (strtolower($project->projectType()->name) == 'logo' ): ?>
         <div class="span-22 last append-bottom">
+          <strong>No clipart or stock images may be used in logo design entries. <a href="#">Learn More</a></strong>
+        </div>
+        <div class="span-22 last append-bottom">
           <strong>Please confirm the following:</strong>
         </div>
         <div class="span-22 last">
@@ -59,7 +62,7 @@
       <? // Non logo contests use the normal setup ?>
       <? else: ?>
         <div class="span-22 last append-bottom">
-          <strong>Any stock images or clipart must be declared to the project leader</strong>
+          <strong>Any stock images or clipart must be declared and licenses checked.</strong>
         </div>
         <div class="span-22 last append-bottom">
           <strong>Please confirm the following:</strong>

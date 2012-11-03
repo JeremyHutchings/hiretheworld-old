@@ -1,3 +1,10 @@
+<?
+  // initialize categories for private contests
+  $ci = &get_instance();
+  $ci->load->model_only('ProjectType');
+
+  $categories = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id');
+?>
 <div class="span-15 append-bottom">
   <div class="left append-small prepend-top1">Show</div>
   <?= form_dropdown('entry_filter',array("all"=>"All Feedback","design_contests"=>"Design Contests", "design_projects"=>"Design Projects"), null, 'class = "span-4"') ?>
@@ -34,6 +41,8 @@
   <?
     $budget = '';
     $project = systemproject::factory($activity->project_type, $activity->project_id);
+    $systemProject = $project->systemProject();
+
     switch($project->project_get_type())
     {
       case 3 :
@@ -63,7 +72,17 @@
   <hr class="span-14 activity-separator"/>
   <div class="activity-instance span-13 append-bottom <?= $project->getTypeIcon() ?>">
     <div itemscope="itemscope" itemtype="http://schema.org/Event" class="instance-info span-13">
-      <div itemprop="name" class="instance-title span-13 <?=($project->project_get_type() == 2 and $activity->user_type == 'pr')?'tooltip-hover':''?>"><a href="<?=$url?>"><?= (($project->project_get_type() == 2 and $activity->user_type == 'pr')?'Winner - ':'').$project->project_get_name() ?></a></div>
+      <div itemprop="name" class="instance-title span-13 <?= (($this->auth_user->exists() || (!$systemProject->project_auth_required)) && $project->project_get_type() == 2 && $activity->user_type == 'pr') ? 'tooltip-hover':''?>">
+        <? if ((!$this->auth_user->exists()) && $systemProject->project_auth_required): ?>
+          <? if ($systemProject->type_name('designtourney')): ?>
+            Private <?= $categories[$systemProject->project_subcategory_id] ?> Design Contest
+          <? else: ?>
+            Private Project
+          <? endif ?>
+        <? else: ?>
+          <a href="<?=$url?>"><?= (($project->project_get_type() == 2 and $activity->user_type == 'pr')?'Winner - ':'').$project->project_get_name() ?></a>
+        <? endif ?>
+      </div>
       <? if($project->project_get_type() == 2 and $activity->user_type == 'pr'): ?>
         <?= form_hidden('img_link', $link) ?>
       <? endif ?>

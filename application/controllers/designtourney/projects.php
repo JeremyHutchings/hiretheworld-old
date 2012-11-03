@@ -1735,6 +1735,10 @@ class Projects extends CI_Controller {
 
   public function all($project_type_id = null, $page_number = 1, $status = null)
   {
+    // we don't use this any more, but want to 404
+    show_404();
+    return;
+
     $this->load->library('pagination');
     $config['per_page'] = 1;
 
