@@ -2653,7 +2653,7 @@ class Projects extends CI_Controller {
         $this->load->model('country');
         $this->load->model('ledger');
         $this->load->model('paymentmethod');
-        $this->session->add_event('New Contest Funnel: Step 3: Review & Finalize', array());
+        $this->session->add_event('New Contest Funnel: Step 3: Review and Finalize', array());
         $data['view'] = 'projects/page-three';
         $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
         $data['exp_months'] = prepare_for_dropdown(paymentMethod::$_MONTHS, null, null, null);

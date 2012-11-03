@@ -169,9 +169,9 @@ function pushEvent(event, param)
         _kmq.push(['record', 'New Contest Funnel: Step 2: Design Brief', JSON.stringify(param)]);
       }
       break;
-    case 'New Contest Funnel: Step 3: Review & Finalize':
+    case 'New Contest Funnel: Step 3: Review and Finalize':
       if(kiss) {
-        _kmq.push(['record', 'New Contest Funnel: Step 3: Review & Finalize', JSON.stringify(param)]);
+        _kmq.push(['record', 'New Contest Funnel: Step 3: Review and Finalize', JSON.stringify(param)]);
       }
       break;
   }
