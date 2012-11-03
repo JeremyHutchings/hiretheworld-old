@@ -14,15 +14,23 @@
   // Decide if we should be outputting analytics stuff at all
   // Is set here in head_top & is used by all the other analytics includes.
   $output_analytics     = ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' );
-  $output_analytics_dev = ($_SERVER['REMOTE_ADDR']  = '24.84.201.210' && ENVIRONMENT == 'development' );
+  $output_analytics_dev = ($_SERVER['REMOTE_ADDR']  = '24.84.201.210' && ENVIRONMENT == 'development' &&  );
 
   // debug
-  // $output_analytics = true;
+  $output_analytics = true;
   // $output_analytics_dev = false;
   // echo $assets['site'];
   // echo $assets['path'];
   // echo $_SERVER['SERVER_NAME'];
   // echo $_SERVER['HTTP_X_FORWARDED_HOST'];
+
+  $kmq = '';
+  if ($output_analytics) {
+    $kmq = '25170061b584ceb062312fb5ad65df875c30e62f'; // KISSMetrics Live site
+  }
+  if ($output_analytics_dev) {
+    $kmq = '8c6c23264e6f706bc7b28fcb45d2a94188f05723'; // KISSMetrics Dev site
+  }
 
   // Setup the Google Analytics tracking codes for our different properties
   $external_property = false;
@@ -48,32 +56,7 @@
     $external_property = false;
   }
 
-  if ($output_analytics_dev) {
-  ?>
-    <script type="text/javascript">
-    //<![CDATA[
-      var _kmq = _kmq || [];
-      <? if (ENVIRONMENT == 'development'): ?>var _kmk = _kmk || '8c6c23264e6f706bc7b28fcb45d2a94188f05723';<? endif ?>
-
-      function _kms(u){
-        setTimeout(function(){
-          var d = document, f = d.getElementsByTagName('script')[0],
-          s = d.createElement('script');
-          s.type = 'text/javascript'; s.async = true; s.src = u;
-          f.parentNode.insertBefore(s, f);
-        }, 1);
-      }
-      _kms('//i.kissmetrics.com/i.js');
-      _kms('//doug1izaerwt3.cloudfront.net/' + _kmk + '.1.js');
-
-      <? if ($this->auth_user->loggedIn()): ?>_kmq.push(['identify', '<?= $this->auth_user->user_name?>']);
-      <? endif ?>
-    //]]>
-    </script>
-  <?
-  }
-
-  if ($output_analytics) {
+  if ($output_analytics || $output_analytics_dev) {
     // Output any conversion codes or events set by controllers
     //
     // These can either be same-request, in which case they should be set using the $head_top_code variable,
@@ -89,7 +72,7 @@
       <script type="text/javascript">
       //<![CDATA[
         var _kmq = _kmq || [];
-        <? if (ENVIRONMENT == 'production'): ?>var _kmk = _kmk || '25170061b584ceb062312fb5ad65df875c30e62f';<? endif ?>
+        var _kmk = _kmk || ;
 
         function _kms(u){
           setTimeout(function(){
