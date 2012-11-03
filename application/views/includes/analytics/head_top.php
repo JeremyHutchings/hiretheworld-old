@@ -13,23 +13,27 @@
 
   // Decide if we should be outputting analytics stuff at all
   // Is set here in head_top & is used by all the other analytics includes.
-  $output_analytics     = ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' );
-  $output_analytics_dev = ($_SERVER['REMOTE_ADDR']  = '24.84.201.210' && ENVIRONMENT == 'development' &&  );
+  $output_analytics_live = ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' );
+  // $output_analytics_dev  = ($_SERVER['REMOTE_ADDR']  = '24.84.201.210' && ENVIRONMENT == 'development' );
+  $output_analytics_dev  = strpos($_SERVER['QUERY_STRING'], 'debug-analytics') !== false;
+
+  $output_analytics = $output_analytics_live || $output_analytics_dev;
 
   // debug
   $output_analytics = true;
+  // $output_analytics_live = false;
   // $output_analytics_dev = false;
   // echo $assets['site'];
   // echo $assets['path'];
   // echo $_SERVER['SERVER_NAME'];
   // echo $_SERVER['HTTP_X_FORWARDED_HOST'];
 
-  $kmq = '';
-  if ($output_analytics) {
-    $kmq = '25170061b584ceb062312fb5ad65df875c30e62f'; // KISSMetrics Live site
+  $kmk = '';
+  if ($output_analytics_live) {
+    $kmk = '25170061b584ceb062312fb5ad65df875c30e62f'; // KISSMetrics Live site
   }
   if ($output_analytics_dev) {
-    $kmq = '8c6c23264e6f706bc7b28fcb45d2a94188f05723'; // KISSMetrics Dev site
+    $kmk = '8c6c23264e6f706bc7b28fcb45d2a94188f05723'; // KISSMetrics Dev site
   }
 
   // Setup the Google Analytics tracking codes for our different properties
@@ -56,7 +60,7 @@
     $external_property = false;
   }
 
-  if ($output_analytics || $output_analytics_dev) {
+  if ($output_analytics) {
     // Output any conversion codes or events set by controllers
     //
     // These can either be same-request, in which case they should be set using the $head_top_code variable,
@@ -72,7 +76,7 @@
       <script type="text/javascript">
       //<![CDATA[
         var _kmq = _kmq || [];
-        var _kmk = _kmk || ;
+        var _kmk = _kmk || '<?=$kmk?>';
 
         function _kms(u){
           setTimeout(function(){
