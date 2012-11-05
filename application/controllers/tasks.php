@@ -937,7 +937,7 @@ class Tasks extends CI_Controller {
   }
 
   /**
-  * Welcome email to potential employers
+  * An email from the CEO after abotu 4 minutes of saving a draft
   */
   public function ceoEmail($verification = null)
   {
@@ -962,7 +962,7 @@ class Tasks extends CI_Controller {
         time() > strtotime('today 5:13pm')
       )
       {
-        $this->Subscription->trigger_time = dbtime( strtotime('next monday 8:34am') );
+        $this->Subscription->trigger_time = dbtime( strtotime('tomorrow 8:34am') );
         $this->Subscription->save();
         continue;
       }
@@ -972,6 +972,7 @@ class Tasks extends CI_Controller {
         $this->Subscription->remove($this->Subscription->id);
         continue;
       }
+
       $data['subject'] = 'Allow me to introduce myself';
       $data['view'] = 'emails/ceo-email';
       $data['user_name'] = $this->dt_user->user_name;
@@ -1020,7 +1021,7 @@ class Tasks extends CI_Controller {
         time() > strtotime('today 5:13pm')
       )
       {
-        $this->Subscription->trigger_time = dbtime( strtotime('next monday 8:34am') );
+        $this->Subscription->trigger_time = dbtime( strtotime('tomorrow 8:34am') );
         $this->Subscription->save();
         continue;
       }
@@ -1072,6 +1073,7 @@ class Tasks extends CI_Controller {
         $this->Subscription->remove($this->Subscription->id);
         continue;
       }
+
       $data['subject'] = 'Only 3 steps to go!';
       $data['view'] = 'emails/contest-reminder-1';
       $data['user_name'] = $this->dt_user->user_name;
@@ -1159,7 +1161,7 @@ class Tasks extends CI_Controller {
         time() > strtotime('today 5:13pm')
       )
       {
-        $this->Subscription->trigger_time = dbtime( strtotime('next monday 8:34am') );
+        $this->Subscription->trigger_time = dbtime( strtotime('tomorrow 8:34am') );
         $this->Subscription->save();
         continue;
       }

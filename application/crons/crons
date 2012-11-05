@@ -58,13 +58,13 @@ MAILTO=""
 # Tweet when 48 hours left in contest
 * */8 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/fourtyEightHourTweet/
 # LEAD NURTURING
-*/1 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/welcomeEmail/
-*/3 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/ceoEmail/
-*/17 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/firstContestCheckin/
-* */1 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/firstContestReminder/
-* */1 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/secondContestReminder/
-11 */1 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/secondContestCheckin/
-* */1 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/thirdContestReminder/
-* */1 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/fourthContestReminder/
+*/1 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/welcomeEmail/
+*/3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/ceoEmail/
+*/17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestCheckin/
+3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestReminder/
+7 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestReminder/
+11 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestCheckin/
+13 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/thirdContestReminder/
+17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/fourthContestReminder/
 
 

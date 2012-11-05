@@ -2900,11 +2900,10 @@ class Projects extends CI_Controller {
 
     // Save this son of a gun
     $this->project->save();
-    // If this user has a new_user subscription, let's delete it and add the
-    // new_user_draft subscription.
+
+    // If this is the user's first contest ever, then subscribe them to lead nurturing
     $this->load->model('subscription');
     $this->load->model('systemlog');
-    // Only add the first draft subscription, if it doesn't already exist
     if( $this->project->owner()->numberOfContests() == 1 )
     {
       $this->subscription->readByObjectClass( $this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['ceo_checkin']) );
