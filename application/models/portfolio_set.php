@@ -19,13 +19,17 @@ class PortfolioSet extends BaseModel
   var $contestId;
   var $lastModified;
 
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'portfolio_sets';
   }
 
   public function create()
+  {
+  }
+
+  public function generateFromContest()
   {
   }
 
@@ -59,6 +63,10 @@ class PortfolioSet extends BaseModel
    * @return void
    */
   public function tags($filter = 'all')
+  {
+  }
+
+  public function setTags($tags = [])
   {
   }
 
@@ -118,11 +126,11 @@ class PortfolioSet extends BaseModel
 
   // TRAVERSING FUNCTIONS
 
-  public previous_set()
+  public previousSet()
   {
   }
 
-  public next_set()
+  public nextSet()
   {
   }
 
