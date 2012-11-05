@@ -2655,6 +2655,9 @@ class Projects extends CI_Controller {
         $this->load->model('ledger');
         $this->load->model('paymentmethod');
         $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-3');
+        if( ENVIRONMENT == 'production' ) {
+          create_conversion_cookie( $this->project );
+        }
         $this->session->add_event('New Contest Funnel: Step 3: Review and Finalize', array());
         $data['view'] = 'projects/page-three';
         $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
