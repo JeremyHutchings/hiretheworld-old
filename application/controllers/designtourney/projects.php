@@ -2655,7 +2655,7 @@ class Projects extends CI_Controller {
         $this->load->model('ledger');
         $this->load->model('paymentmethod');
         $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-3');
-        if($output_analytics) {
+        if(ENVIRONMENT == 'production') {
           $this->load->helper('cookie');
           create_conversion_cookie($this->project);
         }

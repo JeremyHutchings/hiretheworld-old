@@ -20,9 +20,9 @@
   $output_analytics = $output_analytics_live || $output_analytics_dev;
 
   // debug
-  // $output_analytics = true;
   // $output_analytics_live = false;
   // $output_analytics_dev = false;
+  // $output_analytics = true;
   // echo $assets['site'];
   // echo $assets['path'];
   // echo $_SERVER['SERVER_NAME'];
