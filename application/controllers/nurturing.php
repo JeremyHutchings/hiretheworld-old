@@ -6,7 +6,7 @@
  *
  * @package HTW
  */
-class Tasks extends CI_Controller {
+class Nurturing extends CI_Controller {
 
   function __construct()
   {
