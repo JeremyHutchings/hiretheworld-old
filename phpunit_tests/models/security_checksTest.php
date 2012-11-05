@@ -108,6 +108,9 @@ class security_checksTest extends CIUnit_TestCase
 
     global $security_checks;
 
+    // dummy $max_date
+    $max_date = null;
+
     // designer submitted entries to other projects before project went
     // live
     $this->assertFalse($security_checks->c1a(SystemProject::scache_project_id('designtourney', 1926), SystemProject::scache_project_id('entry', 52712), $max_date), "designer submitted entries to other projects before project went live");
