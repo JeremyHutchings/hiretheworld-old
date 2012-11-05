@@ -2627,6 +2627,7 @@ class Projects extends CI_Controller {
         $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
         $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
         $data['logo_styles'] = $this->getStyles();
+        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-2');
         $this->session->add_event('New Contest Funnel: Step 2: Design Brief', array());
         $data['view'] = 'projects/page-two';
         if( $this->project->published() )
@@ -2653,6 +2654,7 @@ class Projects extends CI_Controller {
         $this->load->model('country');
         $this->load->model('ledger');
         $this->load->model('paymentmethod');
+        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-3');
         $this->session->add_event('New Contest Funnel: Step 3: Review and Finalize', array());
         $data['view'] = 'projects/page-three';
         $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
