@@ -7,7 +7,7 @@ echo $this->Form->Errors();
 $CountCheckedComments = GetValue('CountCheckedComments', $this->Data, 0);
 
 echo Wrap(sprintf(
-   'You have chosen to split %s into a new discussion.',
+   T('You have chosen to split %s into a new discussion.'),
    Plural($CountCheckedComments, '%s comment', '%s comments')
    ), 'p');
 ?>
@@ -23,7 +23,7 @@ echo Wrap(sprintf(
       <?php
          echo '<p><div class="Category">';
          echo $this->Form->Label('Category', 'CategoryID'), ' ';
-         echo $this->Form->CategoryDropDown();
+         echo $this->Form->DropDown('CategoryID', $this->CategoryData, array('TextField' => 'Name', 'ValueField' => 'CategoryID'));
          echo '</div></p>';
       ?>
    </li>

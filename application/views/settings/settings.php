@@ -11,7 +11,7 @@
       <?= form_input('company_name', $this->auth_user->company_name, 'maxlength = "50"') ?>
     </div>
   <? endif ?>
-  <? if ($this->auth_user->hasAdmin() || ((!$this->auth_user->hasRole('Client')) && (!$this->auth_user->hasRole('Provider')) && ($this->auth_user->countAliases() <= 1))): ?>
+  <? if ($this->auth_user->hasAdmin() || ($this->auth_user->countAliases() <= 1)): ?>
     <div class = "span-19 last prepend-top ">
       <?= form_label('Username:', 'user_name') ?>
       <?= form_input('user_name', $this->auth_user->user_name, 'maxlength = "25"') ?>
