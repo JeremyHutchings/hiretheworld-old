@@ -198,20 +198,27 @@ function redirect($uri = '', $has_anchor = false, $method = 'location', $http_re
     }
   }
 
-  // If $uri is not set - check the history. If there is something in it take it out and redirect to it
-  if (!$uri and !$ci->history->isEmpty()) $uri = $ci->history->pop();
+  if (empty($uri) && (!$ci->history->isEmpty()))
+  {
+    // If $uri is not set - check the history. If there is something in
+    // it take it out and redirect to it
+    $uri = $ci->history->pop();
+  }
+  elseif ($uri == 'REFERER')
+  {
+    // handle the special 'REFERER' symbol
+    $uri = (isset($_SERVER['HTTP_REFERER'])) ? $_SERVER['HTTP_REFERER'] : site_url();
+  }
 
+  // prepend http(s)
   if (!preg_match('#^https?://#i', $uri))
   {
-    $uri = site_url($uri,$has_anchor);
+    $uri = site_url($uri, $has_anchor);
     $uri = preg_replace('/\/+$/', '/', $uri);
   }
 
-  if (($uri == 'REFERER') && isset($_SERVER['HTTP_REFERER']))
-  {
-    $uri = $_SERVER['HTTP_REFERER'];
-  }
-  elseif (empty($uri))
+  // make sure we have something to redirect to
+  if (empty($uri))
   {
     $uri = site_url();
   }
