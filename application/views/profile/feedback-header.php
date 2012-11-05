@@ -1,5 +1,5 @@
 <? $feedback = $user->feedbackFull() ?>
-<? $score = $user->feedbackScore() ?>
+<? $score = $user->feedbackScore('client') ?>
 <div class="" id="profile-feedback-infobox">
 
   <div class="info-container" id="avg-rating">

@@ -1,3 +1,13 @@
+
+<div class="wrapper">
+  <div class="cta-box">
+    <a href="<?= site_url('portfolio/newAlbum') ?>" class="action huge cta">Create an Album</a>
+  </div>
+</div>
+
+
+<!--
+
 <div class = "span-16 last portfolio" id = "section-container">
   <? if($owns): ?>
     <div class="align-right span-16">
@@ -21,3 +31,4 @@
 </div>
 
 <div id="overlay" class="overlay"></div>
+-->

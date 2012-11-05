@@ -43,7 +43,6 @@ function transformIntoField() {
  * @return void
  */
 function saveField(ev) {
-  // only save if the stuff has changed
   var form;
   if ($(ev.target).is('form'))
     form = $(ev.target);
@@ -54,6 +53,8 @@ function saveField(ev) {
   var placeholder_text = field.attr('placeholder_html') || field.attr('placeholder');
   var orig_field = form.prev('.editable');
   var orig_val = $.trim(orig_field.text());
+
+  // only save if the value has changed
 
   // if new val is blank on a required field, we don't do anything
   // if new val is blank and it was blank to begin with, we don't do anything
