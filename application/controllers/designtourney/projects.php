@@ -1735,6 +1735,10 @@ class Projects extends CI_Controller {
 
   public function all($project_type_id = null, $page_number = 1, $status = null)
   {
+    // we don't use this any more, but want to 404
+    show_404();
+    return;
+
     $this->load->library('pagination');
     $config['per_page'] = 1;
 
@@ -2598,7 +2602,7 @@ class Projects extends CI_Controller {
           redirect( createProjectURL($this->project) );
           return;
         }
-
+        $this->session->add_event('New Contest Funnel: Step 1b: Organisation Name', array());
         $data['view'] = 'projects/page-one';
         $this->session->set_userdata('user_type_id', 1);
       }
@@ -2624,6 +2628,7 @@ class Projects extends CI_Controller {
         $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
         $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
         $data['logo_styles'] = $this->getStyles();
+        $this->session->add_event('New Contest Funnel: Step 2: Design Brief', array());
         $data['view'] = 'projects/page-two';
         if( $this->project->published() )
           $data['editing'] = true;
@@ -2649,6 +2654,7 @@ class Projects extends CI_Controller {
         $this->load->model('country');
         $this->load->model('ledger');
         $this->load->model('paymentmethod');
+        $this->session->add_event('New Contest Funnel: Step 3: Review and Finalize', array());
         $data['view'] = 'projects/page-three';
         $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
         $data['exp_months'] = prepare_for_dropdown(paymentMethod::$_MONTHS, null, null, null);
@@ -2700,8 +2706,12 @@ class Projects extends CI_Controller {
     }
     $data['project'] = $this->project;
     $data['assets'] = get_assets('projects/startNewContest');
-    if( empty($data['view']) )
+    if( empty($data['view']) ) {
+      // We didn't end up displaying any other page, so default
+      // to the Choose a Project Type page - the first page in the funnel
+      $this->session->add_event('New Contest Funnel: Step 1a: Project Type', array());
       $data['view'] = 'projects/start-new-contest';
+    }
     $data['page_description'] = 'Start a new design contest';
     $data['page_title'] = 'Start a new design contest';
     $this->load->view('includes/main', $data);
