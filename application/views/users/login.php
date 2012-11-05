@@ -30,7 +30,7 @@
 
             <div class="row">
               <div class="span5 offset3">
-                <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name'), 'class'=>'span5 required', 'placeholder'=>"Email")) ?>
+                <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name'), 'class'=>'span5 required', 'placeholder'=>"Email or Username")) ?>
               </div>
             </div>
 
