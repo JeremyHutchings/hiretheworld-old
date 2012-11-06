@@ -107,8 +107,8 @@ class security_checksTest extends CIUnit_TestCase
 
     global $security_checks;
 
-    $all_stats = $security_checks->winner_entry_stats();
-    $logo_stats = $security_checks->winner_entry_stats(1);
+    $all_stats = $security_checks->contest_winner_entry_stats();
+    $logo_stats = $security_checks->contest_winner_entry_stats(1);
 
     // $all_stats and $logo_stats should be the same because the test
     // set only contains logo stats
@@ -139,7 +139,7 @@ class security_checksTest extends CIUnit_TestCase
 
     foreach ($tests as $entry_id => $test)
     {
-      $entry_stats = $security_checks->entry_stats($entry_id);
+      $entry_stats = $security_checks->single_contest_user_entry_stats($entry_id);
       foreach ($test as $key => $value)
       {
         $this->assertEquals($value, $entry_stats->$key, "values should be equal for $key");
@@ -162,8 +162,8 @@ class security_checksTest extends CIUnit_TestCase
 
     global $security_checks;
 
-    $all_stats = $security_checks->elite_contest_stats();
-    $logo_stats = $security_checks->elite_contest_stats(1);
+    $all_stats = $security_checks->contest_elite_winner_entry_stats();
+    $logo_stats = $security_checks->contest_elite_winner_entry_stats(1);
 
     // $all_stats and $logo_stats should be the same because the test
     // set only contains logo stats
@@ -198,7 +198,7 @@ class security_checksTest extends CIUnit_TestCase
       $entry_date = strtotime($test[1]);
       $expected = $test[2];
 
-      $entry_stats = $security_checks->elite_entries_until_stats($entry_id, $entry_date);
+      $entry_stats = $security_checks->single_contest_elite_entry_stats($entry_id, $entry_date);
       foreach ($expected as $key => $value)
       {
         $this->assertEquals($value, $entry_stats->$key, "values should be equal for $key");
@@ -245,11 +245,11 @@ class security_checksTest extends CIUnit_TestCase
     /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     global $security_checks;
 
-    $a = m::mock('security_checks[load_params, winner_entry_stats, entry_stats]');
+    $a = m::mock('security_checks[load_params, contest_winner_entry_stats, single_contest_user_entry_stats]');
     $a->shouldReceive('load_params')->andReturn(null);
     $a->_entry_systemproject->project_subcategory_id = 1;
-    $a->shouldReceive('winner_entry_stats')->andReturn((object)array('llp' => 0.5));
-    $a->shouldReceive('entry_stats')->andReturn(
+    $a->shouldReceive('contest_winner_entry_stats')->andReturn((object)array('llp' => 0.5));
+    $a->shouldReceive('single_contest_user_entry_stats')->andReturn(
       (object)array('percent' => 0.6),
       (object)array('percent' => 0.4)
     );
@@ -284,11 +284,11 @@ class security_checksTest extends CIUnit_TestCase
     /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     global $security_checks;
 
-    $a = m::mock('security_checks[load_params, elite_contest_stats, elite_entries_until_stats]');
+    $a = m::mock('security_checks[load_params, contest_elite_winner_entry_stats, single_contest_elite_entry_stats]');
     $a->shouldReceive('load_params')->andReturn(null);
     $a->_entry_systemproject->project_subcategory_id = 1;
-    $a->shouldReceive('elite_contest_stats')->andReturn((object)array('ulp' => 0.5));
-    $a->shouldReceive('elite_entries_until_stats')->andReturn(
+    $a->shouldReceive('contest_elite_winner_entry_stats')->andReturn((object)array('ulp' => 0.5));
+    $a->shouldReceive('single_contest_elite_entry_stats')->andReturn(
       (object)array('percent' => 0.4),
       (object)array('percent' => 0.6)
     );

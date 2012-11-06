@@ -401,7 +401,7 @@ class security_checks extends BaseModel
    * @param integer
    * @return object
    */
-  public function winner_entry_stats($contest_type = null)
+  public function contest_winner_entry_stats($contest_type = null)
   {
     $ci = &get_instance();
 
@@ -432,7 +432,7 @@ class security_checks extends BaseModel
    * @param integer
    * @return object
    */
-  public function entry_stats($entry_id)
+  public function single_contest_user_entry_stats($entry_id)
   {
     $ci = &get_instance();
 
@@ -465,7 +465,7 @@ class security_checks extends BaseModel
    * @param integer
    * @return object
    */
-  public function elite_contest_stats($contest_type = null)
+  public function contest_elite_winner_entry_stats($contest_type = null)
   {
     $ci = &get_instance();
 
@@ -494,7 +494,7 @@ class security_checks extends BaseModel
    * @param integer
    * @return object
    */
-  public function elite_entries_until_stats($entry_id, $modified)
+  public function single_contest_elite_entry_stats($entry_id, $modified)
   {
     $ci = &get_instance();
 
@@ -543,10 +543,10 @@ class security_checks extends BaseModel
     $this->load_params($entry_id, $modified);
 
     // load contest type stats
-    $contest_stats = $this->winner_entry_stats($this->_entry_systemproject->project_subcategory_id);
+    $contest_stats = $this->contest_winner_entry_stats($this->_entry_systemproject->project_subcategory_id);
 
     // load entry stats
-    $entry_stats = $this->entry_stats($this->_entry_id);
+    $entry_stats = $this->single_contest_user_entry_stats($this->_entry_id);
 
     // compare this entry against contest type
     return $this->save_result(__FUNCTION__, $entry_stats->percent < $contest_stats->llp);
@@ -573,13 +573,29 @@ class security_checks extends BaseModel
     $this->load_params($entry_id, $modified);
 
     // get elite designer stats
-    $contest_stats = $this->elite_contest_stats($this->_entry_systemproject->project_subcategory_id);
+    $contest_stats = $this->contest_elite_winner_entry_stats($this->_entry_systemproject->project_subcategory_id);
 
     // get elite designer entry percentage for this contest
-    $entry_stats = $this->elite_entries_until_stats($this->_entry_id, $this->_modified);
+    $entry_stats = $this->single_contest_elite_entry_stats($this->_entry_id, $this->_modified);
 
     // should an elite designer have won this contest?
     return $this->save_result(__FUNCTION__, $entry_stats->percent > $contest_stats->ulp);
   }
+
+  public function c1e($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    // get average number of entries for all users across all contests
+    $contest_stats = $this->contest_elite_winner_entry_stats($this->_entry_systemproject->project_subcategory_id);
+
+    // get number of entries for this user across all contests
+    $entry_stats = $this->single_contest_elite_entry_stats($this->_entry_id, $this->_modified);
+
+    // should an elite designer have won this contest?
+    return $this->save_result(__FUNCTION__, $user_entry_stats->percent > $contest_stats->ulp);
+  }
+
+
 
 }
