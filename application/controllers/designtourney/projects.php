@@ -114,16 +114,18 @@ class Projects extends CI_Controller {
     $this->checkDeleted();
 
     $this->checkType();
-    if( $this->project->valid($code) )
+    if( $this->project->valid($code) ) {
       $this->session->set_userdata('canVote'.$id, '1');
+    }
     redirect(createProjectURL($this->project));
   }
 
   public function saveBrief()
   {
     $data = array();
-    if( $this->input->cookie('htw_design_contest') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
+    if( $this->input->cookie('htw_design_contest') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) ) {
       $this->project->read( $contest_project->id );
+    }
 
     if ( $this->project->exists() and $this->project->isDeleted() and !$this->auth_user->isAdministrator())
     {
@@ -159,24 +161,32 @@ class Projects extends CI_Controller {
     if ($this->project->exists() && $this->project->status('Draft'))
     {
       $old_name = '';
-      if( $this->input->post('old_organization_name') )
+      if( $this->input->post('old_organization_name') ) {
         $old_name = $this->input->post('old_organization_name');
+      }
 
       $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
       $this->project->populate( $this->input );
       $this->project->saved = dbtime();
+
       $project_name = str_replace('project_type_name', $this->project->projectType()->name, $this->project->name);
-        if( trim( $this->project->organization_name ) != '' )
-      $project_name = str_replace($old_name === ''?'company_name':$old_name, $this->project->organization_name, $project_name);
+
+      if( trim( $this->project->organization_name ) != '' ) {
+        $project_name = str_replace($old_name === ''?'company_name':$old_name, $this->project->organization_name, $project_name);
+      }
+
       $this->project->name = $project_name;
+
       $this->project->owner_id = $this->auth_user->id;
       $org_desc = $this->project->getAnswer( $this->project->question('organization_description')->id );
-      if( $this->input->post('step') == 2 and isset($org_desc) )
+      if( $this->input->post('step') == 2 and isset($org_desc) ) {
         $this->project->public_description = $org_desc;
+      }
       $this->project->save();
       $this->project->logMessage(project::$_LOG_TYPES['created_draft_project']);
-      if( !$this->auth_user->loggedIn() )
+      if( !$this->auth_user->loggedIn() ) {
         $this->session->set_userdata('project_id', $this->project->id);
+      }
       $data['project']['name'] = $this->project->name;
       $data['project']['public_description'] = $this->project->public_description;
 
