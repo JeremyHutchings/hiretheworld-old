@@ -800,8 +800,8 @@ class Users extends CI_Controller {
   }
 
   /**
-   * addFeaturedSkill 
-   * 
+   * addFeaturedSkill
+   *
    * @access public
    * @return void
    * @deprecated
@@ -826,7 +826,7 @@ class Users extends CI_Controller {
 
   /**
    * processSkills used to process the new skill field on the portfolio page
-   * 
+   *
    * @access public
    * @return void
    */
@@ -1136,6 +1136,41 @@ class Users extends CI_Controller {
     view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
+  function migratePortfolioSets()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model('portfolio','p', true);
+      $this->load->model('portfolioItem', 'pItem', true);
+      $this->load->model('portfolioSet', 'pSet', true);
+
+      $portfolio = $this->auth_user->oldPortfolio();
+
+      foreach($portfolio as $p)
+      {
+        if ( is_numeric($p->id) )
+        {
+          $this->p->read($p->id);
+          $this->pItem->read($p->id);
+          $this->pSet->user_id = $this->p->user_id;
+          $this->pSet->cover_item_id = $this->p->id;
+          $this->pSet->title = $this->p->title;
+          $this->pSet->description = $this->p->description;
+          $this->pSet->pinned = $this->p->featured;
+          $this->pSet->last_modified = $this->p->ddate;
+
+          $this->pSet->save();
+          var_dump($this->pSet);
+          exit;
+
+          $this->pItem->set_id = $this->pSet->id;
+          $this->pItem->save();
+        }
+      }
+
+    }
+  }
+/**
   function edit_portfolio($portfolio_id = null)
   {
     if( $this->auth_user->loggedIn() )
@@ -1286,7 +1321,7 @@ class Users extends CI_Controller {
     view_json_response($ret);
     return;
   }
-
+ */
   function avatarUpload()
   {
     if($this->auth_user->loggedIn())

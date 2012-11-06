@@ -16,8 +16,9 @@ class PortfolioSet extends BaseModel
   var $url;
   var $visible;
   var $pinned;
-  var $contestId;
-  var $lastModified;
+  var $contest_Id;
+  var $last_modified;
+  var $cover_item_id;
 
   public function __construct()
   {
@@ -66,7 +67,7 @@ class PortfolioSet extends BaseModel
   {
   }
 
-  public function setTags($tags = [])
+  public function setTags($tags)
   {
   }
 
@@ -124,23 +125,13 @@ class PortfolioSet extends BaseModel
 
   // HEART/EYEBALL/SOCIAL COUNTS
 
-  // TRAVERSING FUNCTIONS
-
-  public previousSet()
-  {
-  }
-
-  public nextSet()
-  {
-  }
-
   // MOVING FUNCTIONS
 
-  public moveBefore()
+  public function moveBefore()
   {
   }
 
-  public moveAfter()
+  public function moveAfter()
   {
   }
 }

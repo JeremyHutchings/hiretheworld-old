@@ -33,7 +33,7 @@ class Portfolio extends BaseModel
   function __construct()
   {
     parent::__construct();
-    $this->_table = 'portfolio_item';
+    $this->_table = 'portfolio_items';
   }
 
   /**

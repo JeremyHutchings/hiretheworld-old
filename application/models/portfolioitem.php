@@ -10,7 +10,7 @@
 class PortfolioItem extends BaseModel
 {
   var $id;
-  //var $user_id;  // should we store this?
+  var $user_id;
   var $set_id;
   var $description;
   var $visible;
@@ -21,7 +21,7 @@ class PortfolioItem extends BaseModel
   public function __construct()
   {
     parent::__construct();
-    $this->_table = 'portfolio_item';
+    $this->_table = 'portfolio_items';
   }
 
   public function create()
@@ -46,7 +46,7 @@ class PortfolioItem extends BaseModel
   {
   }
 
-  public function setTags($tags = [])
+  public function setTags($tags)
   {
   }
 
@@ -72,23 +72,13 @@ class PortfolioItem extends BaseModel
 
   // HEART/EYEBALL/SOCIAL COUNTS
 
-  // TRAVERSING FUNCTIONS
-
-  public previousItem()
-  {
-  }
-
-  public nextItem()
-  {
-  }
-
   // MOVING FUNCTIONS
 
-  public moveBefore()
+  public function moveBefore()
   {
   }
 
-  public moveAfter()
+  public function moveAfter()
   {
   }
 }

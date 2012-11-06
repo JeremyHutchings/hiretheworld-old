@@ -3261,6 +3261,30 @@ class HTW_User extends BaseModel
    *
    * @return array : stdClass (portfolio)
    */
+  public function oldPortfolio()
+  {
+    $ci = &get_instance();
+
+    if (empty($this->id))
+    {
+      return array();
+    }
+
+    if( !isset($this->_custom_vars['_portfolio']) )
+    {
+      $this->_portfolio = $ci->db->where('user_id = '.$this->id)->get('portfolio_items')->result();
+      $this->_custom_vars['_portfolio'] = true;
+    }
+    return $this->_portfolio;
+  }
+
+  /**
+   * Returns all the portfolio records of the user.
+   *
+   * If $this->id is not currently available, return the empty array.
+   *
+   * @return array : stdClass (portfolio)
+   */
   public function portfolio()
   {
     $ci = &get_instance();
@@ -3272,7 +3296,7 @@ class HTW_User extends BaseModel
 
     if( !isset($this->_custom_vars['_portfolio']) )
     {
-      $this->_portfolio = $ci->db->where('user_id = '.$this->id)->get('portfolio_item')->result();
+      $this->_portfolio = $ci->db->where('user_id = '.$this->id)->get('portfolio_sets')->result();
       $this->_custom_vars['_portfolio'] = true;
     }
     return $this->_portfolio;
@@ -3296,7 +3320,7 @@ class HTW_User extends BaseModel
 
     if( !isset($this->_custom_vars['_portfolio_count']) )
     {
-      $this->_portfolio_count = $ci->db->select('count(*) AS cnt')->where('user_id = '.$this->id)->get('portfolio_item')->row()->cnt;
+      $this->_portfolio_count = $ci->db->select('count(*) AS cnt')->where('user_id = '.$this->id)->get('portfolio_sets')->row()->cnt;
       $this->_custom_vars['_portfolio_count'] = true;
     }
     return $this->_portfolio_count;
