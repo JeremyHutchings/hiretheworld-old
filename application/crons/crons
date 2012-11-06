@@ -14,7 +14,6 @@ MAILTO=""
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/generateXMLSitemap/
 */5 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/generateMarketingThumbnails/
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/updateCredibilityNumbers/
-0 */12 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processUserWelcome/
 0 12 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processUploadReminder/
 30 */6 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processExtensionReminder/
 0 9 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processFeedbackReminder/
@@ -58,4 +57,14 @@ MAILTO=""
 0 */8 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processLedgerPendingTransactions/
 # Tweet when 48 hours left in contest
 * */8 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/fourtyEightHourTweet/
+# LEAD NURTURING
+*/1 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/welcomeEmail/
+*/3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/ceoEmail/
+*/17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestCheckin/
+3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestReminder/
+7 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestReminder/
+11 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestCheckin/
+13 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/thirdContestReminder/
+17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/fourthContestReminder/
+
 

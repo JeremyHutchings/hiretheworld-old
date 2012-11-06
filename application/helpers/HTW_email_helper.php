@@ -8,7 +8,7 @@
         'newline' => "\r\n"
       );
     else
-      $config = array(
+     $config = array(
         'protocol' => 'smtp',
         'smtp_host' => 'ssl://edge27.inmotionhosting.com',
         'smtp_port' => 465,

@@ -119,11 +119,6 @@ class Users extends CI_Controller {
 
     if( $this->user->createNew($this->input->post('email_address'), $this->input, $this->input->post('newsletter'))->exists() )
     {
-      // Log that the user is created and send email if no action after 24 hours
-      $this->load->model(array('Subscription','SystemLog'));
-      $this->Subscription->add($this->user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']), $this->user->id, 1, true, Subscription::generateTrigger(1));
-      $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
-
       // add a subscription to new contests if this is a new designer
       if ($this->input->post('user_type_id') == 2)
       {
@@ -214,7 +209,7 @@ class Users extends CI_Controller {
         $this->session->set_userdata('auth_user_id', $this->auth_user->id);
       }
       // If the username already exists, then make one from their other information
-      elseif( !empty($fb_user->username) and $this->auth_user->read(array('user_name'=>$fb_user->username)) )
+      elseif( !empty($fb_user->username) && $this->auth_user->read(array('user_name'=>$fb_user->username)) )
       {
         if( $this->auth_user->fb_id == $fb_user->id )
           $this->session->set_userdata('auth_user_id', $this->auth_user->id);
@@ -241,8 +236,7 @@ class Users extends CI_Controller {
           $change_msg .= '<br />Location: <strong>'.$this->auth_user->address()->state.', '.$this->auth_user->address()->country()->name.'</strong><br />';
         $change_msg .='</p>';
 
-        $this->session->set_usermsg( 2, $change_msg );
-        redirect('home/blank?fb_login=true', true);
+        redirect('users/setRole', true);
         return;
       }
       elseif( $this->auth_user->exists() )
@@ -280,6 +274,39 @@ class Users extends CI_Controller {
       return;
     }
 
+  }
+
+  /**
+  * After a user logs in with facebook
+  * if they're new to the site, we'll ask
+  * them to specify what kind of user they are.
+  */
+  public function setRole( $role = null )
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      redirect('home/blank?fb_login=true', true);
+      return;
+    }
+
+    $session_role = $this->session->userdata('user_type_id');
+    if( !empty($session_role) )
+      $role = $session_role;
+    if( !empty($role) )
+    {
+      $this->auth_user->setType( $role );
+      $this->session->unset_userdata('user_type_id');
+      redirect('home/blank?fb_login=true', true);
+      return;
+    }
+
+    $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
+    $data['assets'] = get_assets('users/setRole');
+    $data['page_description'] = '';
+    $data['page_title'] = '';
+    $data['view'] = 'users/set-role';
+    $this->load->view('includes/main', $data);
   }
 
   /**

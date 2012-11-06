@@ -2604,6 +2604,7 @@ class Projects extends CI_Controller {
         }
         $this->session->add_event('New Contest Funnel: Step 1b: Organisation Name', array());
         $data['view'] = 'projects/page-one';
+        $this->session->set_userdata('user_type_id', 1);
       }
       elseif( $this->input->get('step') == 2 )
       {
@@ -2627,6 +2628,7 @@ class Projects extends CI_Controller {
         $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
         $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
         $data['logo_styles'] = $this->getStyles();
+        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-2');
         $this->session->add_event('New Contest Funnel: Step 2: Design Brief', array());
         $data['view'] = 'projects/page-two';
         if( $this->project->published() )
@@ -2653,6 +2655,11 @@ class Projects extends CI_Controller {
         $this->load->model('country');
         $this->load->model('ledger');
         $this->load->model('paymentmethod');
+        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-3');
+        if(ENVIRONMENT == 'production') {
+          $this->load->helper('cookie');
+          create_conversion_cookie($this->project);
+        }
         $this->session->add_event('New Contest Funnel: Step 3: Review and Finalize', array());
         $data['view'] = 'projects/page-three';
         $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
@@ -2675,6 +2682,16 @@ class Projects extends CI_Controller {
         $this->project->status = project::$_STATUS['Draft'];
         $this->project->saved = dbtime();
         $this->project->save();
+
+        // If this is their first contest ever,
+        // then subscribe them to lead nurturing
+        if( $this->project->owner()->numberOfContests() == 1 )
+        {
+          $this->load->model('subscription');
+          $this->load->model('systemlog');
+          $this->subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['ceo_checkin']), $this->project->id, 1, true, dbtime( strtotime('+4 minute')));
+        }
+
         if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
         {
           $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
@@ -2836,11 +2853,14 @@ class Projects extends CI_Controller {
         $budgetType = false;
 
       // Promo codes
-      if( $code = $this->input->post('promo_code') )
+      if( ($code = $this->input->post('promo_code')) || ($code = $this->input->cookie('coupon')) )
       {
         $this->load->model('promocode', 'promoCode', true);
         $this->promoCode->readByCode($code);
         $this->promoCode->register($this->project->owner(), config_item('sites')->designtourney, $this->project);
+
+        // Expire any coupon cookies
+        $this->input->set_cookie( array('name'=>'coupon', 'value'=>null, 'expire'=>0) );
       }
       elseif( $this->project->owner()->promoCode()->exists() )
         $this->project->owner()->promoCode()->register($this->project->owner(), config_item('sites')->designtourney, $this->project);
@@ -2886,6 +2906,16 @@ class Projects extends CI_Controller {
 
     // Save this son of a gun
     $this->project->save();
+
+    // If this is the user's first contest ever, then subscribe them to lead nurturing
+    $this->load->model('subscription');
+    $this->load->model('systemlog');
+    if( $this->project->owner()->numberOfContests() == 1 )
+    {
+      $this->subscription->readByObjectClass( $this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['ceo_checkin']) );
+      if( !$this->subscription->exists() )
+        $this->subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['ceo_checkin']), $this->project->id, 1, true, dbtime( strtotime('+4 minute')));
+    }
 
     $return->success = true;
     $return->project_id = $this->project->id;

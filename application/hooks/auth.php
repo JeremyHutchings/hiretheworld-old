@@ -102,7 +102,25 @@ function checkCouponCode()
 
   if ($coupon_check)
   {
-    $ci->session->set_usermsg(2, 'Success!  Your coupon code has been activated!  Your discount will be applied at checkout.');
-  }
+    $query_string = $_SERVER['QUERY_STRING'];
+    $res_array = array();
+    parse_str($query_string, $res_array);
+    unset( $res_array['coupon'] );
+    $query_string = http_build_query($res_array);
+    $ci->session->set_flashdata('coupon_applied', true);
 
+    if( empty($query_string) )
+      redirect( current_url() );
+    else
+      redirect( current_url().'?'.$query_string );
+    return;
+  }
+  elseif( $ci->session->flashdata('coupon_applied') )
+  {
+    $ci->load->model('promocode');
+    $coupon_code = $ci->input->cookie('coupon');
+    $ci->promocode->readByCode( $coupon_code );
+    if( $ci->promocode->exists() && !$ci->promocode->expired() )
+      $ci->session->set_usermsg(2, 'Success!  Your coupon code has been activated!  Your discount will be applied at checkout.');
+  }
 }
