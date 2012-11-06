@@ -27,7 +27,7 @@ class security_checksTest extends CIUnit_TestCase
     parent::__construct('test for security_checks');
 
     // flag to run tests that have already been validated
-    $this->testAll = false;
+    $this->testAll = true;
 
     // load models
     $this->CI->load->model('security_checks', 'security_checks', true);
@@ -149,6 +149,65 @@ class security_checksTest extends CIUnit_TestCase
 
   }
 
+  /**
+   * contest summary stats
+   */
+  public function test_elite_entry_stats()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('bp_elite_contest_summary' => __CLASS__ . '/bp_elite_contest_summary_' . __FUNCTION__));
+    $this->dbfixt(array('bp_elite_freelancers' => __CLASS__ . '/bp_elite_freelancers_' . __FUNCTION__));
+    $this->dbfixt(array('dt_entries' => __CLASS__ . '/dt_entries_' . __FUNCTION__));
+    $this->dbfixt(array('projects' => __CLASS__ . '/projects_' . __FUNCTION__));
+
+    global $security_checks;
+
+    $all_stats = $security_checks->elite_contest_stats();
+    $logo_stats = $security_checks->elite_contest_stats(1);
+
+    // $all_stats and $logo_stats should be the same because the test
+    // set only contains logo stats
+    foreach ($all_stats as $key => $value)
+    {
+      $this->assertEquals($value, $logo_stats->$key, "values should be equal for $key");
+    }
+
+    // test entry stats function using the same dataset
+    $tests = array(
+      array(57101, '2012-09-03 02:42:42', array(
+        'entries' => 0,
+        'total' => 5,
+      )),
+      array(57530, '2012-09-05 10:04:44', array(
+        'entries' => 4,
+        'total' => 25,
+      )),
+      array(57538, '2012-09-05 11:38:54', array(
+        'entries' => 1,
+        'total' => 10,
+      )),
+      array(57589, '2012-09-06 07:04:45', array(
+        'entries' => 4,
+        'total' => 20,
+      )),
+    );
+
+    foreach ($tests as $test)
+    {
+      $entry_id = SystemProject::scache_project_id('entry', $test[0]);
+      $entry_date = strtotime($test[1]);
+      $expected = $test[2];
+
+      $entry_stats = $security_checks->elite_entries_until_stats($entry_id, $entry_date);
+      foreach ($expected as $key => $value)
+      {
+        $this->assertEquals($value, $entry_stats->$key, "values should be equal for $key");
+      }
+
+    }
+
+  }
+
   /********************************************************************
    * begin individual security checks
    ********************************************************************/
@@ -204,7 +263,7 @@ class security_checksTest extends CIUnit_TestCase
 
   public function test_c1c()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('dt_entries' => __CLASS__ . '/dt_entries_' . __FUNCTION__));
     $this->dbfixt(array('projects' => __CLASS__ . '/projects_' . __FUNCTION__));
 
@@ -218,6 +277,27 @@ class security_checksTest extends CIUnit_TestCase
 
     $status = $security_checks->c1c(SystemProject::scache_project_id('entry', 66669), '2012-10-29 18:13:07');
     $this->assertFalse($status, "other entry in another project in time frame");
+  }
+
+  public function test_c1d()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params, elite_contest_stats, elite_entries_until_stats]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_entry_systemproject->project_subcategory_id = 1;
+    $a->shouldReceive('elite_contest_stats')->andReturn((object)array('ulp' => 0.5));
+    $a->shouldReceive('elite_entries_until_stats')->andReturn(
+      (object)array('percent' => 0.4),
+      (object)array('percent' => 0.6)
+    );
+
+    // user entry count above limit
+    $this->assertFalse($a->c1d(), "user entry count above limit");
+
+    // user entry count below limit
+    $this->assertTrue($a->c1d(), "user entry count below limit");
   }
 
 }

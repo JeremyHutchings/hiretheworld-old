@@ -395,6 +395,9 @@ class security_checks extends BaseModel
   /**
    * get entry stats to winner
    *
+   * What percentage of entries does a designer submit before he wins a
+   * contest?
+   *
    * @param integer
    * @return object
    */
@@ -421,7 +424,10 @@ class security_checks extends BaseModel
   /**
    * get entry stats for entry id
    *
-   * $entry_id is a system project id
+   * What percentage of entries has this designer submitted to the
+   * current contest up to the time $entry_id was submitted?
+   *
+   * $entry_id is a system project id.
    *
    * @param integer
    * @return object
@@ -444,6 +450,70 @@ class security_checks extends BaseModel
         INNER JOIN projects AS p ON e.id = p.project_job_id AND p.project_type = 102 AND p.project_id = ' . (int)$entry_id . '
       ) AS t
       INNER JOIN dt_entries AS e ON t.project_id = e.project_id AND t.id >= e.id
+    ';
+
+    $data = $ci->db->query($query)->row();
+    return (empty($data->total)) ? null : $data;
+  }
+
+  /**
+   * elite contest summary stats
+   *
+   * How many entries (as a percentage) do elite designers submit to
+   * contests where an elite designer wins?
+   *
+   * @param integer
+   * @return object
+   */
+  public function elite_contest_stats($contest_type = null)
+  {
+    $ci = &get_instance();
+
+    $contest_type = (int)$contest_type;
+    if (!empty($contest_type))
+    {
+      $ci->db->join('projects as p', 'b.project_id = p.project_id AND p.project_subcategory_id = ' . $contest_type);
+    }
+
+    $ci->db->select('SUM(entry_count) / SUM(entry_count / ratio) AS avg, COUNT(*) * STDDEV(entry_count) / SUM(entry_count / ratio) AS stddev');
+    $data = $ci->db->get('bp_elite_contest_summary AS b')->row();
+
+    // synthesize upper limit as avg + stddev
+    $data->ulp = $data->avg + $data->stddev;
+
+    return $data;
+  }
+
+  /**
+   * contest stats
+   *
+   * How many entries have elite designers submitted to the current
+   * contest (as a percentage) at or before $modified?
+   *
+   * @param integer
+   * @param integer
+   * @return object
+   */
+  public function elite_entries_until_stats($entry_id, $modified)
+  {
+    $ci = &get_instance();
+
+    // count entries made by this designer up to the current entry id
+    $query = '
+      SELECT
+        SUM(IF(f.user_id IS NULL, 0, 1)) AS entries,
+        SUM(IF(f.user_id IS NULL, 0, 1)) / COUNT(*) AS percent,
+        COUNT(*) AS total
+
+      FROM
+      (
+        SELECT e.*
+        FROM dt_entries AS e
+        INNER JOIN projects AS p ON e.id = p.project_job_id AND p.project_id = ' . (int)$entry_id . '
+      ) AS t
+
+      INNER JOIN dt_entries AS e ON t.project_id = e.project_id AND e.date <= "' . dbtime($modified) . '"
+      LEFT JOIN bp_elite_freelancers AS f ON e.designer_id = f.user_id
     ';
 
     $data = $ci->db->query($query)->row();
@@ -476,7 +546,7 @@ class security_checks extends BaseModel
     $contest_stats = $this->winner_entry_stats($this->_entry_systemproject->project_subcategory_id);
 
     // load entry stats
-    $entry_stats = $this->entry_stats($entry_id);
+    $entry_stats = $this->entry_stats($this->_entry_id);
 
     // compare this entry against contest type
     return $this->save_result(__FUNCTION__, $entry_stats->percent < $contest_stats->llp);
@@ -494,8 +564,22 @@ class security_checks extends BaseModel
       ->limit(1)
       ->count_all_results('dt_entries');
 
-    // compare this entry against contest type
+    // are there any entries outside this contest?
     return $this->save_result(__FUNCTION__, $status == 0);
+  }
+
+  public function c1d($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    // get elite designer stats
+    $contest_stats = $this->elite_contest_stats($this->_entry_systemproject->project_subcategory_id);
+
+    // get elite designer entry percentage for this contest
+    $entry_stats = $this->elite_entries_until_stats($this->_entry_id, $this->_modified);
+
+    // should an elite designer have won this contest?
+    return $this->save_result(__FUNCTION__, $entry_stats->percent > $contest_stats->ulp);
   }
 
 }
