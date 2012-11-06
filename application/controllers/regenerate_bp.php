@@ -2807,6 +2807,52 @@ class Regenerate_BP extends CI_Controller
       GROUP BY project_id, user_id;
     ', 'KEY (project_id)');
 
+    $this->createTable('bp_project_entries_to_winner', '
+      SELECT
+        pc.project_id,
+        pe.project_id AS entry_id,
+        t1.designer_id,
+        SUM(IF(t1.designer_id = e.designer_id, 1, 0)) AS winner_entry_count,
+        SUM(IF(t1.designer_id = e.designer_id, 1, 0)) / COUNT(*) AS percent_winner_entry_count,
+        SUM(IF(e.deleted = 0 or e.withdrawn = 0 or e.old_withdrawn = 0, 1, 0)) AS exclude_deleted,
+        SUM(IF(e.deleted = 0 or e.withdrawn = 0 or e.old_withdrawn = 0, 1, 0)) / t1.entry_count AS percent_exclude_deleted,
+        COUNT(*) AS include_deleted,
+        COUNT(*) / t1.entry_count AS percent_include_deleted,
+        t1.entry_count,
+        t1.winner_count,
+        p.start_date AS project_date,
+        e.date AS entry_date,
+        TIMESTAMPDIFF(SECOND, p.start_date, e.date) AS time_to_winner,
+        TIMESTAMPDIFF(SECOND, p.start_date, e.date) / (p.length * 24 * 60 * 60) AS percent_time_to_winner
+
+      FROM
+      (
+        SELECT
+          ts.*,
+          te.designer_id
+
+        FROM
+        (
+          SELECT
+            project_id,
+            MIN(IF(is_winner = 1, id, NULL)) AS entry_id,
+            count(*) AS entry_count,
+            SUM(is_winner) AS winner_count
+
+          FROM dt_entries
+          GROUP BY project_id
+        ) AS ts
+        INNER JOIN dt_entries AS te ON ts.entry_id = te.id
+      ) AS t1
+
+      INNER JOIN dt_entries AS e ON t1.project_id = e.project_id AND t1.entry_id >= e.id
+      INNER JOIN dt_projects AS p ON t1.project_id = p.id AND p.deleted = 0
+      INNER JOIN projects AS pc ON t1.project_id = pc.project_job_id AND pc.project_type = 2 AND pc.project_fraud = 0
+      INNER JOIN projects AS pe ON t1.entry_id = pe.project_job_id AND pe.project_type = 102 AND pe.project_fraud = 0
+
+      GROUP BY e.project_id;
+    ', 'KEY (project_id)');
+
     $this->createTable('bp_dt_healthy', '
       SELECT
         p.project_id,

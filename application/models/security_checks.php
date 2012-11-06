@@ -355,8 +355,8 @@ class security_checks extends BaseModel
 
   /********************************************************************
    * begin utility lookup functions
-   * - these should at least be protected, but are public to support
-   *   unit testing
+   * - these should at least be protected static, but are public
+   *   dynamic to support unit testing
    ********************************************************************/
 
   /**
@@ -376,6 +376,64 @@ class security_checks extends BaseModel
         ->get('dt_entries')->row()->date;
   }
 
+  /**
+   * get entry stats to winner
+   *
+   * @param integer
+   * @return object
+   */
+  public function winner_entry_stats($contest_type = null)
+  {
+    $ci = &get_instance();
+
+    $contest_type = (int)$contest_type;
+    if (!empty($contest_type))
+    {
+      $ci->db->join('projects as p', 'b.project_id = p.project_id AND p.project_subcategory_id = ' . $contest_type);
+    }
+
+    $ci->db->select('AVG(winner_entry_count) AS ac, STDDEV(winner_entry_count) AS sc, AVG(percent_winner_entry_count) AS ap, STDDEV(percent_winner_entry_count) AS sp');
+    $data = $ci->db->get('bp_project_entries_to_winner AS b')->row();
+
+    // synthesize lower limit as avg - stddev
+    $data->llc = $data->ac - $data->sc;
+    $data->llp = $data->ap - $data->sp;
+
+    return $data;
+  }
+
+  /**
+   * get entry stats for entry id
+   *
+   * $entry_id is a system project id
+   *
+   * @param integer
+   * @return object
+   */
+  public function entry_stats($entry_id)
+  {
+    $ci = &get_instance();
+
+    // count entries made by this designer up to the current entry id
+    $query = '
+      SELECT
+        SUM(IF(t.designer_id = e.designer_id, 1, 0)) AS entries,
+        SUM(IF(t.designer_id = e.designer_id, 1, 0)) / COUNT(*) AS percent,
+        COUNT(*) AS total
+
+      FROM
+      (
+        SELECT e.*
+        FROM dt_entries AS e
+        INNER JOIN projects AS p ON e.id = p.project_job_id AND p.project_type = 102 AND p.project_id = ' . (int)$entry_id . '
+      ) AS t
+      INNER JOIN dt_entries AS e ON t.project_id = e.project_id AND t.id >= e.id
+    ';
+
+    $data = $ci->db->query($query)->row();
+    return (empty($data->total)) ? null : $data;
+  }
+
   /********************************************************************
    * begin individual security checks
    * - see reference document for corresponding check
@@ -392,6 +450,20 @@ class security_checks extends BaseModel
     }
 
     return $this->save_result(__FUNCTION__, $date > $this->_project_baseproject->start_date);
+  }
+
+  public function c1b($project_id = null, $entry_id = null, $modified = null)
+  {
+    $this->load_params($project_id, $entry_id, $modified);
+
+    // load contest type stats
+    $contest_stats = $this->winner_entry_stats($this->_entry_systemproject->project_subcategory_id);
+
+    // load entry stats
+    $entry_stats = $this->entry_stats($entry_id);
+
+    // compare this entry against contest type
+    return $this->save_result(__FUNCTION__, $entry_stats->percent < $contest_stats->llp);
   }
 
 }
