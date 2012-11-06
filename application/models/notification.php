@@ -1052,6 +1052,46 @@ class Notification extends BaseModel
       'email' => 'emails/messages-received',
       'label' => 'New message digest email.'
     ),
+    '132' => array(
+      'parent' => '',
+      'email' => 'emails/new-employer',
+      'label' => 'Welcome email to new employer'
+    ),
+    '133' => array(
+      'parent' => '',
+      'email' => 'emails/ceo-email',
+      'label' => 'Checkin from the ceo -- lead nurturing'
+    ),
+    '134' => array(
+      'parent' => '',
+      'email' => 'emails/contest-checkin-1',
+      'label' => 'checkin from marketing -- lead nurturing'
+    ),
+    '135' => array(
+      'parent' => '',
+      'email' => 'emails/contest-reminder-1',
+      'label' => 'contest reminder -- lead nurturing'
+    ),
+    '136' => array(
+      'parent' => '',
+      'email' => 'emails/contest-reminder-2',
+      'label' => 'contest reminder -- lead nurturing'
+    ),
+    '137' => array(
+      'parent' => '',
+      'email' => 'emails/contest-checkin-2',
+      'label' => 'checkin from marketing -- lead nurturing'
+    ),
+    '138' => array(
+      'parent' => '',
+      'email' => 'emails/contest-reminder-2',
+      'label' => 'contest reminder -- lead nurturing'
+    ),
+    '139' => array(
+      'parent' => '',
+      'email' => 'emails/contest-reminder-2',
+      'label' => 'contest reminder -- lead nurturing'
+    )
   );
 
   /** @var static array */

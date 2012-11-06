@@ -1211,6 +1211,32 @@ class File extends BaseModel
       return '_blank.png';
   }
 
+
+  /**
+   * utility function to download this file to a local path
+   *
+   * Return true if file downloaded.
+   *
+   * @param string
+   * @return bool
+   */
+  public function download($path)
+  {
+    if (!$this->checkObj($this->hashed_name))
+    {
+      return false;
+    }
+
+    $ci = &get_instance();
+    $ci->load->library('s3');
+
+    $binary = $ci->s3->getObject($this->hashed_name, $this->type()->bucket);
+    mkdir_p(dirname($path));
+    file_put_contents($path, $binary);
+
+    return true;
+  }
+
   /**
    * do a put-copy from $source to $target
    *

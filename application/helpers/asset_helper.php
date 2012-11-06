@@ -840,6 +840,9 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/chosen.jquery.js', 'jquery/jquery.history.js', 'HTW/form-helper.js', 'users/profile-edit.js', 'users/profile.js', 'users/activity-list.js', 'jquery/modal.js');
       $assets['category'] = 'settings';
       break;
+    case 'users/setRole':
+      $assets['style_version'] = 2;
+      break;
 
     /* assets for settings controller */
     case 'settings/settings':
