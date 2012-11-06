@@ -10,8 +10,7 @@
  * Methods are named according to the sequence in the "verification and
  * moderation" document.
  *
- * Each method takes the following 3 parameters:
- * - project id (system project id)
+ * Each method takes the following parameters:
  * - entry id (system project id)
  * - modification time
  *
@@ -19,11 +18,11 @@
  * the check to records that exist before the specified value.  Not all
  * the verification functions will support this parameter.
  *
- * If project id or entry id are not given, the model will use the last
- * values for those parameters.
+ * If entry id is not given, the model will use the last values for that
+ * parameter.
  *
- * The last set of {project id, entry id, modification time} are written
- * to the database by the save function.
+ * The last set of {entry id, modification time} are written to the
+ * database by the save function.
  *
  * @package Application
  * @subpackage Models
@@ -218,11 +217,10 @@ class security_checks extends BaseModel
    * load a parameter set
    *
    * Return the results in an object, and populate the internal
-   * associated variables as necessary.  Both $project_id and $entry_id
-   * are system project id's.  $modified may either be an integer or
-   * string.
+   * associated variables as necessary.  $entry_id is a system project
+   * id.  $modified may either be an integer or string.
    *
-   * If $project_id is an array, assume it is the output of
+   * If $entry_id is an array, assume it is the output of
    * func_get_args.
    *
    * @param integer|array
@@ -230,27 +228,47 @@ class security_checks extends BaseModel
    * @param integer|string
    * @return object
    */
-  public function load_params($project_id = null, $entry_id = null, $modified = null)
+  public function load_params($entry_id = null, $modified = null)
   {
     // sanitize values
-    if (is_array($project_id))
+    if (is_array($entry_id))
     {
-      $modified = $project_id[2];
-      $entry_id = $project_id[1];
-      $project_id = $project_id[0];
+      $modified = $entry_id[1];
+      $entry_id = $entry_id[0];
     }
 
-    $project_id = (empty($project_id)) ? $this->_project_id : $project_id;
     $entry_id = (empty($entry_id)) ? $this->_entry_id : $entry_id;
     $modified = (empty($modified)) ? $this->_modified : $modified;
 
-    if (empty($project_id) || empty($entry_id))
+    if (empty($entry_id))
     {
       // must not continue without a valid project and entry id pair
-      error_log('project and entry id not provided');
+      error_log('entry id not provided');
       exit;
     }
 
+    // load objects
+    if (empty($this->_entry_systemproject) || ($this->_entry_systemproject->project_id != $entry_id))
+    {
+      $this->_entry_systemproject = self::$_systemproject->scache_read($entry_id);
+      if ($this->_entry_systemproject->project_type != SystemProject::$_PROJECT_MODEL['entry'])
+      {
+        // invalid entry type
+        error_log('invalid entry id');
+        exit;
+      }
+
+      $this->_entry_baseproject = SystemProject::scache_baseProject($entry_id);
+    }
+
+    $project_id = $this->_entry_systemproject->project_parent_id;
+    if (empty($this->_project_systemproject) || ($this->_project_systemproject->project_id != $project_id))
+    {
+      $this->_project_systemproject = self::$_systemproject->scache_read($project_id);
+      $this->_project_baseproject = SystemProject::scache_baseProject($project_id);
+    }
+
+    $modified = ($modified === true) ? $this->_entry_baseproject->date : $modified;
     $modified = (is_int($modified)) ? $modified : strtotime($modified);
     $modified = (empty($modified)) ? time() : $modified;
 
@@ -258,18 +276,6 @@ class security_checks extends BaseModel
     $this->_project_id = $project_id;
     $this->_entry_id = $entry_id;
     $this->_modified = $modified;
-
-    if (empty($this->_project_systemproject) || ($this->_project_systemproject->project_id != $project_id))
-    {
-      $this->_project_systemproject = self::$_systemproject->scache_read($project_id);
-      $this->_project_baseproject = SystemProject::scache_baseProject($project_id);
-    }
-
-    if (empty($this->_entry_systemproject) || ($this->_entry_systemproject->project_id != $project_id))
-    {
-      $this->_entry_systemproject = self::$_systemproject->scache_read($entry_id);
-      $this->_entry_baseproject = SystemProject::scache_baseProject($entry_id);
-    }
 
     return (object)array(
       'project_id' => $project_id,
@@ -315,8 +321,8 @@ class security_checks extends BaseModel
    * $group may be a single integer, a comma separated list of integers,
    * or an array of integers.
    *
-   * Call load_params on $project_id, $ntry_id, and $modified.  See
-   * method load_params for more details on parameters.
+   * Call load_params on $entry_id and $modified.  See method
+   * load_params for more details on parameters.
    *
    * @param integer|string|array
    * @param integer
@@ -324,13 +330,13 @@ class security_checks extends BaseModel
    * @param integer
    * @return float
    */
-  public function run_check($groups = null, $project_id = null, $entry_id = null, $modified = null)
+  public function run_check($groups = null, $entry_id = null, $modified = null)
   {
     $groups = (empty($groups)) ? '1,2,3,4,5' : $groups;
     $groups = (is_int($groups)) ? array($groups) : $groups;
     $groups = (is_string($groups)) ? preg_split('/,\s/', $groups, null, PREG_SPLIT_NO_EMPTY) : $groups;
 
-    $this->load_params($project_id, $entry_id, $modified);
+    $this->load_params($entry_id, $modified);
 
     $count = 0;
     $pass = 0;
@@ -351,6 +357,16 @@ class security_checks extends BaseModel
     }
 
     return (empty($count)) ? 0 : ($pass / $count);
+  }
+
+  /**
+   * write back shadow values and then save
+   */
+  public function save()
+  {
+    $this->project_id = $this->_project_id;
+    $this->entry_id = $this->_entry_id;
+    $this->modified = $this->_modified;
   }
 
   /********************************************************************
@@ -439,9 +455,9 @@ class security_checks extends BaseModel
    * - see reference document for corresponding check
    ********************************************************************/
 
-  public function c1a($project_id = null, $entry_id = null, $modified = null)
+  public function c1a($entry_id = null, $modified = null)
   {
-    $this->load_params($project_id, $entry_id, $modified);
+    $this->load_params($entry_id, $modified);
 
     $date = $this->earliest_entry_date($this->_entry_baseproject->designer_id);
     if (empty($date) || empty($this->_project_baseproject->start_date))
@@ -452,9 +468,9 @@ class security_checks extends BaseModel
     return $this->save_result(__FUNCTION__, $date > $this->_project_baseproject->start_date);
   }
 
-  public function c1b($project_id = null, $entry_id = null, $modified = null)
+  public function c1b($entry_id = null, $modified = null)
   {
-    $this->load_params($project_id, $entry_id, $modified);
+    $this->load_params($entry_id, $modified);
 
     // load contest type stats
     $contest_stats = $this->winner_entry_stats($this->_entry_systemproject->project_subcategory_id);
@@ -464,6 +480,22 @@ class security_checks extends BaseModel
 
     // compare this entry against contest type
     return $this->save_result(__FUNCTION__, $entry_stats->percent < $contest_stats->llp);
+  }
+
+  public function c1c($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $ci = &get_instance();
+    $status = $ci->db
+      ->where('project_id !=', $this->_entry_baseproject->project_id)
+      ->where('designer_id', $this->_entry_baseproject->designer_id)
+      ->where('date <=', dbtime($this->_modified))
+      ->limit(1)
+      ->count_all_results('dt_entries');
+
+    // compare this entry against contest type
+    return $this->save_result(__FUNCTION__, $status == 0);
   }
 
 }

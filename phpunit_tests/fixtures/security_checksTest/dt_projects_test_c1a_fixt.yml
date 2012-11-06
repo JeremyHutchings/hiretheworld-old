@@ -1,3 +1,44 @@
+- id: 1925
+  project_type_id: 1
+  name: Fun Logo Design for MacArthur Gauge
+  public_description: We are a master distributor of Backflow Prevention devices and repair parts, and we also sell the gauges required to test them.
+  budget_type_id: 5
+  tagline: 
+  organization_name: MacArthur Gauge
+  organization_description: 
+  audience_description: 
+  product_description: 
+  audience_comment: 
+  organization_uniqueness: 
+  specific_request: 
+  number_of_pages: 
+  additional_comments: 
+  start_date: |
+    2012-08-02 11:11:11
+  length: 12
+  owner_id: 11155
+  status: 4
+  users_codes_id: 
+  last_rated: |
+    2012-08-15 09:06:29
+  code: 
+  draft: 0
+  saved: |
+    2012-08-02 11:10:20
+  extended: |
+    2012-08-09 08:18:57
+  promo_code_id: 
+  mkt_material_checked: 1
+  show_in_wrapup: 0
+  deleted: 0
+  refunded: 0
+  owner_url: 
+  owner_url_title: 
+  owner_url_page_redirect: 0
+  hot_or_not_public: 
+  hot_or_not_friends: 
+  hot_or_not_designers: 
+  hot_or_not_entry_rating: 0
 - id: 1926
   project_type_id: 1
   name: Rosborough Marine Centre Logo Design
@@ -25,6 +66,46 @@
   draft: 0
   saved: |
     2012-08-02 11:40:32
+  extended: 
+  promo_code_id: 
+  mkt_material_checked: 1
+  show_in_wrapup: 0
+  deleted: 0
+  refunded: 0
+  owner_url: 
+  owner_url_title: 
+  owner_url_page_redirect: 0
+  hot_or_not_public: 
+  hot_or_not_friends: 
+  hot_or_not_designers: 
+  hot_or_not_entry_rating: 0
+- id: 2116
+  project_type_id: 35
+  name: C21 Realtor INFOGRAPHIC
+  public_description: I'm looking for a designer to create an infographic out of the information contained in the attached word document. An infographic displays data in an interesting and engaging manner as demonstrated in the examples I've attached. I will be using this infographic to capture the attention of my clients who are selling their homes.
+  budget_type_id: 5
+  tagline: 
+  organization_name: C21
+  organization_description: 
+  audience_description: 
+  product_description: 
+  audience_comment: 
+  organization_uniqueness: 
+  specific_request: 
+  number_of_pages: 
+  additional_comments: 
+  start_date: |
+    2012-09-04 17:18:58
+  length: 7
+  owner_id: 1883
+  status: 4
+  users_codes_id: 
+  last_rated: |
+    2012-09-11 23:29:15
+  code: 
+  draft: 0
+  saved: |
+    2012-09-03 22:16:41
   extended: 
   promo_code_id: 
   mkt_material_checked: 1
