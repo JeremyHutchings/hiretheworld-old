@@ -7,7 +7,7 @@
 <? endif ?>
 
 <div id="boxes-container" class="clearfix">
-  <? foreach($portfolioSets as $set): ?>
+  <? foreach($portfolio as $set): ?>
     <?
 $set = $portfolioSetObj->read($set->id);
 $cover = $portfolioItemObj->read($set->coverItem()->id);

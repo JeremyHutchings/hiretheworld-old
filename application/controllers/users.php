@@ -1491,7 +1491,7 @@ class Users extends CI_Controller {
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
 
     $data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
-    $data['portfolioSets'] = $this->auth_user->portfolio();
+    $data['portfolio'] = $this->user->portfolio();
 
     $data['canonical'] = current_page();
     $data['assets'] = get_assets('users/profile');
