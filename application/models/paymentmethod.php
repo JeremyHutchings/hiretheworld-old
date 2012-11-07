@@ -751,6 +751,37 @@ class PaymentMethod extends BaseModel
   }
 
   /**
+   * return AVS status
+   *
+   * Return true if AVS match is good.  use $strict to also match postal
+   * codes.
+   *
+   * @param bool
+   * @return bool
+   */
+  public function avsMatch($strict = false)
+  {
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    switch ($this->avs_id)
+    {
+      case 'A' :
+      case 'B' :
+        return ($strict) ? false : true; // postal code doesn't match
+      case 'D' :
+      case 'M' :
+      case 'X' :
+      case 'Y' :
+        return true; // both address and postal code matches
+    }
+
+    return false;
+  }
+
+  /**
    * add
    *
    * Creates a new payment method

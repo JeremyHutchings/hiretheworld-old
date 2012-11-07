@@ -816,4 +816,17 @@ class security_checks extends BaseModel
     return $this->save_result(__FUNCTION__, strtotime($this->_project_baseproject->end_date()) > $this->_modified);
   }
 
+  public function c2f($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $ci = &get_instance();
+    $payment_method = $ci->load->model_temp('payment_method', true);
+    $payment_method->read_primary($this->_project_baseproject->owner_id);
+
+    // did beanstream return a negative match on the primary payment
+    // method?  (note the negation)
+    return $this->save_result(__FUNCTION__, (!empty($payment_method)) && (!$payment_method->isVerified()) && (!$payment_method->avsMatch()));
+  }
+
 }

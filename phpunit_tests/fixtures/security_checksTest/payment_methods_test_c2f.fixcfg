@@ -1,0 +1,3 @@
+SELECT *
+FROM payment_methods
+WHERE user_id IN (11350, 11455)

@@ -447,4 +447,31 @@ class security_checksTest extends CIUnit_TestCase
     $this->assertTrue($status, "project has not ended");
   }
 
+  public function test_c2f()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('dt_entries' => __CLASS__ . '/dt_entries_' . __FUNCTION__));
+    $this->dbfixt(array('dt_projects' => __CLASS__ . '/dt_projects_' . __FUNCTION__));
+    $this->dbfixt(array('projects' => __CLASS__ . '/projects_' . __FUNCTION__));
+    $this->dbfixt(array('payment_methods' => __CLASS__ . '/payment_methods_' . __FUNCTION__));
+
+    global $security_checks;
+
+    // normal verified payment method
+    $status = $security_checks->c2f(SystemProject::scache_project_id('entry', 55289));
+    $this->assertFalse($status, "verified payment method");
+
+    // set status to unverified
+    $this->CI->db->where('id', 839)->set('status', 1)->update('payment_methods');
+
+    $status = $security_checks->c2f(SystemProject::scache_project_id('entry', 55289));
+    $this->assertFalse($status, "unverified payment method with address match");
+
+    // break address match
+    $this->CI->db->where('id', 839)->set('avs_id', 'N')->update('payment_methods');
+
+    $status = $security_checks->c2f(SystemProject::scache_project_id('entry', 55289));
+    $this->assertTrue($status, "unverified payment method with broken address match");
+  }
+
 }
