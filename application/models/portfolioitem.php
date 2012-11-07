@@ -23,7 +23,15 @@ class PortfolioItem extends BaseModel
     $this->_table = 'portfolio_items';
   }
 
+  public function parentSet()
+  {
+  }
+
   public function isCover()
+  {
+  }
+
+  public function thumbFile()
   {
   }
 

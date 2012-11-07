@@ -8,7 +8,7 @@
         <? if(!empty($portfolio) or ($owns)): ?>
           <li><a href="#portfolio" id="profile-tabs-portfolio" title="Portfolio" data-toggle="tab"><h2>Portfolio</h2></a></li>
         <? endif ?>
-        <li><a href="#winningdesigns" id="profile-tabs-winningdesigns" title="Winning Designs" data-toggle="tab"><h2>Winning Designs</h2></a></li>
+        <!--li><a href="#winningdesigns" id="profile-tabs-winningdesigns" title="Winning Designs" data-toggle="tab"><h2>Winning Designs</h2></a></li-->
         <li><a href="#feedback" id="profile-tabs-feedback" title="Feedback" data-toggle="tab"><h2>Feedback</h2></a></li>
       </ul>
 

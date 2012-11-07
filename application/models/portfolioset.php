@@ -34,8 +34,24 @@ class PortfolioSet extends BaseModel
   {
   }
 
+  /**
+   * coverItem retrieves cover item based on cover_item_id.
+   * 
+   * @access public
+   * @return void
+   */
   public function coverItem()
   {
+    $ci = &get_instance();
+    $index = '_portfolio_' . $this->id . '_cover_item';
+
+    if ( !isset($this->_custom_vars[$index] ) )
+    {
+      $this->$index = $ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.cover_item_id = portfolio_items.id')->get('portfolio_sets')->row();
+      $this->_custom_vars[$index] = true;
+    }
+
+    return $this->$index;
   }
 
   public function originContest()

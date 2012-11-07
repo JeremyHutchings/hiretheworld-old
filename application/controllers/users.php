@@ -1136,6 +1136,14 @@ class Users extends CI_Controller {
     view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
+  /**
+   * migratePortfolioSets copies data from portfolio_items to 
+   * portfolio_sets. Needs to only be run once. TODO: take it out of this 
+   * controller.
+   * 
+   * @access public
+   * @return void
+   */
   function migratePortfolioSets()
   {
     if( $this->auth_user->loggedIn() )
@@ -1150,6 +1158,9 @@ class Users extends CI_Controller {
       {
         if ( is_numeric($p->id) )
         {
+          // reset pSet id so it creates rather than updates
+          $this->pSet->id = NULL;
+
           $this->p->read($p->id);
           $this->pItem->read($p->id);
           $this->pSet->user_id = $this->p->user_id;
@@ -1425,7 +1436,7 @@ class Users extends CI_Controller {
     $this->load->model('employment', 'employment', true);
     $this->load->model('education', 'education', true);
     $this->load->model('users_links', 'users_links', true);
-    $this->load->model('portfolio', 'portfolio', true);
+    $this->load->model('portfolioSet', 'portfolioSet', true);
     $this->load->model('file');
     $this->load->model('users_links', 'users_links', true);
     $this->load->model('rating', 'rating', true);
@@ -1448,7 +1459,7 @@ class Users extends CI_Controller {
     $data['projectObject'] = $this->project;
     $data['jobObject'] = $this->job;
     $data['fileObj'] = $this->file;
-    $data['portfolioObj'] = $this->portfolio;
+    $data['portfolioSetObj'] = $this->portfolioSet;
     $data['user'] = $this->user;
     $data['fr_user'] = $this->fr_user;
     $data['dt_user'] = $this->dt_user;
@@ -1477,7 +1488,7 @@ class Users extends CI_Controller {
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
 
     $data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
-    $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
+    $data['portfolioSets'] = $this->auth_user->portfolio();
 
     $data['canonical'] = current_page();
     $data['assets'] = get_assets('users/profile');
