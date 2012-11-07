@@ -19,8 +19,8 @@ $cover = $portfolioItemObj->read($set->coverItem()->id);
 
       <div class="set">
         <?= form_hidden('set_id', $set->id); ?>
-        <div id="set-title hidden"><h3><?= $set->_html->title ?></h3></div>
-        <div id="thumb">
+        <div class="set-title hidden"><h3><?= $set->_html->title ?></h3></div>
+        <div class="thumb">
           <img alt="<?= $set->_html->title ?>" src="<?= $cover->thumbFile() ?>" class="portfolio-thumb" />
         </div>
       </div>
