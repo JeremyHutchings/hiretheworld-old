@@ -49,7 +49,8 @@ class security_checksTest extends CIUnit_TestCase
   {
     global $security_checks;
 
-    $security_checks->security_checks->clear();
+    $security_checks->scache_destroy();
+    $security_checks->security_checks->reset();
   }
 
   /**
@@ -411,7 +412,7 @@ class security_checksTest extends CIUnit_TestCase
 
   public function test_c2a()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     global $security_checks;
 
     $a = m::mock('security_checks[load_params, average_contest_health, single_contest_health]');
@@ -428,6 +429,22 @@ class security_checksTest extends CIUnit_TestCase
 
     // user entry count below limit
     $this->assertFalse($a->c2a(), "health above average");
+  }
+
+  public function test_c2b()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('dt_entries' => __CLASS__ . '/dt_entries_' . __FUNCTION__));
+    $this->dbfixt(array('dt_projects' => __CLASS__ . '/dt_projects_' . __FUNCTION__));
+    $this->dbfixt(array('projects' => __CLASS__ . '/projects_' . __FUNCTION__));
+
+    global $security_checks;
+
+    $status = $security_checks->c2b(SystemProject::scache_project_id('entry', 55289));
+    $this->assertFalse($status, "project has already ended");
+
+    $status = $security_checks->c2b(SystemProject::scache_project_id('entry', 55435), true);
+    $this->assertTrue($status, "project has not ended");
   }
 
 }

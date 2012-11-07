@@ -174,10 +174,24 @@ class security_checks extends BaseModel
     parent::__construct();
     $this->_table = 'security_checks';
 
-    $this->project_systemproject = null;
-    $this->entry_systemproject = null;
-    $this->project_baseproject = null;
-    $this->entry_baseproject = null;
+    $this->reset();
+  }
+
+  /**
+   * calls clear, then reset member variables that start with underscore
+   */
+  public function reset()
+  {
+    $this->clear();
+
+    $this->_project_id = null;
+    $this->_entry_id = null;
+    $this->_modified = null;
+
+    $this->_project_systemproject = null;
+    $this->_entry_systemproject = null;
+    $this->_project_baseproject = null;
+    $this->_entry_baseproject = null;
 
     if (empty(self::$_systemproject))
     {
@@ -755,7 +769,7 @@ class security_checks extends BaseModel
     // get number of entries for this user across all contests
     $entry_stats = $this->total_entries_submitted_by_user($this->_entry_id, $this->_modified);
 
-    // should an elite designer have won this contest?
+    // were there enough entries?
     return $this->save_result(__FUNCTION__, $entry_stats < $contest_stats);
   }
 
@@ -769,7 +783,7 @@ class security_checks extends BaseModel
     // get the time from registration for this entry
     $entry_stats = $this->user_time_before_winning($this->_entry_id, $this->_modified);
 
-    // should an elite designer have won this contest?
+    // was the registration date long enough ago?
     return $this->save_result(__FUNCTION__, $entry_stats < $contest_stats);
   }
 
@@ -783,8 +797,23 @@ class security_checks extends BaseModel
     // get the health of the contest that owns $entry_id
     $entry_stats = $this->single_contest_health($this->_entry_id);
 
-    // should an elite designer have won this contest?
+    // was the contest below the average health?
     return $this->save_result(__FUNCTION__, $entry_stats < $contest_stats);
+  }
+
+  public function c2b($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    // get contest parameters to see if we ended early (is the
+    // calculated contest end date less than $this->_modified?
+    if ($this->_project_baseproject->status('Open'))
+    {
+      return false;
+    }
+
+    // did this contest end early?
+    return $this->save_result(__FUNCTION__, strtotime($this->_project_baseproject->end_date()) > $this->_modified);
   }
 
 }
