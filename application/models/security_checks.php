@@ -520,6 +520,72 @@ class security_checks extends BaseModel
     return (empty($data->total)) ? null : $data;
   }
 
+  /**
+   * contest stats
+   *
+   * Get the 16th percentile of entries before winning.  We use this as
+   * a lower limit of entries before winning.
+   *
+   * @return integer
+   */
+  public function lower_limit_entries_before_winning()
+  {
+    $ci = &get_instance();
+
+    $count = $ci->db->from('bp_entries_before_winner')->count_all_results();
+    $lower_limit = (int)($count * 0.16);
+
+    return $ci->db->limit($lower_limit, 1)->get('bp_entries_before_winner')->row()->count;
+  }
+
+  /**
+   * user stats
+   *
+   * Get the number of entries this user has submitted to all contests
+   * until $modified.  $entry_id is used to determine the user.
+   *
+   * @param integer
+   * @param integer
+   * @return integer
+   */
+  public function total_entries_submitted_by_user($entry_id, $modified)
+  {
+    $ci = &get_instance();
+
+    // count the number of entries submitted by this user
+    $query = '
+      SELECT COUNT(*) AS count
+      FROM dt_entries AS e
+      INNER JOIN
+      (
+        SELECT designer_id
+        FROM dt_entries AS e
+        INNER JOIN projects AS p ON e.id = p.project_job_id AND p.project_id = ' . (int)$entry_id . '
+      ) AS t ON e.designer_id = t.designer_id AND e.date <= "' . dbtime($modified) . '";
+    ';
+
+    return $ci->db->query($query)->row()->count;
+  }
+
+  /**
+   * summary stats for bp_project_entries_to_winner
+   *
+   * SELECT
+   *   COUNT(*) AS count,
+   *   AVG(winner_entry_count) AS awc,
+   *   STDDEV(winner_entry_count) AS swc,
+   *   AVG(percent_winner_entry_count) AS awp,
+   *   STDDEV(percent_winner_entry_count) AS swp,
+   *   AVG(include_deleted) AS ac,
+   *   STDDEV(include_deleted) AS sc,
+   *   AVG(percent_include_deleted) AS ap,
+   *   STDDEV(percent_include_deleted) AS sp,
+   *   AVG(entry_count) AS at,
+   *   STDDEV(entry_count) AS st
+   *
+   * FROM bp_project_entries_to_winner
+   */
+
   /********************************************************************
    * begin individual security checks
    * - see reference document for corresponding check
@@ -586,16 +652,14 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
-    // get average number of entries for all users across all contests
-    $contest_stats = $this->contest_elite_winner_entry_stats($this->_entry_systemproject->project_subcategory_id);
+    // get the lower limit of entries before winning
+    $contest_stats = $this->lower_limit_entries_before_winning();
 
     // get number of entries for this user across all contests
-    $entry_stats = $this->single_contest_elite_entry_stats($this->_entry_id, $this->_modified);
+    $entry_stats = $this->total_entries_submitted_by_user($this->_entry_id, $this->_modified);
 
     // should an elite designer have won this contest?
-    return $this->save_result(__FUNCTION__, $user_entry_stats->percent > $contest_stats->ulp);
+    return $this->save_result(__FUNCTION__, $entry_stats < $contest_stats);
   }
-
-
 
 }

@@ -27,7 +27,7 @@ class security_checksTest extends CIUnit_TestCase
     parent::__construct('test for security_checks');
 
     // flag to run tests that have already been validated
-    $this->testAll = true;
+    $this->testAll = false;
 
     // load models
     $this->CI->load->model('security_checks', 'security_checks', true);
@@ -208,6 +208,28 @@ class security_checksTest extends CIUnit_TestCase
 
   }
 
+  /**
+   * contest summary stats
+   */
+  public function test_entries_before_winner()
+  {
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('bp_entries_before_winner' => __CLASS__ . '/bp_entries_before_winner_' . __FUNCTION__));
+    $this->dbfixt(array('dt_entries' => __CLASS__ . '/dt_entries_' . __FUNCTION__));
+    $this->dbfixt(array('projects' => __CLASS__ . '/projects_' . __FUNCTION__));
+
+    global $security_checks;
+
+    $lower_limit_entries_before_winning = $security_checks->lower_limit_entries_before_winning();
+    $this->assertEquals(5, $lower_limit_entries_before_winning, "should match preconfigured value");
+
+    $total_entries_submitted_by_user = $security_checks->total_entries_submitted_by_user(SystemProject::scache_project_id('entry', 22820), strtotime('2011-01-02 12:55:08'));
+    $this->assertEquals(6, $total_entries_submitted_by_user, "should match preconfigured value");
+
+    $total_entries_submitted_by_user = $security_checks->total_entries_submitted_by_user(SystemProject::scache_project_id('entry', 22820), strtotime('2011-01-20 18:04:14'));
+    $this->assertEquals(8, $total_entries_submitted_by_user, "should match preconfigured value");
+  }
+
   /********************************************************************
    * begin individual security checks
    ********************************************************************/
@@ -298,6 +320,27 @@ class security_checksTest extends CIUnit_TestCase
 
     // user entry count below limit
     $this->assertTrue($a->c1d(), "user entry count below limit");
+  }
+
+  public function test_c1e()
+  {
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params, lower_limit_entries_before_winning, total_entries_submitted_by_user]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_entry_systemproject->project_subcategory_id = 1;
+    $a->shouldReceive('lower_limit_entries_before_winning')->andReturn(5);
+    $a->shouldReceive('total_entries_submitted_by_user')->andReturn(
+      1,
+      10
+    );
+
+    // user entry count above limit
+    $this->assertTrue($a->c1e(), "user entry count below limit");
+
+    // user entry count below limit
+    $this->assertFalse($a->c1e(), "user entry count above limit");
   }
 
 }
