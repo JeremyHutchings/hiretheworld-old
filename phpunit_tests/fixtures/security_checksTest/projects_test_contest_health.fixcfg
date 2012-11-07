@@ -1,0 +1,4 @@
+SELECT *
+FROM projects
+WHERE project_type = 102 AND project_parent_id IN (80335, 80424, 81299)
+GROUP BY project_parent_id

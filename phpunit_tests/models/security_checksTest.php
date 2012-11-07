@@ -256,6 +256,25 @@ class security_checksTest extends CIUnit_TestCase
     $this->assertEquals(104638, $user_time_before_winning, "should match preconfigured value");
   }
 
+  /**
+   * contest summary stats
+   */
+  public function test_contest_health()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('bp_dt_healthy' => __CLASS__ . '/bp_dt_healthy_' . __FUNCTION__));
+    $this->dbfixt(array('bp_elite_contests' => __CLASS__ . '/bp_elite_contests_' . __FUNCTION__));
+    $this->dbfixt(array('projects' => __CLASS__ . '/projects_' . __FUNCTION__));
+
+    global $security_checks;
+
+    $average_contest_health = $security_checks->average_contest_health();
+    $this->assertEquals(86, round($average_contest_health), "should match preconfigured value");
+
+    $contest_health = $security_checks->single_contest_health(SystemProject::scache_project_id('entry', 65208));
+    $this->assertEquals(87, round($contest_health), "should match preconfigured value");
+  }
+
   /********************************************************************
    * begin individual security checks
    ********************************************************************/
@@ -388,6 +407,27 @@ class security_checksTest extends CIUnit_TestCase
 
     // user entry count below limit
     $this->assertFalse($a->c1f(), "time difference above limit");
+  }
+
+  public function test_c2a()
+  {
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params, average_contest_health, single_contest_health]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_entry_systemproject->project_subcategory_id = 1;
+    $a->shouldReceive('average_contest_health')->andReturn(5);
+    $a->shouldReceive('single_contest_health')->andReturn(
+      1,
+      10
+    );
+
+    // user entry count above limit
+    $this->assertTrue($a->c2a(), "health below average");
+
+    // user entry count below limit
+    $this->assertFalse($a->c2a(), "health above average");
   }
 
 }

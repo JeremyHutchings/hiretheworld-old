@@ -449,7 +449,7 @@ class security_checks extends BaseModel
         FROM dt_entries AS e
         INNER JOIN projects AS p ON e.id = p.project_job_id AND p.project_type = 102 AND p.project_id = ' . (int)$entry_id . '
       ) AS t
-      INNER JOIN dt_entries AS e ON t.project_id = e.project_id AND t.id >= e.id
+      INNER JOIN dt_entries AS e ON t.project_id = e.project_id AND t.id >= e.id;
     ';
 
     $data = $ci->db->query($query)->row();
@@ -513,7 +513,7 @@ class security_checks extends BaseModel
       ) AS t
 
       INNER JOIN dt_entries AS e ON t.project_id = e.project_id AND e.date <= "' . dbtime($modified) . '"
-      LEFT JOIN bp_elite_freelancers AS f ON e.designer_id = f.user_id
+      LEFT JOIN bp_elite_freelancers AS f ON e.designer_id = f.user_id;
     ';
 
     $data = $ci->db->query($query)->row();
@@ -602,7 +602,7 @@ class security_checks extends BaseModel
       SELECT e.date, u.registration_date
       FROM dt_entries AS e
       INNER JOIN projects AS p ON e.id = p.project_job_id AND p.project_id = ' . (int)$entry_id . '
-      INNER JOIN users AS u ON e.designer_id = u.id
+      INNER JOIN users AS u ON e.designer_id = u.id;
     ';
 
     $data = $ci->db->query($query)->row();
@@ -618,6 +618,50 @@ class security_checks extends BaseModel
     $modified_diff = $modified - $registration_time;
 
     return ($entry_diff > $modified_diff) ? $entry_diff : $modified_diff;
+  }
+
+  /**
+   * contest stats
+   *
+   * Return the average contest health of all elite contests
+   *
+   * @return integer
+   */
+  public function average_contest_health()
+  {
+    $ci = &get_instance();
+
+    $query = '
+      SELECT
+        AVG(total_health) AS avg,
+        STDDEV(total_health) AS stddev
+
+      FROM bp_dt_healthy AS h
+      INNER JOIN bp_elite_contests AS p ON h.project_id = p.project_id;
+    ';
+
+    return $ci->db->query($query)->row()->avg;
+  }
+
+  /**
+   * contest stats
+   *
+   * Return the health of the contest containing this entry
+   *
+   * @param integer
+   * @return float
+   */
+  public function single_contest_health($entry_id)
+  {
+    $ci = &get_instance();
+
+    $query = '
+      SELECT total_health
+      FROM bp_dt_healthy AS h
+      INNER JOIN projects AS p ON h.project_id = p.project_parent_id AND p.project_type = 102 AND p.project_id = ' . (int)$entry_id . ';
+    ';
+
+    return $ci->db->query($query)->row()->total_health;
   }
 
   /**
@@ -719,11 +763,25 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
-    // get the lower limit of entries before winning
+    // get the lower limit of time before winning
     $contest_stats = $this->lower_limit_time_before_winning();
 
-    // get number of entries for this user across all contests
+    // get the time from registration for this entry
     $entry_stats = $this->user_time_before_winning($this->_entry_id, $this->_modified);
+
+    // should an elite designer have won this contest?
+    return $this->save_result(__FUNCTION__, $entry_stats < $contest_stats);
+  }
+
+  public function c2a($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    // get the average health of all elite contests
+    $contest_stats = $this->average_contest_health();
+
+    // get the health of the contest that owns $entry_id
+    $entry_stats = $this->single_contest_health($this->_entry_id);
 
     // should an elite designer have won this contest?
     return $this->save_result(__FUNCTION__, $entry_stats < $contest_stats);
