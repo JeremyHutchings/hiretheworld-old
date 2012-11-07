@@ -519,4 +519,27 @@ class security_checksTest extends CIUnit_TestCase
     $this->assertFalse($a->c3a(), "time to confirm above lower limit");
   }
 
+  public function test_c3c()
+  {
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('dt_entries' => __CLASS__ . '/dt_entries_' . __FUNCTION__));
+    $this->dbfixt(array('dt_projects' => __CLASS__ . '/dt_projects_' . __FUNCTION__));
+    $this->dbfixt(array('projects' => __CLASS__ . '/projects_' . __FUNCTION__));
+    $this->dbfixt(array('users' => __CLASS__ . '/users_' . __FUNCTION__));
+
+    global $security_checks;
+
+    // user that registered within 24 hours
+    $status = $security_checks->c3c(SystemProject::scache_project_id('entry', 55530));
+    $this->assertTrue($status, "registered within 24 hours");
+
+    // user that did not register within 24 hours
+    $status = $security_checks->c3c(SystemProject::scache_project_id('entry', 55508));
+    $this->assertFALSE($status, "registered before more than 24 hours");
+
+    // user that did not register within 24 hours
+    $status = $security_checks->c3c(SystemProject::scache_project_id('entry', 55949));
+    $this->assertFALSE($status, "registered after more than 24 hours");
+  }
+
 }

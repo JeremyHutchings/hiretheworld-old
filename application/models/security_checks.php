@@ -914,4 +914,24 @@ class security_checks extends BaseModel
     return $this->save_result(__FUNCTION__, $this->entry_time_to_confirm($entry_id) < $this->lower_limit_entry_to_confirm());
   }
 
+  public function c3c($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $employer_id = $this->_project_baseproject->owner_id;
+    $freelancer_id = $this->_entry_baseproject->designer_id;
+
+    $ci = &get_instance();
+    $data = $ci->db
+      ->select('registration_date')
+      ->where_in('id', array($employer_id, $freelancer_id))
+      ->get('users')->result();
+
+    $diff = abs(strtotime($data[0]->registration_date) - strtotime($data[1]->registration_date));
+
+    // did both the employer and freelancer register at about the same
+    // time (within 24 hours)?
+    return $this->save_result(__FUNCTION__, $diff < (24 * 60 * 60));
+  }
+
 }
