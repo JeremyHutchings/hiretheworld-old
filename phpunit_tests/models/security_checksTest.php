@@ -213,7 +213,7 @@ class security_checksTest extends CIUnit_TestCase
    */
   public function test_entries_before_winner()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('bp_entries_before_winner' => __CLASS__ . '/bp_entries_before_winner_' . __FUNCTION__));
     $this->dbfixt(array('dt_entries' => __CLASS__ . '/dt_entries_' . __FUNCTION__));
     $this->dbfixt(array('projects' => __CLASS__ . '/projects_' . __FUNCTION__));
@@ -228,6 +228,32 @@ class security_checksTest extends CIUnit_TestCase
 
     $total_entries_submitted_by_user = $security_checks->total_entries_submitted_by_user(SystemProject::scache_project_id('entry', 22820), strtotime('2011-01-20 18:04:14'));
     $this->assertEquals(8, $total_entries_submitted_by_user, "should match preconfigured value");
+  }
+
+  /**
+   * contest summary stats
+   */
+  public function test_time_before_winner()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('bp_freelancer_stats' => __CLASS__ . '/bp_freelancer_stats_' . __FUNCTION__));
+    $this->dbfixt(array('dt_entries' => __CLASS__ . '/dt_entries_' . __FUNCTION__));
+    $this->dbfixt(array('projects' => __CLASS__ . '/projects_' . __FUNCTION__));
+    $this->dbfixt(array('users' => __CLASS__ . '/users_' . __FUNCTION__));
+
+    global $security_checks;
+
+    $lower_limit_time_before_winning = $security_checks->lower_limit_time_before_winning();
+    $this->assertEquals(26534, $lower_limit_time_before_winning, "should match preconfigured value");
+
+    $user_time_before_winning = $security_checks->user_time_before_winning(SystemProject::scache_project_id('entry', 42847));
+    $this->assertEquals(103045, $user_time_before_winning, "should match preconfigured value");
+
+    $user_time_before_winning = $security_checks->user_time_before_winning(SystemProject::scache_project_id('entry', 42847), strtotime('2012-02-08 04:37:26'));
+    $this->assertEquals(103046, $user_time_before_winning, "should match preconfigured value");
+
+    $user_time_before_winning = $security_checks->user_time_before_winning(SystemProject::scache_project_id('entry', 42848));
+    $this->assertEquals(104638, $user_time_before_winning, "should match preconfigured value");
   }
 
   /********************************************************************
@@ -324,7 +350,7 @@ class security_checksTest extends CIUnit_TestCase
 
   public function test_c1e()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     global $security_checks;
 
     $a = m::mock('security_checks[load_params, lower_limit_entries_before_winning, total_entries_submitted_by_user]');
@@ -341,6 +367,27 @@ class security_checksTest extends CIUnit_TestCase
 
     // user entry count below limit
     $this->assertFalse($a->c1e(), "user entry count above limit");
+  }
+
+  public function test_c1f()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params, lower_limit_time_before_winning, user_time_before_winning]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_entry_systemproject->project_subcategory_id = 1;
+    $a->shouldReceive('lower_limit_time_before_winning')->andReturn(5);
+    $a->shouldReceive('user_time_before_winning')->andReturn(
+      1,
+      10
+    );
+
+    // user entry count above limit
+    $this->assertTrue($a->c1f(), "time difference below limit");
+
+    // user entry count below limit
+    $this->assertFalse($a->c1f(), "time difference above limit");
   }
 
 }

@@ -535,7 +535,7 @@ class security_checks extends BaseModel
     $count = $ci->db->from('bp_entries_before_winner')->count_all_results();
     $lower_limit = (int)($count * 0.16);
 
-    return $ci->db->limit($lower_limit, 1)->get('bp_entries_before_winner')->row()->count;
+    return $ci->db->order_by('count')->limit($lower_limit, 1)->get('bp_entries_before_winner')->row()->count;
   }
 
   /**
@@ -565,6 +565,59 @@ class security_checks extends BaseModel
     ';
 
     return $ci->db->query($query)->row()->count;
+  }
+
+  /**
+   * user stats
+   *
+   * Get the 16th percentile time from registration to first won in
+   * seconds
+   *
+   * @return integer
+   */
+  public function lower_limit_time_before_winning()
+  {
+    $ci = &get_instance();
+
+    $count = $ci->db->from('bp_freelancer_stats')->count_all_results();
+    $lower_limit = (int)($count * 0.16);
+
+    return $ci->db->order_by('time_to_won')->limit($lower_limit, 1)->get('bp_freelancer_stats')->row()->time_to_won;
+  }
+
+  /**
+   * get the time difference between the greater of the entry or
+   * $modified time and return the difference in seconds
+   *
+   * @param integer
+   * @param integer
+   * @return integer
+   */
+  public function user_time_before_winning($entry_id, $modified = null)
+  {
+    $ci = &get_instance();
+
+    // count the number of entries submitted by this user
+    $query = '
+      SELECT e.date, u.registration_date
+      FROM dt_entries AS e
+      INNER JOIN projects AS p ON e.id = p.project_job_id AND p.project_id = ' . (int)$entry_id . '
+      INNER JOIN users AS u ON e.designer_id = u.id
+    ';
+
+    $data = $ci->db->query($query)->row();
+
+    $registration_time = strtotime($data->registration_date);
+    $entry_diff = strtotime($data->date) - $registration_time;
+
+    if (empty($modified))
+    {
+      return $entry_diff;
+    }
+
+    $modified_diff = $modified - $registration_time;
+
+    return ($entry_diff > $modified_diff) ? $entry_diff : $modified_diff;
   }
 
   /**
@@ -657,6 +710,20 @@ class security_checks extends BaseModel
 
     // get number of entries for this user across all contests
     $entry_stats = $this->total_entries_submitted_by_user($this->_entry_id, $this->_modified);
+
+    // should an elite designer have won this contest?
+    return $this->save_result(__FUNCTION__, $entry_stats < $contest_stats);
+  }
+
+  public function c1f($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    // get the lower limit of entries before winning
+    $contest_stats = $this->lower_limit_time_before_winning();
+
+    // get number of entries for this user across all contests
+    $entry_stats = $this->user_time_before_winning($this->_entry_id, $this->_modified);
 
     // should an elite designer have won this contest?
     return $this->save_result(__FUNCTION__, $entry_stats < $contest_stats);
