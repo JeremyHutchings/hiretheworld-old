@@ -118,7 +118,7 @@ class Project extends BaseProject
     5 => 'Creative project_type_name Design for company_name',
     6 => 'Imaginative project_type_name Design for company_name',
     7 => 'Inspiring project_type_name Design for company_name',
-    8 => 'Artistic project_type name Design for company_name',
+    8 => 'Artistic project_type_name Design for company_name',
     9 => 'Captivating project_type_name Design for company_name',
   );
 
