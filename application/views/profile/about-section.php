@@ -1,6 +1,6 @@
 <?
 $empty_about = strlen($user->_html->about) <= 0;
-if($owns): $edit = "editable"; endif
+$edit = ($owns)? "editable" : "";
 ?>
 <? if( $owns or !$empty_about ): ?>
   <div class="sub-section" id="about-section">
