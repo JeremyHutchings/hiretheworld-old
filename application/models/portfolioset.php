@@ -26,21 +26,7 @@ class PortfolioSet extends BaseModel
     $this->_table = 'portfolio_sets';
   }
 
-  public function create()
-  {
-  }
-
   public function generateFromContest()
-  {
-  }
-
-  /**
-   * delete deletes the set and all its constituent items
-   *
-   * @access public
-   * @return void
-   */
-  public function delete()
   {
   }
 
@@ -134,4 +120,10 @@ class PortfolioSet extends BaseModel
   public function moveAfter()
   {
   }
+
+  public function validateChild()
+  {
+    return true;
+  }
+
 }

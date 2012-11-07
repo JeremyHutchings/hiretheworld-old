@@ -16,20 +16,11 @@ class PortfolioItem extends BaseModel
   var $visible;
   var $image;
 
-
   /** constructor */
   public function __construct()
   {
     parent::__construct();
     $this->_table = 'portfolio_items';
-  }
-
-  public function create()
-  {
-  }
-
-  public function delete()
-  {
   }
 
   public function isCover()
@@ -81,4 +72,10 @@ class PortfolioItem extends BaseModel
   public function moveAfter()
   {
   }
+
+  public function validateChild()
+  {
+    return true;
+  }
+
 }

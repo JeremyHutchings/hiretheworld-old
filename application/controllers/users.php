@@ -1160,8 +1160,6 @@ class Users extends CI_Controller {
           $this->pSet->last_modified = $this->p->ddate;
 
           $this->pSet->save();
-          var_dump($this->pSet);
-          exit;
 
           $this->pItem->set_id = $this->pSet->id;
           $this->pItem->save();
