@@ -276,6 +276,30 @@ class security_checksTest extends CIUnit_TestCase
     $this->assertEquals(87, round($contest_health), "should match preconfigured value");
   }
 
+  /**
+   * time to confirmation
+   */
+  public function test_time_to_confirm()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('bp_project_time_to_confirm' => __CLASS__ . '/bp_project_time_to_confirm_' . __FUNCTION__));
+    $this->dbfixt(array('dt_projects' => __CLASS__ . '/dt_projects_' . __FUNCTION__));
+    $this->dbfixt(array('dt_entries' => __CLASS__ . '/dt_entries_' . __FUNCTION__));
+    $this->dbfixt(array('dt_projects_winners' => __CLASS__ . '/dt_projects_winners_' . __FUNCTION__));
+    $this->dbfixt(array('projects' => __CLASS__ . '/projects_' . __FUNCTION__));
+
+    global $security_checks;
+
+    $seconds = $security_checks->lower_limit_entry_to_confirm();
+    $this->assertEquals(76136, $seconds, "should match preconfigured value");
+
+    $seconds = $security_checks->lower_limit_contest_end_to_confirm();
+    $this->assertEquals(69599, $seconds, "should match preconfigured value");
+
+    $seconds = $security_checks->entry_time_to_confirm(SystemProject::scache_project_id('entry', 65581));
+    $this->assertEquals(643825, $seconds, "should match preconfigured value");
+  }
+
   /********************************************************************
    * begin individual security checks
    ********************************************************************/
@@ -472,6 +496,27 @@ class security_checksTest extends CIUnit_TestCase
 
     $status = $security_checks->c2f(SystemProject::scache_project_id('entry', 55289));
     $this->assertTrue($status, "unverified payment method with broken address match");
+  }
+
+  public function test_c3a()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params, lower_limit_entry_to_confirm, entry_time_to_confirm]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_entry_systemproject->project_subcategory_id = 1;
+    $a->shouldReceive('lower_limit_entry_to_confirm')->andReturn(5);
+    $a->shouldReceive('entry_time_to_confirm')->andReturn(
+      1,
+      10
+    );
+
+    // user entry count above limit
+    $this->assertTrue($a->c3a(), "time to confirm below lower limit");
+
+    // user entry count below limit
+    $this->assertFalse($a->c3a(), "time to confirm above lower limit");
   }
 
 }

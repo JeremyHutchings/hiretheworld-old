@@ -2853,6 +2853,38 @@ class Regenerate_BP extends CI_Controller
       GROUP BY e.project_id;
     ', 'KEY (project_id)');
 
+    $this->createTable('bp_project_time_to_confirm', '
+      SELECT
+        pc.project_id AS project_id,
+        pe.project_id AS entry_id,
+        project_end_date,
+        IF(project_end_diff <= 0, NULL, project_end_diff) AS project_end_diff,
+        entry_date,
+        IF(entry_diff <= 0, NULL, entry_diff) AS entry_diff,
+        confirmed
+
+      FROM
+      (
+        SELECT
+          w.id,
+          w.project_id,
+          w.entry_id,
+          TIMESTAMPADD(DAY, p.length, p.start_date) AS project_end_date,
+          TIMESTAMPDIFF(SECOND, TIMESTAMPADD(DAY, p.length, p.start_date), w.confirmed) AS project_end_diff,
+          e.date AS entry_date,
+          TIMESTAMPDIFF(SECOND, e.date, w.confirmed) AS entry_diff,
+          w.confirmed
+
+        FROM dt_projects_winners AS w
+        INNER JOIN dt_projects AS p ON w.project_id = p.id
+        INNER JOIN dt_entries AS e ON w.entry_id = e.id
+        WHERE w.confirmed IS NOT NULL AND w.prize_rank = 1
+        GROUP BY project_id
+      ) AS t
+      INNER JOIN projects AS pc ON t.project_id = pc.project_job_id AND pc.project_type = 2
+      INNER JOIN projects AS pe ON t.entry_id = pe.project_job_id AND pe.project_type = 102
+    ', 'KEY (project_id), KEY (project_end_diff), KEY (entry_diff)');
+
     $this->createTable('bp_dt_healthy', '
       SELECT
         p.project_id,

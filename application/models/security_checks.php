@@ -679,6 +679,83 @@ class security_checks extends BaseModel
   }
 
   /**
+   * contest stats
+   *
+   * Get the 16th percentile time from entry submission to file
+   * confirmation in seconds.  Return null if the number is negative OR
+   * if the file is not yet confirmed.
+   *
+   * @return integer
+   */
+  public function lower_limit_entry_to_confirm()
+  {
+    $ci = &get_instance();
+
+    $count = $ci->db->where('entry_diff IS NOT NULL', null, true)->count_all_results('bp_project_time_to_confirm');
+    $lower_limit = (int)($count * 0.16);
+
+    return
+      $ci->db
+        ->where('entry_diff IS NOT NULL', null, true)
+        ->order_by('entry_diff')
+        ->limit($lower_limit, 1)
+        ->get('bp_project_time_to_confirm')->row()->entry_diff;
+  }
+
+  /**
+   * contest stats
+   *
+   * Get the 16th percentile time from the contest end time to file
+   * confirmation in seconds.  Return null if the number is negative OR
+   * if the file is not yet confirmed.
+   *
+   * @return integer
+   */
+  public function lower_limit_contest_end_to_confirm()
+  {
+    $ci = &get_instance();
+
+    $count = $ci->db->where('project_end_diff IS NOT NULL', null, true)->count_all_results('bp_project_time_to_confirm');
+    $lower_limit = (int)($count * 0.16);
+
+    return
+      $ci->db
+        ->where('project_end_diff IS NOT NULL', null, true)
+        ->order_by('project_end_diff')
+        ->limit($lower_limit, 1)
+        ->get('bp_project_time_to_confirm')->row()->project_end_diff;
+  }
+
+  /**
+   * entry stats
+   *
+   * Return the time from the entry date to file confirmation in
+   * seconds.  Return null if the entry is not a winner or is not
+   * confirmed, or if the number is negative.
+   *
+   * @param integer
+   * @return integer
+   */
+  public function entry_time_to_confirm($entry_id)
+  {
+    $ci = &get_instance();
+
+    $query = '
+      SELECT
+        MAX(e.date) AS entry_date,
+        MAX(confirmed) AS confirmed,
+        TIMESTAMPDIFF(SECOND, MAX(e.date), MAX(w.confirmed)) AS diff
+
+      FROM dt_projects_winners AS w
+      INNER JOIN dt_entries AS e ON w.entry_id = e.id
+      INNER JOIN projects AS p ON e.id = p.project_job_id AND p.project_type = 102 AND p.project_id = ' . (int)$entry_id . ';
+    ';
+
+    $data = $ci->db->query($query)->row();
+    return (empty($data->diff)) ? null : $data->diff;
+  }
+
+  /**
    * summary stats for bp_project_entries_to_winner
    *
    * SELECT
@@ -821,12 +898,20 @@ class security_checks extends BaseModel
     $this->load_params($entry_id, $modified);
 
     $ci = &get_instance();
-    $payment_method = $ci->load->model_temp('payment_method', true);
-    $payment_method->read_primary($this->_project_baseproject->owner_id);
+    $payment_method = $ci->load->model_temp('paymentmethod', true);
+    $payment_method->readPrimary($this->_project_baseproject->owner_id);
 
     // did beanstream return a negative match on the primary payment
     // method?  (note the negation)
     return $this->save_result(__FUNCTION__, (!empty($payment_method)) && (!$payment_method->isVerified()) && (!$payment_method->avsMatch()));
+  }
+
+  public function c3a($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    // was the time to confirm delay long enough?
+    return $this->save_result(__FUNCTION__, $this->entry_time_to_confirm($entry_id) < $this->lower_limit_entry_to_confirm());
   }
 
 }
