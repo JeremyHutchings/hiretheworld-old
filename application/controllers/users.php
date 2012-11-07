@@ -1167,6 +1167,7 @@ class Users extends CI_Controller {
           $this->pSet->cover_item_id = $this->p->id;
           $this->pSet->title = $this->p->title;
           $this->pSet->description = $this->p->description;
+          $this->pSet->url = $this->p->url;
           $this->pSet->pinned = $this->p->featured;
           $this->pSet->last_modified = $this->p->ddate;
 
@@ -1437,6 +1438,7 @@ class Users extends CI_Controller {
     $this->load->model('education', 'education', true);
     $this->load->model('users_links', 'users_links', true);
     $this->load->model('portfolioSet', 'portfolioSet', true);
+    $this->load->model('portfolioItem', 'portfolioItem', true);
     $this->load->model('file');
     $this->load->model('users_links', 'users_links', true);
     $this->load->model('rating', 'rating', true);
@@ -1460,6 +1462,7 @@ class Users extends CI_Controller {
     $data['jobObject'] = $this->job;
     $data['fileObj'] = $this->file;
     $data['portfolioSetObj'] = $this->portfolioSet;
+    $data['portfolioItemObj'] = $this->portfolioItem;
     $data['user'] = $this->user;
     $data['fr_user'] = $this->fr_user;
     $data['dt_user'] = $this->dt_user;
