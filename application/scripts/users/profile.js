@@ -83,23 +83,24 @@ function resizeChzn() {
   // make the box as wide as the last textarea
   $('#skills_chzn').css('width', $('#about-edit-box').outerWidth());
   // put the input box on the same line as the choices and adjust the width according to what's left
+  /* doesn't work; for some reason skills_width is always far smaller than actual width
   var box_width = $('#skills_chzn').width();
   var skills_widths = 0;
   $('.search-choice').each(function(i) {
     skills_widths += parseInt($(this).outerWidth(), 10);
   });
   $('.search-field').css('width', box_width - skills_widths);
+  */
 }
 
 function setupBinds() {
   // set up hover, unhover and click states
-
-  $('.editable').hover(function() {
-      $(this).addClass('hoveredit'); 
-    }, function() {
-      $(this).removeClass('hoveredit'); 
-    })
-    .click(transformIntoField);
+  $(document).on({mouseenter: function() {
+    $(this).addClass('hoveredit');
+  }, mouseleave: function() {
+    $(this).removeClass('hoveredit');
+  }, click: transformIntoField
+  }, ".editable");
 
   // set up chosen for skills
   $('#skills').chosen({add_new_options: true, required: true, default_text: ''});
@@ -138,6 +139,12 @@ function setupBinds() {
     ev.stopPropagation();
   });
   */
+
+  $(document).on({mouseenter: function() {
+    $(this).find('.hover-set-info, .edit-hide-wrapper').stop(true, true).fadeIn();
+  }, mouseleave: function() {
+    $(this).find('.hover-set-info, .edit-hide-wrapper').stop(true, true).fadeOut();
+  }}, ".set-wrapper");
 }
 
 function setupMasonry() {
