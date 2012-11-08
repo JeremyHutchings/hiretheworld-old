@@ -847,7 +847,7 @@ class security_checks extends BaseModel
    * only match country with last known ip address
    *
    * Use same ip tracking query as distance().  Return true on country
-   * match.
+   * match.  False on not match, or null on can't match.
    *
    * @param integer
    * @param integer
@@ -1112,14 +1112,33 @@ class security_checks extends BaseModel
     return $this->save_result(__FUNCTION__, empty($count) || (($count_6 / $count) < 0.85));
   }
 
-  public function c4a($entry_id = null, $modified = null)
+  public function c4a1($entry_id = null, $modified = null)
   {
     $this->load_params($entry_id, $modified);
 
     $employer_id = $this->employer_id();
-    $freelancer_id = $this->freelancer_id();
+    $distance = $this->distance($employer_id, $this->_modified);
 
-    return $this->save_result(__FUNCTION__, 0);
+    // is the employer ip address more than 150 km from the physical
+    // addresses?
+    return $this->save_result(__FUNCTION__, $distance > 150000);
+  }
+
+  public function c4a2($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $freelancer_id = $this->freelancer_id();
+    $distance = $this->distance($freelancer_id, $this->_modified);
+
+    // freelancers get a second chance on country match
+    if ($distance <= 150000)
+    {
+      return $this->save_result(__FUNCTION__, false);
+    }
+
+    $country_match = $this->country_match($freelancer_id, $this->_modified);
+    return $this->save_result(__FUNCTION__, empty($country_match));
   }
 
 }

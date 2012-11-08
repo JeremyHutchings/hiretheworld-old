@@ -305,7 +305,7 @@ class security_checksTest extends CIUnit_TestCase
    */
   public function test_distance()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('addresses' => __CLASS__ . '/addresses_' . __FUNCTION__));
     $this->dbfixt(array('countries' => __CLASS__ . '/countries_' . __FUNCTION__));
     $this->dbfixt(array('bp_iptrack' => __CLASS__ . '/bp_iptrack_' . __FUNCTION__));
@@ -628,6 +628,53 @@ class security_checksTest extends CIUnit_TestCase
 
     $status = $security_checks->c3e(SystemProject::scache_project_id('entry', 55952));
     $this->assertTrue($status, "all entries submitted within 6 hour window");
+  }
+
+  public function test_c4a1()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params, distance, country_match]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_entry_systemproject->project_subcategory_id = 1;
+    $a->_project_baseproject->owner_id = 0;
+    $a->_entry_baseproject->designer_id = 0;
+    $a->shouldReceive('distance')->andReturn(
+      150000,
+      150001
+    );
+
+    $this->assertFalse($a->c4a1(), "distance below limit");
+    $this->assertTrue($a->c4a1(), "distance above limit");
+  }
+
+  public function test_c4a2()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params, distance, country_match]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_entry_systemproject->project_subcategory_id = 1;
+    $a->_project_baseproject->owner_id = 0;
+    $a->_entry_baseproject->designer_id = 0;
+    $a->shouldReceive('distance')->andReturn(
+      150000,
+      150001,
+      150001,
+      150001
+    );
+    $a->shouldReceive('country_match')->andReturn(
+      null,
+      false,
+      true
+    );
+
+    $this->assertFalse($a->c4a2(), "distance below limit");
+    $this->assertTrue($a->c4a2(), "distance above limit, no country match");
+    $this->assertTrue($a->c4a2(), "distance above limit, failed country match");
+    $this->assertFalse($a->c4a2(), "distance above limit, country match");
   }
 
 }
