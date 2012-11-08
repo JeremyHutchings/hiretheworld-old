@@ -12,20 +12,18 @@
   </div>
 
   <div class="span7" id="profile-details">
-    <h1 id="name" itemprop="name">
-      <?= $user->displayName(false) ?>
-    </h1>
+    <h1 id="name" itemprop="name"><?= $user->displayName(false) ?></h1>
     <div id="loc-org-container">
       <span id="location" itemprop="address" itemscope="itemscope" itemtype="http://schema.org/PostalAddress">
         <? if(!empty($user->address()->city) or $owns): ?>
-          <span itemprop="addressLocality" itemscope="itemscope" class="<?= $edit ?>" itemprop="name" id="city"><?= $user->address()->_html->city ?></span>
+          <span itemprop="addressLocality" itemscope="itemscope" class="<?= $edit ?>" id="city"><?= $user->address()->_html->city ?></span>
         <? endif ?>
         <form method="post" id="city-form" action="<?= site_url('users/processLocation') ?>" class="autosave" style="display:none">
           <?= form_input(array('name' => 'city', 'id' => 'city', 'value' => $user->address()->_html->city, 'placeholder' => 'City/Town', 'class' => 'input-medium')); ?>
         </form>
 
         <? if(!empty($user->address()->state) or $owns): ?>
-          <span itemprop="addressRegion" itemscope="itemscope" class="<?= $edit ?>" itemprop="name" id="state"><?= $user->address()->_html->state ?></span>
+          <span itemprop="addressRegion" itemscope="itemscope" class="<?= $edit ?>" id="state"><?= $user->address()->_html->state ?></span>
         <? endif ?>
         <form method="post" id="state-form" action="<?= site_url('users/processLocation') ?>" class="autosave" style="display:none">
           <? if ( $user->address()->country()->exists() ): ?>
@@ -40,7 +38,7 @@
         </form>
 
         <? if(!empty($user->address()->country()->_html->name) or $owns): ?>
-          <span itemprop="nationality" itemscope="itemscope" itemtype="Country" class="<?= $edit ?>" itemprop="name" id="country"><?= $user->address()->country()->_html->name ?></span>
+          <span itemprop="nationality" itemscope="itemscope" itemtype="Country" class="<?= $edit ?>" id="country"><?= $user->address()->country()->_html->name ?></span>
         <? endif ?>
         <form method="post" id="country-form" action="<?= site_url('users/processLocation') ?>" class="autosave" style="display:none">
            <?= form_dropdown_with_separator('country_id', $countries, $user->address()->country_id, 'class="input-medium required"') ?>
@@ -48,7 +46,7 @@
       </span>
 
       <? if(!empty($user->company_name) or $owns): ?>
-        <span itemprop="worksFor" itemscope="itemscope" itemtype="Organization" class="<?= $edit ?>" itemprop="name" id="company"><?= $user->_html->company_name ?></span>
+        <span itemprop="worksFor" itemscope="itemscope" itemtype="Organization" class="<?= $edit ?>" id="company"><?= $user->_html->company_name ?></span>
       <? endif ?>
       <form method="post" id="compnay-form" action="<?= site_url('users/processOrganization') ?>" class="autosave" style="display:none">
         <?= form_input(array('name' => 'company_name',
@@ -65,8 +63,8 @@
     <?
       if( !$user->private )
       {
-        $data['assets']['share_ref']='profile-page';
-        $data['assets']['share_link']=share_url( $user );
+        $data['assets']['share_ref'] = 'profile-page';
+        $data['assets']['share_link'] = share_url( $user );
         $this->session->set_userdata('social_ref', 'profile-page');
         $this->load->view_escaped('includes/social-widgets/social-widget-hor', $data);
       }
@@ -82,4 +80,3 @@
   </div>
 
 </div>
-

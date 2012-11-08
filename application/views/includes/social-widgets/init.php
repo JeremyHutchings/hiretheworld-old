@@ -2,46 +2,49 @@
 
   <div id="fb-root"></div>
   <script>
-  window.fbAsyncInit = function() {
-    FB.init({
-      appId      : '<?= $fb_config['appId'] ?>', // App ID
-      status     : true, // check login status
-      cookie     : true, // enable cookies to allow the server to access the session
-      xfbml      : false  // parse XFBML
-    });
+    //<![CDATA[
+    window.fbAsyncInit = function() {
+      FB.init({
+        appId      : '<?= $fb_config['appId'] ?>', // App ID
+        status     : true, // check login status
+        cookie     : true, // enable cookies to allow the server to access the session
+        xfbml      : false  // parse XFBML
+      });
 
-    <?
-      // When fb like is clicked
-      if( $this->auth_user->exists() )
-        $user_id = $this->auth_user->id;
-      else
-        $user_id = 'null';
-    ?>
-    FB.Event.subscribe('edge.create', function(response) {
-      var param = {'href' : response, 'state' : 'on' };
-      captureClicks( param, 'fb' );
-    });
+      <?
+        // When fb like is clicked
+        if( $this->auth_user->exists() )
+          $user_id = $this->auth_user->id;
+        else
+          $user_id = 'null';
+      ?>
+      FB.Event.subscribe('edge.create', function(response) {
+        var param = {'href' : response, 'state' : 'on' };
+        captureClicks( param, 'fb' );
+      });
 
-    FB.Event.subscribe('edge.remove', function(response) {
-      var param = {'href' : response, 'state' : 'off' };
-      captureClicks( param, 'fb' );
-    });
+      FB.Event.subscribe('edge.remove', function(response) {
+        var param = {'href' : response, 'state' : 'off' };
+        captureClicks( param, 'fb' );
+      });
 
-    // Additional initialization code here
-  };
+      // Additional initialization code here
+    };
 
-  // Load the SDK Asynchronously
-  (function(d){
-     var js, id = 'facebook-jssdk', ref = d.getElementsByTagName('script')[0];
-     if (d.getElementById(id)) {return;}
-     js = d.createElement('script'); js.id = id; js.async = true;
-     js.src = "//connect.facebook.net/en_US/all.js";
-     ref.parentNode.insertBefore(js, ref);
-   }(document));
+    // Load the SDK Asynchronously
+    (function(d){
+       var js, id = 'facebook-jssdk', ref = d.getElementsByTagName('script')[0];
+       if (d.getElementById(id)) {return;}
+       js = d.createElement('script'); js.id = id; js.async = true;
+       js.src = "//connect.facebook.net/en_US/all.js";
+       ref.parentNode.insertBefore(js, ref);
+    }(document));
+    //]]>
   </script>
 
-<? // GOOGLE PLUSE ?>
+<? // GOOGLE PLUS ?>
 <script type="text/javascript">
+  //<![CDATA[
   (function() {
     var po = document.createElement('script'); po.type = 'text/javascript'; po.async = true;
     po.src = 'https://apis.google.com/js/plusone.js';
@@ -50,6 +53,7 @@
   window.___gcfg = {
     parsetags: 'explicit'
   };
+  //]]>
 </script>
 
 <? // LINKEDIN ?>
@@ -57,6 +61,7 @@
 
 <? // TWITTER ?>
 <script>
+  //<![CDATA[
   window.twttr = (function (d,s,id) {
   var t, js, fjs = d.getElementsByTagName(s)[0];
   if (d.getElementById(id)) return; js=d.createElement(s); js.id=id;
@@ -83,4 +88,5 @@
       }
     });
   });
+  //]]>
 </script>

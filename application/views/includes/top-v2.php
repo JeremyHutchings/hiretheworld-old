@@ -41,9 +41,9 @@
         <? endif ?>
         <meta itemprop="url" content="<?= HTW ?>" />
         <? if( empty($og_description) ): ?>
-        <meta itemprop="description" content="<?= $page_description ?>" />
+        <meta itemprop="description" content="<?= htmlspecialchars($page_description) ?>" />
         <? else: ?>
-        <meta content="<?= $page_description ?>" />
+        <meta content="<?= htmlspecialchars($page_description) ?>" />
         <? endif ?>
         <!-- .btn-navbar is used as the toggle for collapsed navbar content -->
         <a class="btn btn-navbar" data-toggle="collapse" data-target=".nav-collapse">
