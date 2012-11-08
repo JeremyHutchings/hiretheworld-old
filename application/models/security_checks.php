@@ -934,4 +934,23 @@ class security_checks extends BaseModel
     return $this->save_result(__FUNCTION__, $diff < (24 * 60 * 60));
   }
 
+  public function c3d($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $freelancer_id = $this->_entry_baseproject->designer_id;
+
+    $ci = &get_instance();
+    $data = $ci->db
+      ->select('registration_date')
+      ->where('id', $freelancer_id)
+      ->get('users')->row();
+
+    $diff = strtotime($this->_project_baseproject->end_date()) - strtotime($data->registration_date);
+
+    // did both the employer and freelancer register at about the same
+    // time (within 24 hours)?
+    return $this->save_result(__FUNCTION__, $diff < (12 * 60 * 60));
+  }
+
 }
