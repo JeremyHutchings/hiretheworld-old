@@ -131,6 +131,8 @@ class Users extends CI_Controller {
     {
       if( $this->input->post('return_url') )
         redirect($this->input->post('return_url'));
+      elseif( $this->user->user_type_id == 2 )
+        redirect('set-profile');
       else
         redirect();
       return;
@@ -158,6 +160,20 @@ class Users extends CI_Controller {
       }
     }
   }
+
+  public function setProfile()
+  {
+    $this->load->model('skill');
+    $this->load->model('country');
+    $data['skills'] = $this->skill->all();
+    $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
+    $data['view'] = 'users/set-profile';
+    $data['assets'] = get_assets('users/setProfile');
+    $data['page_title'] ='Create your designer profile';
+    $data['page_description'] = '';
+    $this->load->view('includes/main', $data);
+  }
+
 
   /**
   * fbLogin

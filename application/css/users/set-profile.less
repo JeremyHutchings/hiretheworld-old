@@ -1,0 +1,41 @@
+#create-profile {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
+  .horiz-center {
+    margin-left: auto;
+    margin-right: auto;
+    float: none;
+  }
+  textarea {
+    line-height: @baseLineHeight;
+  }
+  #countryCode, #provinceCode-select {
+    @media (min-width: 1200px) {
+      width: 242px;
+    }
+  }
+  #city, #provinceCode-input {
+    @media (min-width: 1200px) {
+      width: 213px;
+    }
+  }
+  #avatar-holder {
+    width: 120px;
+    height: 120px;
+    border: 2px dashed @htwGray;
+    .border-radius(8px);
+  }
+  input, textarea, select, #skills_chzn {
+    margin-bottom: 20px;
+  }
+  .chzn-choices input {
+    margin-bottom: 1px;
+    font-size: @baseFontSize;
+  }
+  .search-choice {
+    padding: 5px 20px 5px 5px;
+    span {
+      font-size: @baseFontSize - 2;
+    }
+  }
+}
+@import "../bootstrap/responsive.less";
