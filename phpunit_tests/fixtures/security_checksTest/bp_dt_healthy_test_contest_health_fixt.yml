@@ -8,7 +8,7 @@
   num_designers: 48
   last_online: |
     2012-11-05 11:37:53
-  atdf_last_online: 174985
+  atdf_last_online: 269517
   last_rated: |
     2012-10-27 03:59:00
   a: 50.000000
@@ -16,8 +16,8 @@
   c: 28.800000
   d: 2.000000
   e: 2.000000
-  atdf_last_rated: 980121
-  nl_atdf_last_rated: 0.00984635
+  atdf_last_rated: 1.07465e+06
+  nl_atdf_last_rated: 0.0107858
   np_atdf_last_rated: 0.0405904
   total_health: 86.9667
 - project_id: 80424
@@ -30,7 +30,7 @@
   num_designers: 40
   last_online: |
     2012-11-02 18:32:20
-  atdf_last_online: 409318
+  atdf_last_online: 503850
   last_rated: |
     2012-10-27 11:41:08
   a: 50.000000
@@ -38,8 +38,8 @@
   c: 36.000000
   d: 2.000000
   e: 2.000000
-  atdf_last_rated: 952393
-  nl_atdf_last_rated: 0.0095678
+  atdf_last_rated: 1.04692e+06
+  nl_atdf_last_rated: 0.0105075
   np_atdf_last_rated: 0.0387454
   total_health: 93
 - project_id: 81299
@@ -52,7 +52,7 @@
   num_designers: 53
   last_online: |
     2012-11-04 10:49:42
-  atdf_last_online: 264276
+  atdf_last_online: 358808
   last_rated: |
     2012-11-04 11:31:34
   a: 50.000000
@@ -60,7 +60,7 @@
   c: 21.600000
   d: 2.000000
   e: 2.000000
-  atdf_last_rated: 261767
-  nl_atdf_last_rated: 0.00262973
+  atdf_last_rated: 356299
+  nl_atdf_last_rated: 0.003576
   np_atdf_last_rated: 0.0221402
   total_health: 77.4868

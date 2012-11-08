@@ -596,7 +596,7 @@ class security_checks extends BaseModel
     $count = $ci->db->from('bp_entries_before_winner')->count_all_results();
     $lower_limit = (int)($count * 0.16);
 
-    return $ci->db->order_by('count')->limit($lower_limit, 1)->get('bp_entries_before_winner')->row()->count;
+    return $ci->db->order_by('count')->limit(1, $lower_limit)->get('bp_entries_before_winner')->row()->count;
   }
 
   /**
@@ -643,7 +643,7 @@ class security_checks extends BaseModel
     $count = $ci->db->from('bp_freelancer_stats')->count_all_results();
     $lower_limit = (int)($count * 0.16);
 
-    return $ci->db->order_by('time_to_won')->limit($lower_limit, 1)->get('bp_freelancer_stats')->row()->time_to_won;
+    return $ci->db->order_by('time_to_won')->limit(1, $lower_limit)->get('bp_freelancer_stats')->row()->time_to_won;
   }
 
   /**
@@ -745,7 +745,7 @@ class security_checks extends BaseModel
       $ci->db
         ->where('entry_diff IS NOT NULL', null, true)
         ->order_by('entry_diff')
-        ->limit($lower_limit, 1)
+        ->limit(1, $lower_limit)
         ->get('bp_project_time_to_confirm')->row()->entry_diff;
   }
 
@@ -769,7 +769,7 @@ class security_checks extends BaseModel
       $ci->db
         ->where('project_end_diff IS NOT NULL', null, true)
         ->order_by('project_end_diff')
-        ->limit($lower_limit, 1)
+        ->limit(1, $lower_limit)
         ->get('bp_project_time_to_confirm')->row()->project_end_diff;
   }
 
@@ -940,6 +940,64 @@ class security_checks extends BaseModel
     }
 
     return (strtoupper($data->country) == strtoupper($address->country()->code));
+  }
+
+  /**
+   * global user dwell stats
+   *
+   * Return the 16th percentil dwell time in seconds.
+   *
+   * @return float
+   */
+   public function lower_limit_geo_dwell()
+   {
+    $ci = &get_instance();
+
+    // how many free location changes does someone get?
+    $count_filter = 2;
+
+    $seconds = $ci->db->from('bp_geo_dwell')->where('geo_count >', $count_filter)->count_all_results();
+    $lower_limit = (int)($seconds * 0.16);
+
+    $data = $ci->db->where('geo_count >', $count_filter)->order_by('seconds_per_geo')->limit(1, $lower_limit)->get('bp_geo_dwell')->row();
+    return $data->seconds_per_geo;
+   }
+
+  /**
+   * dwell times for a user
+   *
+   * Filter by records less than $max_modified, and greater than
+   * $min_modified.
+   *
+   * @param integer
+   * @param integer
+   * @param integer
+   * @return object
+   */
+  public function user_dwell_stats($user_id, $max_modified = null, $min_modified = null)
+  {
+    $ci = &get_instance();
+
+    $max_condition = (empty($max_modified)) ? '' : ' AND (t.time_begin <= "' . dbtime($max_modified) . '" OR t.modified <= "' . dbtime($max_modified) . '")';
+    $min_condition = (empty($min_modified)) ? '' : ' AND (t.time_begin >= "' . dbtime($min_modified) . '" OR t.modified >= "' . dbtime($max_modified) . '")';
+
+    $query = '
+      SELECT
+        t.user_id,
+        MIN(t.time_begin) AS time_begin,
+        MAX(t.modified) AS modified,
+        TIMESTAMPDIFF(SECOND, MIN(t.time_begin), MAX(t.modified)) AS seconds,
+        COUNT(DISTINCT t.ip_address) AS ip_count,
+        TIMESTAMPDIFF(SECOND, MIN(t.time_begin), MAX(t.modified)) / COUNT(DISTINCT t.ip_address) AS seconds_per_ip,
+        COUNT(DISTINCT i.geo_id) AS geo_count,
+        TIMESTAMPDIFF(SECOND, MIN(t.time_begin), MAX(t.modified)) / COUNT(DISTINCT i.geo_id) AS seconds_per_geo
+
+      FROM bp_iptrack AS t
+      INNER JOIN bp_ipgeo AS i ON t.ipgeo_id = i.id AND i.geo_id IS NOT NULL AND t.user_id = ' . (int)$user_id . $min_condition . $max_condition . ';
+    ';
+
+    $data = $ci->db->query($query)->row();
+    return (empty($data->user_id)) ? null : $data;
   }
 
   /**

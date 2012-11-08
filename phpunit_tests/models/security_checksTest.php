@@ -27,7 +27,7 @@ class security_checksTest extends CIUnit_TestCase
     parent::__construct('test for security_checks');
 
     // flag to run tests that have already been validated
-    $this->testAll = false;
+    $this->testAll = true;
 
     // load models
     $this->CI->load->model('security_checks', 'security_checks', true);
@@ -245,7 +245,7 @@ class security_checksTest extends CIUnit_TestCase
     global $security_checks;
 
     $lower_limit_time_before_winning = $security_checks->lower_limit_time_before_winning();
-    $this->assertEquals(26534, $lower_limit_time_before_winning, "should match preconfigured value");
+    $this->assertEquals(575934, $lower_limit_time_before_winning, "should match preconfigured value");
 
     $user_time_before_winning = $security_checks->user_time_before_winning(SystemProject::scache_project_id('entry', 42847));
     $this->assertEquals(103045, $user_time_before_winning, "should match preconfigured value");
@@ -291,10 +291,10 @@ class security_checksTest extends CIUnit_TestCase
     global $security_checks;
 
     $seconds = $security_checks->lower_limit_entry_to_confirm();
-    $this->assertEquals(76136, $seconds, "should match preconfigured value");
+    $this->assertEquals(125113, $seconds, "should match preconfigured value");
 
     $seconds = $security_checks->lower_limit_contest_end_to_confirm();
-    $this->assertEquals(69599, $seconds, "should match preconfigured value");
+    $this->assertEquals(92386, $seconds, "should match preconfigured value");
 
     $seconds = $security_checks->entry_time_to_confirm(SystemProject::scache_project_id('entry', 65581));
     $this->assertEquals(643825, $seconds, "should match preconfigured value");
@@ -343,6 +343,31 @@ class security_checksTest extends CIUnit_TestCase
 
     $distance = $security_checks->distance_to_user(4704, 13879, strtotime('2012-11-01 16:09:47'));
     $this->assertEquals($compare, round($distance), "should match preconfigured value");
+  }
+
+  /**
+   * geo dwell
+   */
+  public function test_geo_dwell()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('bp_geo_dwell' => __CLASS__ . '/bp_geo_dwell_' . __FUNCTION__));
+    $this->dbfixt(array('bp_iptrack' => __CLASS__ . '/bp_iptrack_' . __FUNCTION__));
+    $this->dbfixt(array('bp_ipgeo' => __CLASS__ . '/bp_ipgeo_' . __FUNCTION__));
+
+    global $security_checks;
+
+    $lower_limit = $security_checks->lower_limit_geo_dwell();
+    $this->assertEquals(82109, round($lower_limit), "should match preconfigured value");
+
+    $data = $security_checks->user_dwell_stats(4704);
+    $this->assertEquals(2937621, round($data->seconds_per_geo), "should match preconfigured value");
+
+    $data = $security_checks->user_dwell_stats(4704, strtotime('2012-08-16 16:13:34'));
+    $this->assertEquals(2329946, round($data->seconds_per_geo), "should match preconfigured value");
+
+    $data = $security_checks->user_dwell_stats(4704, strtotime('2012-08-16 16:13:34'), strtotime('2012-08-09 17:30:57'));
+    $this->assertEquals(600157, round($data->seconds_per_geo), "should match preconfigured value");
   }
 
   /********************************************************************

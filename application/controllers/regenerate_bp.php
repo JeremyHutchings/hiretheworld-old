@@ -2733,6 +2733,23 @@ class Regenerate_BP extends CI_Controller
         GROUP BY s.skill_id
       ) AS c ON f.skill_id = c.skill_id
     ', 'PRIMARY KEY (skill_id)');
+
+    // dwell stats per user
+    $this->createTable('bp_geo_dwell', '
+      SELECT
+        t.user_id,
+        MIN(t.time_begin) AS time_begin,
+        MAX(t.modified) AS modified,
+        TIMESTAMPDIFF(SECOND, MIN(t.time_begin), MAX(t.modified)) AS seconds,
+        COUNT(DISTINCT t.ip_address) AS ip_count,
+        TIMESTAMPDIFF(SECOND, MIN(t.time_begin), MAX(t.modified)) / COUNT(DISTINCT t.ip_address) AS seconds_per_ip,
+        COUNT(DISTINCT i.geo_id) AS geo_count,
+        TIMESTAMPDIFF(SECOND, MIN(t.time_begin), MAX(t.modified)) / COUNT(DISTINCT i.geo_id) AS seconds_per_geo
+
+      FROM bp_iptrack AS t
+      INNER JOIN bp_ipgeo AS i ON t.ipgeo_id = i.id AND i.geo_id IS NOT NULL
+      GROUP BY t.user_id;
+    ', 'PRIMARY KEY (user_id)', null, 'bp_iptrack, bp_ipgeo');
   }
 
   /**
