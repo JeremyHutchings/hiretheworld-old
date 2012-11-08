@@ -13,26 +13,26 @@
     <?
 $set = $portfolioSetObj->read($set->id);
 $cover = $portfolioItemObj->read($set->coverItem()->id);
-
-
     ?>
 
-    <div class="set-wrapper">
+    <div class="set-wrapper span4">
 
-      <div class="set span4">
+      <div class="set">
         <?= form_hidden('set_id', $set->id); ?>
+        <div class="runner-up-ribbon hide"></div>
+        <div class="winner-ribbon hide"></div>
         <div class="thumb">
           <img alt="<?= $set->_html->title ?>" src="<?= $cover->thumbFile() ?>" class="portfolio-thumb" />
         </div>
-        <div class="set-info">
+        <div class="hover-set-info hide">
           <h3><?= $set->_html->title ?></h3>
-          <?= $set->_html->description ?>
+          <p><?= $set->_html->description ?></p>
           <p id="last-modified"><?= dateShort($set->last_modified) ?></p>
-        </div>
-        <div class="edit-hide-wrapper">
-          <div class="edit-btn">Edit</div>
-          <div class="top-btn">Top</div>
-          <div class="hide-btn">Hide</div>
+          <div class="edit-hide-wrapper">
+            <div class="edit-btn">Edit</div>
+            <div class="top-btn">Top</div>
+            <div class="hide-btn">Hide</div>
+          </div>
         </div>
       </div>
 

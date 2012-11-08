@@ -25,7 +25,7 @@ $(function() {
       for (var key in data.data)
       {
         var row = data.data[key];
-        if ($('#user-' + row.user_id).length == 0)
+        if ($('#user-' + row.user_id).length === 0)
         {
           insert_row(row);
         }
@@ -66,7 +66,7 @@ $(function() {
     });
 
     // override fields
-    $('.full_name', new_row).html('<a href="' + base_url + 'admin/loginAs/' + data.user_id + '/" target="_blank">' + data.user_name + '</a> (' + data.first_name + ' ' + data.last_name + ') <a href="#" class="kick"><img width="12" src="/application/images/icon/admin-kick.png"></a>');
+    $('.full_name', new_row).html('<a href="' + base_url + 'admin/loginAs/' + data.user_id + '/" target="_blank">' + data.user_name + '</a> (' + data.first_name + ' ' + data.last_name + ') <a href="#" class="kick" title="Kick user off the site."><img width="12" src="/application/images/icon/admin-kick.png"></a>');
 
     if ((data.lat !== null) && (data.long !== null))
     {
@@ -96,7 +96,7 @@ $(function() {
   function delete_expired_rows()
   {
     // delete expired rows
-    var minutes = parseInt($('#minutes').val());
+    var minutes = parseInt($('#minutes').val(), 10);
     if (minutes)
     {
       var time_begin = server_time - (minutes * 60);
@@ -114,7 +114,7 @@ $(function() {
   }
 
   $('#minutes').change(function() {
-    var minutes = parseInt($('#minutes').val());
+    var minutes = parseInt($('#minutes').val(), 10);
 
     update_online(minutes);
     $('#users > .container > div > h1 > span').text(minutes);
@@ -133,10 +133,10 @@ $(function() {
     var user = container.attr('id').replace(/\D/g, '');
     var ip = $('.ip_address', container).text();
 
-    ip = (ip == '') ? 0 : ip;
+    ip = (ip === '') ? 0 : ip;
 
     var baseUrl = $('#base_url').val();
-    var url = baseUrl + 'admin/online_kick/' + slid + '/' + user + '/' + ip + '/'
+    var url = baseUrl + 'admin/online_kick/' + slid + '/' + user + '/' + ip + '/';
 
     $.getJSON(url, function(data) {
       container.remove();
