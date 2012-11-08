@@ -953,4 +953,35 @@ class security_checks extends BaseModel
     return $this->save_result(__FUNCTION__, $diff < (12 * 60 * 60));
   }
 
+  public function c3e($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    // get contest end time
+    $end_time = $this->_project_baseproject->end_date();
+    $end_time_6 = dbtime(strtotime($end_time) - (6 * 60 * 60));
+
+    $project_id = $this->_entry_baseproject->project_id;
+    $designer_id = $this->_entry_baseproject->designer_id;
+
+    $ci = &get_instance();
+
+    // what percentage of entries did this user submit within 6 hours of
+    // the contest end time?
+    $count = $ci->db
+      ->where('project_id', $project_id)
+      ->where('designer_id', $designer_id)
+      ->where('date <=', $end_time)
+      ->count_all_results('dt_entries');
+
+    $count_6 = $ci->db
+      ->where('project_id', $project_id)
+      ->where('designer_id', $designer_id)
+      ->where('date <=', $end_time_6)
+      ->count_all_results('dt_entries');
+
+    // less than threshold?
+    return $this->save_result(__FUNCTION__, empty($count) || (($count_6 / $count) < 0.85));
+  }
+
 }

@@ -1,0 +1,3 @@
+SELECT *
+FROM dt_projects
+WHERE id IN (2010)

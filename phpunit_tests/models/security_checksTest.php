@@ -574,4 +574,27 @@ class security_checksTest extends CIUnit_TestCase
     $this->assertTRUE($status, "registered within 12 hours of ending");
   }
 
+  public function test_c3e()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('dt_entries' => __CLASS__ . '/dt_entries_' . __FUNCTION__));
+    $this->dbfixt(array('dt_projects' => __CLASS__ . '/dt_projects_' . __FUNCTION__));
+    $this->dbfixt(array('projects' => __CLASS__ . '/projects_' . __FUNCTION__));
+
+    global $security_checks;
+
+    // user 11466 will pass
+    $status = $security_checks->c3e(SystemProject::scache_project_id('entry', 55534));
+    $this->assertFalse($status, "all entries submitted outside of 6 hour window");
+
+    // override user 11503 to fail
+    $this->CI->db
+      ->where('designer_id', 11503)
+      ->set('date', '2012-09-01')
+      ->update('dt_entries');
+
+    $status = $security_checks->c3e(SystemProject::scache_project_id('entry', 55952));
+    $this->assertTrue($status, "all entries submitted within 6 hour window");
+  }
+
 }
