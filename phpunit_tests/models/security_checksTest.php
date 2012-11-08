@@ -27,7 +27,7 @@ class security_checksTest extends CIUnit_TestCase
     parent::__construct('test for security_checks');
 
     // flag to run tests that have already been validated
-    $this->testAll = true;
+    $this->testAll = false;
 
     // load models
     $this->CI->load->model('security_checks', 'security_checks', true);
@@ -331,6 +331,18 @@ class security_checksTest extends CIUnit_TestCase
 
     $status = $security_checks->country_match(4704, strtotime('2012-11-01 17:28:33'));
     $this->assertFalse($status, "country should not match");
+
+    // test distance_to_user
+    $compare = 7600769;
+
+    $distance = $security_checks->distance_to_user(4704, 13879, null);
+    $this->assertEquals($compare, round($distance), "should match preconfigured value");
+
+    $distance = $security_checks->distance_to_user(4704, 13879, -1);
+    $this->assertEquals($compare, round($distance), "should match preconfigured value");
+
+    $distance = $security_checks->distance_to_user(4704, 13879, strtotime('2012-11-01 16:09:47'));
+    $this->assertEquals($compare, round($distance), "should match preconfigured value");
   }
 
   /********************************************************************

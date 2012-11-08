@@ -886,6 +886,34 @@ class security_checks extends BaseModel
   }
 
   /**
+   * return the distance between resolved ip geolocations of two users
+   *
+   * @param integer
+   * @param integer
+   * @param integer
+   * @return integer
+   */
+  public function distance_to_user($user1, $user2, $modified)
+  {
+    $ci = &get_instance();
+
+    $data1 = $this->bp_geo($user1, $modified);
+    if (empty($data1))
+    {
+      return null;
+    }
+
+    $data2 = $this->bp_geo($user2, $modified);
+    if (empty($data2))
+    {
+      return null;
+    }
+
+    $distance = $this->ip_validation->distance($data1->lat, $data1->long, $data2->lat, $data2->long);
+    return ($distance === false) ? null : $distance;
+  }
+
+  /**
    * only match country with last known ip address
    *
    * Use same ip tracking query as distance_to_address().  Return true on country
