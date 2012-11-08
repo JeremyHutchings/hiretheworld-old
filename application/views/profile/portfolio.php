@@ -1,10 +1,12 @@
 <? if ($owns): ?>
   <div class="create-button-wrapper">
     <div class="cta-box">
-      <a href="<?= site_url('portfolio/newAlbum') ?>" class="action huge cta">Create an Album</a>
+      <a href="<?= site_url('portfolio/newSet') ?>" class="action huge cta">Create a Set</a>
     </div>
   </div>
 <? endif ?>
+
+<div id="tag-cloud"></div>
 
 <div id="boxes-container" class="clearfix">
   <? foreach($portfolio as $set): ?>
@@ -17,12 +19,24 @@ $cover = $portfolioItemObj->read($set->coverItem()->id);
 
     <div class="set-wrapper">
 
-      <div class="set">
+      <div class="set span4">
         <?= form_hidden('set_id', $set->id); ?>
-        <div class="set-title hidden"><h3><?= $set->_html->title ?></h3></div>
         <div class="thumb">
           <img alt="<?= $set->_html->title ?>" src="<?= $cover->thumbFile() ?>" class="portfolio-thumb" />
         </div>
+        <div class="set-info">
+          <h3><?= $set->_html->title ?></h3>
+          <?= $set->_html->description ?>
+          <p id="last-modified"><?= dateShort($set->last_modified) ?></p>
+        </div>
+        <div class="edit-hide-wrapper">
+          <div class="edit-btn">Edit</div>
+          <div class="top-btn">Top</div>
+          <div class="hide-btn">Hide</div>
+        </div>
+      </div>
+
+      <div class="set-stats">
       </div>
     </div>
 
