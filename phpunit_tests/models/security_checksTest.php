@@ -27,7 +27,7 @@ class security_checksTest extends CIUnit_TestCase
     parent::__construct('test for security_checks');
 
     // flag to run tests that have already been validated
-    $this->testAll = false;
+    $this->testAll = true;
 
     // load models
     $this->CI->load->model('security_checks', 'security_checks', true);
@@ -317,13 +317,13 @@ class security_checksTest extends CIUnit_TestCase
     $status = $security_checks->country_match(4704, strtotime('2012-11-01 17:28:33'));
     $this->assertTrue($status, "country should match");
 
-    $distance = $security_checks->distance(4704, strtotime('2012-11-01 17:28:33'));
+    $distance = $security_checks->distance_to_address(4704, strtotime('2012-11-01 17:28:33'));
     $this->assertNull($distance, "no city provided");
 
     // modify city
     $this->CI->db->set('city', 'vancouver')->where('id', 7382)->update('addresses');
 
-    $distance = $security_checks->distance(4704, strtotime('2012-11-01 17:28:33'));
+    $distance = $security_checks->distance_to_address(4704, strtotime('2012-11-01 17:28:33'));
     $this->assertEquals(24, $distance, "should match preconfigured value");
 
     // modify country
@@ -635,12 +635,12 @@ class security_checksTest extends CIUnit_TestCase
     /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     global $security_checks;
 
-    $a = m::mock('security_checks[load_params, distance, country_match]');
+    $a = m::mock('security_checks[load_params, distance_to_address, country_match]');
     $a->shouldReceive('load_params')->andReturn(null);
     $a->_entry_systemproject->project_subcategory_id = 1;
     $a->_project_baseproject->owner_id = 0;
     $a->_entry_baseproject->designer_id = 0;
-    $a->shouldReceive('distance')->andReturn(
+    $a->shouldReceive('distance_to_address')->andReturn(
       150000,
       150001
     );
@@ -654,12 +654,12 @@ class security_checksTest extends CIUnit_TestCase
     /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     global $security_checks;
 
-    $a = m::mock('security_checks[load_params, distance, country_match]');
+    $a = m::mock('security_checks[load_params, distance_to_address, country_match]');
     $a->shouldReceive('load_params')->andReturn(null);
     $a->_entry_systemproject->project_subcategory_id = 1;
     $a->_project_baseproject->owner_id = 0;
     $a->_entry_baseproject->designer_id = 0;
-    $a->shouldReceive('distance')->andReturn(
+    $a->shouldReceive('distance_to_address')->andReturn(
       150000,
       150001,
       150001,

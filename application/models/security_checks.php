@@ -84,7 +84,9 @@ class security_checks extends BaseModel
   /** @var {integer} */
   var $c4b2;
   /** @var {integer} */
-  var $c5a;
+  var $c5a1;
+  /** @var {integer} */
+  var $c5a2;
   /** @var {integer} */
   var $c5b1;
   /** @var {integer} */
@@ -136,7 +138,8 @@ class security_checks extends BaseModel
     '4a2' => 'Is the user more than 150 km from their address? (freelancer)',
     '4b1' => 'Does the user not have a verified email address? (employer)',
     '4b2' => 'Does the user not have a verified email address? (freelancer)',
-    '5a'  => 'Is the designer and employer within 150km of each other?',
+    '5a1' => 'Is the designer and employer within 150km of each other (using latest known location at query time)?',
+    '5a2' => 'Is the designer and employer within 150km of each other (using oldest known location)?',
     '5b1' => 'Is the user account relatively dynamic geographically? (employer)',
     '5b2' => 'Is the user account relatively dynamic geographically? (freelancer)',
     '5c1' => 'Did the provided address match none of the ip addresses associated with the user? (employer)',
@@ -800,35 +803,74 @@ class security_checks extends BaseModel
   }
 
   /**
+   * return bp_geo record
+   *
+   * Meant for internal use only.  If $modified is empty, do not include
+   * a check on the bp_iptrack modififed time.  If $modified is -1, use
+   * the earliest known bp_iptrack record.
+   *
+   * @param integer
+   * @param integer
+   * @return object
+   */
+  protected function bp_geo($user_id, $modified)
+  {
+    $ci = &get_instance();
+
+    $modified_condition = (empty($modified) || ($modified == -1)) ? '' : ' AND t.modified <= "' . dbtime($modified) . '"';
+    $order_direction = ((!empty($modified)) && ($modified == -1)) ? 'ASC' : 'DESC';
+
+    $query = '
+      SELECT g.*
+      FROM bp_iptrack AS t
+      INNER JOIN bp_ipgeo AS i ON t.ipgeo_id = i.id AND t.user_id = ' . (int)$user_id . $modified_condition . '
+      INNER JOIN bp_geo AS g ON i.geo_id = g.id
+      ORDER BY t.modified ' . $order_direction . '
+      LIMIT 1;
+    ';
+
+    $data = $ci->db->query($query)->row();
+    return (empty($data)) ? null : $data;
+  }
+
+  /**
+   * return an address object for user and modified time
+   *
+   * Meant for internal use only.
+   *
+   * @param integer
+   * @param integer
+   * @return object
+   */
+  protected function address($user_id, $modified)
+  {
+    $ci = &get_instance();
+
+    $address = $ci->load->model_temp('address', true);
+    $address->readForUser($user_id, dbtime($modified));
+
+    return ($address->exists()) ? $address : null;
+  }
+
+  /**
    * return the distance between physical and ip address in meters
    *
    * @param integer
    * @param integer
    * @return integer
    */
-  public function distance($user_id, $modified)
+  public function distance_to_address($user_id, $modified)
   {
     $ci = &get_instance();
 
-    $query = '
-      SELECT g.*
-      FROM bp_iptrack AS t
-      INNER JOIN bp_ipgeo AS i ON t.ipgeo_id = i.id AND t.user_id = ' . (int)$user_id . ' AND t.modified <= "' . dbtime($modified) . '"
-      INNER JOIN bp_geo AS g ON i.geo_id = g.id
-      ORDER BY t.modified DESC
-      LIMIT 1;
-    ';
-
-    $data = $ci->db->query($query)->row();
+    $data = $this->bp_geo($user_id, $modified);
     if (empty($data))
     {
       return null;
     }
 
-    $address = $ci->load->model_temp('address', true);
-    $address->readForUser($user_id, $modified);
-
-    if (!$address->exists())
+    $address = $this->address($user_id, $modified);
+    if (empty($address))
     {
       return null;
     }
@@ -846,7 +888,7 @@ class security_checks extends BaseModel
   /**
    * only match country with last known ip address
    *
-   * Use same ip tracking query as distance().  Return true on country
+   * Use same ip tracking query as distance_to_address().  Return true on country
    * match.  False on not match, or null on can't match.
    *
    * @param integer
@@ -857,25 +899,14 @@ class security_checks extends BaseModel
   {
     $ci = &get_instance();
 
-    $query = '
-      SELECT g.*
-      FROM bp_iptrack AS t
-      INNER JOIN bp_ipgeo AS i ON t.ipgeo_id = i.id AND t.user_id = ' . (int)$user_id . ' AND t.modified <= "' . dbtime($modified) . '"
-      INNER JOIN bp_geo AS g ON i.geo_id = g.id
-      ORDER BY t.modified DESC
-      LIMIT 1;
-    ';
-
-    $data = $ci->db->query($query)->row();
+    $data = $this->bp_geo($user_id, $modified);
     if (empty($data))
     {
       return null;
     }
 
-    $address = $ci->load->model_temp('address', true);
-    $address->readForUser($user_id, $modified);
-
-    if (!$address->exists())
+    $address = $this->address($user_id, $modified);
+    if (empty($address))
     {
       return null;
     }
@@ -1117,7 +1148,7 @@ class security_checks extends BaseModel
     $this->load_params($entry_id, $modified);
 
     $employer_id = $this->employer_id();
-    $distance = $this->distance($employer_id, $this->_modified);
+    $distance = $this->distance_to_address($employer_id, $this->_modified);
 
     // is the employer ip address more than 150 km from the physical
     // addresses?
@@ -1129,7 +1160,7 @@ class security_checks extends BaseModel
     $this->load_params($entry_id, $modified);
 
     $freelancer_id = $this->freelancer_id();
-    $distance = $this->distance($freelancer_id, $this->_modified);
+    $distance = $this->distance_to_address($freelancer_id, $this->_modified);
 
     // freelancers get a second chance on country match
     if ($distance <= 150000)
