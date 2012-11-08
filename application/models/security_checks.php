@@ -384,6 +384,50 @@ class security_checks extends BaseModel
   }
 
   /********************************************************************
+   * begin internal lookup functions
+   ********************************************************************/
+
+  /**
+   * get employer id from loaded params
+   *
+   * @return integer
+   */
+  protected function employer_id()
+  {
+    return $this->_project_baseproject->owner_id;
+  }
+
+  /**
+   * get freelancer id from loaded params
+   *
+   * @return integer
+   */
+  protected function freelancer_id()
+  {
+    return $this->_entry_baseproject->designer_id;
+  }
+
+  /**
+   * get base project id from loaded params
+   *
+   * @return integer
+   */
+  protected function base_project_id()
+  {
+    return $this->_entry_baseproject->project_id;
+  }
+
+  /**
+   * get base entry id from loaded params
+   *
+   * @return integer
+   */
+  protected function base_entry_id()
+  {
+    return $this->_entry_baseproject->id;
+  }
+
+  /********************************************************************
    * begin utility lookup functions
    * - these should at least be protected static, but are public
    *   dynamic to support unit testing
@@ -783,7 +827,7 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
-    $date = $this->earliest_entry_date($this->_entry_baseproject->designer_id);
+    $date = $this->earliest_entry_date($this->freelancer_id());
     if (empty($date) || empty($this->_project_baseproject->start_date))
     {
       return $this->save_result(__FUNCTION__, true);
@@ -812,8 +856,8 @@ class security_checks extends BaseModel
 
     $ci = &get_instance();
     $status = $ci->db
-      ->where('project_id !=', $this->_entry_baseproject->project_id)
-      ->where('designer_id', $this->_entry_baseproject->designer_id)
+      ->where('project_id !=', $this->base_project_id())
+      ->where('designer_id', $this->freelancer_id())
       ->where('date <=', dbtime($this->_modified))
       ->limit(1)
       ->count_all_results('dt_entries');
@@ -899,7 +943,7 @@ class security_checks extends BaseModel
 
     $ci = &get_instance();
     $payment_method = $ci->load->model_temp('paymentmethod', true);
-    $payment_method->readPrimary($this->_project_baseproject->owner_id);
+    $payment_method->readPrimary($this->employer_id());
 
     // did beanstream return a negative match on the primary payment
     // method?  (note the negation)
@@ -918,8 +962,8 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
-    $employer_id = $this->_project_baseproject->owner_id;
-    $freelancer_id = $this->_entry_baseproject->designer_id;
+    $employer_id = $this->employer_id();
+    $freelancer_id = $this->freelancer_id();
 
     $ci = &get_instance();
     $data = $ci->db
@@ -938,7 +982,7 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
-    $freelancer_id = $this->_entry_baseproject->designer_id;
+    $freelancer_id = $this->freelancer_id();
 
     $ci = &get_instance();
     $data = $ci->db
@@ -961,8 +1005,8 @@ class security_checks extends BaseModel
     $end_time = $this->_project_baseproject->end_date();
     $end_time_6 = dbtime(strtotime($end_time) - (6 * 60 * 60));
 
-    $project_id = $this->_entry_baseproject->project_id;
-    $designer_id = $this->_entry_baseproject->designer_id;
+    $project_id = $this->base_project_id();
+    $designer_id = $this->freelancer_id();
 
     $ci = &get_instance();
 
@@ -982,6 +1026,18 @@ class security_checks extends BaseModel
 
     // less than threshold?
     return $this->save_result(__FUNCTION__, empty($count) || (($count_6 / $count) < 0.85));
+  }
+
+  public function c4a($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $employer_id = $this->employer_id();
+    $freelancer_id = $this->freelancer_id();
+
+    // did both the employer and freelancer register at about the same
+    // time (within 24 hours)?
+    return $this->save_result(__FUNCTION__, $diff < (12 * 60 * 60));
   }
 
 }
