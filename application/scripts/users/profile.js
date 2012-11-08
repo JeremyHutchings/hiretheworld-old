@@ -1,10 +1,3 @@
-/*var hash;
-if( window.location.hash == '#portfolio' || window.location.hash == '#feedback' )
-{
-  hash = window.location.hash;
-  window.location.hash = '';
-}
-*/
 
 /**
  * Show the placeholder text in the spans when the field is blank when the page loads
@@ -18,14 +11,6 @@ function showPlaceholders()
       $(this).addClass('placeholder').html(placeholder_text);
     }
   });
-}
-
-function hiliteArea() {
-  $(this).addClass('hoveredit');
-}
-
-function unhiliteArea() {
-  $(this).removeClass('hoveredit');
 }
 
 function transformIntoField() {
@@ -106,20 +91,14 @@ function resizeChzn() {
   $('.search-field').css('width', box_width - skills_widths);
 }
 
-function setupMasonry() {
-  $("#boxes-container").masonry({itemSelector:".set-wrapper", columnWidth:5, isAnimated:false})
-}
-
-var page_title;
-
-$(function(){
-  // Set the page title
-  page_title = $('title').html();
-
-  // Set up fields to be editable on the fly
-
+function setupBinds() {
   // set up hover, unhover and click states
-  $('.editable').hover(hiliteArea, unhiliteArea)
+
+  $('.editable').hover(function() {
+      $(this).addClass('hoveredit'); 
+    }, function() {
+      $(this).removeClass('hoveredit'); 
+    })
     .click(transformIntoField);
 
   // set up chosen for skills
@@ -159,6 +138,16 @@ $(function(){
     ev.stopPropagation();
   });
   */
+}
+
+function setupMasonry() {
+  $("#boxes-container").masonry({itemSelector:".set-wrapper", columnWidth:5, isAnimated:false})
+}
+
+$(function(){
+
+  // Set up fields to be editable on the fly
+  setupBinds();
 
   // everything else is ready... show placeholder text for fields which are still blank
   showPlaceholders();
@@ -187,64 +176,4 @@ $(function(){
   });
   $('#profile-tabs a:first').tab('show');
 
-/*
-
-  $('ul#tabs li').live('click', function(ev){
-    ev.preventDefault();
-    var name = $(this).attr('id');
-    window.History.pushState({state:name}, null, '?'+name);
-  });
-
-  $('a.view-tabs').live('click', function(ev){
-    ev.preventDefault();
-    $('ul#tabs li#'+$(this).attr('id')).click();
-  });
-
-  //setRequired();
-
-  $(window).bind('statechange',
-    function()
-    {
-
-      var name = History.getState().data.state;
-      $('a.add-info:not(.hidden)').show();
-      $('div#body:not(.hidden)').show();
-      $('ul#tabs').find('li').removeClass('current');
-      $('#hire-me.action-tab').removeClass('current');
-      if(name == 'hire-me')
-      {
-        pushEvent('Hire Me');
-        $('#hire-me.action-tab').addClass('current');
-        $('#portfolio-sidebar-container').hide();
-        showHireMe();
-      }
-      else
-      {
-        $('ul#tabs').find('li#'+name).addClass('current');
-        $('#portfolio-sidebar-container').show();
-      }
-
-      if ((name != 'hire-me') && ($('#profile-tabs-' + name).length == 0))
-      {
-        name = $('#active-profile-tab').html();
-      }
-
-      $('div.page-container').hide();
-      $('div#tabs-container').nextAll('div.page-container#'+name).show();
-
-      // Make sure that the page title is set correctly
-      $('title').html(page_title);
-    }
-  );
-
-  var re = /\?portfolio|\?winningdesigns|\?feedback/i;
-  if(re.test(window.location.search))
-    window.History.Adapter.trigger(window, 'statechange');
-  else if(hash)
-    window.History.replaceState({state:hash.substring(1)}, page_title, '?'+hash.substring(1));
-  else if(window.History.getState().data.state)
-    window.History.Adapter.trigger(window, 'statechange');
-  else
-    window.History.replaceState({state:'portfolio'}, page_title, '?portfolio');
-*/
 })

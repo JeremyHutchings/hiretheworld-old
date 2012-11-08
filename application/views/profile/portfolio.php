@@ -13,8 +13,6 @@
     <?
 $set = $portfolioSetObj->read($set->id);
 $cover = $portfolioItemObj->read($set->coverItem()->id);
-
-
     ?>
 
     <div class="set-wrapper">
@@ -24,12 +22,12 @@ $cover = $portfolioItemObj->read($set->coverItem()->id);
         <div class="thumb">
           <img alt="<?= $set->_html->title ?>" src="<?= $cover->thumbFile() ?>" class="portfolio-thumb" />
         </div>
-        <div class="set-info">
+        <div class="set-info hidden">
           <h3><?= $set->_html->title ?></h3>
           <?= $set->_html->description ?>
           <p id="last-modified"><?= dateShort($set->last_modified) ?></p>
         </div>
-        <div class="edit-hide-wrapper">
+        <div class="edit-hide-wrapper hidden">
           <div class="edit-btn">Edit</div>
           <div class="top-btn">Top</div>
           <div class="hide-btn">Hide</div>
