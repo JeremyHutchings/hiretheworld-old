@@ -800,6 +800,90 @@ class security_checks extends BaseModel
   }
 
   /**
+   * return the distance between physical and ip address in meters
+   *
+   * @param integer
+   * @param integer
+   * @return integer
+   */
+  public function distance($user_id, $modified)
+  {
+    $ci = &get_instance();
+
+    $query = '
+      SELECT g.*
+      FROM bp_iptrack AS t
+      INNER JOIN bp_ipgeo AS i ON t.ipgeo_id = i.id AND t.user_id = ' . (int)$user_id . ' AND t.modified <= "' . dbtime($modified) . '"
+      INNER JOIN bp_geo AS g ON i.geo_id = g.id
+      ORDER BY t.modified DESC
+      LIMIT 1;
+    ';
+
+    $data = $ci->db->query($query)->row();
+    if (empty($data))
+    {
+      return null;
+    }
+
+    $address = $ci->load->model_temp('address', true);
+    $address->readForUser($user_id, $modified);
+
+    if (!$address->exists())
+    {
+      return null;
+    }
+
+    $ci->load->library('ip_validation');
+    $this->ip_validation->set_ipgeo($data->lat, $data->long);
+    if (!$this->ip_validation->geocode($address->city, null, $address->state, $address->country()->name))
+    {
+      return null;
+    }
+
+    return $this->ip_validation->data_geocode()->distance;
+  }
+
+  /**
+   * only match country with last known ip address
+   *
+   * Use same ip tracking query as distance().  Return true on country
+   * match.
+   *
+   * @param integer
+   * @param integer
+   * @return bool
+   */
+  public function country_match($user_id, $modified)
+  {
+    $ci = &get_instance();
+
+    $query = '
+      SELECT g.*
+      FROM bp_iptrack AS t
+      INNER JOIN bp_ipgeo AS i ON t.ipgeo_id = i.id AND t.user_id = ' . (int)$user_id . ' AND t.modified <= "' . dbtime($modified) . '"
+      INNER JOIN bp_geo AS g ON i.geo_id = g.id
+      ORDER BY t.modified DESC
+      LIMIT 1;
+    ';
+
+    $data = $ci->db->query($query)->row();
+    if (empty($data))
+    {
+      return null;
+    }
+
+    $address = $ci->load->model_temp('address', true);
+    $address->readForUser($user_id, $modified);
+
+    if (!$address->exists())
+    {
+      return null;
+    }
+
+    return (strtoupper($data->country) == strtoupper($address->country()->code));
+  }
+
+  /**
    * summary stats for bp_project_entries_to_winner
    *
    * SELECT
@@ -1035,9 +1119,7 @@ class security_checks extends BaseModel
     $employer_id = $this->employer_id();
     $freelancer_id = $this->freelancer_id();
 
-    // did both the employer and freelancer register at about the same
-    // time (within 24 hours)?
-    return $this->save_result(__FUNCTION__, $diff < (12 * 60 * 60));
+    return $this->save_result(__FUNCTION__, 0);
   }
 
 }

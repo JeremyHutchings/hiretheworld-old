@@ -1,0 +1,3 @@
+SELECT *
+FROM countries
+WHERE id IN (39, 233)
