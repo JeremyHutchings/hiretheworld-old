@@ -689,4 +689,40 @@ class security_checksTest extends CIUnit_TestCase
     $this->assertFalse($a->c4a2(), "distance above limit, country match");
   }
 
+  public function test_c5a1()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params, distance_to_user]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_project_baseproject->owner_id = 0;
+    $a->_entry_baseproject->designer_id = 0;
+    $a->shouldReceive('distance_to_user')->andReturn(
+      150000,
+      150001
+    );
+
+    $this->assertFalse($a->c5a1(), "distance below limit");
+    $this->assertTrue($a->c5a1(), "distance above limit");
+  }
+
+  public function test_c5a2()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params, distance_to_user]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_project_baseproject->owner_id = 0;
+    $a->_entry_baseproject->designer_id = 0;
+    $a->shouldReceive('distance_to_user')->andReturn(
+      150000,
+      150001
+    );
+
+    $this->assertFalse($a->c5a2(), "distance below limit");
+    $this->assertTrue($a->c5a2(), "distance above limit");
+  }
+
 }

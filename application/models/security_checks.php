@@ -1200,4 +1200,30 @@ class security_checks extends BaseModel
     return $this->save_result(__FUNCTION__, empty($country_match));
   }
 
+  public function c5a1($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $employer_id = $this->employer_id();
+    $freelancer_id = $this->freelancer_id();
+    $distance = $this->distance_to_user($employer_id, $freelancer_id, $this->_modified);
+
+    // is the employer ip address more than 150 km from the freelancer's
+    // ip address?
+    return $this->save_result(__FUNCTION__, $distance > 150000);
+  }
+
+  public function c5a2($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $employer_id = $this->employer_id();
+    $freelancer_id = $this->freelancer_id();
+    $distance = $this->distance_to_user($employer_id, $freelancer_id, -1);
+
+    // is the employer ip address more than 150 km from the freelancer's
+    // ip address?
+    return $this->save_result(__FUNCTION__, $distance > 150000);
+  }
+
 }
