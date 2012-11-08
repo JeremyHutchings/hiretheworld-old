@@ -48,6 +48,7 @@ $(function() {
     new_row.attr('class', 'data-row');
     new_row.attr('id', 'user-' + data.user_id);
     new_row.attr('u_modified', data.u_modified);
+    new_row.attr('slid', data.id);
 
     $('td', new_row).each(function() {
       var el = $(this);
@@ -65,7 +66,7 @@ $(function() {
     });
 
     // override fields
-    $('.full_name', new_row).html('<a href="' + base_url + 'admin/loginAs/' + data.user_id + '/" target="_blank">' + data.user_name + '</a> (' + data.first_name + ' ' + data.last_name + ')');
+    $('.full_name', new_row).html('<a href="' + base_url + 'admin/loginAs/' + data.user_id + '/" target="_blank">' + data.user_name + '</a> (' + data.first_name + ' ' + data.last_name + ') <a href="#" class="kick"><img width="12" src="/application/images/icon/admin-kick.png"></a>');
 
     if ((data.lat !== null) && (data.long !== null))
     {
@@ -117,6 +118,29 @@ $(function() {
 
     update_online(minutes);
     $('#users > .container > div > h1 > span').text(minutes);
+  });
+
+  $('a.kick').live('click', function(ev) {
+    ev.preventDefault();
+
+    if (!confirm("with great power..."))
+    {
+      return;
+    }
+
+    var container = $(this).closest('tr');
+    var slid = container.attr('slid');
+    var user = container.attr('id').replace(/\D/g, '');
+    var ip = $('.ip_address', container).text();
+
+    ip = (ip == '') ? 0 : ip;
+
+    var baseUrl = $('#base_url').val();
+    var url = baseUrl + 'admin/online_kick/' + slid + '/' + user + '/' + ip + '/'
+
+    $.getJSON(url, function(data) {
+      container.remove();
+    });
   });
 
   $('#minutes').change();

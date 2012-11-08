@@ -2533,6 +2533,48 @@ class Admin extends CI_Controller {
     view_json_response($data);
   }
 
+  /**
+   * kick a user out of the sessions table (just for arash)
+   *
+   * $slid is the id we want to clear in the session length table.
+   *
+   * @param int
+   * @param int
+   * @param string
+   */
+  public function online_kick($slid, $user, $ip = false)
+  {
+    $this->checkAccess();
+
+    // create like search string - something like:
+    //   s:12:"auth_user_id";s:4:"3986";
+    $user = (string)$user;
+    $like_search = 's:12:"auth_user_id";s:' . strlen($user) . ':"' . $user . '";';
+
+    if ((!empty($ip)) && ($ip != '0'))
+    {
+      $this->db->where('ip_address', $ip);
+    }
+
+    $data = $this->db
+      ->select('session_id')
+      ->like('user_data', $like_search)
+      ->order_by('last_activity', 'DESC')
+      ->limit(1)
+      ->get('sessions')->row();
+
+    if (empty($data))
+    {
+      view_json_response(array('status' => false));
+      return;
+    }
+
+    $this->db->where('session_id', $data->session_id)->delete('sessions');
+    $this->db->where('id', $slid)->delete('session_length');
+
+    view_json_response(array('status' => true));
+  }
+
   public function simulation($post = '', $id = 1)
   {
     $this->checkAccess();
