@@ -1,6 +1,6 @@
 function activate_browse_tips()
 {
-  $('.browse-contests-container [title]').tooltip({ 'placement':'right' });
+  $('.browse-contests-container [title]').tooltip({ 'placement':'right', 'html':true });
 }
 
 function change_browse_parameters()
