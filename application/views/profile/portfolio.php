@@ -15,7 +15,7 @@ $set = $portfolioSetObj->read($set->id);
 $cover = $portfolioItemObj->read($set->coverItem()->id);
     ?>
 
-    <div class="set-wrapper span4">
+    <div class="set-wrapper span3">
 
       <div class="set">
         <?= form_hidden('set_id', $set->id); ?>
@@ -30,7 +30,7 @@ $cover = $portfolioItemObj->read($set->coverItem()->id);
           <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
           <div class="edit-hide-wrapper">
             <div class="edit-btn">Edit</div>
-            <div class="top-btn">Top</div>
+            <div class="top-btn">Feature</div>
             <div class="hide-btn">Hide</div>
           </div>
         </div>
