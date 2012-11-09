@@ -1284,4 +1284,48 @@ class security_checks extends BaseModel
     return $this->save_result(__FUNCTION__, $distance > 150000);
   }
 
+  public function c5b1($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $user_id = $this->employer_id();
+    $lower_limit = $this->lower_limit_geo_dwell();
+    $geo_dwell = $this->user_dwell_stats($user_id, $this->_modified);
+
+    if (empty($geo_dwell) || empty($geo_dwell->seconds_per_geo))
+    {
+      return $this->save_result(__FUNCTION__, true);
+    }
+
+    if ($geo_dwell->geo_count <= 2)
+    {
+      return $this->save_result(__FUNCTION__, false);
+    }
+
+    // is the user moving around too much?
+    return $this->save_result(__FUNCTION__, $geo_dwell->seconds_per_geo < $lower_limit);
+  }
+
+  public function c5b2($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $user_id = $this->freelancer_id();
+    $lower_limit = $this->lower_limit_geo_dwell();
+    $geo_dwell = $this->user_dwell_stats($user_id, $this->_modified);
+
+    if (empty($geo_dwell) || empty($geo_dwell->seconds_per_geo))
+    {
+      return $this->save_result(__FUNCTION__, true);
+    }
+
+    if ($geo_dwell->geo_count <= 2)
+    {
+      return $this->save_result(__FUNCTION__, false);
+    }
+
+    // is the user moving around too much?
+    return $this->save_result(__FUNCTION__, $geo_dwell->seconds_per_geo < $lower_limit);
+  }
+
 }

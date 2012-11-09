@@ -27,7 +27,7 @@ class security_checksTest extends CIUnit_TestCase
     parent::__construct('test for security_checks');
 
     // flag to run tests that have already been validated
-    $this->testAll = true;
+    $this->testAll = false;
 
     // load models
     $this->CI->load->model('security_checks', 'security_checks', true);
@@ -748,6 +748,52 @@ class security_checksTest extends CIUnit_TestCase
 
     $this->assertFalse($a->c5a2(), "distance below limit");
     $this->assertTrue($a->c5a2(), "distance above limit");
+  }
+
+  public function test_c5b1()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params, lower_limit_geo_dwell, user_dwell_stats]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_project_baseproject->owner_id = 0;
+    $a->_entry_baseproject->designer_id = 0;
+    $a->shouldReceive('lower_limit_geo_dwell')->andReturn(5);
+    $a->shouldReceive('user_dwell_stats')->andReturn(
+      null,
+      (object)array('seconds_per_geo' => 1, 'geo_count' => 2),
+      (object)array('seconds_per_geo' => 1, 'geo_count' => 3),
+      (object)array('seconds_per_geo' => 9, 'geo_count' => 3)
+    );
+
+    $this->assertTrue($a->c5b1(), "invalid geo dwell data");
+    $this->assertFalse($a->c5b1(), "using geo_count < 2 exception");
+    $this->assertTrue($a->c5b1(), "dwell below limit");
+    $this->assertFalse($a->c5b1(), "dwell above limit");
+  }
+
+  public function test_c5b2()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params, lower_limit_geo_dwell, user_dwell_stats]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_project_baseproject->owner_id = 0;
+    $a->_entry_baseproject->designer_id = 0;
+    $a->shouldReceive('lower_limit_geo_dwell')->andReturn(5);
+    $a->shouldReceive('user_dwell_stats')->andReturn(
+      null,
+      (object)array('seconds_per_geo' => 1, 'geo_count' => 2),
+      (object)array('seconds_per_geo' => 1, 'geo_count' => 3),
+      (object)array('seconds_per_geo' => 9, 'geo_count' => 3)
+    );
+
+    $this->assertTrue($a->c5b2(), "invalid geo dwell data");
+    $this->assertFalse($a->c5b2(), "using geo_count < 2 exception");
+    $this->assertTrue($a->c5b2(), "dwell below limit");
+    $this->assertFalse($a->c5b2(), "dwell above limit");
   }
 
 }
