@@ -71,10 +71,9 @@
     <a class="pull-left thumbnail"<?=($link)?' href="'.$url.'"':''?>>
       <?
         if ($link) {
-          // yes
           echo '<img class="media-object" width="176px" height="176px" src="'.$link.'">';
         } else {
-          // no
+          // TODO: replace with private placeholder
           echo '<img class="media-object" src="http://placehold.it/176x176/&text=Private">';
         }
       ?>
