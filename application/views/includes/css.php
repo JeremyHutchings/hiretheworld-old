@@ -27,8 +27,20 @@
         'HTW/fallr.css',
         'HTW/qtip.css',
         'HTW/ui.css',
-        'HTW/notification-messages.css',
+        'HTW/notification-messages.css'
       );
+
+      if (ENVIRONMENT == 'local' && strpos($_SERVER['QUERY_STRING'], 'debug-css') !== false) {
+        // Output debugging CSS. If you want it in both style pages, add it to both.
+        if( (!isset($assets['style_version']) || $assets['style_version'] == 1) ) {
+          // Debug CSS for v1 styles
+          $base_styles_v1[] = 'debug/holmes.css';
+        } else {
+          // Debug CSS for v2 styles
+          $base_styles_v2[] = 'debug/visible-widths.css';
+          $base_styles_v2[] = 'debug/holmes.css';
+        }
+      }
 
       if( (!isset($assets['style_version']) || $assets['style_version'] == 1) )
         $style_sheets = array_merge($base_styles_v1, $assets['style_sheets']);
