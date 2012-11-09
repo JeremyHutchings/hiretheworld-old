@@ -370,6 +370,43 @@ class security_checksTest extends CIUnit_TestCase
     $this->assertEquals(600157, round($data->seconds_per_geo), "should match preconfigured value");
   }
 
+  /**
+   * iptrack address matching
+   */
+  public function test_iptrack_match_address()
+  {
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('addresses' => __CLASS__ . '/addresses_' . __FUNCTION__));
+    $this->dbfixt(array('countries' => __CLASS__ . '/countries_' . __FUNCTION__));
+    $this->dbfixt(array('bp_iptrack' => __CLASS__ . '/bp_iptrack_' . __FUNCTION__));
+    $this->dbfixt(array('bp_ipgeo' => __CLASS__ . '/bp_ipgeo_' . __FUNCTION__));
+    $this->dbfixt(array('bp_geo' => __CLASS__ . '/bp_geo_' . __FUNCTION__));
+
+    global $security_checks;
+
+    // address doesn't have a city, so it should pass mode 1
+    $status = $security_checks->iptrack_match_address(4704, null);
+    $this->assertEquals(1, $status, "address doesn't have a city, so it should pass mode 1");
+
+    // address has the wrong city, so it should pass mode 2
+    $this->CI->db->where('id', 7382)->set('city', 'Victoria')->update('addresses');
+
+    $status = $security_checks->iptrack_match_address(4704, null);
+    $this->assertEquals(2, $status, "address has the wrong city, so it should pass mode 2");
+
+    // address has the right city, so it should pass mode 3
+    $this->CI->db->where('id', 7382)->set('city', 'Vancouver')->update('addresses');
+
+    $status = $security_checks->iptrack_match_address(4704, null);
+    $this->assertEquals(3, $status, "address has the right city, so it should pass mode 3");
+
+    // address has the wrong country, so it should fail to mode 0
+    $this->CI->db->where('id', 7382)->set('country_id', 233)->update('addresses');
+
+    $status = $security_checks->iptrack_match_address(4704, null);
+    $this->assertEquals(0, $status, "address has the wrong country, so it should fail to mode 0");
+  }
+
   /********************************************************************
    * begin individual security checks
    ********************************************************************/

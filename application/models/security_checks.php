@@ -1001,6 +1001,93 @@ class security_checks extends BaseModel
   }
 
   /**
+   * get all the locations the user has been tracked at (up to the
+   * $modified time)
+   *
+   * Should be used by iptrack_match_address only
+   *
+   * @param integer
+   * @param integer
+   * @return object
+   */
+  protected function iptrack_locations($user_id, $modified)
+  {
+    $ci = &get_instance();
+
+    $modified_condition = (empty($modified)) ? '' : ' AND t.modified <= "' . dbtime($modified) . '"';
+
+    $query = '
+      SELECT t.user_id, g.*
+      FROM bp_iptrack AS t
+      INNER JOIN bp_ipgeo AS i ON t.ipgeo_id = i.id AND t.user_id = ' . (int)$user_id . $modified_condition . '
+      INNER JOIN bp_geo AS g ON i.geo_id = g.id
+      GROUP BY t.user_id, g.id;
+    ';
+
+    return $ci->db->query($query)->result();
+  }
+
+  /**
+   * compare all tracked locations to the current address for the user
+   *
+   * Modes:
+   * - 1: country match only
+   * - 2: match to within 150 km if (1) fails
+   * - 3: strict city and country match
+   *
+   * Return the lowest matched mode, or 0 if no match
+   *
+   * @param integer
+   * @param integer
+   * @return integer
+   */
+  public function iptrack_match_address($user_id, $modified)
+  {
+    $ci = &get_instance();
+    $ci->load->library('ip_validation');
+
+    $mode = 0;
+
+    $address = $this->address($user_id, $modified);
+
+    $city = strtoupper($address->city);
+    $state = strtoupper($address->state);
+    $country = strtoupper($address->country()->name);
+    $cc = strtoupper($address->country()->code);
+
+    $locations = $this->iptrack_locations($user_id, $modified);
+    foreach ($locations as $location)
+    {
+      if (($mode < 3) && (!empty($cc)) && (!empty($city)) && (strtoupper($location->country) === $cc) && (strtoupper($location->city) === $city))
+      {
+        $mode = 3;
+        break; // we don't get any higher than mode 3
+      }
+
+      // fall back to mode 2
+      if (($mode < 2) && (!empty($cc)) && (!empty($city)) && (!empty($location->lat)) && (!empty($location->long)))
+      {
+        $this->ip_validation->set_ipgeo($location->lat, $location->long);
+        if ($this->ip_validation->geocode($city, null, $state, $country))
+        {
+          $distance = $this->ip_validation->data_geocode()->distance;
+          $mode = (($distance !== false) && ($distance <= 150000)) ? 2 : $mode;
+        }
+
+      }
+
+      // fall back to mode 1
+      if (($mode < 1) && (!empty($cc)) && (strtoupper($location->country) === $cc))
+      {
+        $mode = 1;
+      }
+
+    }
+
+    return $mode;
+  }
+
+  /**
    * summary stats for bp_project_entries_to_winner
    *
    * SELECT
