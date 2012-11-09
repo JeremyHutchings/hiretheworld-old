@@ -20,7 +20,7 @@
         <div class="well well-white">
           <div class="row">
             <div class="span6 horiz-center">
-              <form action="<?= site_url('users/saveProfile') ?>" method="post" id="create-profile-form" enctype="multipart/fom-data">
+              <form action="<?= site_url('users/setProfile/true') ?>" method="post" id="create-profile-form" enctype="multipart/fom-data">
 
                 <div class="chars-remaining">100 characters remaining</div>
                 <?= form_textarea( array('name'=>'about', 'id'=>'about', 'maxlength'=>'100', 'class'=>'span5', 'rows'=>4, 'placeholder'=>'Tell us a little bit about yourself') ) ?>
@@ -37,6 +37,7 @@
                 <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode" class="span2-5"' ) ?>
                 <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select" class="span2-5 provinceCode hide"' ) ?>
                 <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input', 'class'=>'span2-5 provinceCode', 'placeholder'=>'Province/State') ) ?>
+                <?= form_hidden('province') ?>
                 <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'span2-5', 'placeholder'=>'City', 'value'=>$this->auth_user->address()->city) ) ?>
 
                 <label class="checkbox">

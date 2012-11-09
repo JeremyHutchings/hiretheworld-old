@@ -122,5 +122,11 @@ $(function() {
         }
       );
     }
-  })
+  });
+
+  // Set the province properly. It may come from the select
+  // or th input field
+  $('#provinceCode-input, #provinceCode-select').change(function(ev) {
+    $('#create-profile-form input[type="hidden"][name="province"]').val( $(this).val() );
+  });
 });
