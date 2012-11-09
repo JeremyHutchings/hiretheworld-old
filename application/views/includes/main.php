@@ -86,7 +86,6 @@
 
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=3" type="image/x-icon" />
     <? include('analytics/head_bottom.php');?>
-    <? include('social-widgets/init.php'); ?>
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
     <? include('social-widgets/init.php'); ?>
