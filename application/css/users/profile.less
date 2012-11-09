@@ -10,7 +10,7 @@
     border-radius: @radius;
   }
 
-  .bottom-rounded-corners (@radius: 10px) {
+  .bottom-rounded-corners (@radius: 12px) {
     -webkit-border-bottom-left-radius: @radius;
     -moz-border-bottom-left-radius: @radius;
     border-bottom-left-radius: @radius;
@@ -114,8 +114,17 @@
       }
     }
 
+    .create-button-wrapper {
+      margin-left: 40px;
+      .cta-box {
+        a { padding: 0.5em 1em 0.5em 0.7em; }
+        a:before { content: "+ "; }
+      }
+    }
+
     #boxes-container {
       .set-wrapper {
+        float: left;
         .set {
           margin: 10px;
           width: 100%;
@@ -138,9 +147,9 @@
             height: 100%;
             position: absolute;
             z-index: 9999;
-            h3 { font-size: @baseFontSize * 1.2; line-height: 1em; margin: 1em; }
-            p { margin: 1em; }
-            #last-modified { .fine-print; }
+            h3 { font-size: @baseFontSize * 1.2; line-height: 1em; margin: 20px 20px 10px 20px; }
+            .set-description { margin: 10px 20px; max-height: 80%; overflow: hidden; text-overflow: ellipsis; }
+            .last-modified { margin: 10px 20px; .fine-print; }
             .edit-hide-wrapper {
               background: @grayLighter;
               border-top: 1px solid @grayLight;
@@ -148,10 +157,10 @@
               font-weight: bold;
               height: 2.5em;
               width: 100%;
-              .bottom-rounded-corners;
+              .bottom-rounded-corners(7px);
               position: absolute;
               bottom: 0;
-              div { margin: 0.5em 1em; padding-left: 1em; }
+              div { margin: 0.5em 1em; padding-left: 16px; }
               .edit-btn, .top-btn { float: left; }
               .hide-btn { float: right; }
             }
