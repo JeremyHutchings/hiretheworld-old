@@ -1503,4 +1503,40 @@ class security_checks extends BaseModel
     return $this->save_result(__FUNCTION__, !empty($count));
   }
 
+  public function c5f($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $ci = &get_instance();
+
+    $employer_id = $this->employer_id();
+    $freelancer_id = $this->freelancer_id();
+    $min_modified = strtotime($this->_project_baseproject->start_date);
+    $max_modified = strtotime($this->_project_baseproject->end_date());
+
+    $min_condition = (empty($min_modified)) ? '' : ' AND (time_begin >= "' . dbtime($min_modified) . '" OR modified >= "' . dbtime($max_modified) . '")';
+    $max_condition = (empty($max_modified)) ? '' : ' AND (time_begin <= "' . dbtime($max_modified) . '" OR modified <= "' . dbtime($max_modified) . '")';
+
+    $query = '
+      SELECT COUNT(*) AS count
+      FROM
+      (
+        SELECT DISTINCT user_id, ip_address
+        FROM bp_iptrack
+        WHERE user_id = ' . $employer_id . $min_condition . $max_condition . '
+      ) AS t1
+      INNER JOIN
+      (
+        SELECT DISTINCT user_id, ip_address
+        FROM bp_iptrack
+        WHERE user_id = ' . $freelancer_id . $min_condition . $max_condition . '
+      ) AS t2 ON (t1.ip_address & ~0xff) = (t2.ip_address & ~0xff)
+    ';
+
+    $count = $ci->db->query($query)->row()->count;
+
+    // there should be no overlap
+    return $this->save_result(__FUNCTION__, !empty($count));
+  }
+
 }
