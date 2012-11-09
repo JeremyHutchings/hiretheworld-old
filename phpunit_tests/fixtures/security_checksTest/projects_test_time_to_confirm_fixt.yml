@@ -697,7 +697,7 @@
   project_display: 0
   project_global_status: 8
   project_modified: |
-    2012-11-05 18:21:34
+    2012-11-05 22:20:52
   project_subcategory_id: 1
   project_type: 2
   project_subtype: 
@@ -817,7 +817,7 @@
   project_display: 0
   project_global_status: 8
   project_modified: |
-    2012-11-05 15:08:19
+    2012-11-08 16:06:30
   project_subcategory_id: 1
   project_type: 2
   project_subtype: 
@@ -834,7 +834,7 @@
   project_total: 400.00
   project_entries: 263
   project_fr_workload: 
-  project_has_unverified_funds: 13383
+  project_has_unverified_funds: 0
   project_zoho_id: 400245000000765003
   project_fraud: 0
   project_zoho_closed: 1
@@ -845,9 +845,9 @@
   project_featured: 0
   project_rank: 0
   project_display: 0
-  project_global_status: 4
+  project_global_status: 8
   project_modified: |
-    2012-11-05 06:54:38
+    2012-11-06 15:57:20
   project_subcategory_id: 1
   project_type: 2
   project_subtype: 
@@ -855,19 +855,19 @@
   project_owner_id: 13385
   project_freelancer_id: 
   project_parent_id: 
-  project_status: 2
+  project_status: 3
   project_name: New Logo Design for Better Body Cafe
   project_date: |
     2012-11-05 16:57:57
   project_duration: 0
   project_amount: 200.00
   project_total: 200.00
-  project_entries: 102
+  project_entries: 110
   project_fr_workload: 
-  project_has_unverified_funds: 13385
+  project_has_unverified_funds: 0
   project_zoho_id: 400245000000796001
   project_fraud: 0
-  project_zoho_closed: 0
+  project_zoho_closed: 1
 - project_id: 79908
   project_visible: 1
   project_auth_required: 0

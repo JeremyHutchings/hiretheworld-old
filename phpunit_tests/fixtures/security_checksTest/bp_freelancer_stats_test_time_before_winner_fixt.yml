@@ -33,47 +33,47 @@
   time_to_won: 12405524
   entries_before_winner: 44
   entries_per_winner: 26.9000
-  atdf_winners_date: 1.93953e+07
-  nl_atdf_winners_date: 0.198969
-  np_atdf_winners_date: 0.351955
-  atdf_entered_date: 1.16644e+07
-  nl_atdf_entered_date: 0.11707
-  np_atdf_entered_date: 0.291449
-  atdf_applicants_date: 3.67617e+07
-  nl_atdf_applicants_date: 0.594236
+  atdf_winners_date: 1.94594e+07
+  nl_atdf_winners_date: 0.199496
+  np_atdf_winners_date: 0.348315
+  atdf_entered_date: 1.17285e+07
+  nl_atdf_entered_date: 0.117638
+  np_atdf_entered_date: 0.297173
+  atdf_applicants_date: 3.68259e+07
+  nl_atdf_applicants_date: 0.594656
   np_atdf_applicants_date: 0.926462
   atdf_worked_date: 
   nl_atdf_worked_date: 
   np_atdf_worked_date: 
-  atdf_invited_date: 1.31943e+07
-  nl_atdf_invited_date: 0.215731
+  atdf_invited_date: 1.32584e+07
+  nl_atdf_invited_date: 0.216552
   np_atdf_invited_date: 0.394928
-  atdf_last_active_date: 8.137e+06
-  nl_atdf_last_active_date: 0.0808672
-  np_atdf_last_active_date: 0.248997
-  atdf_registration_date: 1.00622e+08
+  atdf_last_active_date: 8.20115e+06
+  nl_atdf_last_active_date: 0.0814528
+  np_atdf_last_active_date: 0.255688
+  atdf_registration_date: 1.00686e+08
   nl_atdf_registration_date: 1
-  np_atdf_registration_date: 0.966224
+  np_atdf_registration_date: 0.966445
   nl_winners_count: 0.208333
-  np_winners_count: 0.949721
+  np_winners_count: 0.955056
   nl_entered_count: 0.108119
-  np_entered_count: 0.990692
+  np_entered_count: 0.991345
   nl_applicants_count: 0.010989
-  np_applicants_count: 0.576144
+  np_applicants_count: 0.576723
   nl_worked_count: 
   np_worked_count: 
   nl_invited_count: 0.222222
-  np_invited_count: 0.902174
+  np_invited_count: 0.905797
   nl_time_to_entered: 0.101728
-  np_time_to_entered: 0.901219
+  np_time_to_entered: 0.900734
   nl_time_to_worked: 0.142331
-  np_time_to_worked: 0.764286
+  np_time_to_worked: 0.763441
   nl_time_to_won: 0.170498
-  np_time_to_won: 0.681564
+  np_time_to_won: 0.679775
   nl_entries_before_winner: 0.0894309
-  np_entries_before_winner: 0.775281
+  np_entries_before_winner: 0.774011
   nl_entries_per_winner: 0.0934028
-  np_entries_per_winner: 0.542373
+  np_entries_per_winner: 0.545455
 - user_id: 555
   winners_mdate: |
     2009-10-26 20:48:45
@@ -84,8 +84,8 @@
     2009-09-03 09:48:46
   entered_date: |
     2012-10-30 08:53:38
-  entered_count: 363
-  entered_contest_count: 130
+  entered_count: 362
+  entered_contest_count: 129
   applicants_mdate: |
     2011-09-09 22:02:21
   applicants_date: |
@@ -99,59 +99,59 @@
   invited_mdate: |
     2012-02-03 11:08:58
   invited_date: |
-    2012-11-04 11:55:13
+    2012-11-07 21:10:08
   invited_count: 7
   invited_total: 7
   last_active_date: |
-    2012-11-05 06:33:39
+    2012-11-09 00:11:04
   registration_date: |
     2009-09-01 00:00:00
   time_to_entered: 208126
   time_to_worked: 4826925
   time_to_won: 4826925
   entries_before_winner: 16
-  entries_per_winner: 45.3750
-  atdf_winners_date: 2.01425e+07
-  nl_atdf_winners_date: 0.206634
-  np_atdf_winners_date: 0.363128
-  atdf_entered_date: 797746
-  nl_atdf_entered_date: 0.0080066
-  np_atdf_entered_date: 0.0488656
-  atdf_applicants_date: 661750
-  nl_atdf_applicants_date: 0.0106969
-  np_atdf_applicants_date: 0.00115808
-  atdf_worked_date: 354851
-  nl_atdf_worked_date: 0.00574287
-  np_atdf_worked_date: 0.008
-  atdf_invited_date: 354852
-  nl_atdf_invited_date: 0.00580194
-  np_atdf_invited_date: 0.00362319
-  atdf_last_active_date: 287746
-  nl_atdf_last_active_date: 0.00285968
-  np_atdf_last_active_date: 0.00570359
-  atdf_registration_date: 1.00622e+08
+  entries_per_winner: 45.2500
+  atdf_winners_date: 2.02066e+07
+  nl_atdf_winners_date: 0.207156
+  np_atdf_winners_date: 0.359551
+  atdf_entered_date: 861898
+  nl_atdf_entered_date: 0.0086449
+  np_atdf_entered_date: 0.0640508
+  atdf_applicants_date: 725902
+  nl_atdf_applicants_date: 0.0117217
+  np_atdf_applicants_date: 0.00231616
+  atdf_worked_date: 419004
+  nl_atdf_worked_date: 0.00677408
+  np_atdf_worked_date: 0.0241935
+  atdf_invited_date: 126509
+  nl_atdf_invited_date: 0.00206629
+  np_atdf_invited_date: 0.0108696
+  atdf_last_active_date: 29253
+  nl_atdf_last_active_date: 0.000290537
+  np_atdf_last_active_date: 0.00681718
+  atdf_registration_date: 1.00686e+08
   nl_atdf_registration_date: 1
-  np_atdf_registration_date: 0.996435
+  np_atdf_registration_date: 0.996459
   nl_winners_count: 0.166667
-  np_winners_count: 0.927374
-  nl_entered_count: 0.1459
-  np_entered_count: 0.995346
+  np_winners_count: 0.932584
+  nl_entered_count: 0.145498
+  np_entered_count: 0.995961
   nl_applicants_count: 0.135531
   np_applicants_count: 0.982629
   nl_worked_count: 0.4375
-  np_worked_count: 0.936
+  np_worked_count: 0.935484
   nl_invited_count: 0.388889
   np_invited_count: 0.960145
   nl_time_to_entered: 0.00272598
-  np_time_to_entered: 0.597178
+  np_time_to_entered: 0.596553
   nl_time_to_worked: 0.0553801
-  np_time_to_worked: 0.621429
+  np_time_to_worked: 0.620072
   nl_time_to_won: 0.0663399
-  np_time_to_won: 0.541899
+  np_time_to_won: 0.539326
   nl_entries_before_winner: 0.0325203
-  np_entries_before_winner: 0.47191
-  nl_entries_per_winner: 0.157552
-  np_entries_per_winner: 0.700565
+  np_entries_before_winner: 0.468927
+  nl_entries_per_winner: 0.157118
+  np_entries_per_winner: 0.704545
 - user_id: 1631
   winners_mdate: |
     2010-11-13 14:56:29
@@ -181,7 +181,7 @@
   invited_count: 14
   invited_total: 21
   last_active_date: |
-    2012-11-02 09:14:29
+    2012-11-05 14:14:58
   registration_date: |
     2010-05-27 00:00:00
   time_to_entered: 14050589
@@ -189,47 +189,47 @@
   time_to_won: 14741789
   entries_before_winner: 14
   entries_per_winner: 7.5714
-  atdf_winners_date: 1.5058e+07
-  nl_atdf_winners_date: 0.154474
-  np_atdf_winners_date: 0.290503
-  atdf_entered_date: 1.36432e+07
-  nl_atdf_entered_date: 0.136931
-  np_atdf_entered_date: 0.304247
-  atdf_applicants_date: 1.63375e+07
-  nl_atdf_applicants_date: 0.264088
+  atdf_winners_date: 1.51221e+07
+  nl_atdf_winners_date: 0.15503
+  np_atdf_winners_date: 0.286517
+  atdf_entered_date: 1.37074e+07
+  nl_atdf_entered_date: 0.137486
+  np_atdf_entered_date: 0.30929
+  atdf_applicants_date: 1.64016e+07
+  nl_atdf_applicants_date: 0.26485
   np_atdf_applicants_date: 0.569195
-  atdf_worked_date: 1.40842e+07
-  nl_atdf_worked_date: 0.227937
-  np_atdf_worked_date: 0.552
-  atdf_invited_date: 1.98181e+06
-  nl_atdf_invited_date: 0.0324032
-  np_atdf_invited_date: 0.0362319
-  atdf_last_active_date: 537296
-  nl_atdf_last_active_date: 0.00533976
-  np_atdf_last_active_date: 0.0216558
-  atdf_registration_date: 7.74666e+07
-  nl_atdf_registration_date: 0.769879
-  np_atdf_registration_date: 0.869441
+  atdf_worked_date: 1.41484e+07
+  nl_atdf_worked_date: 0.228738
+  np_atdf_worked_date: 0.556452
+  atdf_invited_date: 2.04596e+06
+  nl_atdf_invited_date: 0.033417
+  np_atdf_invited_date: 0.0434783
+  atdf_last_active_date: 324219
+  nl_atdf_last_active_date: 0.0032201
+  np_atdf_last_active_date: 0.0273572
+  atdf_registration_date: 7.75307e+07
+  nl_atdf_registration_date: 0.770025
+  np_atdf_registration_date: 0.870297
   nl_winners_count: 0.145833
-  np_winners_count: 0.916201
+  np_winners_count: 0.921348
   nl_entered_count: 0.0213023
-  np_entered_count: 0.933682
+  np_entered_count: 0.934795
   nl_applicants_count: 0.03663
   np_applicants_count: 0.880718
   nl_worked_count: 0.3125
-  np_worked_count: 0.888
+  np_worked_count: 0.887097
   nl_invited_count: 0.777778
   np_invited_count: 0.992754
   nl_time_to_entered: 0.184031
-  np_time_to_entered: 0.938101
+  np_time_to_entered: 0.937759
   nl_time_to_worked: 0.169135
-  np_time_to_worked: 0.803571
+  np_time_to_worked: 0.802867
   nl_time_to_won: 0.202607
-  np_time_to_won: 0.743017
+  np_time_to_won: 0.741573
   nl_entries_before_winner: 0.0284553
-  np_entries_before_winner: 0.41573
+  np_entries_before_winner: 0.412429
   nl_entries_per_winner: 0.0262896
-  np_entries_per_winner: 0.20904
+  np_entries_per_winner: 0.210227
 - user_id: 2008
   winners_mdate: |
     2011-01-03 12:55:43
@@ -267,47 +267,47 @@
   time_to_won: 11796943
   entries_before_winner: 81
   entries_per_winner: 40.5000
-  atdf_winners_date: 1.56845e+07
-  nl_atdf_winners_date: 0.160901
-  np_atdf_winners_date: 0.296089
-  atdf_entered_date: 2.42977e+06
-  nl_atdf_entered_date: 0.0243865
-  np_atdf_entered_date: 0.121582
-  atdf_applicants_date: 7.1471e+06
-  nl_atdf_applicants_date: 0.115529
-  np_atdf_applicants_date: 0.0712218
-  atdf_worked_date: 3.67139e+06
-  nl_atdf_worked_date: 0.0594174
-  np_atdf_worked_date: 0.072
-  atdf_invited_date: 3.60604e+06
-  nl_atdf_invited_date: 0.0589598
-  np_atdf_invited_date: 0.0615942
-  atdf_last_active_date: 914032
-  nl_atdf_last_active_date: 0.00908384
-  np_atdf_last_active_date: 0.0374298
-  atdf_registration_date: 7.01226e+07
-  nl_atdf_registration_date: 0.696893
-  np_atdf_registration_date: 0.838517
+  atdf_winners_date: 1.57486e+07
+  nl_atdf_winners_date: 0.161453
+  np_atdf_winners_date: 0.292135
+  atdf_entered_date: 2.49392e+06
+  nl_atdf_entered_date: 0.0250142
+  np_atdf_entered_date: 0.129833
+  atdf_applicants_date: 7.21125e+06
+  nl_atdf_applicants_date: 0.116446
+  np_atdf_applicants_date: 0.0723798
+  atdf_worked_date: 3.73554e+06
+  nl_atdf_worked_date: 0.0603929
+  np_atdf_worked_date: 0.0806452
+  atdf_invited_date: 3.67019e+06
+  nl_atdf_invited_date: 0.0599458
+  np_atdf_invited_date: 0.0688406
+  atdf_last_active_date: 978184
+  nl_atdf_last_active_date: 0.0097152
+  np_atdf_last_active_date: 0.0504648
+  atdf_registration_date: 7.01867e+07
+  nl_atdf_registration_date: 0.697086
+  np_atdf_registration_date: 0.839575
   nl_winners_count: 0.166667
-  np_winners_count: 0.932961
+  np_winners_count: 0.938202
   nl_entered_count: 0.130225
-  np_entered_count: 0.994183
+  np_entered_count: 0.994807
   nl_applicants_count: 0.0695971
   np_applicants_count: 0.947307
   nl_worked_count: 0.125
-  np_worked_count: 0.688
+  np_worked_count: 0.685484
   nl_invited_count: 0.555556
   np_invited_count: 0.981884
   nl_time_to_entered: 0.332987
-  np_time_to_entered: 0.970815
+  np_time_to_entered: 0.970316
   nl_time_to_worked: 0.135348
-  np_time_to_worked: 0.760714
+  np_time_to_worked: 0.759857
   nl_time_to_won: 0.162134
-  np_time_to_won: 0.675978
+  np_time_to_won: 0.674157
   nl_entries_before_winner: 0.164634
-  np_entries_before_winner: 0.870786
+  np_entries_before_winner: 0.870057
   nl_entries_per_winner: 0.140625
-  np_entries_per_winner: 0.644068
+  np_entries_per_winner: 0.647727
 - user_id: 2078
   winners_mdate: |
     2011-08-05 21:21:00
@@ -345,47 +345,47 @@
   time_to_won: 28848060
   entries_before_winner: 70
   entries_per_winner: 41.6316
-  atdf_winners_date: 1.80164e+07
-  nl_atdf_winners_date: 0.184824
-  np_atdf_winners_date: 0.335196
-  atdf_entered_date: 3.81954e+06
-  nl_atdf_entered_date: 0.0383349
-  np_atdf_entered_date: 0.172193
-  atdf_applicants_date: 4.21754e+06
-  nl_atdf_applicants_date: 0.0681746
-  np_atdf_applicants_date: 0.0347423
-  atdf_worked_date: 4.1878e+06
-  nl_atdf_worked_date: 0.0677749
-  np_atdf_worked_date: 0.08
-  atdf_invited_date: 2.10025e+06
-  nl_atdf_invited_date: 0.0343397
-  np_atdf_invited_date: 0.0434783
-  atdf_last_active_date: 1.74683e+06
-  nl_atdf_last_active_date: 0.0173603
-  np_atdf_last_active_date: 0.0660369
-  atdf_registration_date: 6.86538e+07
-  nl_atdf_registration_date: 0.682295
-  np_atdf_registration_date: 0.831922
+  atdf_winners_date: 1.80806e+07
+  nl_atdf_winners_date: 0.18536
+  np_atdf_winners_date: 0.331461
+  atdf_entered_date: 3.88369e+06
+  nl_atdf_entered_date: 0.0389537
+  np_atdf_entered_date: 0.179458
+  atdf_applicants_date: 4.2817e+06
+  nl_atdf_applicants_date: 0.0691399
+  np_atdf_applicants_date: 0.0359004
+  atdf_worked_date: 4.25195e+06
+  nl_atdf_worked_date: 0.0687417
+  np_atdf_worked_date: 0.0887097
+  atdf_invited_date: 2.1644e+06
+  nl_atdf_invited_date: 0.0353515
+  np_atdf_invited_date: 0.0507246
+  atdf_last_active_date: 1.81098e+06
+  nl_atdf_last_active_date: 0.0179864
+  np_atdf_last_active_date: 0.0767596
+  atdf_registration_date: 6.87179e+07
+  nl_atdf_registration_date: 0.682498
+  np_atdf_registration_date: 0.833023
   nl_winners_count: 0.395833
-  np_winners_count: 0.98324
+  np_winners_count: 0.983146
   nl_entered_count: 0.317926
-  np_entered_count: 0.998255
+  np_entered_count: 0.998269
   nl_applicants_count: 0.14652
   np_applicants_count: 0.986682
   nl_worked_count: 0.4375
-  np_worked_count: 0.944
+  np_worked_count: 0.943548
   nl_invited_count: 0.444444
   np_invited_count: 0.971014
   nl_time_to_entered: 0.360255
-  np_time_to_entered: 0.97306
+  np_time_to_entered: 0.97255
   nl_time_to_worked: 0.330978
-  np_time_to_worked: 0.875
+  np_time_to_worked: 0.874552
   nl_time_to_won: 0.396479
-  np_time_to_won: 0.832402
+  np_time_to_won: 0.831461
   nl_entries_before_winner: 0.142276
-  np_entries_before_winner: 0.848315
+  np_entries_before_winner: 0.847458
   nl_entries_per_winner: 0.144554
-  np_entries_per_winner: 0.655367
+  np_entries_per_winner: 0.659091
 - user_id: 2300
   winners_mdate: |
     2010-10-28 14:14:03
@@ -419,31 +419,31 @@
   time_to_won: 1865643
   entries_before_winner: 178
   entries_per_winner: 16.5000
-  atdf_winners_date: 1.74415e+07
-  nl_atdf_winners_date: 0.178926
-  np_atdf_winners_date: 0.329609
-  atdf_entered_date: 1.89922e+07
-  nl_atdf_entered_date: 0.190616
-  np_atdf_entered_date: 0.357766
-  atdf_applicants_date: 1.33566e+07
-  nl_atdf_applicants_date: 0.215904
-  np_atdf_applicants_date: 0.372901
+  atdf_winners_date: 1.75056e+07
+  nl_atdf_winners_date: 0.179466
+  np_atdf_winners_date: 0.325843
+  atdf_entered_date: 1.90563e+07
+  nl_atdf_entered_date: 0.191136
+  np_atdf_entered_date: 0.362377
+  atdf_applicants_date: 1.34208e+07
+  nl_atdf_applicants_date: 0.216716
+  np_atdf_applicants_date: 0.37348
   atdf_worked_date: 
   nl_atdf_worked_date: 
   np_atdf_worked_date: 
   atdf_invited_date: 
   nl_atdf_invited_date: 
   np_atdf_invited_date: 
-  atdf_last_active_date: 3.4756e+06
-  nl_atdf_last_active_date: 0.0345412
-  np_atdf_last_active_date: 0.119954
-  atdf_registration_date: 6.59754e+07
-  nl_atdf_registration_date: 0.655677
-  np_atdf_registration_date: 0.814277
+  atdf_last_active_date: 3.53975e+06
+  nl_atdf_last_active_date: 0.0351564
+  np_atdf_last_active_date: 0.128995
+  atdf_registration_date: 6.60395e+07
+  nl_atdf_registration_date: 0.655896
+  np_atdf_registration_date: 0.815494
   nl_winners_count: 0.166667
-  np_winners_count: 0.938547
+  np_winners_count: 0.94382
   nl_entered_count: 0.0530547
-  np_entered_count: 0.975567
+  np_entered_count: 0.975188
   nl_applicants_count: 0.0512821
   np_applicants_count: 0.922988
   nl_worked_count: 
@@ -451,15 +451,15 @@
   nl_invited_count: 
   np_invited_count: 
   nl_time_to_entered: 0.00378466
-  np_time_to_entered: 0.627005
+  np_time_to_entered: 0.626237
   nl_time_to_worked: 0.0214048
-  np_time_to_worked: 0.475
+  np_time_to_worked: 0.476703
   nl_time_to_won: 0.0256409
-  np_time_to_won: 0.396648
+  np_time_to_won: 0.398876
   nl_entries_before_winner: 0.361789
-  np_entries_before_winner: 0.966292
+  np_entries_before_winner: 0.966102
   nl_entries_per_winner: 0.0572917
-  np_entries_per_winner: 0.361582
+  np_entries_per_winner: 0.369318
 - user_id: 2704
   winners_mdate: |
     2012-04-09 01:41:45
@@ -493,47 +493,47 @@
   time_to_won: 38540505
   entries_before_winner: 24
   entries_per_winner: 21.0000
-  atdf_winners_date: 1.82238e+07
-  nl_atdf_winners_date: 0.186951
-  np_atdf_winners_date: 0.340782
-  atdf_entered_date: 1.68934e+07
-  nl_atdf_entered_date: 0.169552
-  np_atdf_entered_date: 0.328679
+  atdf_winners_date: 1.82879e+07
+  nl_atdf_winners_date: 0.187486
+  np_atdf_winners_date: 0.337079
+  atdf_entered_date: 1.69576e+07
+  nl_atdf_entered_date: 0.170086
+  np_atdf_entered_date: 0.333526
   atdf_applicants_date: 
   nl_atdf_applicants_date: 
   np_atdf_applicants_date: 
   atdf_worked_date: 
   nl_atdf_worked_date: 
   np_atdf_worked_date: 
-  atdf_invited_date: 1.53972e+07
-  nl_atdf_invited_date: 0.251748
+  atdf_invited_date: 1.54613e+07
+  nl_atdf_invited_date: 0.252532
   np_atdf_invited_date: 0.503623
-  atdf_last_active_date: 1.25904e+06
-  nl_atdf_last_active_date: 0.0125127
-  np_atdf_last_active_date: 0.048837
-  atdf_registration_date: 5.69898e+07
-  nl_atdf_registration_date: 0.566376
-  np_atdf_registration_date: 0.782283
+  atdf_last_active_date: 1.3232e+06
+  nl_atdf_last_active_date: 0.0131418
+  np_atdf_last_active_date: 0.0602922
+  atdf_registration_date: 5.70539e+07
+  nl_atdf_registration_date: 0.566652
+  np_atdf_registration_date: 0.78371
   nl_winners_count: 0.0208333
-  np_winners_count: 0.284916
+  np_winners_count: 0.286517
   nl_entered_count: 0.00844051
-  np_entered_count: 0.843514
+  np_entered_count: 0.841316
   nl_applicants_count: 
   np_applicants_count: 
   nl_worked_count: 
   np_worked_count: 
   nl_invited_count: 0.0555556
-  np_invited_count: 0.0905797
+  np_invited_count: 0.0942029
   nl_time_to_entered: 0.00198371
-  np_time_to_entered: 0.562219
+  np_time_to_entered: 0.561443
   nl_time_to_worked: 0.442181
-  np_time_to_worked: 0.925
+  np_time_to_worked: 0.924731
   nl_time_to_won: 0.529689
-  np_time_to_won: 0.905028
+  np_time_to_won: 0.904494
   nl_entries_before_winner: 0.0487805
-  np_entries_before_winner: 0.61236
+  np_entries_before_winner: 0.610169
   nl_entries_per_winner: 0.0729167
-  np_entries_per_winner: 0.468927
+  np_entries_per_winner: 0.460227
 - user_id: 3181
   winners_mdate: |
     2012-02-22 08:51:24
@@ -561,7 +561,7 @@
   invited_count: 2
   invited_total: 2
   last_active_date: |
-    2012-11-01 21:46:35
+    2012-11-09 00:14:04
   registration_date: |
     2011-03-18 00:00:00
   time_to_entered: 72451
@@ -569,47 +569,47 @@
   time_to_won: 29494284
   entries_before_winner: 17
   entries_per_winner: 119.5000
-  atdf_winners_date: 1.69501e+07
-  nl_atdf_winners_date: 0.173885
-  np_atdf_winners_date: 0.312849
-  atdf_entered_date: 5.02356e+06
-  nl_atdf_entered_date: 0.0504191
-  np_atdf_entered_date: 0.208842
-  atdf_applicants_date: 1.31505e+07
-  nl_atdf_applicants_date: 0.212572
-  np_atdf_applicants_date: 0.354372
+  atdf_winners_date: 1.70142e+07
+  nl_atdf_winners_date: 0.174428
+  np_atdf_winners_date: 0.308989
+  atdf_entered_date: 5.08771e+06
+  nl_atdf_entered_date: 0.0510301
+  np_atdf_entered_date: 0.215234
+  atdf_applicants_date: 1.32147e+07
+  nl_atdf_applicants_date: 0.213387
+  np_atdf_applicants_date: 0.354951
   atdf_worked_date: 
   nl_atdf_worked_date: 
   np_atdf_worked_date: 
-  atdf_invited_date: 6.80078e+06
-  nl_atdf_invited_date: 0.111195
-  np_atdf_invited_date: 0.123188
-  atdf_last_active_date: 578570
-  nl_atdf_last_active_date: 0.00574995
-  np_atdf_last_active_date: 0.0237056
-  atdf_registration_date: 5.19786e+07
-  nl_atdf_registration_date: 0.516574
-  np_atdf_registration_date: 0.744586
+  atdf_invited_date: 6.86493e+06
+  nl_atdf_invited_date: 0.112126
+  np_atdf_invited_date: 0.126812
+  atdf_last_active_date: 29073
+  nl_atdf_last_active_date: 0.000288749
+  np_atdf_last_active_date: 0.00655157
+  atdf_registration_date: 5.20427e+07
+  nl_atdf_registration_date: 0.516882
+  np_atdf_registration_date: 0.746171
   nl_winners_count: 0.0416667
-  np_winners_count: 0.692737
+  np_winners_count: 0.691011
   nl_entered_count: 0.0960611
-  np_entered_count: 0.988365
+  np_entered_count: 0.989036
   nl_applicants_count: 0.03663
   np_applicants_count: 0.881876
   nl_worked_count: 
   np_worked_count: 
   nl_invited_count: 0.111111
-  np_invited_count: 0.728261
+  np_invited_count: 0.731884
   nl_time_to_entered: 0.000948945
-  np_time_to_entered: 0.449006
+  np_time_to_entered: 0.448133
   nl_time_to_worked: 0.338393
-  np_time_to_worked: 0.882143
+  np_time_to_worked: 0.88172
   nl_time_to_won: 0.405361
-  np_time_to_won: 0.849162
+  np_time_to_won: 0.848315
   nl_entries_before_winner: 0.0345528
-  np_entries_before_winner: 0.505618
+  np_entries_before_winner: 0.502825
   nl_entries_per_winner: 0.414931
-  np_entries_per_winner: 0.932203
+  np_entries_per_winner: 0.931818
 - user_id: 3689
   winners_mdate: |
     2012-04-09 11:22:16
@@ -647,47 +647,47 @@
   time_to_won: 29416936
   entries_before_winner: 6
   entries_per_winner: 8.0000
-  atdf_winners_date: 1.69277e+07
-  nl_atdf_winners_date: 0.173655
-  np_atdf_winners_date: 0.307263
-  atdf_entered_date: 1.54208e+06
-  nl_atdf_entered_date: 0.0154771
-  np_atdf_entered_date: 0.0860966
-  atdf_applicants_date: 2.01529e+06
-  nl_atdf_applicants_date: 0.0325762
-  np_atdf_applicants_date: 0.00810654
-  atdf_worked_date: 7.51255e+06
-  nl_atdf_worked_date: 0.121582
-  np_atdf_worked_date: 0.176
-  atdf_invited_date: 1.15045e+06
-  nl_atdf_invited_date: 0.0188102
-  np_atdf_invited_date: 0.0289855
-  atdf_last_active_date: 319006
-  nl_atdf_last_active_date: 0.00317035
-  np_atdf_last_active_date: 0.0114963
-  atdf_registration_date: 4.78314e+07
-  nl_atdf_registration_date: 0.475358
-  np_atdf_registration_date: 0.70475
+  atdf_winners_date: 1.69919e+07
+  nl_atdf_winners_date: 0.174199
+  np_atdf_winners_date: 0.303371
+  atdf_entered_date: 1.60623e+06
+  nl_atdf_entered_date: 0.0161106
+  np_atdf_entered_date: 0.0963647
+  atdf_applicants_date: 2.07944e+06
+  nl_atdf_applicants_date: 0.0335784
+  np_atdf_applicants_date: 0.00926462
+  atdf_worked_date: 7.5767e+06
+  nl_atdf_worked_date: 0.122493
+  np_atdf_worked_date: 0.177419
+  atdf_invited_date: 1.2146e+06
+  nl_atdf_invited_date: 0.0198383
+  np_atdf_invited_date: 0.0362319
+  atdf_last_active_date: 383158
+  nl_atdf_last_active_date: 0.00380548
+  np_atdf_last_active_date: 0.030633
+  atdf_registration_date: 4.78955e+07
+  nl_atdf_registration_date: 0.475692
+  np_atdf_registration_date: 0.706596
   nl_winners_count: 0.0208333
-  np_winners_count: 0.346369
+  np_winners_count: 0.348315
   nl_entered_count: 0.00321543
-  np_entered_count: 0.66434
+  np_entered_count: 0.66532
   nl_applicants_count: 0.230769
   np_applicants_count: 0.99421
   nl_worked_count: 0.625
-  np_worked_count: 0.96
+  np_worked_count: 0.959677
   nl_invited_count: 0.611111
   np_invited_count: 0.98913
   nl_time_to_entered: 0.00224038
-  np_time_to_entered: 0.573765
+  np_time_to_entered: 0.572933
   nl_time_to_worked: 0.0849109
-  np_time_to_worked: 0.678571
+  np_time_to_worked: 0.677419
   nl_time_to_won: 0.404298
-  np_time_to_won: 0.843575
+  np_time_to_won: 0.842697
   nl_entries_before_winner: 0.0121951
-  np_entries_before_winner: 0.241573
+  np_entries_before_winner: 0.242938
   nl_entries_per_winner: 0.0277778
-  np_entries_per_winner: 0.220339
+  np_entries_per_winner: 0.221591
 - user_id: 6185
   winners_mdate: |
     2012-03-11 08:59:18
@@ -719,12 +719,12 @@
   time_to_won: 12560358
   entries_before_winner: 30
   entries_per_winner: 8.0000
-  atdf_winners_date: 2.06363e+07
-  nl_atdf_winners_date: 0.2117
-  np_atdf_winners_date: 0.374302
-  atdf_entered_date: 1.61438e+07
-  nl_atdf_entered_date: 0.162028
-  np_atdf_entered_date: 0.32228
+  atdf_winners_date: 2.07004e+07
+  nl_atdf_winners_date: 0.212218
+  np_atdf_winners_date: 0.370787
+  atdf_entered_date: 1.6208e+07
+  nl_atdf_entered_date: 0.162567
+  np_atdf_entered_date: 0.327178
   atdf_applicants_date: 
   nl_atdf_applicants_date: 
   np_atdf_applicants_date: 
@@ -734,16 +734,16 @@
   atdf_invited_date: 
   nl_atdf_invited_date: 
   np_atdf_invited_date: 
-  atdf_last_active_date: 4.26989e+06
-  nl_atdf_last_active_date: 0.0424351
-  np_atdf_last_active_date: 0.14758
-  atdf_registration_date: 3.3489e+07
-  nl_atdf_registration_date: 0.33282
-  np_atdf_registration_date: 0.543178
+  atdf_last_active_date: 4.33404e+06
+  nl_atdf_last_active_date: 0.0430452
+  np_atdf_last_active_date: 0.155998
+  atdf_registration_date: 3.35531e+07
+  nl_atdf_registration_date: 0.333245
+  np_atdf_registration_date: 0.546171
   nl_winners_count: 0.0208333
-  np_winners_count: 0.446927
+  np_winners_count: 0.449438
   nl_entered_count: 0.00321543
-  np_entered_count: 0.668412
+  np_entered_count: 0.66936
   nl_applicants_count: 
   np_applicants_count: 
   nl_worked_count: 
@@ -751,15 +751,15 @@
   nl_invited_count: 
   np_invited_count: 
   nl_time_to_entered: 0.151125
-  np_time_to_entered: 0.926555
+  np_time_to_entered: 0.92595
   nl_time_to_worked: 0.144107
-  np_time_to_worked: 0.767857
+  np_time_to_worked: 0.767025
   nl_time_to_won: 0.172626
-  np_time_to_won: 0.687151
+  np_time_to_won: 0.685393
   nl_entries_before_winner: 0.0609756
-  np_entries_before_winner: 0.674157
+  np_entries_before_winner: 0.672316
   nl_entries_per_winner: 0.0277778
-  np_entries_per_winner: 0.225989
+  np_entries_per_winner: 0.227273
 - user_id: 6322
   winners_mdate: |
     2012-01-26 09:28:56
@@ -793,47 +793,47 @@
   time_to_won: 8587736
   entries_before_winner: 115
   entries_per_winner: 102.0000
-  atdf_winners_date: 2.48148e+07
-  nl_atdf_winners_date: 0.254566
-  np_atdf_winners_date: 0.385475
-  atdf_entered_date: 1.97542e+07
-  nl_atdf_entered_date: 0.198264
-  np_atdf_entered_date: 0.36591
-  atdf_applicants_date: 1.01528e+07
-  nl_atdf_applicants_date: 0.164115
-  np_atdf_applicants_date: 0.148234
+  atdf_winners_date: 2.4879e+07
+  nl_atdf_winners_date: 0.255056
+  np_atdf_winners_date: 0.382022
+  atdf_entered_date: 1.98183e+07
+  nl_atdf_entered_date: 0.198779
+  np_atdf_entered_date: 0.370456
+  atdf_applicants_date: 1.02169e+07
+  nl_atdf_applicants_date: 0.164981
+  np_atdf_applicants_date: 0.148813
   atdf_worked_date: 
   nl_atdf_worked_date: 
   np_atdf_worked_date: 
   atdf_invited_date: 
   nl_atdf_invited_date: 
   np_atdf_invited_date: 
-  atdf_last_active_date: 2.21017e+06
-  nl_atdf_last_active_date: 0.0219651
-  np_atdf_last_active_date: 0.0814544
-  atdf_registration_date: 3.34026e+07
-  nl_atdf_registration_date: 0.331962
-  np_atdf_registration_date: 0.539257
+  atdf_last_active_date: 2.27432e+06
+  nl_atdf_last_active_date: 0.0225883
+  np_atdf_last_active_date: 0.0915449
+  atdf_registration_date: 3.34667e+07
+  nl_atdf_registration_date: 0.332387
+  np_atdf_registration_date: 0.542275
   nl_winners_count: 0.0208333
-  np_winners_count: 0.458101
+  np_winners_count: 0.460674
   nl_entered_count: 0.0409968
-  np_entered_count: 0.968005
+  np_entered_count: 0.967686
   nl_applicants_count: 0.014652
-  np_applicants_count: 0.685582
+  np_applicants_count: 0.686161
   nl_worked_count: 
   np_worked_count: 
   nl_invited_count: 
   np_invited_count: 
   nl_time_to_entered: 0.00124315
-  np_time_to_entered: 0.509622
+  np_time_to_entered: 0.508458
   nl_time_to_worked: 0.0985285
-  np_time_to_worked: 0.696429
+  np_time_to_worked: 0.695341
   nl_time_to_won: 0.118027
-  np_time_to_won: 0.608939
+  np_time_to_won: 0.606742
   nl_entries_before_winner: 0.23374
-  np_entries_before_winner: 0.926966
+  np_entries_before_winner: 0.926554
   nl_entries_per_winner: 0.354167
-  np_entries_per_winner: 0.920904
+  np_entries_per_winner: 0.920455
 - user_id: 6437
   winners_mdate: |
     2012-04-07 12:26:40
@@ -865,12 +865,12 @@
   time_to_won: 14214400
   entries_before_winner: 14
   entries_per_winner: 21.0000
-  atdf_winners_date: 1.71162e+07
-  nl_atdf_winners_date: 0.175588
-  np_atdf_winners_date: 0.324022
-  atdf_entered_date: 1.71359e+07
-  nl_atdf_entered_date: 0.171985
-  np_atdf_entered_date: 0.332752
+  atdf_winners_date: 1.71803e+07
+  nl_atdf_winners_date: 0.176131
+  np_atdf_winners_date: 0.320225
+  atdf_entered_date: 1.72001e+07
+  nl_atdf_entered_date: 0.172518
+  np_atdf_entered_date: 0.337565
   atdf_applicants_date: 
   nl_atdf_applicants_date: 
   np_atdf_applicants_date: 
@@ -880,16 +880,16 @@
   atdf_invited_date: 
   nl_atdf_invited_date: 
   np_atdf_invited_date: 
-  atdf_last_active_date: 1.03774e+07
-  nl_atdf_last_active_date: 0.103133
-  np_atdf_last_active_date: 0.280278
-  atdf_registration_date: 3.27978e+07
-  nl_atdf_registration_date: 0.325951
-  np_atdf_registration_date: 0.526067
+  atdf_last_active_date: 1.04415e+07
+  nl_atdf_last_active_date: 0.103704
+  np_atdf_last_active_date: 0.28641
+  atdf_registration_date: 3.28619e+07
+  nl_atdf_registration_date: 0.32638
+  np_atdf_registration_date: 0.529261
   nl_winners_count: 0.0208333
-  np_winners_count: 0.469274
+  np_winners_count: 0.47191
   nl_entered_count: 0.00844051
-  np_entered_count: 0.845259
+  np_entered_count: 0.843047
   nl_applicants_count: 
   np_applicants_count: 
   nl_worked_count: 
@@ -897,15 +897,15 @@
   nl_invited_count: 
   np_invited_count: 
   nl_time_to_entered: 0.142019
-  np_time_to_entered: 0.920462
+  np_time_to_entered: 0.919885
   nl_time_to_worked: 0.163084
-  np_time_to_worked: 0.796429
+  np_time_to_worked: 0.795699
   nl_time_to_won: 0.195359
-  np_time_to_won: 0.73743
+  np_time_to_won: 0.735955
   nl_entries_before_winner: 0.0284553
-  np_entries_before_winner: 0.421348
+  np_entries_before_winner: 0.418079
   nl_entries_per_winner: 0.0729167
-  np_entries_per_winner: 0.474576
+  np_entries_per_winner: 0.465909
 - user_id: 7375
   winners_mdate: |
     2012-02-11 11:00:03
@@ -941,47 +941,47 @@
   time_to_won: 1335603
   entries_before_winner: 14
   entries_per_winner: 25.5000
-  atdf_winners_date: 1.97949e+07
-  nl_atdf_winners_date: 0.203069
-  np_atdf_winners_date: 0.357542
-  atdf_entered_date: 1.43201e+07
-  nl_atdf_entered_date: 0.143724
-  np_atdf_entered_date: 0.311227
-  atdf_applicants_date: 2.36871e+07
-  nl_atdf_applicants_date: 0.38289
+  atdf_winners_date: 1.98591e+07
+  nl_atdf_winners_date: 0.203593
+  np_atdf_winners_date: 0.353933
+  atdf_entered_date: 1.43842e+07
+  nl_atdf_entered_date: 0.144275
+  np_atdf_entered_date: 0.316215
+  atdf_applicants_date: 2.37512e+07
+  nl_atdf_applicants_date: 0.38353
   np_atdf_applicants_date: 0.704111
   atdf_worked_date: 
   nl_atdf_worked_date: 
   np_atdf_worked_date: 
-  atdf_invited_date: 1.52791e+07
-  nl_atdf_invited_date: 0.249817
+  atdf_invited_date: 1.53432e+07
+  nl_atdf_invited_date: 0.250603
   np_atdf_invited_date: 0.48913
-  atdf_last_active_date: 823510
-  nl_atdf_last_active_date: 0.00818421
-  np_atdf_last_active_date: 0.033776
-  atdf_registration_date: 2.47626e+07
-  nl_atdf_registration_date: 0.246095
-  np_atdf_registration_date: 0.46413
+  atdf_last_active_date: 887662
+  nl_atdf_last_active_date: 0.00881615
+  np_atdf_last_active_date: 0.047012
+  atdf_registration_date: 2.48267e+07
+  nl_atdf_registration_date: 0.246576
+  np_atdf_registration_date: 0.467729
   nl_winners_count: 0.0416667
-  np_winners_count: 0.731844
+  np_winners_count: 0.730337
   nl_entered_count: 0.0204984
-  np_entered_count: 0.931355
+  np_entered_count: 0.933064
   nl_applicants_count: 0.003663
   np_applicants_count: 0.184134
   nl_worked_count: 
   np_worked_count: 
   nl_invited_count: 0.0555556
-  np_invited_count: 0.492754
+  np_invited_count: 0.496377
   nl_time_to_entered: 0.00536597
-  np_time_to_entered: 0.664529
+  np_time_to_entered: 0.6639
   nl_time_to_worked: 0.0153236
-  np_time_to_worked: 0.410714
+  np_time_to_worked: 0.412186
   nl_time_to_won: 0.0183561
-  np_time_to_won: 0.329609
+  np_time_to_won: 0.331461
   nl_entries_before_winner: 0.0284553
-  np_entries_before_winner: 0.426966
+  np_entries_before_winner: 0.423729
   nl_entries_per_winner: 0.0885417
-  np_entries_per_winner: 0.525424
+  np_entries_per_winner: 0.528409
 - user_id: 7500
   winners_mdate: |
     2012-02-13 15:58:54
@@ -1013,12 +1013,12 @@
   time_to_won: 575934
   entries_before_winner: 37
   entries_per_winner: 59.0000
-  atdf_winners_date: 2.30428e+07
-  nl_atdf_winners_date: 0.236388
-  np_atdf_winners_date: 0.379888
-  atdf_entered_date: 3.82419e+06
-  nl_atdf_entered_date: 0.0383816
-  np_atdf_entered_date: 0.172775
+  atdf_winners_date: 2.3107e+07
+  nl_atdf_winners_date: 0.23689
+  np_atdf_winners_date: 0.376404
+  atdf_entered_date: 3.88834e+06
+  nl_atdf_entered_date: 0.0390004
+  np_atdf_entered_date: 0.180035
   atdf_applicants_date: 
   nl_atdf_applicants_date: 
   np_atdf_applicants_date: 
@@ -1028,16 +1028,16 @@
   atdf_invited_date: 
   nl_atdf_invited_date: 
   np_atdf_invited_date: 
-  atdf_last_active_date: 3.66374e+06
-  nl_atdf_last_active_date: 0.036411
-  np_atdf_last_active_date: 0.127351
-  atdf_registration_date: 2.38122e+07
-  nl_atdf_registration_date: 0.23665
-  np_atdf_registration_date: 0.45602
+  atdf_last_active_date: 3.7279e+06
+  nl_atdf_last_active_date: 0.037025
+  np_atdf_last_active_date: 0.136166
+  atdf_registration_date: 2.38763e+07
+  nl_atdf_registration_date: 0.237137
+  np_atdf_registration_date: 0.459672
   nl_winners_count: 0.0208333
-  np_winners_count: 0.513967
+  np_winners_count: 0.516854
   nl_entered_count: 0.0237138
-  np_entered_count: 0.938918
+  np_entered_count: 0.939411
   nl_applicants_count: 
   np_applicants_count: 
   nl_worked_count: 
@@ -1045,15 +1045,15 @@
   nl_invited_count: 
   np_invited_count: 
   nl_time_to_entered: 0.00134966
-  np_time_to_entered: 0.518602
+  np_time_to_entered: 0.517395
   nl_time_to_worked: 0.00660778
-  np_time_to_worked: 0.253571
+  np_time_to_worked: 0.25448
   nl_time_to_won: 0.00791547
-  np_time_to_won: 0.201117
+  np_time_to_won: 0.202247
   nl_entries_before_winner: 0.0752033
-  np_entries_before_winner: 0.713483
+  np_entries_before_winner: 0.711864
   nl_entries_per_winner: 0.204861
-  np_entries_per_winner: 0.80226
+  np_entries_per_winner: 0.801136
 - user_id: 7609
   winners_mdate: |
     2012-02-19 08:51:56
@@ -1085,12 +1085,12 @@
   time_to_won: 31916
   entries_before_winner: 1
   entries_per_winner: 1.0000
-  atdf_winners_date: 2.02899e+07
-  nl_atdf_winners_date: 0.208147
-  np_atdf_winners_date: 0.368715
-  atdf_entered_date: 2.27434e+07
-  nl_atdf_entered_date: 0.228265
-  np_atdf_entered_date: 0.394415
+  atdf_winners_date: 2.03541e+07
+  nl_atdf_winners_date: 0.208668
+  np_atdf_winners_date: 0.365169
+  atdf_entered_date: 2.28076e+07
+  nl_atdf_entered_date: 0.228762
+  np_atdf_entered_date: 0.398731
   atdf_applicants_date: 
   nl_atdf_applicants_date: 
   np_atdf_applicants_date: 
@@ -1100,16 +1100,16 @@
   atdf_invited_date: 
   nl_atdf_invited_date: 
   np_atdf_invited_date: 
-  atdf_last_active_date: 1.88838e+07
-  nl_atdf_last_active_date: 0.187671
-  np_atdf_last_active_date: 0.488281
-  atdf_registration_date: 2.27754e+07
-  nl_atdf_registration_date: 0.226346
-  np_atdf_registration_date: 0.450316
+  atdf_last_active_date: 1.8948e+07
+  nl_atdf_last_active_date: 0.188189
+  np_atdf_last_active_date: 0.492253
+  atdf_registration_date: 2.28395e+07
+  nl_atdf_registration_date: 0.226839
+  np_atdf_registration_date: 0.454006
   nl_winners_count: 0.0208333
-  np_winners_count: 0.519553
+  np_winners_count: 0.522472
   nl_entered_count: 0.000401929
-  np_entered_count: 0.159977
+  np_entered_count: 0.158684
   nl_applicants_count: 
   np_applicants_count: 
   nl_worked_count: 
@@ -1117,15 +1117,15 @@
   nl_invited_count: 
   np_invited_count: 
   nl_time_to_entered: 0.000418028
-  np_time_to_entered: 0.279987
+  np_time_to_entered: 0.280562
   nl_time_to_worked: 0.000366177
-  np_time_to_worked: 0.0178571
+  np_time_to_worked: 0.0179211
   nl_time_to_won: 0.000438644
-  np_time_to_won: 0.027933
+  np_time_to_won: 0.0280899
   nl_entries_before_winner: 0.00203252
-  np_entries_before_winner: 0.0393258
+  np_entries_before_winner: 0.039548
   nl_entries_per_winner: 0.00347222
-  np_entries_per_winner: 0.039548
+  np_entries_per_winner: 0.0397727
 - user_id: 7782
   winners_mdate: |
     2012-05-01 10:03:48
@@ -1153,7 +1153,7 @@
   invited_count: 1
   invited_total: 1
   last_active_date: |
-    2012-11-04 05:08:54
+    2012-11-09 04:01:48
   registration_date: |
     2012-03-07 00:00:00
   time_to_entered: 65533
@@ -1161,47 +1161,47 @@
   time_to_won: 4788228
   entries_before_winner: 143
   entries_per_winner: 145.0000
-  atdf_winners_date: 1.63587e+07
-  nl_atdf_winners_date: 0.167818
-  np_atdf_winners_date: 0.301676
-  atdf_entered_date: 705325
-  nl_atdf_entered_date: 0.00707901
-  np_atdf_entered_date: 0.045957
-  atdf_applicants_date: 1.16157e+07
-  nl_atdf_applicants_date: 0.187762
-  np_atdf_applicants_date: 0.248408
+  atdf_winners_date: 1.64228e+07
+  nl_atdf_winners_date: 0.168365
+  np_atdf_winners_date: 0.297753
+  atdf_entered_date: 769477
+  nl_atdf_entered_date: 0.00771791
+  np_atdf_entered_date: 0.0611656
+  atdf_applicants_date: 1.16798e+07
+  nl_atdf_applicants_date: 0.188603
+  np_atdf_applicants_date: 0.248987
   atdf_worked_date: 
   nl_atdf_worked_date: 
   np_atdf_worked_date: 
-  atdf_invited_date: 526836
-  nl_atdf_invited_date: 0.00861393
-  np_atdf_invited_date: 0.0144928
-  atdf_last_active_date: 379231
-  nl_atdf_last_active_date: 0.00376888
-  np_atdf_last_active_date: 0.0155066
-  atdf_registration_date: 2.13066e+07
-  nl_atdf_registration_date: 0.211749
-  np_atdf_registration_date: 0.438553
+  atdf_invited_date: 590988
+  nl_atdf_invited_date: 0.00965271
+  np_atdf_invited_date: 0.0253623
+  atdf_last_active_date: 15409
+  nl_atdf_last_active_date: 0.00015304
+  np_atdf_last_active_date: 0.00159363
+  atdf_registration_date: 2.13707e+07
+  nl_atdf_registration_date: 0.212251
+  np_atdf_registration_date: 0.44232
   nl_winners_count: 0.0208333
-  np_winners_count: 0.52514
+  np_winners_count: 0.52809
   nl_entered_count: 0.0582797
-  np_entered_count: 0.977894
+  np_entered_count: 0.97865
   nl_applicants_count: 0.021978
-  np_applicants_count: 0.794441
+  np_applicants_count: 0.793862
   nl_worked_count: 
   np_worked_count: 
   nl_invited_count: 0.0555556
-  np_invited_count: 0.528986
+  np_invited_count: 0.532609
   nl_time_to_entered: 0.000858335
-  np_time_to_entered: 0.426555
+  np_time_to_entered: 0.42579
   nl_time_to_worked: 0.0549361
-  np_time_to_worked: 0.617857
+  np_time_to_worked: 0.616487
   nl_time_to_won: 0.065808
-  np_time_to_won: 0.536313
+  np_time_to_won: 0.533708
   nl_entries_before_winner: 0.29065
-  np_entries_before_winner: 0.94382
+  np_entries_before_winner: 0.943503
   nl_entries_per_winner: 0.503472
-  np_entries_per_winner: 0.960452
+  np_entries_per_winner: 0.960227
 - user_id: 8035
   winners_mdate: |
     2012-03-25 06:50:46
@@ -1235,14 +1235,14 @@
   time_to_won: 24646
   entries_before_winner: 3
   entries_per_winner: 22.0000
-  atdf_winners_date: 1.89281e+07
-  nl_atdf_winners_date: 0.194176
-  np_atdf_winners_date: 0.346369
-  atdf_entered_date: 6.85549e+06
-  nl_atdf_entered_date: 0.0688053
-  np_atdf_entered_date: 0.253054
-  atdf_applicants_date: 1.95639e+07
-  nl_atdf_applicants_date: 0.316241
+  atdf_winners_date: 1.89923e+07
+  nl_atdf_winners_date: 0.194706
+  np_atdf_winners_date: 0.342697
+  atdf_entered_date: 6.91964e+06
+  nl_atdf_entered_date: 0.0694045
+  np_atdf_entered_date: 0.259088
+  atdf_applicants_date: 1.9628e+07
+  nl_atdf_applicants_date: 0.316949
   np_atdf_applicants_date: 0.649682
   atdf_worked_date: 
   nl_atdf_worked_date: 
@@ -1250,16 +1250,16 @@
   atdf_invited_date: 
   nl_atdf_invited_date: 
   np_atdf_invited_date: 
-  atdf_last_active_date: 2.28861e+06
-  nl_atdf_last_active_date: 0.0227447
-  np_atdf_last_active_date: 0.0832368
-  atdf_registration_date: 1.97514e+07
-  nl_atdf_registration_date: 0.196293
-  np_atdf_registration_date: 0.421709
+  atdf_last_active_date: 2.35276e+06
+  nl_atdf_last_active_date: 0.0233673
+  np_atdf_last_active_date: 0.0932271
+  atdf_registration_date: 1.98155e+07
+  nl_atdf_registration_date: 0.196805
+  np_atdf_registration_date: 0.425587
   nl_winners_count: 0.0208333
-  np_winners_count: 0.530726
+  np_winners_count: 0.533708
   nl_entered_count: 0.00884244
-  np_entered_count: 0.85224
+  np_entered_count: 0.850548
   nl_applicants_count: 0.003663
   np_applicants_count: 0.221193
   nl_worked_count: 
@@ -1267,15 +1267,15 @@
   nl_invited_count: 
   np_invited_count: 
   nl_time_to_entered: 0.000322375
-  np_time_to_entered: 0.25433
+  np_time_to_entered: 0.255027
   nl_time_to_worked: 0.000282767
-  np_time_to_worked: 0.0107143
+  np_time_to_worked: 0.0107527
   nl_time_to_won: 0.000338727
-  np_time_to_won: 0.0167598
+  np_time_to_won: 0.0168539
   nl_entries_before_winner: 0.00609756
-  np_entries_before_winner: 0.179775
+  np_entries_before_winner: 0.180791
   nl_entries_per_winner: 0.0763889
-  np_entries_per_winner: 0.485876
+  np_entries_per_winner: 0.477273
 - user_id: 8136
   winners_mdate: |
     2012-05-25 16:54:41
@@ -1301,7 +1301,7 @@
   invited_count: 
   invited_total: 
   last_active_date: |
-    2012-11-05 11:14:51
+    2012-11-07 09:43:51
   registration_date: |
     2012-04-03 00:00:00
   time_to_entered: 117503
@@ -1309,31 +1309,31 @@
   time_to_won: 4553681
   entries_before_winner: 48
   entries_per_winner: 288.0000
-  atdf_winners_date: 1.4077e+07
-  nl_atdf_winners_date: 0.144411
-  np_atdf_winners_date: 0.27933
-  atdf_entered_date: 699543
-  nl_atdf_entered_date: 0.00702098
-  np_atdf_entered_date: 0.0453752
-  atdf_applicants_date: 1.32339e+07
-  nl_atdf_applicants_date: 0.21392
-  np_atdf_applicants_date: 0.36132
+  atdf_winners_date: 1.41412e+07
+  nl_atdf_winners_date: 0.144974
+  np_atdf_winners_date: 0.275281
+  atdf_entered_date: 763695
+  nl_atdf_entered_date: 0.00765991
+  np_atdf_entered_date: 0.0605886
+  atdf_applicants_date: 1.3298e+07
+  nl_atdf_applicants_date: 0.214734
+  np_atdf_applicants_date: 0.361899
   atdf_worked_date: 
   nl_atdf_worked_date: 
   np_atdf_worked_date: 
   atdf_invited_date: 
   nl_atdf_invited_date: 
   np_atdf_invited_date: 
-  atdf_last_active_date: 270874
-  nl_atdf_last_active_date: 0.002692
-  np_atdf_last_active_date: 0.00169325
-  atdf_registration_date: 1.89738e+07
-  nl_atdf_registration_date: 0.188565
-  np_atdf_registration_date: 0.414312
+  atdf_last_active_date: 167686
+  nl_atdf_last_active_date: 0.00166544
+  np_atdf_last_active_date: 0.0189464
+  atdf_registration_date: 1.90379e+07
+  nl_atdf_registration_date: 0.189082
+  np_atdf_registration_date: 0.418238
   nl_winners_count: 0.0208333
-  np_winners_count: 0.536313
+  np_winners_count: 0.539326
   nl_entered_count: 0.115756
-  np_entered_count: 0.991856
+  np_entered_count: 0.992499
   nl_applicants_count: 0.003663
   np_applicants_count: 0.227562
   nl_worked_count: 
@@ -1341,13 +1341,13 @@
   nl_invited_count: 
   np_invited_count: 
   nl_time_to_entered: 0.00153903
-  np_time_to_entered: 0.530468
+  np_time_to_entered: 0.529524
   nl_time_to_worked: 0.0522451
-  np_time_to_worked: 0.592857
+  np_time_to_worked: 0.591398
   nl_time_to_won: 0.0625845
-  np_time_to_won: 0.502793
+  np_time_to_won: 0.5
   nl_entries_before_winner: 0.097561
-  np_entries_before_winner: 0.792135
+  np_entries_before_winner: 0.79096
   nl_entries_per_winner: 1
   np_entries_per_winner: 1
 - user_id: 8426
@@ -1381,12 +1381,12 @@
   time_to_won: 26534
   entries_before_winner: 1
   entries_per_winner: 1.0000
-  atdf_winners_date: 1.70464e+07
-  nl_atdf_winners_date: 0.174873
-  np_atdf_winners_date: 0.318436
-  atdf_entered_date: 1.70464e+07
-  nl_atdf_entered_date: 0.171087
-  np_atdf_entered_date: 0.331588
+  atdf_winners_date: 1.71106e+07
+  nl_atdf_winners_date: 0.175416
+  np_atdf_winners_date: 0.314607
+  atdf_entered_date: 1.71106e+07
+  nl_atdf_entered_date: 0.17162
+  np_atdf_entered_date: 0.336411
   atdf_applicants_date: 
   nl_atdf_applicants_date: 
   np_atdf_applicants_date: 
@@ -1396,16 +1396,16 @@
   atdf_invited_date: 
   nl_atdf_invited_date: 
   np_atdf_invited_date: 
-  atdf_last_active_date: 1.70464e+07
-  nl_atdf_last_active_date: 0.169411
-  np_atdf_last_active_date: 0.469833
-  atdf_registration_date: 1.7073e+07
-  nl_atdf_registration_date: 0.169675
-  np_atdf_registration_date: 0.395865
+  atdf_last_active_date: 1.71106e+07
+  nl_atdf_last_active_date: 0.16994
+  np_atdf_last_active_date: 0.473927
+  atdf_registration_date: 1.71371e+07
+  nl_atdf_registration_date: 0.170204
+  np_atdf_registration_date: 0.399911
   nl_winners_count: 0.0208333
-  np_winners_count: 0.541899
+  np_winners_count: 0.544944
   nl_entered_count: 0.000401929
-  np_entered_count: 0.172775
+  np_entered_count: 0.171379
   nl_applicants_count: 
   np_applicants_count: 
   nl_worked_count: 
@@ -1413,15 +1413,15 @@
   nl_invited_count: 
   np_invited_count: 
   nl_time_to_entered: 0.000347536
-  np_time_to_entered: 0.261386
+  np_time_to_entered: 0.262049
   nl_time_to_worked: 0.000304429
-  np_time_to_worked: 0.0142857
+  np_time_to_worked: 0.0143369
   nl_time_to_won: 0.000364676
-  np_time_to_won: 0.0223464
+  np_time_to_won: 0.0224719
   nl_entries_before_winner: 0.00203252
-  np_entries_before_winner: 0.0449438
+  np_entries_before_winner: 0.0451977
   nl_entries_per_winner: 0.00347222
-  np_entries_per_winner: 0.0451977
+  np_entries_per_winner: 0.0454545
 - user_id: 8898
   winners_mdate: |
     2012-05-25 07:30:09
@@ -1447,11 +1447,11 @@
   invited_mdate: |
     2012-06-06 04:56:42
   invited_date: |
-    2012-11-02 12:15:10
+    2012-11-06 15:19:11
   invited_count: 7
   invited_total: 7
   last_active_date: |
-    2012-11-02 13:55:31
+    2012-11-09 00:58:36
   registration_date: |
     2012-05-08 06:00:22
   time_to_entered: 152748
@@ -1459,44 +1459,44 @@
   time_to_won: 1474187
   entries_before_winner: 20
   entries_per_winner: 21.0000
-  atdf_winners_date: 1.43703e+07
-  nl_atdf_winners_date: 0.14742
-  np_atdf_winners_date: 0.284916
-  atdf_entered_date: 5.72277e+06
-  nl_atdf_entered_date: 0.0574368
-  np_atdf_entered_date: 0.228621
-  atdf_applicants_date: 2.07475e+06
-  nl_atdf_applicants_date: 0.0335373
-  np_atdf_applicants_date: 0.00984366
-  atdf_worked_date: 1.83743e+06
-  nl_atdf_worked_date: 0.0297367
-  np_atdf_worked_date: 0.032
-  atdf_invited_date: 526455
-  nl_atdf_invited_date: 0.0086077
-  np_atdf_invited_date: 0.0108696
-  atdf_last_active_date: 520434
-  nl_atdf_last_active_date: 0.00517218
-  np_atdf_last_active_date: 0.0212102
-  atdf_registration_date: 1.59281e+07
-  nl_atdf_registration_date: 0.158297
-  np_atdf_registration_date: 0.361109
+  atdf_winners_date: 1.44345e+07
+  nl_atdf_winners_date: 0.147981
+  np_atdf_winners_date: 0.280899
+  atdf_entered_date: 5.78692e+06
+  nl_atdf_entered_date: 0.0580433
+  np_atdf_entered_date: 0.234853
+  atdf_applicants_date: 2.1389e+06
+  nl_atdf_applicants_date: 0.0345385
+  np_atdf_applicants_date: 0.0110017
+  atdf_worked_date: 1.90158e+06
+  nl_atdf_worked_date: 0.0307431
+  np_atdf_worked_date: 0.0483871
+  atdf_invited_date: 233966
+  nl_atdf_invited_date: 0.00382141
+  np_atdf_invited_date: 0.0144928
+  atdf_last_active_date: 26401
+  nl_atdf_last_active_date: 0.000262211
+  np_atdf_last_active_date: 0.00557769
+  atdf_registration_date: 1.59923e+07
+  nl_atdf_registration_date: 0.158833
+  np_atdf_registration_date: 0.365383
   nl_winners_count: 0.0208333
-  np_winners_count: 0.553073
+  np_winners_count: 0.55618
   nl_entered_count: 0.00844051
-  np_entered_count: 0.847586
+  np_entered_count: 0.845932
   nl_applicants_count: 0.0586081
   np_applicants_count: 0.936885
   nl_worked_count: 0.1875
-  np_worked_count: 0.848
+  np_worked_count: 0.846774
   nl_invited_count: 0.388889
   np_invited_count: 0.967391
   nl_time_to_entered: 0.00200066
-  np_time_to_entered: 0.563823
+  np_time_to_entered: 0.563039
   nl_time_to_worked: 0.013065
-  np_time_to_worked: 0.378571
+  np_time_to_worked: 0.379928
   nl_time_to_won: 0.0202608
-  np_time_to_won: 0.340782
+  np_time_to_won: 0.342697
   nl_entries_before_winner: 0.0406504
-  np_entries_before_winner: 0.567416
+  np_entries_before_winner: 0.564972
   nl_entries_per_winner: 0.0729167
-  np_entries_per_winner: 0.480226
+  np_entries_per_winner: 0.471591

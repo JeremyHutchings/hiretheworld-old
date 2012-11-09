@@ -27,7 +27,7 @@ class security_checksTest extends CIUnit_TestCase
     parent::__construct('test for security_checks');
 
     // flag to run tests that have already been validated
-    $this->testAll = false;
+    $this->testAll = true;
 
     // load models
     $this->CI->load->model('security_checks', 'security_checks', true);

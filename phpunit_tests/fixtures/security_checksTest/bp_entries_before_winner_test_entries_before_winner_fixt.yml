@@ -4,17 +4,17 @@
   count: 5
 - user_id: 3384
   count: 6
-- user_id: 3689
-  count: 6
 - user_id: 6241
   count: 6
-- user_id: 5847
-  count: 7
-- user_id: 2942
-  count: 7
+- user_id: 3689
+  count: 6
 - user_id: 12419
   count: 7
 - user_id: 147
   count: 7
 - user_id: 141
+  count: 7
+- user_id: 5847
+  count: 7
+- user_id: 88
   count: 7
