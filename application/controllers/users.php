@@ -367,6 +367,9 @@ class Users extends CI_Controller {
     {
       $this->auth_user->setType( $role );
       $this->session->unset_userdata('user_type_id');
+      // If it's a first time designer, send them off to set-profile page
+      if( $role == 2 )
+        $this->session->set_userdata('start-designer-funnel', true);
       redirect('home/blank?fb_login=true', true);
       return;
     }
