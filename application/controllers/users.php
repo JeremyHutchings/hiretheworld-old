@@ -1137,10 +1137,10 @@ class Users extends CI_Controller {
   }
 
   /**
-   * migratePortfolioSets copies data from portfolio_items to 
-   * portfolio_sets. Needs to only be run once. TODO: take it out of this 
+   * migratePortfolioSets copies data from portfolio_items to
+   * portfolio_sets. Needs to only be run once. TODO: take it out of this
    * controller.
-   * 
+   *
    * @access public
    * @return void
    */
@@ -1180,7 +1180,7 @@ class Users extends CI_Controller {
 
     }
   }
-/**
+/*
   function edit_portfolio($portfolio_id = null)
   {
     if( $this->auth_user->loggedIn() )
@@ -1370,6 +1370,14 @@ class Users extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  /**
+   * Displays a users Profile
+   * @param  string  $username    The user name who's profile you want to display
+   * @param  boolean $viewPublic  If the owner of the profile is the current viewer,
+   *                              do we want to display the regular editable profile,
+   *                              or show them a preview of what it looks like to the
+   *                              public.
+   */
   function profile($username = '', $viewPublic = null)
   {
     if( !$username and !$this->auth_user->loggedIn() )
@@ -1406,7 +1414,7 @@ class Users extends CI_Controller {
       return;
     }
 
-    /**
+    /*
     if ($this->auth_user->id === $this->user->id)
     {
       if($viewPublic)

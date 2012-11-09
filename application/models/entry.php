@@ -364,8 +364,9 @@ class Entry extends BaseProject
       }
       $file->load($query->row());
 
-      $url = ($file->type == $file->type('dce')) ? $file->thumb() : $file->link();
+      $url = ($file->type == $file->type('dce')->id) ? $file->thumb() : $file->link();
       return $url;
+      // return var_export($file->type, true).': '.var_export($file->type('dce'), true).': '.var_export($file->type == $file->type('dce')->id, true);
     }, array($this->id));
   }
 
