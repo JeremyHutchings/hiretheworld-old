@@ -114,16 +114,18 @@ class Projects extends CI_Controller {
     $this->checkDeleted();
 
     $this->checkType();
-    if( $this->project->valid($code) )
+    if( $this->project->valid($code) ) {
       $this->session->set_userdata('canVote'.$id, '1');
+    }
     redirect(createProjectURL($this->project));
   }
 
   public function saveBrief()
   {
     $data = array();
-    if( $this->input->cookie('htw_design_contest') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
+    if( $this->input->cookie('htw_design_contest') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) ) {
       $this->project->read( $contest_project->id );
+    }
 
     if ( $this->project->exists() and $this->project->isDeleted() and !$this->auth_user->isAdministrator())
     {
@@ -159,24 +161,32 @@ class Projects extends CI_Controller {
     if ($this->project->exists() && $this->project->status('Draft'))
     {
       $old_name = '';
-      if( $this->input->post('old_organization_name') )
+      if( $this->input->post('old_organization_name') ) {
         $old_name = $this->input->post('old_organization_name');
+      }
 
       $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
       $this->project->populate( $this->input );
       $this->project->saved = dbtime();
+
       $project_name = str_replace('project_type_name', $this->project->projectType()->name, $this->project->name);
-        if( trim( $this->project->organization_name ) != '' )
-      $project_name = str_replace($old_name === ''?'company_name':$old_name, $this->project->organization_name, $project_name);
+
+      if( trim( $this->project->organization_name ) != '' ) {
+        $project_name = str_replace($old_name === ''?'company_name':$old_name, $this->project->organization_name, $project_name);
+      }
+
       $this->project->name = $project_name;
+
       $this->project->owner_id = $this->auth_user->id;
       $org_desc = $this->project->getAnswer( $this->project->question('organization_description')->id );
-      if( $this->input->post('step') == 2 and isset($org_desc) )
+      if( $this->input->post('step') == 2 and isset($org_desc) ) {
         $this->project->public_description = $org_desc;
+      }
       $this->project->save();
       $this->project->logMessage(project::$_LOG_TYPES['created_draft_project']);
-      if( !$this->auth_user->loggedIn() )
+      if( !$this->auth_user->loggedIn() ) {
         $this->session->set_userdata('project_id', $this->project->id);
+      }
       $data['project']['name'] = $this->project->name;
       $data['project']['public_description'] = $this->project->public_description;
 
@@ -2604,6 +2614,7 @@ class Projects extends CI_Controller {
         }
         $this->session->add_event('New Contest Funnel: Step 1b: Organisation Name', array());
         $data['view'] = 'projects/page-one';
+        $this->session->set_userdata('user_type_id', 1);
       }
       elseif( $this->input->get('step') == 2 )
       {
@@ -2627,6 +2638,7 @@ class Projects extends CI_Controller {
         $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
         $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
         $data['logo_styles'] = $this->getStyles();
+        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-2');
         $this->session->add_event('New Contest Funnel: Step 2: Design Brief', array());
         $data['view'] = 'projects/page-two';
         if( $this->project->published() )
@@ -2653,7 +2665,12 @@ class Projects extends CI_Controller {
         $this->load->model('country');
         $this->load->model('ledger');
         $this->load->model('paymentmethod');
-        $this->session->add_event('New Contest Funnel: Step 3: Review & Finalize', array());
+        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-3');
+        if(ENVIRONMENT == 'production') {
+          $this->load->helper('cookie');
+          create_conversion_cookie($this->project);
+        }
+        $this->session->add_event('New Contest Funnel: Step 3: Review and Finalize', array());
         $data['view'] = 'projects/page-three';
         $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
         $data['exp_months'] = prepare_for_dropdown(paymentMethod::$_MONTHS, null, null, null);
@@ -2675,6 +2692,16 @@ class Projects extends CI_Controller {
         $this->project->status = project::$_STATUS['Draft'];
         $this->project->saved = dbtime();
         $this->project->save();
+
+        // If this is their first contest ever,
+        // then subscribe them to lead nurturing
+        if( $this->project->owner()->numberOfContests() == 1 )
+        {
+          $this->load->model('subscription');
+          $this->load->model('systemlog');
+          $this->subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['ceo_checkin']), $this->project->id, 1, true, dbtime( strtotime('+4 minute')));
+        }
+
         if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
         {
           $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
@@ -2695,11 +2722,12 @@ class Projects extends CI_Controller {
     }
     $data['project'] = $this->project;
     $data['assets'] = get_assets('projects/startNewContest');
-    if( empty($data['view']) )
+    if( empty($data['view']) ) {
       // We didn't end up displaying any other page, so default
       // to the Choose a Project Type page - the first page in the funnel
       $this->session->add_event('New Contest Funnel: Step 1a: Project Type', array());
       $data['view'] = 'projects/start-new-contest';
+    }
     $data['page_description'] = 'Start a new design contest';
     $data['page_title'] = 'Start a new design contest';
     $this->load->view('includes/main', $data);
@@ -2835,11 +2863,14 @@ class Projects extends CI_Controller {
         $budgetType = false;
 
       // Promo codes
-      if( $code = $this->input->post('promo_code') )
+      if( ($code = $this->input->post('promo_code')) || ($code = $this->input->cookie('coupon')) )
       {
         $this->load->model('promocode', 'promoCode', true);
         $this->promoCode->readByCode($code);
         $this->promoCode->register($this->project->owner(), config_item('sites')->designtourney, $this->project);
+
+        // Expire any coupon cookies
+        $this->input->set_cookie( array('name'=>'coupon', 'value'=>null, 'expire'=>0) );
       }
       elseif( $this->project->owner()->promoCode()->exists() )
         $this->project->owner()->promoCode()->register($this->project->owner(), config_item('sites')->designtourney, $this->project);
@@ -2885,6 +2916,16 @@ class Projects extends CI_Controller {
 
     // Save this son of a gun
     $this->project->save();
+
+    // If this is the user's first contest ever, then subscribe them to lead nurturing
+    $this->load->model('subscription');
+    $this->load->model('systemlog');
+    if( $this->project->owner()->numberOfContests() == 1 )
+    {
+      $this->subscription->readByObjectClass( $this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['ceo_checkin']) );
+      if( !$this->subscription->exists() )
+        $this->subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['ceo_checkin']), $this->project->id, 1, true, dbtime( strtotime('+4 minute')));
+    }
 
     $return->success = true;
     $return->project_id = $this->project->id;

@@ -118,7 +118,7 @@ class Project extends BaseProject
     5 => 'Creative project_type_name Design for company_name',
     6 => 'Imaginative project_type_name Design for company_name',
     7 => 'Inspiring project_type_name Design for company_name',
-    8 => 'Artistic project_type name Design for company_name',
+    8 => 'Artistic project_type_name Design for company_name',
     9 => 'Captivating project_type_name Design for company_name',
   );
 
@@ -140,8 +140,14 @@ class Project extends BaseProject
     'all_winners_selected'        => 211,   //All winning entries have been selected (not used yet)
     'files_uploaded'              => 220,   //The first files have been uploaded
     'contest_complete'            => 240,   //Contest Complete.
-    'hot_or_not_unlocked'         => 260    //Hot Or Not is unlocked.
-
+    'hot_or_not_unlocked'         => 260,    //Hot Or Not is unlocked.
+    'ceo_checkin'                 => 280,    // CEO checkin -- lead nurturing
+    'first_marketing_checkin'     => 281,    // Marketing checkin -- lead nurturing
+    'first_reminder'              => 282,    // System reminder for draft -- lead nurturing
+    'second_reminder'             => 283,    // System reminder for draft -- lead nurturing
+    'second_marketing_checkin'    => 284,    // Marketing checkin -- lead nurturing
+    'third_reminder'              => 285,    // System reminder for draft -- lead nurturing
+    'fourth_reminder'             => 286,    // System reminder for draft -- lead nurturing
   );
 
   static $_REFUND_PRIZE_PCT = 0.05;

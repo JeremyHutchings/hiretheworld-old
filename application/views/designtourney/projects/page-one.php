@@ -89,6 +89,8 @@
                     <br />
                     <?= form_input( array('name'=>'email_address', 'id'=>'email_address', 'class'=>'span3 required email', 'placeholder'=>'Email Address') ) ?>
                     <br />
+                    <?= form_password( array('name'=>'password', 'id'=>'reg-password', 'class'=>'span3 required', 'placeholder'=>'Password') ) ?>
+                    <br />
                     <?= form_hidden('user_type_id', htw_user::$_USER_TYPES['Client']) ?>
                     <?= form_hidden('return_url', current_url()) ?>
                     <button type="submit" class="btn btn-success btn-xlarge" id="signup-button">Sign Up &amp; Continue</button>
