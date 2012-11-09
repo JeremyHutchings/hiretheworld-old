@@ -6,7 +6,7 @@
 
       <ul id="profile-tabs" class="nav nav-tabs">
         <? //if(!empty($featured) or ($owns)): ?>
-          <!--li><a href="#winningdesigns" id="profile-tabs-featured" title="Featured Work" data-toggle="tab"><h2>Featured Work</h2></a></li-->
+          <li><a href="#featured" id="profile-tabs-featured" title="Featured Work" data-toggle="tab"><h2>Featured Work</h2></a></li>
         <? //endif ?>
         <? if(!empty($portfolio) or ($owns)): ?>
           <li><a href="#portfolio" id="profile-tabs-portfolio" title="Portfolio" data-toggle="tab"><h2>Portfolio</h2></a></li>

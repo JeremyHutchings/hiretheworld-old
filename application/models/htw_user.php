@@ -3326,6 +3326,23 @@ class HTW_User extends BaseModel
     return $this->_portfolio_count;
   }
 
+  public function featuredPortfolio()
+  {
+    $ci = &get_instance();
+
+    if (empty($this->id))
+    {
+      return 0;
+    }
+
+    if( !isset($this->_custom_vars['_featured']) )
+    {
+      $this->_portfolio = $ci->db->where('user_id = '.$this->id)->where('featured','1')->get('portfolio_sets')->result();
+      $this->_custom_vars['_featured'] = true;
+    }
+    return $this->_featured;
+  }
+
   /**
    * Deletes $skill from the list of skills the user has.
    *
