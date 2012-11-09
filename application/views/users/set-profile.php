@@ -14,6 +14,7 @@
             <div class="span6 horiz-center">
               <form action="<?= site_url('users/saveProfile') ?>" method="post" id="create-profile-form" enctype="multipart/fom-data">
 
+                <div class="chars-remaining">100 characters remaining</div>
                 <?= form_textarea( array('name'=>'about', 'id'=>'about', 'maxlength'=>'100', 'class'=>'span5', 'rows'=>4, 'placeholder'=>'Tell us a little bit about yourself') ) ?>
 
                 <? $skills = extract_subelements_from_array($skills, 'name') ?>
