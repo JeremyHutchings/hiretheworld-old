@@ -87,7 +87,7 @@
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=3" type="image/x-icon" />
     <? include('analytics/head_bottom.php');?>
   </head>
-  <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
+  <body class="word-wrap<?=(ENVIRONMENT == 'local' && strpos($_SERVER['QUERY_STRING'], 'debug-css') !== false) ? ' holmes-debug' : '' ;?>" itemscope="itemscope" itemType="http://schema.org/Corporation">
     <? include('social-widgets/init.php'); ?>
     <? include('analytics/body_top.php');?>
     <? if( empty($blank) ): ?>
