@@ -35,7 +35,7 @@
                 <?= form_input( array('name'=>'school_name', 'id'=>'school_name', 'placeholder'=>'Your Company or School', 'class'=>'span5') ) ?>
 
                 <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode" class="span2-5"' ) ?>
-                <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select" class="span2-5 provinceCode"' ) ?>
+                <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select" class="span2-5 provinceCode hide"' ) ?>
                 <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input', 'class'=>'span2-5 provinceCode', 'placeholder'=>'Province/State') ) ?>
                 <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'span2-5', 'placeholder'=>'City', 'value'=>$this->auth_user->address()->city) ) ?>
 

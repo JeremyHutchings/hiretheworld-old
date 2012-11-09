@@ -84,4 +84,43 @@ $(function() {
       }, 0 );
     });
   }
+
+  // Auto fill the country using the IP
+  $('#countryCode').autoFill({callChange: true});
+
+  // Getting provinces when country changes
+  $('#countryCode').change( function(ev) {
+    var url = '/ajax/provinces/'+$(this).val()+'/';
+
+    // Check to see if there are provinces
+    // and put them in the dropdowns, if there are
+    if( $(this).val() !== '' ) {
+      $.getJSON (
+        url,
+        function(data) {
+
+          var select = $('#provinceCode-select');
+          // Remove all older options
+          select.html('<option value="">Province/State</option>');
+
+          if( data.length ) {
+            for( var i = 0; i < data.length; i++ ) {
+              select.append( $('<option value="'+data[i].code+'">'+data[i].name+'</option>') );
+            }
+            select.show();
+            $('#provinceCode-input').hide();
+          }
+          else {
+            select.hide();
+            $('#provinceCode-input').show();
+          }
+
+          // Auto fill the province and the city
+          $('#provinceCode-select').autoFill( { type: 'province', callChange : true } );
+          $('#provinceCode-input').autoFill( { type: 'province', callChange : true } );
+          $('#city').autoFill( { type: 'city', callChange : true } );
+        }
+      );
+    }
+  })
 });
