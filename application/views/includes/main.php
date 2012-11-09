@@ -8,8 +8,8 @@
   if ((!isset($assets['style_version']) || $assets['style_version'] == 1))
   {
     $style_version = 1;
-    echo '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">';
-    echo '<html xmlns="http://www.w3.org/1999/xhtml"xmlns:og="http://ogp.me/ns#"xml:lang="en" lang="en">';
+    echo '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">'."\n";
+    echo '<html xmlns="http://www.w3.org/1999/xhtml"xmlns:og="http://ogp.me/ns#"xml:lang="en" lang="en">'."\n";
   }
   elseif ($assets['style_version'] == 2)
   {
@@ -18,7 +18,7 @@
 <!--[if lt IE 7]> <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang="en"> <![endif]-->
 <!--[if IE 7]>    <html class="no-js lt-ie9 lt-ie8" lang="en"> <![endif]-->
 <!--[if IE 8]>    <html class="no-js lt-ie9" lang="en"> <![endif]-->
-<!--[if gt IE 8]><!--> <html class="no-js" lang="en"> <!--<![endif]-->';
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en"> <!--<![endif]-->'."\n";
   }
 ?>
 
@@ -93,15 +93,13 @@
     <? if( empty($blank) ): ?>
 <!-- Header Starts -->
       <?
-        if ((!isset($assets['style_version']) || $assets['style_version'] == 1))
+        if ($style_version == 1)
         {
-          $style_version = 1;
           if( empty($exclude_header) )
             $this->load->view('includes/top');
         }
-        elseif ($assets['style_version'] == 2)
+        elseif ($style_version == 2)
         {
-          $style_version = 2;
           if( empty($exclude_header) )
             $this->load->view('includes/top-v2');
         }
