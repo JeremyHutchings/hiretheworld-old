@@ -26,8 +26,8 @@ $cover = $portfolioItemObj->read($set->coverItem()->id);
         </div>
         <div class="hover-set-info hide">
           <h3><?= $set->_html->title ?></h3>
-          <p><?= $set->_html->description ?></p>
-          <p id="last-modified"><?= dateShort($set->last_modified) ?></p>
+          <div class="set-description"><?= $set->_html->description ?></div>
+          <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
           <div class="edit-hide-wrapper">
             <div class="edit-btn">Edit</div>
             <div class="top-btn">Top</div>
