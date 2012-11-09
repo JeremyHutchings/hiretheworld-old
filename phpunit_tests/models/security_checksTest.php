@@ -879,7 +879,7 @@ class security_checksTest extends CIUnit_TestCase
 
   public function test_c5d()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('bp_iptrack' => __CLASS__ . '/bp_iptrack_' . __FUNCTION__));
 
     global $security_checks;
@@ -898,6 +898,32 @@ class security_checksTest extends CIUnit_TestCase
     // user 6513 will fail
     $a->_project_baseproject->owner_id = 6513;
     $status = $a->c5d(0);
+    $this->assertTrue($status, "user should fail");
+  }
+
+  public function test_c5e()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('bp_iptrack' => __CLASS__ . '/bp_iptrack_' . __FUNCTION__));
+
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_project_baseproject = m::mock('dummy');
+    $a->_project_baseproject->shouldReceive('end_date')->andReturn('2012-07-20 12:40:37');
+    $a->_project_baseproject->start_date = '2012-07-09 14:38:50';
+
+    // user 7832 will pass
+    $a->_project_baseproject->owner_id = 7832;
+    $a->_entry_baseproject->designer_id = 6513;
+    $status = $a->c5e(0);
+    $this->assertFalse($status, "user should pass");
+
+    // user 6513 will fail
+    $a->_project_baseproject->owner_id = 6513;
+    $a->_entry_baseproject->designer_id = 3423;
+    $status = $a->c5e(0);
     $this->assertTrue($status, "user should fail");
   }
 

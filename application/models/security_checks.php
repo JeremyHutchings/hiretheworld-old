@@ -1451,7 +1451,7 @@ class security_checks extends BaseModel
     $max_condition = (empty($max_modified)) ? '' : ' AND (time_begin <= "' . dbtime($max_modified) . '" OR modified <= "' . dbtime($max_modified) . '")';
 
     $query = '
-      SELECT *
+      SELECT COUNT(*) AS count
       FROM
       (
         SELECT DISTINCT user_id, ip_address
@@ -1466,10 +1466,41 @@ class security_checks extends BaseModel
       ) AS t2 ON t1.ip_address = t2.ip_address;
     ';
 
-    $data = $ci->db->query($query)->result();
+    $count = $ci->db->query($query)->row()->count;
 
     // there should be no overlap
-    return $this->save_result(__FUNCTION__, count($data) > 0);
+    return $this->save_result(__FUNCTION__, !empty($count));
+  }
+
+  public function c5e($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $ci = &get_instance();
+
+    $employer_id = $this->employer_id();
+    $freelancer_id = $this->freelancer_id();
+
+    $query = '
+      SELECT COUNT(*) AS count
+      FROM
+      (
+        SELECT DISTINCT user_id, ip_address
+        FROM bp_iptrack
+        WHERE user_id = ' . $employer_id . '
+      ) AS t1
+      INNER JOIN
+      (
+        SELECT DISTINCT user_id, ip_address
+        FROM bp_iptrack
+        WHERE user_id = ' . $freelancer_id . '
+      ) AS t2 ON t1.ip_address = t2.ip_address;
+    ';
+
+    $count = $ci->db->query($query)->row()->count;
+
+    // there should be no overlap
+    return $this->save_result(__FUNCTION__, !empty($count));
   }
 
 }
