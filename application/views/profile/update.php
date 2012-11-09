@@ -68,9 +68,9 @@
     }
   ?>
   <div class="media" itemscope="itemscope" itemtype="http://schema.org/Event">
-    <a class="pull-left" href="#">
+    <a class="pull-left thumbnail"<?=($link)?' href="'.$url.'"':''?>>
       <?
-        if ($entry) {
+        if ($link) {
           // yes
           echo '<img class="media-object" width="176px" src="'.$link.'">';
         } else {
@@ -108,12 +108,7 @@
           <div class = "detail-star-rating"><?= starRating($stars/5)?></div>
         </div>
       <? endif ?>
-      Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-      tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
-      quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-      consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
-      cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
-      proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+      <?= ($rating->comment) ? _htmltransform($rating->comment): '<span class="muted">This project was rated, but no comment was left.</span>' ?>
     </div>
   </div>
   <? $counter++ ?>
