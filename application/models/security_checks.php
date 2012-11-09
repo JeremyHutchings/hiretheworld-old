@@ -1415,4 +1415,26 @@ class security_checks extends BaseModel
     return $this->save_result(__FUNCTION__, $geo_dwell->seconds_per_geo < $lower_limit);
   }
 
+  public function c5c1($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $user_id = $this->employer_id();
+    $status = $this->iptrack_match_address($user_id, $this->_modified);
+
+    // employers must match mode 3
+    return $this->save_result(__FUNCTION__, $status < 3);
+  }
+
+  public function c5c2($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $user_id = $this->freelancer_id();
+    $status = $this->iptrack_match_address($user_id, $this->_modified);
+
+    // freelancers only need to match mode 1
+    return $this->save_result(__FUNCTION__, $status < 1);
+  }
+
 }

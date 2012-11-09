@@ -375,7 +375,7 @@ class security_checksTest extends CIUnit_TestCase
    */
   public function test_iptrack_match_address()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('addresses' => __CLASS__ . '/addresses_' . __FUNCTION__));
     $this->dbfixt(array('countries' => __CLASS__ . '/countries_' . __FUNCTION__));
     $this->dbfixt(array('bp_iptrack' => __CLASS__ . '/bp_iptrack_' . __FUNCTION__));
@@ -831,6 +831,50 @@ class security_checksTest extends CIUnit_TestCase
     $this->assertFalse($a->c5b2(), "using geo_count < 2 exception");
     $this->assertTrue($a->c5b2(), "dwell below limit");
     $this->assertFalse($a->c5b2(), "dwell above limit");
+  }
+
+  public function test_c5c1()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params, iptrack_match_address]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_project_baseproject->owner_id = 0;
+    $a->_entry_baseproject->designer_id = 0;
+    $a->shouldReceive('iptrack_match_address')->andReturn(
+      3,
+      2,
+      1,
+      0
+    );
+
+    $this->assertFalse($a->c5c1(), "employers must match mode 3");
+    $this->assertTrue($a->c5c1(), "employers must match mode 3");
+    $this->assertTrue($a->c5c1(), "employers must match mode 3");
+    $this->assertTrue($a->c5c1(), "employers must match mode 3");
+  }
+
+  public function test_c5c2()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    global $security_checks;
+
+    $a = m::mock('security_checks[load_params, iptrack_match_address]');
+    $a->shouldReceive('load_params')->andReturn(null);
+    $a->_project_baseproject->owner_id = 0;
+    $a->_entry_baseproject->designer_id = 0;
+    $a->shouldReceive('iptrack_match_address')->andReturn(
+      3,
+      2,
+      1,
+      0
+    );
+
+    $this->assertFalse($a->c5c2(), "freelancers must be at least mode 1");
+    $this->assertFalse($a->c5c2(), "freelancers must be at least mode 1");
+    $this->assertFalse($a->c5c2(), "freelancers must be at least mode 1");
+    $this->assertTrue($a->c5c2(), "freelancers must be at least mode 1");
   }
 
 }
