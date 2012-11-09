@@ -1437,4 +1437,39 @@ class security_checks extends BaseModel
     return $this->save_result(__FUNCTION__, $status < 1);
   }
 
+  public function c5d($entry_id = null, $modified = null)
+  {
+    $this->load_params($entry_id, $modified);
+
+    $ci = &get_instance();
+
+    $user_id = $this->employer_id();
+    $min_modified = strtotime($this->_project_baseproject->start_date);
+    $max_modified = strtotime($this->_project_baseproject->end_date());
+
+    $min_condition = (empty($min_modified)) ? '' : ' AND (time_begin >= "' . dbtime($min_modified) . '" OR modified >= "' . dbtime($max_modified) . '")';
+    $max_condition = (empty($max_modified)) ? '' : ' AND (time_begin <= "' . dbtime($max_modified) . '" OR modified <= "' . dbtime($max_modified) . '")';
+
+    $query = '
+      SELECT *
+      FROM
+      (
+        SELECT DISTINCT user_id, ip_address
+        FROM bp_iptrack
+        WHERE user_id = ' . $user_id . $min_condition . $max_condition . '
+      ) AS t1
+      INNER JOIN
+      (
+        SELECT DISTINCT user_id, ip_address
+        FROM bp_iptrack
+        WHERE user_id != ' . $user_id . $min_condition . $max_condition . '
+      ) AS t2 ON t1.ip_address = t2.ip_address;
+    ';
+
+    $data = $ci->db->query($query)->result();
+
+    // there should be no overlap
+    return $this->save_result(__FUNCTION__, count($data) > 0);
+  }
+
 }
