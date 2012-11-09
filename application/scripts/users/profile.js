@@ -147,10 +147,6 @@ function setupBinds() {
   }}, ".set-wrapper");
 }
 
-function setupMasonry() {
-  $("#boxes-container").masonry({itemSelector:".set-wrapper", columnWidth:5, isAnimated:false})
-}
-
 $(function(){
 
   // Set up fields to be editable on the fly
@@ -158,8 +154,6 @@ $(function(){
 
   // everything else is ready... show placeholder text for fields which are still blank
   showPlaceholders();
-
-  //setupMasonry();
 
   $("img.approval_badge").each(function(){
     $(this).qtip({
