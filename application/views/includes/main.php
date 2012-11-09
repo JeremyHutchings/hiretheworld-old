@@ -2,27 +2,44 @@
   // send cache control headers to invalidate caches on all dynamic pages
   header('Cache-Control: no-cache, must-revalidate, max-age=0', true);
   header('Pragma: no-cache', true);
+
+  if (isset($jsData)) $this->jsData = $jsData; else $this->jsData = array();
+
+  if ((!isset($assets['style_version']) || $assets['style_version'] == 1))
+  {
+    $style_version = 1;
+    echo '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">'."\n";
+    echo '<html xmlns="http://www.w3.org/1999/xhtml"xmlns:og="http://ogp.me/ns#"xml:lang="en" lang="en">'."\n";
+  }
+  elseif ($assets['style_version'] == 2)
+  {
+    $style_version = 2;
+    echo '<!DOCTYPE html>
+<!--[if lt IE 7]> <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang="en"> <![endif]-->
+<!--[if IE 7]>    <html class="no-js lt-ie9 lt-ie8" lang="en"> <![endif]-->
+<!--[if IE 8]>    <html class="no-js lt-ie9" lang="en"> <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en"> <!--<![endif]-->
+';
+  }
 ?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<? if (isset($jsData)) $this->jsData = $jsData; else $this->jsData = array(); ?>
-<html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:og="http://ogp.me/ns#"
-      xml:lang="en" lang="en">
+
   <head>
     <? include('analytics/head_top.php');?>
-
     <? include('css.php');?>
-    <? if( $page_description == '') $page_description = $page_title.'.'; ?>
+    <?
+      if( $page_description == '') $page_description = $page_title.'.';
+      $page_title = htmlspecialchars($page_title);
+      $page_description = htmlspecialchars($page_description);
+    ?>
 
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <meta http-equiv="Content-Language" content="en" />
+    <?($style_version == 1)?'<meta http-equiv="Content-Language" content="en" />':''?>
     <title><?= $page_title ?> | HiretheWorld</title>
     <meta name="description" content="<?= $page_description ?>" />
 
     <meta name="author" content="Hire The World Enterprizes Inc." />
     <meta name="copyright" content="&copy; HiretheWorld 2009 - 2012" />
 
-    <meta http-equiv="imagetoolbar" content="no" />
     <? if( !empty( $og_img ) and !is_array($og_img) ): ?>
     <meta property="og:image" content="<?= $og_img ?>" />
     <? elseif( !empty( $og_img) and is_array($og_img) ): ?>
@@ -55,7 +72,7 @@
       <link rel="next" href="<?= $rel_links['next'] ?>" />
     <? endif ?>
     <? if ( !empty( $robots ) ) : ?>
-      <meta name="robots" content="<?=$robots?>">
+      <meta name="robots" content="<?=$robots?>" />
     <? endif ?>
 
     <!--[if IE 6]>
@@ -66,26 +83,24 @@
       </script>
     <![endif]-->
 
-    <link href='https://fonts.googleapis.com/css?family=Covered+By+Your+Grace' rel='stylesheet' type='text/css'>
+    <link href='https://fonts.googleapis.com/css?family=Covered+By+Your+Grace' rel='stylesheet' type='text/css' />
 
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=3" type="image/x-icon" />
     <? include('analytics/head_bottom.php');?>
-    <? include('social-widgets/init.php'); ?>
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
+    <? include('social-widgets/init.php'); ?>
     <? include('analytics/body_top.php');?>
     <? if( empty($blank) ): ?>
 <!-- Header Starts -->
       <?
-        if ((!isset($assets['style_version']) || $assets['style_version'] == 1))
+        if ($style_version == 1)
         {
-          $style_version = 1;
           if( empty($exclude_header) )
             $this->load->view('includes/top');
         }
-        elseif ($assets['style_version'] == 2)
+        elseif ($style_version == 2)
         {
-          $style_version = 2;
           if( empty($exclude_header) )
             $this->load->view('includes/top-v2');
         }
@@ -190,8 +205,10 @@
 
 <!-- Footer Starts -->
     <?
-      if( empty($exclude_footer) )
-        $this->load->view('includes/bottom');
+      if( empty($exclude_footer) ) {
+        $data['assets'] = $assets;
+        $this->load->view('includes/bottom', $data);
+      }
     ?>
 <!-- Footer Ends -->
     <? endif ?>
