@@ -39,11 +39,6 @@
           <? if( !$startRow ): $startRow = !$startRow ?>
             </div>
           <? endif ?>
-          <div class="skills-table-row notification-message-container notification-class-warn span-15" id="blank-skill-warning">
-            <div class="skills-table-cell notification-message-content normal-font">
-              LinkedIn doesn't allow you to rate your skills - but we do. Make sure you rate these skills (and add any missing ones) to reflect your actual strengths. For more information on how to make the perfect profile, check out our check out our <a href="<?= site_url('blog/company/site-updates/get-hired-with-supercharged-profiles') ?>">blog post</a>.
-            </div>
-          </div>
         <? endif ?>
         <? if($startRow): ?>
           <div id="skills-table-row">
