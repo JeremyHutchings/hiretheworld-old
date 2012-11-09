@@ -12,4 +12,10 @@ $(function() {
     var chars_remaining = 100 - $(this).val().length;
     $(this).prev('.chars-remaining').text(chars_remaining+ ' characters remaining');
   });
+
+  // Adjust the chosen's width, based on the size of the textarea above it
+  $('#skills_chzn').css( 'width', $('textarea:first').outerWidth() - 4);
+  $(window).resize( function(ev) {
+    $('#skills_chzn').css( 'width', $('textarea:first').outerWidth() - 4);
+  });
 });

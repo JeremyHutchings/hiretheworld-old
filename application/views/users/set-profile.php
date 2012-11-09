@@ -42,12 +42,18 @@
                     <div class="row">
                       <a href="#" id="upload-link" class="span3">Upload Your Avatar</a>
                     </diV>
-                    <div class="row">
+                    <div class="row visible-desktop">
                       <ul class="span4">
                         <li>Presenting a professional image makes you more appealing to the client.</li>
                       </ul>
                     </div>
                   </div>
+                </div>
+                <div class="tips span5">
+                  <p class="span3 text-right handwriting dark visible-desktop save-tip">
+                    Don't worry: you can always<br /> change things later :)
+                  </p>
+                  <button class="btn btn-success btn-xlarge pull-right">Done</button>
                 </div>
               </form>
             </div>
