@@ -846,7 +846,7 @@ function get_assets($path)
     case 'users/setProfile':
       $assets['style_version'] = 2;
       $assets['style_sheets'] = array('HTW/chosen.css', 'htw-forms.less', 'users/set-profile.less');
-      $assets['scripts'] = array('jquery/chosen.jquery.js', 'users/set-profile.js');
+      $assets['scripts'] = array('jquery/chosen.jquery.js', 'jquery/jquery.filedrop.js', 'users/set-profile.js');
       break;
 
     /* assets for settings controller */

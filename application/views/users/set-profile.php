@@ -8,6 +8,14 @@
     </div>
 
     <div class="row">
+      <div class="modal hide" id="progress-modal">
+        <div class="modal-body">
+          <p class="bold status">Preparing to upload your file!</p>
+          <div class="progress progress-striped">
+            <div class="bar"></div>
+          </div>
+        </div>
+      </div>
       <div class="span12">
         <div class="well well-white">
           <div class="row">
@@ -41,6 +49,7 @@
                   <div class="span4">
                     <div class="row">
                       <a href="#" id="upload-link" class="span3">Upload Your Avatar</a>
+                      <?= form_upload( array('name'=>'upload_button', 'id'=>'upload_button', 'class'=>'hide') ) ?>
                     </diV>
                     <div class="row visible-desktop">
                       <ul class="span4">
