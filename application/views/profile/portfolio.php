@@ -15,7 +15,7 @@ $set = $portfolioSetObj->read($set->id);
 $cover = $portfolioItemObj->read($set->coverItem()->id);
     ?>
 
-    <div class="set-wrapper span3">
+    <div class="set-wrapper">
 
       <div class="set">
         <?= form_hidden('set_id', $set->id); ?>
