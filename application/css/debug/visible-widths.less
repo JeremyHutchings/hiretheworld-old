@@ -1,0 +1,57 @@
+.debugmessage(@message, @color: gray ) {
+  &::before {
+   content: @message;
+   font-weight: bold;
+   color: #fff;
+   display: block;
+   padding: 0.2em;
+   text-align: center;
+   background: @color;
+   opacity: 0.75;
+   position: absolute;
+   right: 0;
+   top: 0;
+   z-index: 99;
+   }
+ }
+
+@media only screen and (min-width: 1200px)
+{
+  body {
+    .debugmessage(">= 1200px", black);
+  }
+}
+
+@media only screen and (min-width: 980px) and (max-width: 1200px)
+{
+  body {
+    .debugmessage("980px - 1200px", purple);
+  }
+}
+
+@media only screen and (min-width: 768px) and (max-width: 979px) {
+  body {
+    .debugmessage("768px - 979px", steelblue);
+  }
+}
+
+@media only screen and (min-width: 500px) and (max-width: 768px)
+{
+  body {
+    .debugmessage("500px - 768px", green);
+  }
+}
+
+@media only screen and (min-width: 400px) and (max-width: 500px)
+{
+  body {
+    .debugmessage("400px - 500px", orange);
+  }
+}
+
+@media only screen and (min-width: 0px) and (max-width: 400px)
+{
+  body {
+    .debugmessage("< 400px", red);
+  }
+}

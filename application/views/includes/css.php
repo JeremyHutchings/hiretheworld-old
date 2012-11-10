@@ -37,7 +37,7 @@
           $base_styles_v1[] = 'debug/holmes.css';
         } else {
           // Debug CSS for v2 styles
-          $base_styles_v2[] = 'debug/visible-widths.css';
+          $base_styles_v2[] = 'debug/visible-widths.less';
           $base_styles_v2[] = 'debug/holmes.css';
         }
       }
