@@ -219,7 +219,7 @@ class Users extends CI_Controller {
     {
       $this->load->model('skill');
       $this->load->model('country');
-      $data['skills'] = $this->skill->all();
+      $data['skills'] = $this->skill->all(true);
       $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
       $data['view'] = 'users/set-profile';
       $data['assets'] = get_assets('users/setProfile');

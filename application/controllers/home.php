@@ -51,6 +51,7 @@ class Home extends CI_Controller {
 
       if( $this->session->userdata('start-designer-funnel') )
       {
+        $this->session->unset_userdata('start-designer-funnel');
         redirect('set-profile');
         return;
       }
