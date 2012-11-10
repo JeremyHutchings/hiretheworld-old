@@ -57,25 +57,24 @@ $(function() {
   // If we're using IE < 9
   } else {
     $('#upload_button').show();
-    $('#file-open-link').hide();
+    $('#upload-link').hide();
     $('#upload_button').live('click', function(ev){
       var file_field = $(this);
       setTimeout(function() {
         if( file_field.val() !== '' ) {
           $('#working-modal').modal('show');
-          $('#step-two-form').ajaxSubmit({
+          var orig_action = $('#create-profile-form').attr('action');
+          $('#create-profile-form').attr('action', '/settings/saveAvatar').attr('orig_action', orig_action);
+          $('#create-profile-form').ajaxSubmit({
             dataType: 'json',
             success: function(data) {
-              if( data.success === true ){
-                $('#file-list').append('<p><a href="'+data.file.link+'" target="_blank">'+data.file.name+'</a> [ <a href="/files/delete/'+data.file.id+'/" class="delete-file">delete</a> ]');
-                $('#working-modal').modal('hide');
-              }
-              else
-              {
-                $('#working-modal').modal('hide');
-              }
+              $('#avatar-holder img').remove();
+              $('#avatar-holder').append('<img src="'+data.avatarlink+'" />');
+              $('#create-profile-form').attr('action', orig_action).removeAttr('orig_action');
+              $('#working-modal').modal('hide');
             },
             error: function(err) {
+              $('#create-profile-form').attr('action', orig_action).removeAttr('orig_action');
               $('#working-modal').modal('hide');
 
             }

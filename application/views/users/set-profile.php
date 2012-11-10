@@ -50,7 +50,7 @@
                   <div class="span4">
                     <div class="row">
                       <a href="#" id="upload-link" class="span3">Upload Your Avatar</a>
-                      <?= form_upload( array('name'=>'upload_button', 'id'=>'upload_button', 'class'=>'hide') ) ?>
+                      <?= form_upload( array('name'=>'image', 'id'=>'upload_button', 'class'=>'hide') ) ?>
                     </diV>
                     <div class="row visible-desktop">
                       <ul class="span4">
