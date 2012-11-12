@@ -108,15 +108,12 @@ class security_checksTest extends CIUnit_TestCase
 
     global $security_checks;
 
-    $all_stats = $security_checks->contest_winner_entry_stats();
-    $logo_stats = $security_checks->contest_winner_entry_stats(1);
+    $all_stats = $security_checks->lower_limit_entries_to_winner();
+    $logo_stats = $security_checks->lower_limit_entries_to_winner(1);
 
     // $all_stats and $logo_stats should be the same because the test
     // set only contains logo stats
-    foreach ($all_stats as $key => $value)
-    {
-      $this->assertEquals($value, $logo_stats->$key, "values should be equal for $key");
-    }
+    $this->assertEquals($all_stats, $logo_stats, "values should be equal");
 
     // test entry stats function using the same dataset
     $tests = array(
@@ -444,10 +441,10 @@ class security_checksTest extends CIUnit_TestCase
     /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     global $security_checks;
 
-    $a = m::mock('security_checks[load_params, contest_winner_entry_stats, single_contest_user_entry_stats]');
+    $a = m::mock('security_checks[load_params, lower_limit_entries_to_winner, single_contest_user_entry_stats]');
     $a->shouldReceive('load_params')->andReturn(null);
     $a->_entry_systemproject->project_subcategory_id = 1;
-    $a->shouldReceive('contest_winner_entry_stats')->andReturn((object)array('llp' => 0.5));
+    $a->shouldReceive('lower_limit_entries_to_winner')->andReturn(0.5);
     $a->shouldReceive('single_contest_user_entry_stats')->andReturn(
       (object)array('percent' => 0.6),
       (object)array('percent' => 0.4)

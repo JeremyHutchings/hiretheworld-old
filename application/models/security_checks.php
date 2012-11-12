@@ -124,8 +124,8 @@ class security_checks extends BaseModel
 
   // test descriptions
   static $_DESCRIPTIONS = array(
-    '1a'  => 'Has the designer submitted an entry any time before this contest went live?',
-    '1b'  => 'Has the designer submitted more than [threshold] entries since the contest went live?',
+    '1a'  => 'Has the designer only submitted entries since the contest went live?',
+    '1b'  => 'Has the designer submitted less than [threshold]% entries to this contest?',
     '1c'  => 'Has the designer only submitted entries to this contest?',
     '1d'  => 'Did the designer beat more than [threshold%] "elite" designers?',
     '1e'  => 'Did the designer submit less than the average number of entries before winning?',
@@ -439,7 +439,7 @@ class security_checks extends BaseModel
     }
 
     $this->{"c{$method}"} = ($status) ? -1 : 1;
-    return $this->{"c{$method}"};
+    return $status;
   }
 
   /**
@@ -578,30 +578,31 @@ class security_checks extends BaseModel
   /**
    * get entry stats to winner
    *
-   * What percentage of entries does a designer submit before he wins a
-   * contest?
+   * Get the 16th percentile of entries before winning.  We use this as
+   * a lower limit of entries before winning.
    *
    * @param integer
-   * @return object
+   * @return float
    */
-  public function contest_winner_entry_stats($contest_type = null)
+  public function lower_limit_entries_to_winner($contest_type = null)
   {
     $ci = &get_instance();
-
     $contest_type = (int)$contest_type;
+
     if (!empty($contest_type))
     {
-      $ci->db->join('projects as p', 'b.project_id = p.project_id AND p.project_subcategory_id = ' . $contest_type);
+      $ci->db->join('projects AS p', 'b.project_id = p.project_id AND p.project_subcategory_id = ' . $contest_type);
     }
+    $count = $ci->db->from('bp_project_entries_to_winner AS b')->count_all_results();
+    $lower_limit = (int)($count * 0.16);
 
-    $ci->db->select('AVG(winner_entry_count) AS ac, STDDEV(winner_entry_count) AS sc, AVG(percent_winner_entry_count) AS ap, STDDEV(percent_winner_entry_count) AS sp');
-    $data = $ci->db->get('bp_project_entries_to_winner AS b')->row();
+    if (!empty($contest_type))
+    {
+      $ci->db->join('projects AS p', 'b.project_id = p.project_id AND p.project_subcategory_id = ' . $contest_type);
+    }
+    $data = $ci->db->order_by('percent_winner_entry_count')->limit(1, $lower_limit)->get('bp_project_entries_to_winner AS b')->row();
 
-    // synthesize lower limit as avg - stddev
-    $data->llc = $data->ac - $data->sc;
-    $data->llp = $data->ap - $data->sp;
-
-    return $data;
+    return (empty($data)) ? null : $data->percent_winner_entry_count;
   }
 
   /**
@@ -655,7 +656,7 @@ class security_checks extends BaseModel
     $contest_type = (int)$contest_type;
     if (!empty($contest_type))
     {
-      $ci->db->join('projects as p', 'b.project_id = p.project_id AND p.project_subcategory_id = ' . $contest_type);
+      $ci->db->join('projects AS p', 'b.project_id = p.project_id AND p.project_subcategory_id = ' . $contest_type);
     }
 
     $ci->db->select('SUM(entry_count) / SUM(entry_count / ratio) AS avg, COUNT(*) * STDDEV(entry_count) / SUM(entry_count / ratio) AS stddev');
@@ -1256,13 +1257,13 @@ class security_checks extends BaseModel
     $this->load_params($entry_id, $modified);
 
     // load contest type stats
-    $contest_stats = $this->contest_winner_entry_stats($this->_entry_systemproject->project_subcategory_id);
+    $contest_stats = $this->lower_limit_entries_to_winner($this->_entry_systemproject->project_subcategory_id);
 
     // load entry stats
     $entry_stats = $this->single_contest_user_entry_stats($this->_entry_id);
 
     // compare this entry against contest type
-    return $this->save_result(__FUNCTION__, $entry_stats->percent < $contest_stats->llp);
+    return $this->save_result(__FUNCTION__, $entry_stats->percent < $contest_stats);
   }
 
   public function c1c($entry_id = null, $modified = null)
