@@ -122,6 +122,9 @@ class security_checks extends BaseModel
   /** @var string table name */
   var $_table;
 
+  // cut-off date for iptracking (same as strtotime('2012-12-12'))
+  static $_IPTRACK_CUTOFF = 1341903600;
+
   // test descriptions
   static $_DESCRIPTIONS = array(
     '1a'  => 'Has the designer only submitted entries since the contest went live?',
@@ -284,6 +287,10 @@ class security_checks extends BaseModel
       elseif ($obj->notrun == 1)
       {
         $obj->report = 'not run';
+      }
+      elseif ($obj->pass < 0.80)
+      {
+        $obj->report = 'below 80% pass';
       }
       else
       {
@@ -1471,9 +1478,9 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
-    // test is not applicable to dates < 2012-07-10
+    // test is not applicable to dates < _IPTRACK_CUTOFF
     // - look like pass, but recorded as '0' in the results table
-    if ($this->_modified <= strtotime('2012-07-10'))
+    if ($this->_modified <= self::$_IPTRACK_CUTOFF)
     {
       return false;
     }
@@ -1490,9 +1497,9 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
-    // test is not applicable to dates < 2012-07-10
+    // test is not applicable to dates < _IPTRACK_CUTOFF
     // - look like pass, but recorded as '0' in the results table
-    if ($this->_modified <= strtotime('2012-07-10'))
+    if ($this->_modified <= self::$_IPTRACK_CUTOFF)
     {
       return false;
     }
@@ -1513,6 +1520,13 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
+    // test is not applicable to dates < _IPTRACK_CUTOFF
+    // - look like pass, but recorded as '0' in the results table
+    if ($this->_modified <= self::$_IPTRACK_CUTOFF)
+    {
+      return false;
+    }
+
     $employer_id = $this->employer_id();
     $freelancer_id = $this->freelancer_id();
     $distance = $this->distance_to_user($employer_id, $freelancer_id, $this->_modified);
@@ -1526,6 +1540,13 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
+    // test is not applicable to dates < _IPTRACK_CUTOFF
+    // - look like pass, but recorded as '0' in the results table
+    if ($this->_modified <= self::$_IPTRACK_CUTOFF)
+    {
+      return false;
+    }
+
     $employer_id = $this->employer_id();
     $freelancer_id = $this->freelancer_id();
     $distance = $this->distance_to_user($employer_id, $freelancer_id, -1);
@@ -1538,6 +1559,13 @@ class security_checks extends BaseModel
   public function c5b1($entry_id = null, $modified = null)
   {
     $this->load_params($entry_id, $modified);
+
+    // test is not applicable to dates < _IPTRACK_CUTOFF
+    // - look like pass, but recorded as '0' in the results table
+    if ($this->_modified <= self::$_IPTRACK_CUTOFF)
+    {
+      return false;
+    }
 
     $user_id = $this->employer_id();
     $lower_limit = $this->lower_limit_geo_dwell();
@@ -1561,6 +1589,13 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
+    // test is not applicable to dates < _IPTRACK_CUTOFF
+    // - look like pass, but recorded as '0' in the results table
+    if ($this->_modified <= self::$_IPTRACK_CUTOFF)
+    {
+      return false;
+    }
+
     $user_id = $this->freelancer_id();
     $lower_limit = $this->lower_limit_geo_dwell();
     $geo_dwell = $this->user_dwell_stats($user_id, $this->_modified);
@@ -1583,6 +1618,13 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
+    // test is not applicable to dates < _IPTRACK_CUTOFF
+    // - look like pass, but recorded as '0' in the results table
+    if ($this->_modified <= self::$_IPTRACK_CUTOFF)
+    {
+      return false;
+    }
+
     $user_id = $this->employer_id();
     $status = $this->iptrack_match_address($user_id, $this->_modified);
 
@@ -1593,6 +1635,13 @@ class security_checks extends BaseModel
   public function c5c2($entry_id = null, $modified = null)
   {
     $this->load_params($entry_id, $modified);
+
+    // test is not applicable to dates < _IPTRACK_CUTOFF
+    // - look like pass, but recorded as '0' in the results table
+    if ($this->_modified <= self::$_IPTRACK_CUTOFF)
+    {
+      return false;
+    }
 
     $user_id = $this->freelancer_id();
     $status = $this->iptrack_match_address($user_id, $this->_modified);

@@ -795,6 +795,7 @@ class security_checksTest extends CIUnit_TestCase
     $a->shouldReceive('load_params')->andReturn(null);
     $a->_project_baseproject->owner_id = 0;
     $a->_entry_baseproject->designer_id = 0;
+    $a->_modified = strtotime('2012-12-12');
     $a->shouldReceive('lower_limit_geo_dwell')->andReturn(5);
     $a->shouldReceive('user_dwell_stats')->andReturn(
       null,
@@ -818,6 +819,7 @@ class security_checksTest extends CIUnit_TestCase
     $a->shouldReceive('load_params')->andReturn(null);
     $a->_project_baseproject->owner_id = 0;
     $a->_entry_baseproject->designer_id = 0;
+    $a->_modified = strtotime('2012-12-12');
     $a->shouldReceive('lower_limit_geo_dwell')->andReturn(5);
     $a->shouldReceive('user_dwell_stats')->andReturn(
       null,
@@ -841,6 +843,7 @@ class security_checksTest extends CIUnit_TestCase
     $a->shouldReceive('load_params')->andReturn(null);
     $a->_project_baseproject->owner_id = 0;
     $a->_entry_baseproject->designer_id = 0;
+    $a->_modified = strtotime('2012-12-12');
     $a->shouldReceive('iptrack_match_address')->andReturn(
       3,
       2,
@@ -863,6 +866,7 @@ class security_checksTest extends CIUnit_TestCase
     $a->shouldReceive('load_params')->andReturn(null);
     $a->_project_baseproject->owner_id = 0;
     $a->_entry_baseproject->designer_id = 0;
+    $a->_modified = strtotime('2012-12-12');
     $a->shouldReceive('iptrack_match_address')->andReturn(
       3,
       2,
