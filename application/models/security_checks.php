@@ -267,6 +267,12 @@ class security_checks extends BaseModel
       $obj->run = $data->{"c{$key}_run"};
       $obj->notrun = $data->{"c{$key}_notrun"};
 
+      if ($obj->run > 0)
+      {
+        $obj->fail = $obj->fail / $obj->run;
+        $obj->pass = $obj->pass / $obj->run;
+      }
+
       if ($obj->fail == 1)
       {
         $obj->report = 'all failed';
@@ -283,6 +289,12 @@ class security_checks extends BaseModel
       {
         $obj->report = 'ok';
       }
+
+      // round
+      $obj->fail = round($obj->fail, 3);
+      $obj->pass = round($obj->pass, 3);
+      $obj->run = round($obj->run, 3);
+      $obj->notrun = round($obj->notrun, 3);
 
       $ret[] = $obj;
     }
@@ -1459,6 +1471,13 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
+    // test is not applicable to dates < 2012-07-10
+    // - look like pass, but recorded as '0' in the results table
+    if ($this->_modified <= strtotime('2012-07-10'))
+    {
+      return false;
+    }
+
     $employer_id = $this->employer_id();
     $distance = $this->distance_to_address($employer_id, $this->_modified);
 
@@ -1471,11 +1490,17 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
+    // test is not applicable to dates < 2012-07-10
+    // - look like pass, but recorded as '0' in the results table
+    if ($this->_modified <= strtotime('2012-07-10'))
+    {
+      return false;
+    }
+
     $freelancer_id = $this->freelancer_id();
     $distance = $this->distance_to_address($freelancer_id, $this->_modified);
-
     // freelancers get a second chance on country match
-    if ($distance <= 150000)
+    if ((!empty($distance)) && ($distance <= 150000))
     {
       return $this->save_result(__FUNCTION__, false);
     }

@@ -711,6 +711,7 @@ class security_checksTest extends CIUnit_TestCase
     $a->_entry_systemproject->project_subcategory_id = 1;
     $a->_project_baseproject->owner_id = 0;
     $a->_entry_baseproject->designer_id = 0;
+    $a->_modified = strtotime('2012-12-12');
     $a->shouldReceive('distance_to_address')->andReturn(
       150000,
       150001
@@ -730,6 +731,7 @@ class security_checksTest extends CIUnit_TestCase
     $a->_entry_systemproject->project_subcategory_id = 1;
     $a->_project_baseproject->owner_id = 0;
     $a->_entry_baseproject->designer_id = 0;
+    $a->_modified = strtotime('2012-12-12');
     $a->shouldReceive('distance_to_address')->andReturn(
       150000,
       150001,
