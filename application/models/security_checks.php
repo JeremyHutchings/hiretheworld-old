@@ -33,6 +33,14 @@ class security_checks extends BaseModel
   // db attributes;
   /** @var {integer} route id */
   var $id;
+  /** @var {datetime} */
+  var $checktime;
+  /** @var {integer} */
+  var $test_count;
+  /** @var {integer} */
+  var $run_count;
+  /** @var {integer} */
+  var $pass_count;
   /** @var {integer} */
   var $project_id;
   /** @var {integer} */
@@ -124,20 +132,20 @@ class security_checks extends BaseModel
     '1f'  => 'Did the designer win before the average time from registration to first win?',
     '2a'  => 'Was the project\'s health status unhealthy?',
     '2b'  => 'Did the contest end early?',
-    '2c'  => 'Did the employer rate less than [threshold %] entries of "elite" designs before the contest ended?',
-    '2d'  => 'Was the maximum rating for "elite" designers who entered less than [threshold] stars?',
-    '2e'  => 'Did the employer respond to less than  [threshold %] comments from "elite" designers?',
+    //'2c'  => 'Did the employer rate less than [threshold %] entries of "elite" designs before the contest ended?',
+    //'2d'  => 'Was the maximum rating for "elite" designers who entered less than [threshold] stars?',
+    //'2e'  => 'Did the employer respond to less than  [threshold %] comments from "elite" designers?',
     '2f'  => 'Did beanstream return a negative address match on the provided credit card?',
     '3a'  => 'Did the files get uploaded and approved in less than [threshold] hours?',
-    '3b'  => 'Did the contest end without the expected number of entries for the contest type and prize amount?',
+    //'3b'  => 'Did the contest end without the expected number of entries for the contest type and prize amount?',
     '3c'  => 'Did both employer and freelancer register at around the same time?',
     '3d'  => 'Did the freelancer register within [threshold] hours of the contest ending?',
     '3e'  => 'Did the freelancer submit most of his entries (over all contests) within [threshold] hours of the contest ending?',
-    '3f'  => 'Was the freelancer flagged for copying? (requires that we build a flagging system)',
+    //'3f'  => 'Was the freelancer flagged for copying? (requires that we build a flagging system)',
     '4a1' => 'Is the user more than 150 km from their address? (employer)',
     '4a2' => 'Is the user more than 150 km from their address? (freelancer)',
-    '4b1' => 'Does the user not have a verified email address? (employer)',
-    '4b2' => 'Does the user not have a verified email address? (freelancer)',
+    //'4b1' => 'Does the user not have a verified email address? (employer)',
+    //'4b2' => 'Does the user not have a verified email address? (freelancer)',
     '5a1' => 'Is the designer and employer within 150km of each other (using latest known location at query time)?',
     '5a2' => 'Is the designer and employer within 150km of each other (using oldest known location)?',
     '5b1' => 'Is the user account relatively dynamic geographically? (employer)',
@@ -147,10 +155,10 @@ class security_checks extends BaseModel
     '5d'  => 'Has any other user shared the same ip address with the employer during the contest timeframe?',
     '5e'  => 'Have the employer and freelancer ever shared the same (single) ip address?',
     '5f'  => 'Did the employer and freelancer share the same class C netblock within the contest timeframe?',
-    '5g1' => 'Has the user been detected in more than on location at the same time? (employer)',
-    '5g2' => 'Has the user been detected in more than on location at the same time? (freelancer)',
-    '5h1' => 'Has the user been detected moving too fast? (employer)',
-    '5h2' => 'Has the user been detected moving too fast? (freelancer)',
+    //'5g1' => 'Has the user been detected in more than on location at the same time? (employer)',
+    //'5g2' => 'Has the user been detected in more than on location at the same time? (freelancer)',
+    //'5h1' => 'Has the user been detected moving too fast? (employer)',
+    //'5h2' => 'Has the user been detected moving too fast? (freelancer)',
   );
 
   // key tuple we'll be working with
@@ -186,6 +194,7 @@ class security_checks extends BaseModel
   public function reset()
   {
     $this->clear();
+    $this->id = null;
 
     $this->_project_id = null;
     $this->_entry_id = null;
@@ -215,19 +224,118 @@ class security_checks extends BaseModel
   }
 
   /**
-   * return a confidence score based on how many and which tests pass
+   * summarize results
    *
-   * @return float
+   * Returns an array of objects:
+   * - test name
+   * - test description
+   * - fail percentage
+   * - pass percentage
+   * - run percentage
+   * - not run percentage
+   * - stuck condition report
+   *
+   * @return array
    */
-  public function confidence()
+  public static function summarize()
   {
-    $count = 0;
-    foreach ($this->_DESCRIPTIONS as $key => $value)
+    $ci = &get_instance();
+
+    $fields = array();
+    foreach (self::$_DESCRIPTIONS as $key => $description)
     {
-      $count += ($this->{"c{$key}"}) ? 0 : 1;
+      $fields[] = "SUM(IF(c{$key} < 0, 1, 0)) / COUNT(*) AS c{$key}_fail";
+      $fields[] = "SUM(IF(c{$key} > 0, 1, 0)) / COUNT(*) AS c{$key}_pass";
+      $fields[] = "SUM(IF(c{$key} != 0, 1, 0)) / COUNT(*) AS c{$key}_run";
+      $fields[] = "SUM(IF(c{$key} = 0, 1, 0)) / COUNT(*) AS c{$key}_notrun";
     }
 
-    return $count / count($this->_DESCRIPTIONS);
+    $fields[] = "COUNT(*) AS count";
+
+    $query = 'SELECT ' . implode(', ', $fields) . ' FROM security_checks';
+    $data = $ci->db->query($query)->row();
+
+    $ret = array();
+    foreach (self::$_DESCRIPTIONS as $key => $description)
+    {
+      $obj = new stdClass;
+
+      $obj->name = $key;
+      $obj->description = $description;
+      $obj->fail = $data->{"c{$key}_fail"};
+      $obj->pass = $data->{"c{$key}_pass"};
+      $obj->run = $data->{"c{$key}_run"};
+      $obj->notrun = $data->{"c{$key}_notrun"};
+
+      if ($obj->fail == 1)
+      {
+        $obj->report = 'all failed';
+      }
+      elseif ($obj->pass == 1)
+      {
+        $obj->report = 'all passed';
+      }
+      elseif ($obj->notrun == 1)
+      {
+        $obj->report = 'not run';
+      }
+      else
+      {
+        $obj->report = 'ok';
+      }
+
+      $ret[] = $obj;
+    }
+
+    return $ret;
+  }
+
+  /**
+   * counts the number of tests run and passed
+   *
+   * @return object
+   */
+  public function count_tests()
+  {
+    $test_count = 0;
+    $run_count = 0;
+    $pass_count = 0;
+
+    foreach (self::$_DESCRIPTIONS as $key => $value)
+    {
+      $test_count++;
+      $run_count += ($this->{"c{$key}"}) ? 1 : 0;
+      $pass_count += ($this->{"c{$key}"} > 0) ? 1 : 0;
+    }
+
+    return (object)array(
+      'test' => $test_count,
+      'run'  => $run_count,
+      'pass' => $pass_count,
+    );
+  }
+
+  /**
+   * return a confidence score based on how many and which tests pass
+   *
+   * Mode:
+   * - 0: score over all tests that have run
+   * - 1: score over all possible tests
+   *
+   * @param mode
+   * @return float
+   */
+  public function confidence($mode = 0)
+  {
+    $data = $this->count_tests();
+    switch ($mode)
+    {
+      case 1 :
+        return $data->pass / $data->test;
+      default :
+        return ($data->run == 0) ? 0 : ($data->pass / $data->run);
+    }
+
   }
 
   /**
@@ -287,6 +395,7 @@ class security_checks extends BaseModel
 
     $modified = ($modified === true) ? $this->_entry_baseproject->date : $modified;
     $modified = (is_int($modified)) ? $modified : strtotime($modified);
+    $modified = ($modified <= 0) ? strtotime($this->_project_baseproject->end_date()) : $modified;
     $modified = (empty($modified)) ? time() : $modified;
 
     // write back values
@@ -309,9 +418,13 @@ class security_checks extends BaseModel
    * save individual result
    *
    * $method should be the method name as returned by __FUNCTION__.
+   * Save result of 1 if pass, -1 if fail.  Default is 0, which means
+   * that a test has not been run.
+   *
+   * Return the saved result.
    *
    * @param string
-   * @param bool
+   * @param int
    */
   protected function save_result($method, $status)
   {
@@ -325,8 +438,8 @@ class security_checks extends BaseModel
       return;
     }
 
-    $this->{"c{$method}"} = $status;
-    return $status;
+    $this->{"c{$method}"} = ($status) ? -1 : 1;
+    return $this->{"c{$method}"};
   }
 
   /**
@@ -351,7 +464,7 @@ class security_checks extends BaseModel
   {
     $groups = (empty($groups)) ? '1,2,3,4,5' : $groups;
     $groups = (is_int($groups)) ? array($groups) : $groups;
-    $groups = (is_string($groups)) ? preg_split('/,\s/', $groups, null, PREG_SPLIT_NO_EMPTY) : $groups;
+    $groups = (is_string($groups)) ? preg_split('/[\s,]+/', $groups, null, PREG_SPLIT_NO_EMPTY) : $groups;
 
     $this->load_params($entry_id, $modified);
 
@@ -359,9 +472,9 @@ class security_checks extends BaseModel
     $pass = 0;
     foreach ($groups as $group)
     {
-      foreach ($this->_DESCRIPTIONS as $key => $description)
+      foreach (self::$_DESCRIPTIONS as $key => $description)
       {
-        if (preg_match('/^c' . $group . '/', $key) && method_exists($this, ${"c{$key}"}))
+        if (preg_match('/^' . $group . '/', $key) && method_exists($this, "c{$key}"))
         {
           $status = $this->{"c{$key}"}();
 
@@ -381,9 +494,18 @@ class security_checks extends BaseModel
    */
   public function save()
   {
+    $this->checktime = dbtime();
+
+    $data = $this->count_tests();
+    $this->test_count = $data->test;
+    $this->run_count = $data->run;
+    $this->pass_count = $data->pass;
+
     $this->project_id = $this->_project_id;
     $this->entry_id = $this->_entry_id;
-    $this->modified = $this->_modified;
+    $this->modified = dbtime($this->_modified);
+
+    parent::save();
   }
 
   /********************************************************************
@@ -717,7 +839,7 @@ class security_checks extends BaseModel
     $ci = &get_instance();
 
     $query = '
-      SELECT total_health
+      SELECT MAX(total_health) AS total_health
       FROM bp_dt_healthy AS h
       INNER JOIN projects AS p ON h.project_id = p.project_parent_id AND p.project_type = 102 AND p.project_id = ' . (int)$entry_id . ';
     ';
@@ -909,6 +1031,7 @@ class security_checks extends BaseModel
       return null;
     }
 
+    $ci->load->library('ip_validation');
     $distance = $this->ip_validation->distance($data1->lat, $data1->long, $data2->lat, $data2->long);
     return ($distance === false) ? null : $distance;
   }
@@ -1049,6 +1172,10 @@ class security_checks extends BaseModel
     $mode = 0;
 
     $address = $this->address($user_id, $modified);
+    if (empty($address))
+    {
+      return null;
+    }
 
     $city = strtoupper($address->city);
     $state = strtoupper($address->state);
@@ -1165,7 +1292,7 @@ class security_checks extends BaseModel
     $entry_stats = $this->single_contest_elite_entry_stats($this->_entry_id, $this->_modified);
 
     // should an elite designer have won this contest?
-    return $this->save_result(__FUNCTION__, $entry_stats->percent > $contest_stats->ulp);
+    return $this->save_result(__FUNCTION__, empty($entry_stats) || ($entry_stats->percent > $contest_stats->ulp));
   }
 
   public function c1e($entry_id = null, $modified = null)
@@ -1207,7 +1334,7 @@ class security_checks extends BaseModel
     $entry_stats = $this->single_contest_health($this->_entry_id);
 
     // was the contest below the average health?
-    return $this->save_result(__FUNCTION__, $entry_stats < $contest_stats);
+    return $this->save_result(__FUNCTION__, empty($entry_stats) || ($entry_stats < $contest_stats));
   }
 
   public function c2b($entry_id = null, $modified = null)
@@ -1423,7 +1550,7 @@ class security_checks extends BaseModel
     $status = $this->iptrack_match_address($user_id, $this->_modified);
 
     // employers must match mode 3
-    return $this->save_result(__FUNCTION__, $status < 3);
+    return $this->save_result(__FUNCTION__, is_null($status) || ($status < 3));
   }
 
   public function c5c2($entry_id = null, $modified = null)
@@ -1434,7 +1561,7 @@ class security_checks extends BaseModel
     $status = $this->iptrack_match_address($user_id, $this->_modified);
 
     // freelancers only need to match mode 1
-    return $this->save_result(__FUNCTION__, $status < 1);
+    return $this->save_result(__FUNCTION__, is_null($status) || ($status < 1));
   }
 
   public function c5d($entry_id = null, $modified = null)

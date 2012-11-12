@@ -1,9 +1,13 @@
 DROP TABLE IF EXISTS `security_checks`;
 CREATE TABLE `security_checks` (
   `id` INTEGER  NOT NULL AUTO_INCREMENT,
+  `checktime` DATETIME  NOT NULL COMMENT 'time the security check was run (this table should be append-only)',
+  `test_count` TINYINT  NOT NULL COMMENT '(convenience) number of tests available at checktime',
+  `run_count` TINYINT  NOT NULL COMMENT '(convenience) number of tests run',
+  `pass_count` TINYINT  NOT NULL COMMENT '(convenience) number of tests passed',
   `project_id` BIGINT(20)  NOT NULL COMMENT 'system project id of contest',
   `entry_id` BIGINT(20)  NOT NULL COMMENT 'system project id of entry',
-  `modified` DATETIME  NOT NULL COMMENT 'time the security check was run (this table should be append-only)',
+  `modified` DATETIME  NOT NULL COMMENT 'time the security check was run at',
   `c1a` TINYINT(1)  NOT NULL DEFAULT 0 COMMENT 'Has the designer submitted an entry any time before this contest went live?',
   `c1b` TINYINT(1)  NOT NULL DEFAULT 0 COMMENT 'Has the designer submitted more than [threshold] entries since the contest went live?',
   `c1c` TINYINT(1)  NOT NULL DEFAULT 0 COMMENT 'Has the designer only submitted entries to this contest?',
