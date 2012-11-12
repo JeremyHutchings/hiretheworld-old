@@ -94,7 +94,7 @@
         <div class = "left divider"></div>
         <div class = "left" itemscope="itemscope" itemtype="http://schema.org/AggregateRating" >
           <? $stars = 0 ?>
-          <div class = "span-7 hidden star-ratings" >
+          <div class = "hidden star-ratings" >
             <? foreach ($rating->score as $cur): ?>
               <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
               <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
@@ -104,7 +104,7 @@
               <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
             <? endforeach ?>
           </div>
-          <div class = "detail-star-rating"><?= starRating($stars/5)?></div>
+          <div class="detail-star-rating"><?= starRating($stars/5)?></div>
         </div>
       <? endif ?>
       <?= ($rating->comment) ? _htmltransform($rating->comment): '<span class="muted">This project was rated, but no comment was left.</span>' ?>
