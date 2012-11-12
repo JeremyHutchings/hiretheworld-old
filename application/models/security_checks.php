@@ -865,12 +865,13 @@ class security_checks extends BaseModel
   {
     $ci = &get_instance();
 
-    $count = $ci->db->where('entry_diff IS NOT NULL', null, true)->count_all_results('bp_project_time_to_confirm');
+    $ci->db->where('entry_diff IS NOT NULL', null, true);
+    $count = $ci->db->count_all_results('bp_project_time_to_confirm');
     $lower_limit = (int)($count * 0.16);
 
+    $ci->db->where('entry_diff IS NOT NULL', null, true);
     return
       $ci->db
-        ->where('entry_diff IS NOT NULL', null, true)
         ->order_by('entry_diff')
         ->limit(1, $lower_limit)
         ->get('bp_project_time_to_confirm')->row()->entry_diff;
@@ -926,7 +927,9 @@ class security_checks extends BaseModel
     ';
 
     $data = $ci->db->query($query)->row();
-    return (empty($data->diff)) ? null : $data->diff;
+
+    // some older projects have identical entry and confirmation dates
+    return (empty($data->diff) && ($data->entry_date != $data->confirmed)) ? null : $data->diff;
   }
 
   /**
@@ -1374,8 +1377,12 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
-    // was the time to confirm delay long enough?
-    return $this->save_result(__FUNCTION__, $this->entry_time_to_confirm($entry_id) < $this->lower_limit_entry_to_confirm());
+    $contest_stats = $this->lower_limit_entry_to_confirm();
+    $entry_stats = $this->entry_time_to_confirm($this->_entry_id);
+
+    // was the time to confirm delay long enough (some older projects
+    // have identical entry and confirmation dates)?
+    return $this->save_result(__FUNCTION__, ($entry_stats < $contest_stats) && ($entry_stats !== '0'));
   }
 
   public function c3c($entry_id = null, $modified = null)
