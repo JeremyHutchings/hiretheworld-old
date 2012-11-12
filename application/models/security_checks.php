@@ -763,10 +763,14 @@ class security_checks extends BaseModel
   {
     $ci = &get_instance();
 
+    $ci->db->where('time_to_won IS NOT NULL', null, true);
     $count = $ci->db->from('bp_freelancer_stats')->count_all_results();
     $lower_limit = (int)($count * 0.16);
 
-    return $ci->db->order_by('time_to_won')->limit(1, $lower_limit)->get('bp_freelancer_stats')->row()->time_to_won;
+    $ci->db->where('time_to_won IS NOT NULL', null, true);
+    $data = $ci->db->order_by('time_to_won')->limit(1, $lower_limit)->get('bp_freelancer_stats')->row();
+
+    return (empty($data)) ? null : $data->time_to_won;
   }
 
   /**
