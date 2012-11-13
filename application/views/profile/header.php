@@ -72,7 +72,7 @@
     -->
   </div>
 
-  <div class="span3">
+  <div class="span3 pull-right">
     <?= $this->load->view_escaped('profile/feedback-header', array("user" => $user)) ?>
 
     <p id="last-seen">Last Seen: <abbr class="timeago" title="<?= $user->last_active ?>"><?= $user->last_active ?></abbr></p>
