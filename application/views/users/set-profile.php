@@ -63,7 +63,7 @@
                   <p class="span3 text-right handwriting dark visible-desktop save-tip">
                     Don't worry: you can always<br /> change things later :)
                   </p>
-                  <button class="btn btn-success btn-xlarge pull-right">Done</button>
+                  <button class="btn btn-success btn-xlarge pull-right" id="submit-button">Done</button>
                 </div>
               </form>
             </div>
