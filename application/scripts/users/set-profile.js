@@ -54,7 +54,7 @@ $(function() {
       maxfiles: 10,
       maxfilesize: 50
     });
-  // If we're using IE < 9
+  // If we're using IE
   } else {
     $('#upload_button').show();
     $('#upload-link').hide();
