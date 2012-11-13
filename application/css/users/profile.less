@@ -59,7 +59,7 @@
       .approval_badge { position: relative; left: 100px; top: -20px; }
     }
 
-    #profile-details {
+    //#profile-details {
       //width: 720px; // TODO: make responsive
       #name { .field-padding; }
       //#loc-org-container {
@@ -77,7 +77,7 @@
         font-size: @baseFontSize * 0.9;
         .skill-item { .grey-pill; }
       }
-    }
+    //}
 
     #profile-feedback-infobox {
       border: 1px solid @grayLight;
@@ -93,9 +93,9 @@
         div:last-child { float: right; text-align: right; }
       }
     }
-    #last-seen, #member-since { .fine-print; }
+    #last-seen { .fine-print; }
 
-    #member-since { text-transformation: uppercase; font-weight: bold; }
+    #member-since { .fine-print; text-transformation: uppercase; font-weight: bold; }
   //}
 
   #profile-tab-container {
@@ -121,10 +121,11 @@
   }
 
   #tag-cloud {
-    margin: 0.5em auto 1em 40px;
+    margin: 0.5em auto 1em 32px;
     font-size: @baseFontSize * 0.9;
-    .tag-item { .grey-pill; .field-padding; }
-    .tag-count { font-weight: bold; }
+    .tag-item { .grey-pill; padding: 3px 8px; }
+    .tag-count { font-weight: bold; font-size: 90%; }
+    .current { background: @grayDark; }
   }
 
   //#boxes-container {
