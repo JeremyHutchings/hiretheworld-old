@@ -6,7 +6,7 @@
 
       <ul id="profile-tabs" class="nav nav-tabs">
         <? //if(!empty($featured) or ($owns)): ?>
-          <li><a href="#featured" id="profile-tabs-featured" title="Featured Work" data-toggle="tab"><h2>Featured Work</h2></a></li>
+          <!--li><a href="#featured" id="profile-tabs-featured" title="Featured Work" data-toggle="tab"><h2>Featured Work</h2></a></li-->
         <? //endif ?>
         <? if(!empty($portfolio) or ($owns)): ?>
           <li><a href="#portfolio" id="profile-tabs-portfolio" title="Portfolio" data-toggle="tab"><h2>Portfolio</h2></a></li>
@@ -16,9 +16,9 @@
 
       <div id="profile-tab-content" class="tab-content">
         <? //if(!empty($featured) or ($owns)): ?>
-          <div class="tab-pane fade" id="featured">
+          <!--div class="tab-pane fade" id="featured">
             <? //$this->load->view_escaped('profile/featured') ?>
-          </div>
+          </div-->
         <? //endif ?>
         <? if(!empty($portfolio) or ($owns)): ?>
           <div class="tab-pane fade" id="portfolio">

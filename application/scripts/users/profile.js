@@ -52,7 +52,7 @@ function saveField(ev) {
       if (val_array.length > 0) {
         new_val = "";
         for ( i=0; i < val_array.length; i++) {
-          new_val += '<span class="skill-item">' + val_array[i] + '</span>';
+          new_val += '<span class="skill-item">' + val_array[i] + '</span>\n';
         }
       }
     // if it's any other select, get the option's text rather than the val

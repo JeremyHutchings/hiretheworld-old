@@ -6,7 +6,11 @@
   </div>
 <? endif ?>
 
-<div id="tag-cloud"></div>
+<div id="tag-cloud">
+  <span class="tag-item current">All</span>
+  <span class="tag-item">logo</span>
+  <span class="tag-item">website</span>
+</div>
 
 <div id="boxes-container" class="clearfix">
   <? foreach($portfolio as $set): ?>
