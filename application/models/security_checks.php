@@ -1712,6 +1712,13 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
+    // test is not applicable to dates < _IPTRACK_CUTOFF
+    // - look like pass, but recorded as '0' in the results table
+    if ($this->_modified <= self::$_IPTRACK_CUTOFF)
+    {
+      return false;
+    }
+
     $ci = &get_instance();
 
     $user_id = $this->employer_id();
@@ -1747,6 +1754,13 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
+    // test is not applicable to dates < _IPTRACK_CUTOFF
+    // - look like pass, but recorded as '0' in the results table
+    if ($this->_modified <= self::$_IPTRACK_CUTOFF)
+    {
+      return false;
+    }
+
     $ci = &get_instance();
 
     $employer_id = $this->employer_id();
@@ -1777,6 +1791,13 @@ class security_checks extends BaseModel
   public function c5f($entry_id = null, $modified = null)
   {
     $this->load_params($entry_id, $modified);
+
+    // test is not applicable to dates < _IPTRACK_CUTOFF
+    // - look like pass, but recorded as '0' in the results table
+    if ($this->_modified <= self::$_IPTRACK_CUTOFF)
+    {
+      return false;
+    }
 
     $ci = &get_instance();
 

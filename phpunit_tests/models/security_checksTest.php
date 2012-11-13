@@ -902,6 +902,7 @@ class security_checksTest extends CIUnit_TestCase
     $a->_project_baseproject = m::mock('dummy');
     $a->_project_baseproject->shouldReceive('end_date')->andReturn('2012-07-20 12:40:37');
     $a->_project_baseproject->start_date = '2012-07-09 14:38:50';
+    $a->_modified = strtotime('2012-12-12');
 
     // user 7832 will pass
     $a->_project_baseproject->owner_id = 7832;
@@ -926,6 +927,7 @@ class security_checksTest extends CIUnit_TestCase
     $a->_project_baseproject = m::mock('dummy');
     $a->_project_baseproject->shouldReceive('end_date')->andReturn('2012-07-20 12:40:37');
     $a->_project_baseproject->start_date = '2012-07-09 14:38:50';
+    $a->_modified = strtotime('2012-12-12');
 
     // user 7832, 6513 will pass
     $a->_project_baseproject->owner_id = 7832;
@@ -958,6 +960,7 @@ class security_checksTest extends CIUnit_TestCase
     $a->_project_baseproject = m::mock('dummy');
     $a->_project_baseproject->shouldReceive('end_date')->andReturn('2012-07-20 12:40:37');
     $a->_project_baseproject->start_date = '2012-07-09 14:38:50';
+    $a->_modified = strtotime('2012-12-12');
 
     // user 7832, 6513 will pass
     $a->_project_baseproject->owner_id = 7832;
