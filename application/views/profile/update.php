@@ -68,15 +68,17 @@
     }
   ?>
   <div class="media" itemscope="itemscope" itemtype="http://schema.org/Event">
-    <a class="pull-left thumbnail"<?=($link)?' href="'.$url.'"':''?>>
       <?
         if (!$private_project && $link) {
-          echo '<img class="media-object" width="176px" height="176px" src="'.$link.'">';
+          echo '<a class="pull-left thumbnail" href="'.$url.'">';
+          echo '<img class="media-object" width="176px" height="176px" alt="" src="'.$link.'">';
+          echo '</a>';
         } else {
-          echo '<img class="media-object" width="176px" height="176px" src="/application/images/profiles/private-project-thumbnail.png">';
+          echo '<span class="pull-left thumbnail">';
+          echo '<img class="media-object" width="176px" height="176px" alt="" src="/application/images/profiles/private-project-thumbnail.png">';
+          echo '</span>';
         }
       ?>
-    </a>
     <div class="media-body">
       <h4 itemprop="name" class="media-heading">
       <? if ((!$this->auth_user->exists()) && $systemProject->project_auth_required): ?>
@@ -90,7 +92,6 @@
       <? endif ?>
       </h4>
       <? if(!empty($rating->score)): ?>
-        <div class = "left divider"></div>
         <div class = "left" itemscope="itemscope" itemtype="http://schema.org/AggregateRating" >
           <? $stars = 0 ?>
           <div class = "hidden star-ratings" >
