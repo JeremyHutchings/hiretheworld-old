@@ -8,8 +8,8 @@
 
 <div id="tag-cloud">
   <span class="tag-item current">All</span>
-  <span class="tag-item">logo</span>
-  <span class="tag-item">website</span>
+  <span class="tag-item">logo <span class="tag-count">5</span></span>
+  <span class="tag-item">website <span class="tag-count">2</span></span>
 </div>
 
 <div id="boxes-container" class="clearfix">
@@ -29,7 +29,7 @@ $cover = $portfolioItemObj->read($set->coverItem()->id);
           <img alt="<?= $set->_html->title ?>" src="<?= $cover->thumbFile() ?>" class="portfolio-thumb" />
         </div>
         <div class="hover-set-info hide">
-          <h3><?= $set->_html->title ?></h3>
+          <h3 class="set-title"><?= $set->_html->title ?></h3>
           <div class="set-description"><?= $set->_html->description ?></div>
           <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
           <div class="edit-hide-wrapper">
