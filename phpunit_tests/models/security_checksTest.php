@@ -769,12 +769,14 @@ class security_checksTest extends CIUnit_TestCase
     $a->_entry_baseproject->designer_id = 0;
     $a->_modified = strtotime('2012-12-12');
     $a->shouldReceive('distance_to_user')->andReturn(
+      149999,
       150000,
       150001
     );
 
-    $this->assertFalse($a->c5a1(), "distance below limit");
-    $this->assertTrue($a->c5a1(), "distance above limit");
+    $this->assertTrue($a->c5a1(), "distance below limit");
+    $this->assertFalse($a->c5a1(), "distance equal to limit");
+    $this->assertFalse($a->c5a1(), "distance above limit");
   }
 
   public function test_c5a2()
@@ -788,12 +790,14 @@ class security_checksTest extends CIUnit_TestCase
     $a->_entry_baseproject->designer_id = 0;
     $a->_modified = strtotime('2012-12-12');
     $a->shouldReceive('distance_to_user')->andReturn(
+      149999,
       150000,
       150001
     );
 
-    $this->assertFalse($a->c5a2(), "distance below limit");
-    $this->assertTrue($a->c5a2(), "distance above limit");
+    $this->assertTrue($a->c5a2(), "distance below limit");
+    $this->assertFalse($a->c5a2(), "distance equal to limit");
+    $this->assertFalse($a->c5a2(), "distance above limit");
   }
 
   public function test_c5b1()

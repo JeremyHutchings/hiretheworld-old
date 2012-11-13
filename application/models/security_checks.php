@@ -1589,9 +1589,9 @@ class security_checks extends BaseModel
     $freelancer_id = $this->freelancer_id();
     $distance = $this->distance_to_user($employer_id, $freelancer_id, $this->_modified);
 
-    // is the employer ip address more than 150 km from the freelancer's
+    // is the employer ip address less than 150 km from the freelancer's
     // ip address?
-    return $this->save_result(__FUNCTION__, $distance > 150000);
+    return $this->save_result(__FUNCTION__, $distance < 150000);
   }
 
   public function c5a2($entry_id = null, $modified = null)
@@ -1609,9 +1609,9 @@ class security_checks extends BaseModel
     $freelancer_id = $this->freelancer_id();
     $distance = $this->distance_to_user($employer_id, $freelancer_id, -1);
 
-    // is the employer ip address more than 150 km from the freelancer's
+    // is the employer ip address less than 150 km from the freelancer's
     // ip address?
-    return $this->save_result(__FUNCTION__, $distance > 150000);
+    return $this->save_result(__FUNCTION__, $distance < 150000);
   }
 
   public function c5b1($entry_id = null, $modified = null)
