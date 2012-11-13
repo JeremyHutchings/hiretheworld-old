@@ -1480,31 +1480,56 @@ class security_checks extends BaseModel
   {
     $this->load_params($entry_id, $modified);
 
+    $threshold_hours = 3;
+
     // get contest end time
     $end_time = $this->_project_baseproject->end_date();
-    $end_time_6 = dbtime(strtotime($end_time) - (6 * 60 * 60));
+    $end_time_threshold = dbtime(strtotime($end_time) - ($threshold_hours * 60 * 60));
 
     $project_id = $this->base_project_id();
     $designer_id = $this->freelancer_id();
 
     $ci = &get_instance();
 
-    // what percentage of entries did this user submit within 6 hours of
-    // the contest end time?
+    // what percentage of entries did this user submit within threshold
+    // hours of the contest end time?
     $count = $ci->db
-      ->where('project_id', $project_id)
       ->where('designer_id', $designer_id)
       ->where('date <=', $end_time)
       ->count_all_results('dt_entries');
 
-    $count_6 = $ci->db
-      ->where('project_id', $project_id)
+    // error condition with the dates; test is not applicable
+    // - look like pass, but recorded as '0' in the results table
+    if ($count == 0)
+    {
+      return false;
+    }
+
+    $count_threshold = $ci->db
       ->where('designer_id', $designer_id)
-      ->where('date <=', $end_time_6)
+      ->where('date <=', $end_time_threshold)
       ->count_all_results('dt_entries');
 
+    if (empty($count_threshold))
+    {
+      $count_bad_dates = $ci->db
+        ->where('project_id', $project_id)
+        ->where('designer_id', $designer_id)
+        ->where('date =', $end_time)
+        ->count_all_results('dt_entries');
+
+      // test is not applicable for earlier contests that don't store
+      // entry dates properly
+      // - look like pass, but recorded as '0' in the results table
+      if ($count_bad_dates > 0)
+      {
+        return false;
+      }
+
+    }
+
     // less than threshold?
-    return $this->save_result(__FUNCTION__, empty($count) || (($count_6 / $count) < 0.85));
+    return $this->save_result(__FUNCTION__, ($count_threshold / $count) < 0.90);
   }
 
   public function c4a1($entry_id = null, $modified = null)
