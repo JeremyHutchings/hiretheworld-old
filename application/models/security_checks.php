@@ -1360,6 +1360,8 @@ class security_checks extends BaseModel
     // get the health of the contest that owns $entry_id
     $entry_stats = $this->single_contest_health($this->_entry_id);
 
+view_debug_response($contest_stats, true);
+view_debug_response($entry_stats, true);
     // was the contest below the average health?
     return $this->save_result(__FUNCTION__, empty($entry_stats) || ($entry_stats < $contest_stats));
   }
@@ -1375,8 +1377,19 @@ class security_checks extends BaseModel
       return false;
     }
 
+    $end_date = $this->_project_baseproject->end_date();
+    $entry_date = dbtime($this->_modified);
+
+    // test is not applicable to end_date == entry_date because some
+    // older projects recorded that incorrectly
+    // - look like pass, but recorded as '0' in the results table
+    if ($end_date == $entry_date)
+    {
+      return false;
+    }
+
     // did this contest end early?
-    return $this->save_result(__FUNCTION__, strtotime($this->_project_baseproject->end_date()) > $this->_modified);
+    return $this->save_result(__FUNCTION__, $end_date < $entry_date);
   }
 
   public function c2f($entry_id = null, $modified = null)
