@@ -2735,7 +2735,7 @@ class Projects extends CI_Controller {
 
   /**
   * Save project info into the database as
-  * they come ine
+  * they come in. Used by the new funnel.
   */
   public function saveNewBrief()
   {
@@ -2743,8 +2743,8 @@ class Projects extends CI_Controller {
     $return = new stdClass();
 
     // If we have an id coming in through the form
-    // Then read the project. This could be the case for
-    // When we're past step one, or editing an existing
+    // then read the project. This could be the case for
+    // when we're past step one, or editing an existing
     // project
     if( is_numeric($this->input->post('project_id')) )
       $this->project->read( $this->input->post('project_id') );
@@ -2755,7 +2755,7 @@ class Projects extends CI_Controller {
       $this->project->initializeProject( $this->input->post('project_type_id') );
 
 
-    // Don't allow other poeple to edit my project
+    // Don't allow other people to edit my project
     if( $this->project->exists() && !$this->auth_user->owns($this->project) )
     {
       return;
@@ -2769,7 +2769,7 @@ class Projects extends CI_Controller {
         $this->project->name = str_replace( $this->project->organization_name, $this->input->post('organization_name'), $this->project->name );
     }
 
-    // Save the basice project information first
+    // Save the basic project information first
     $this->project->populate( $this->input->post() );
     if( empty($this->project->owner_id) )
       $this->project->owner_id = $this->auth_user->id;
@@ -2806,7 +2806,7 @@ class Projects extends CI_Controller {
       }
     }
 
-    // Deal with second setp submissions
+    // Deal with second step submissions
     elseif( $this->input->post('step') == 2 )
     {
       // Save the answers
@@ -2823,7 +2823,7 @@ class Projects extends CI_Controller {
       $org_desc = $this->project->question('organization_description');
       $this->project->public_description = $this->project->getAnswer($org_desc->id);
 
-      // Save the stylels
+      // Save the styles
       $this->project->saveStyles( $this->input->post('style_id') );
 
       // Save the industries
@@ -2916,6 +2916,9 @@ class Projects extends CI_Controller {
 
     // Save this son of a gun
     $this->project->save();
+    if ($this->project->exists() && $this->project->status('Draft')) {
+      $this->project->logMessage(project::$_LOG_TYPES['created_draft_project']);
+    }
 
     // If this is the user's first contest ever, then subscribe them to lead nurturing
     $this->load->model('subscription');
