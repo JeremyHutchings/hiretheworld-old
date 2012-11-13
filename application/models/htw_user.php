@@ -5028,8 +5028,7 @@ class HTW_User extends BaseModel
         ->get('wp_posts')->row()->cnt;
       $this->unread_blog_posts += $lastBlogPosts;
 
-      $dateTime = new DateTime($this->last_active);
-      $dateTime = $dateTime->setTimezone(new DateTimeZone('UTC'));
+      $dateTime = new DateTime($this->last_active, new DateTimeZone('UTC'));
 
       $projCount = $ci->db
         ->select('count(*) cnt')
