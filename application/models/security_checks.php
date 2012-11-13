@@ -830,7 +830,11 @@ class security_checks extends BaseModel
   /**
    * contest stats
    *
-   * Return the average contest health of all elite contests
+   * Return the average contest health of all elite contests.
+   *
+   * This function is currently unused because too many contests will
+   * go below the average and the standard deviation is big enough to
+   * not be useful.  Use lower_limit_contest_health instead.
    *
    * @return integer
    */
@@ -848,6 +852,24 @@ class security_checks extends BaseModel
     ';
 
     return $ci->db->query($query)->row()->avg;
+  }
+
+  /**
+   * contest stats
+   *
+   * Get the 16th percentile of contest health.
+   *
+   * @return float
+   */
+  public function lower_limit_contest_health()
+  {
+    $ci = &get_instance();
+
+    $count = $ci->db->from('bp_dt_healthy')->count_all_results();
+    $lower_limit = (int)($count * 0.16);
+
+    $data = $ci->db->order_by('total_health')->limit(1, $lower_limit)->get('bp_dt_healthy')->row();
+    return (empty($data)) ? null : $data->total_health;
   }
 
   /**
@@ -1355,13 +1377,11 @@ class security_checks extends BaseModel
     $this->load_params($entry_id, $modified);
 
     // get the average health of all elite contests
-    $contest_stats = $this->average_contest_health();
+    $contest_stats = $this->lower_limit_contest_health();
 
     // get the health of the contest that owns $entry_id
     $entry_stats = $this->single_contest_health($this->_entry_id);
 
-view_debug_response($contest_stats, true);
-view_debug_response($entry_stats, true);
     // was the contest below the average health?
     return $this->save_result(__FUNCTION__, empty($entry_stats) || ($entry_stats < $contest_stats));
   }

@@ -269,6 +269,9 @@ class security_checksTest extends CIUnit_TestCase
     $average_contest_health = $security_checks->average_contest_health();
     $this->assertEquals(86, round($average_contest_health), "should match preconfigured value");
 
+    $lower_limit_contest_health = $security_checks->lower_limit_contest_health();
+    $this->assertEquals(77, round($lower_limit_contest_health), "should match preconfigured value");
+
     $contest_health = $security_checks->single_contest_health(SystemProject::scache_project_id('entry', 65208));
     $this->assertEquals(87, round($contest_health), "should match preconfigured value");
   }
@@ -543,10 +546,10 @@ class security_checksTest extends CIUnit_TestCase
     /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     global $security_checks;
 
-    $a = m::mock('security_checks[load_params, average_contest_health, single_contest_health]');
+    $a = m::mock('security_checks[load_params, lower_limit_contest_health, single_contest_health]');
     $a->shouldReceive('load_params')->andReturn(null);
     $a->_entry_systemproject->project_subcategory_id = 1;
-    $a->shouldReceive('average_contest_health')->andReturn(5);
+    $a->shouldReceive('lower_limit_contest_health')->andReturn(5);
     $a->shouldReceive('single_contest_health')->andReturn(
       1,
       10
@@ -568,8 +571,13 @@ class security_checksTest extends CIUnit_TestCase
 
     global $security_checks;
 
+    // the end date for this contest is the same as the entry date
     $status = $security_checks->c2b(SystemProject::scache_project_id('entry', 55289));
     $this->assertFalse($status, "project has already ended");
+
+    // push the entry date of the entry we're interested in back to
+    // ensure failure
+    $this->CI->db->where('id', 55435)->set('date', '2012-09-30 00:00:00')->update('dt_entries');
 
     $status = $security_checks->c2b(SystemProject::scache_project_id('entry', 55435), true);
     $this->assertTrue($status, "project has not ended");
@@ -759,6 +767,7 @@ class security_checksTest extends CIUnit_TestCase
     $a->shouldReceive('load_params')->andReturn(null);
     $a->_project_baseproject->owner_id = 0;
     $a->_entry_baseproject->designer_id = 0;
+    $a->_modified = strtotime('2012-12-12');
     $a->shouldReceive('distance_to_user')->andReturn(
       150000,
       150001
@@ -777,6 +786,7 @@ class security_checksTest extends CIUnit_TestCase
     $a->shouldReceive('load_params')->andReturn(null);
     $a->_project_baseproject->owner_id = 0;
     $a->_entry_baseproject->designer_id = 0;
+    $a->_modified = strtotime('2012-12-12');
     $a->shouldReceive('distance_to_user')->andReturn(
       150000,
       150001
