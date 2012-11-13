@@ -53,9 +53,9 @@
     $ratings = $project->feedback($activity->user_id, $activity->project_id);
     $rating = $ratings[0];
 
-    // have to get the entry id for design contests
+    $private_project = !($this->auth_user->exists() || (!$systemProject->project_auth_required));
     if(
-      ($this->auth_user->exists() || (!$systemProject->project_auth_required))
+      !$private_project
       && $project->project_get_type() == 2
       && $activity->user_type == 'pr'
     )
@@ -70,11 +70,10 @@
   <div class="media" itemscope="itemscope" itemtype="http://schema.org/Event">
     <a class="pull-left thumbnail"<?=($link)?' href="'.$url.'"':''?>>
       <?
-        if ($link) {
+        if (!$private_project && $link) {
           echo '<img class="media-object" width="176px" height="176px" src="'.$link.'">';
         } else {
-          // TODO: replace with private placeholder
-          echo '<img class="media-object" src="http://placehold.it/176x176/&text=Private">';
+          echo '<img class="media-object" width="176px" height="176px" src="/application/images/profiles/private-project-thumbnail.png">';
         }
       ?>
     </a>
