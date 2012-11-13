@@ -1422,7 +1422,7 @@ class security_checks extends BaseModel
 
     // did beanstream return a negative match on the primary payment
     // method?  (note the negation)
-    return $this->save_result(__FUNCTION__, (!empty($payment_method)) && (!$payment_method->isVerified()) && (!$payment_method->avsMatch()));
+    return $this->save_result(__FUNCTION__, (!empty($payment_method)) && (!$payment_method->isVerified()) && (!$payment_method->isExpired()) && (!$payment_method->avsMatch()));
   }
 
   public function c3a($entry_id = null, $modified = null)
