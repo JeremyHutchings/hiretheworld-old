@@ -1,10 +1,11 @@
 DROP TABLE IF EXISTS `security_checks`;
 CREATE TABLE `security_checks` (
   `id` INTEGER  NOT NULL AUTO_INCREMENT,
-  `checktime` DATETIME  NOT NULL COMMENT 'time the security check was run (this table should be append-only)',
-  `test_count` TINYINT  NOT NULL COMMENT '(convenience) number of tests available at checktime',
-  `run_count` TINYINT  NOT NULL COMMENT '(convenience) number of tests run',
-  `pass_count` TINYINT  NOT NULL COMMENT '(convenience) number of tests passed',
+  `checktime` DATETIME  NOT NULL DEFAULT 0 COMMENT 'time the security check was run (this table should be append-only)',
+  `test_count` TINYINT  NOT NULL DEFAULT 0 COMMENT '(convenience) number of tests available at checktime',
+  `run_count` TINYINT  NOT NULL DEFAULT 0 COMMENT '(convenience) number of tests run',
+  `pass_count` TINYINT  NOT NULL DEFAULT 0 COMMENT '(convenience) number of tests passed',
+  `confidence` FLOAT  NOT NULL DEFAULT 0 COMMENT 'calculated confidence at the time the test set was run',
   `project_id` BIGINT(20)  NOT NULL COMMENT 'system project id of contest',
   `entry_id` BIGINT(20)  NOT NULL COMMENT 'system project id of entry',
   `modified` DATETIME  NOT NULL COMMENT 'time the security check was run at',

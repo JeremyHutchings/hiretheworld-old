@@ -41,6 +41,8 @@ class security_checks extends BaseModel
   var $run_count;
   /** @var {integer} */
   var $pass_count;
+  /** @var {float} */
+  var $confidence;
   /** @var {integer} */
   var $project_id;
   /** @var {integer} */
@@ -162,6 +164,17 @@ class security_checks extends BaseModel
     //'5g2' => 'Has the user been detected in more than on location at the same time? (freelancer)',
     //'5h1' => 'Has the user been detected moving too fast? (employer)',
     //'5h2' => 'Has the user been detected moving too fast? (freelancer)',
+  );
+
+  // test weigh modifiers
+  // - format is (test key => array(pass weight, fail weight))
+  static $_WEIGHTS = array(
+    '1e'  => array(2, 4),
+    '5a2' => array(2, 4),
+    '3c'  => array(1, 100),
+    '3d'  => array(1, 100),
+    '5e'  => array(1, 100),
+    '5f'  => array(0, 100),
   );
 
   // key tuple we'll be working with
@@ -292,6 +305,14 @@ class security_checks extends BaseModel
       {
         $obj->report = 'below 80% pass';
       }
+      elseif ($obj->pass > 0.99)
+      {
+        $obj->report = 'above 99% pass';
+      }
+      elseif ($obj->pass > 0.95)
+      {
+        $obj->report = 'above 95% pass';
+      }
       else
       {
         $obj->report = 'ok';
@@ -338,23 +359,52 @@ class security_checks extends BaseModel
    * return a confidence score based on how many and which tests pass
    *
    * Mode:
-   * - 0: score over all tests that have run
-   * - 1: score over all possible tests
+   * - 0: calculated confidence according to test weight
+   * - 1: score over all tests that have run
+   * - 2: score over all possible tests
    *
    * @param mode
    * @return float
    */
   public function confidence($mode = 0)
   {
-    $data = $this->count_tests();
     switch ($mode)
     {
       case 1 :
-        return $data->pass / $data->test;
-      default :
+        $data = $this->count_tests();
         return ($data->run == 0) ? 0 : ($data->pass / $data->run);
+      case 2 :
+        $data = $this->count_tests();
+        return $data->pass / $data->test;
     }
 
+    // default case
+    $score = 0;
+    $total = 0;
+    foreach (self::$_DESCRIPTIONS as $key => $description)
+    {
+      $pass_weight = 1;
+      $fail_weight = 1;
+      if (isset(self::$_WEIGHTS[$key]))
+      {
+        $pass_weight = self::$_WEIGHTS[$key][0];
+        $fail_weight = self::$_WEIGHTS[$key][1];
+      }
+
+      $value = (int)$this->{"c{$key}"};
+      if ($value < 0)
+      {
+        $total += $fail_weight;
+      }
+      elseif ($value > 0)
+      {
+        $score += $pass_weight;
+        $total += $pass_weight;
+      }
+
+    }
+
+    return (empty($total)) ? 0 : ($score / $total);
   }
 
   /**
@@ -519,6 +569,8 @@ class security_checks extends BaseModel
     $this->test_count = $data->test;
     $this->run_count = $data->run;
     $this->pass_count = $data->pass;
+
+    $this->confidence = $this->confidence();
 
     $this->project_id = $this->_project_id;
     $this->entry_id = $this->_entry_id;
