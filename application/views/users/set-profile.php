@@ -26,7 +26,7 @@
                 <?= form_textarea( array('name'=>'about', 'id'=>'about', 'maxlength'=>'100', 'class'=>'span5', 'rows'=>4, 'placeholder'=>'Tell us a little bit about yourself') ) ?>
 
                 <? $skills = extract_subelements_from_array($skills, 'name') ?>
-                <select id="skills" class="skills-dropdown" multiple="multiple" name="skills[]" data-placeholder="Enter your areas of expertise ( i.e. logo, website)" style="width:483px;" width="882">
+                <select id="skills" class="skills-dropdown" multiple="multiple" name="skills[]" data-placeholder="Enter your areas of expertise (i.e. logo, website)" style="width:483px;" width="882">
                   <? foreach($skills as $skill) : ?>
                     <option value="<?= $skill ?>"><?= $skill ?></option>
                   <? endforeach ?>
