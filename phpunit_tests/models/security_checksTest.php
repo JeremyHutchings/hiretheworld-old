@@ -861,10 +861,10 @@ class security_checksTest extends CIUnit_TestCase
       0
     );
 
-    $this->assertFalse($a->c5c1(), "employers must match mode 3");
-    $this->assertTrue($a->c5c1(), "employers must match mode 3");
-    $this->assertTrue($a->c5c1(), "employers must match mode 3");
-    $this->assertTrue($a->c5c1(), "employers must match mode 3");
+    $this->assertFalse($a->c5c1(), "employers must be at least mode 1");
+    $this->assertFalse($a->c5c1(), "employers must be at least mode 1");
+    $this->assertFalse($a->c5c1(), "employers must be at least mode 1");
+    $this->assertTrue($a->c5c1(), "employers must be at least mode 1");
   }
 
   public function test_c5c2()

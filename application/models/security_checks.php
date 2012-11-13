@@ -1686,8 +1686,8 @@ class security_checks extends BaseModel
     $user_id = $this->employer_id();
     $status = $this->iptrack_match_address($user_id, $this->_modified);
 
-    // employers must match mode 3
-    return $this->save_result(__FUNCTION__, is_null($status) || ($status < 3));
+    // employers only need to match mode 1
+    return $this->save_result(__FUNCTION__, is_null($status) || ($status < 1));
   }
 
   public function c5c2($entry_id = null, $modified = null)
