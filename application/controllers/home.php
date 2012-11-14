@@ -49,6 +49,13 @@ class Home extends CI_Controller {
         return;
       }
 
+      if( $this->session->userdata('start-designer-funnel') )
+      {
+        $this->session->unset_userdata('start-designer-funnel');
+        redirect('set-profile');
+        return;
+      }
+
       $this->session->unset_userdata('action', null);
 
       $this->load->model('fr_user', 'fr_user', true);

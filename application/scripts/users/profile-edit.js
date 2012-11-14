@@ -693,15 +693,6 @@ $(function(){
   $('a.icon-profile-edit').live('click', function(ev) {
     ev.preventDefault();
   });
-
-  $('#import-linkedin').live('click', function(ev) {
-    ev.preventDefault();
-    var url = $(this).attr('href');
-    var size = "width=800, height=600, scrollbars=yes";
-
-    var popup = window.open(url, 'Import LinkedIn Profile', size);
-    setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
-  });
   ///////////////////////////////////////////////////////////////
   // Portfolio
   //////////////////////////////////////////////////////////////

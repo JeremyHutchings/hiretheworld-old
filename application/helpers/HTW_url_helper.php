@@ -177,6 +177,15 @@ function email_url($email, $url, $has_anchor = false)
   return $url;
 }
 
+/**
+ * Redirects to a new URL with a header redirect
+ *
+ * @param  string  $uri                URL to redirect to
+ * @param  boolean $has_anchor         If true, we don't append a trailing slash/suffix.
+ * @param  string  $method             Can be set to 'Refresh' to use a refresh header instead of a location header.
+ * @param  integer $http_response_code The HTTP status/response code to supply; defaults to 302
+ * @return void
+ */
 function redirect($uri = '', $has_anchor = false, $method = 'location', $http_response_code = 302)
 {
   $ci = &get_instance();

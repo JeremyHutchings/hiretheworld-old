@@ -131,6 +131,8 @@ class Users extends CI_Controller {
     {
       if( $this->input->post('return_url') )
         redirect($this->input->post('return_url'));
+      elseif( $this->user->user_type_id == 2 )
+        redirect('set-profile');
       else
         redirect();
       return;
@@ -158,6 +160,75 @@ class Users extends CI_Controller {
       }
     }
   }
+
+  public function setProfile( $save = false )
+  {
+    if( !$this->auth_user->loggedIn() || !$this->auth_user->isProvider() )
+    {
+      redirect('home');
+      return;
+    }
+    elseif( !empty($this->auth_user->about) )
+    {
+      redirect('profile');
+      return;
+    }
+
+    // This block is executed on submitting the form
+    if( $save )
+    {
+      $this->load->model('country');
+
+      $this->auth_user->about = $this->input->post('about');
+      $this->auth_user->company_name = $this->input->post('school_name');
+      if( $this->input->post('show_name') )
+        $this->auth_user->show_name = 1;
+      else
+        $this->auth_user->show_name = 0;
+      $this->auth_user->save();
+      $address = $this->auth_user->address();
+      $this->country->read( array('code'=>$this->input->post('countryCode')) );
+
+      if( $this->country->exists() )
+      {
+        $address->country_id = $this->country->id;
+        $address->city = $this->input->post('city');
+        $address->state = $this->input->post('province');
+        $address->user_id = $this->auth_user->id;
+        $address->save();
+      }
+
+      if( $this->input->post('skills') )
+      {
+        foreach ( $this->input->post('skills') as $skill )
+        {
+          $skill_data = array('featured'=>1);
+          $skill_name = $skill;
+
+          if( !empty( $skill_name ) && !empty( $skill_data ) )
+          {
+            $this->auth_user->saveSkill($skill_name, $skill_data);
+          }
+        }
+      }
+
+      $this->session->set_usermsg(2, 'Your profile is saved. Now, pick a project you would like to participate in');
+      redirect('browse');
+    }
+    else
+    {
+      $this->load->model('skill');
+      $this->load->model('country');
+      $data['skills'] = $this->skill->all(true);
+      $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
+      $data['view'] = 'users/set-profile';
+      $data['assets'] = get_assets('users/setProfile');
+      $data['page_title'] ='Create your designer profile';
+      $data['page_description'] = '';
+      $this->load->view('includes/main', $data);
+    }
+  }
+
 
   /**
   * fbLogin
@@ -296,6 +367,9 @@ class Users extends CI_Controller {
     {
       $this->auth_user->setType( $role );
       $this->session->unset_userdata('user_type_id');
+      // If it's a first time designer, send them off to set-profile page
+      if( $role == 2 )
+        $this->session->set_userdata('start-designer-funnel', true);
       redirect('home/blank?fb_login=true', true);
       return;
     }
