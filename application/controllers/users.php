@@ -1501,9 +1501,9 @@ class Users extends CI_Controller {
     */
 
     $data['owns'] = $this->auth_user->id === $this->user->id;
-    $data['sections'] = $this->user->getProfileSectionOrder();
-    $data['numberOfSections'] = count(htw_user::$_PROFILE_SECTIONS);
-    $data['featuredSkills'] = $this->user->getFeaturedSkills();
+    //$data['sections'] = $this->user->getProfileSectionOrder();
+    //$data['numberOfSections'] = count(htw_user::$_PROFILE_SECTIONS);
+    //$data['featuredSkills'] = $this->user->getFeaturedSkills();
 
     $this->fr_user = $this->user->childModel('fr_user');
     $this->dt_user = $this->user->childModel('dt_user');
@@ -1511,13 +1511,13 @@ class Users extends CI_Controller {
     // models
     $this->load->model('project', 'project', true);
     $this->load->model('job', 'job', true);
-    $this->load->model('category', 'category', true);
+    //$this->load->model('category', 'category', true);
     $this->load->model('skill', 'skill', true);
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('projectwinner', 'projectwinner', true);
-    $this->load->model('subcategory', 'subcategory', true);
-    $this->load->model('employment', 'employment', true);
-    $this->load->model('education', 'education', true);
+    //$this->load->model('subcategory', 'subcategory', true);
+    //$this->load->model('employment', 'employment', true);
+    //$this->load->model('education', 'education', true);
     $this->load->model('users_links', 'users_links', true);
     $this->load->model('portfolioSet', 'portfolioSet', true);
     $this->load->model('portfolioItem', 'portfolioItem', true);
@@ -1531,11 +1531,11 @@ class Users extends CI_Controller {
 
     set_OG_data( $this->user, $data );
     // Passing models to the view
-    $data['categoryObject'] = $this->category;
-    $data['subcategoryObject'] = $this->subcategory;
+    //$data['categoryObject'] = $this->category;
+    //$data['subcategoryObject'] = $this->subcategory;
     $data['skillObject'] = $this->skill;
-    $data['employmentObject'] = $this->employment;
-    $data['educationObject'] = $this->education;
+    //$data['employmentObject'] = $this->employment;
+    //$data['educationObject'] = $this->education;
     $data['users_links'] = $this->users_links->all($this->user->id);
     $data['systemProjectObj'] = $this->systemproject;
     $data['assignmentObject'] = $this->assignment;
@@ -1545,12 +1545,13 @@ class Users extends CI_Controller {
     $data['fileObj'] = $this->file;
     $data['portfolioSetObj'] = $this->portfolioSet;
     $data['portfolioItemObj'] = $this->portfolioItem;
+    $data['entryObj'] = $this->entry;
+
     $data['user'] = $this->user;
     $data['fr_user'] = $this->fr_user;
     $data['dt_user'] = $this->dt_user;
     $data['roles'] = $this->getRoles();
     $data['skills'] = $this->skill->all();
-    $data['entryObj'] = $this->entry;
 
     $data = $this->hireMeData($data, $this->user, $viewPublic);
 
@@ -1565,6 +1566,24 @@ class Users extends CI_Controller {
 
     $data = array_merge($data, $this->getUserFeedback($this->user));
 
+    //$data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
+    $data['portfolio'] = $this->user->portfolio();
+    $data['featured'] = $this->user->featuredPortfolio();
+
+    $data['canonical'] = current_page();
+    $data['assets'] = get_assets('users/profile');
+    //$data['update_data'] = $this->getUserFeedback($this->user);
+    $data['update_view'] = 'profile/update';
+    $data['filter_type'] = 'all';
+
+    $data['countries'] = $this->country->countryDropDownList();
+    if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
+    {
+      $this->load->model('province', 'province', true);
+      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
+      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
+    }
+
     $data['page_title'] = 'Profile of '.$this->user->displayName(true);
     $data['page_description'] = $this->user->getPageDescription();
 
@@ -1572,23 +1591,6 @@ class Users extends CI_Controller {
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
 
-    $data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
-    $data['portfolio'] = $this->user->portfolio();
-    $data['featured'] = $this->user->featuredPortfolio();
-
-    $data['canonical'] = current_page();
-    $data['assets'] = get_assets('users/profile');
-    $data['update_data'] = $this->getUserFeedback($this->user);
-    $data['update_view'] = 'profile/update';
-    $data['filter_type'] = 'all';
-
-    $data['countries'] = $this->country->countryDropDownList();
-    if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
-      {
-      $this->load->model('province', 'province', true);
-      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
-      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
-    }
     $this->load->view('includes/main', $data);
   }
 

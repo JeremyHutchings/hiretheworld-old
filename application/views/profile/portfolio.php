@@ -8,8 +8,10 @@
 
 <div id="tag-cloud">
   <span class="tag-item current">All</span>
-  <span class="tag-item">logo <span class="tag-count">5</span></span>
-  <span class="tag-item">website <span class="tag-count">2</span></span>
+  <span class="tag-item">tags <span class="tag-count">3</span></span>
+  <span class="tag-item">don't <span class="tag-count">2</span></span>
+  <span class="tag-item">work <span class="tag-count">1</span></span>
+  <span class="tag-item">yet <span class="tag-count">1</span></span>
 </div>
 
 <div id="boxes-container" class="clearfix">
