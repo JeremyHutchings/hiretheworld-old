@@ -1477,10 +1477,9 @@ class PaymentMethod extends BaseModel
    * Return the stored fingerprint unless both parameters are null.
    * Return the empty string if the stored fingerprint does not exist.
    *
-   * $name is a normal string.  It will be converted to uppercase
-   * alphabetical characters only.  All parameters are strings.  $expiry
-   * is in the format MMYY.  The last 4 digits of $number are truncated
-   * so that less information is encoded inside the fingerprint.
+   * All parameters are strings.  $expiry is in the format MMYY.  The
+   * last 4 digits of $number are truncated so that less information is
+   * encoded inside the fingerprint.
    *
    * IMPORTANT!  We MUST truncate the sha1 in order to guarantee some
    * collissions to make it harder to determine if a recalculated hash
@@ -1808,12 +1807,4 @@ class PaymentMethod extends BaseModel
     return $valid;
   }
 
-  /**********************************************
-   * DEPRECATED FUNCTIONALITY
-   **********************************************/
-  /** Empty function @todo @deprecated */
-  public function unknown()
-  {
-
-  }
 }
