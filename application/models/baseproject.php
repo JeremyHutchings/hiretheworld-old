@@ -612,7 +612,7 @@ abstract class BaseProject extends BaseModel
     else
     {
       foreach( $this->_budget_types as $type )
-        if( strtolower( $type['name'] ) == strtolower( $name ) )
+        if( strtolower( $type['name'] ) == strtolower( $name ) || strtolower( $type['code'] ) == strtolower( $name ) )
           return (object)$type;
     }
     return false;
