@@ -590,7 +590,7 @@ class DT_User extends HTW_User {
       // for the winner is bigger than the minimum
       for( $i = 1; $i <= $number_of_winners; $i++ )
       {
-        if( $this->owns( $project->winners($i)->entry() ) and $project->prize( $project->winners($i)->prize_rank )->amount >= $project->minimumPrize() * $budgetType['prize_multiplier'] )
+        if( $this->owns( $project->winners($i)->entry() ) and $project->prize( $project->winners($i)->prize_rank )->amount >= round($project->minimumPrize() * $budgetType['prize_multiplier']) )
         {
           return true;
         }

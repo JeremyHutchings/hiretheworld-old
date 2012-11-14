@@ -36,7 +36,7 @@
         <?
           $projectWinner = $projectWinnerObject->load($winner);
           $budgetType = $project->budgetType();
-          $minimum_prize = $project->minimumPrize() * $budgetType['prize_multiplier'];
+          $minimum_prize = round($project->minimumPrize() * $budgetType['prize_multiplier']);
         ?>
         <? if( ( $project->prize( $winner->prize_rank )->amount >=  $minimum_prize  ) and ( $this->auth_user->owns($project) or $this->auth_user->owns($projectWinner->entry()) ) ): ?>
           <div class="span-24 append-bottom" id="prize-<?= $winner->prize_rank ?>">
