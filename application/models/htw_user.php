@@ -5641,6 +5641,17 @@ class HTW_User extends BaseModel
   }
 
   /**
+  * Returns true if the current user
+  * is of "elite" status. Currently
+  * this means they have won at least
+  * one contest to date.
+  */
+  public function isElite()
+  {
+    return $this->db->where('designer_id', $this->id)->where('is_winner', 1)->get('dt_entries')->num_rows() > 0;
+  }
+
+  /**
   * Returns an stdClass object
   * of a share action, given the
   * parameter

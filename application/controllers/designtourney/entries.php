@@ -44,7 +44,7 @@ class Entries extends CI_Controller {
     $this->project->read( $project_id );
 
     $this->checkEntriesLimit();
-
+    $budgetType = $this->project->budgetType();
     if( $this->project->ended() )
     {
       $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
@@ -66,6 +66,12 @@ class Entries extends CI_Controller {
         return;
       }
      // return;
+    }
+    elseif( $budgetType['code'] == 'Pro' && !$this->auth_user->isElite() )
+    {
+      $this->session->set_usermsg(3, 'Only "Elite" designers can participate in this contest. To find out more about the elite status, click here');
+        redirect( createProjectURL($this->project) );
+        return;
     }
     elseif( $this->auth_user->owns($this->project) )
     {
