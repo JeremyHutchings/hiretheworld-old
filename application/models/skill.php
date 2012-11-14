@@ -87,10 +87,12 @@ class Skill extends BaseModel
    *
    * @return {array} : stdClass (skill)
    */
-  public function all()
+  public function all( $for_dc = false )
   {
     $ci = &get_instance();
 
+    if( $for_dc )
+      $ci->db->where('dc_ready', 1);
     return $ci->db->where('category_id IS NOT null')->group_by('name')->get($this->_table)->result();
   }
 

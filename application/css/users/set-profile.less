@@ -1,0 +1,63 @@
+#create-profile {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
+  .horiz-center {
+    margin-left: auto;
+    margin-right: auto;
+    float: none;
+  }
+  .chars-remaining {
+    font-size: @baseFontSize - 2;
+    margin: 0 0 5px 325px;
+  }
+  textarea {
+    line-height: @baseLineHeight;
+  }
+  #countryCode, #provinceCode-select {
+    @media (min-width: 1200px) {
+      width: 242px;
+    }
+    @media (min-width: 768px) and (max-width: 1199px) {
+      width: 191px;
+    }
+  }
+  #city, #provinceCode-input {
+    @media (min-width: 1200px) {
+      width: 213px;
+    }
+    @media (min-width: 768px) and (max-width: 1199px) {
+      width: 175px;
+    }
+  }
+  #avatar-holder {
+    clear: both;
+    width: 120px;
+    height: 120px;
+    border: 2px dashed @htwGray;
+    .border-radius(8px);
+  }
+  #upload-link {
+    font-size: @baseFontSize + 6;
+    font-weight: bold;
+    margin-bottom: 10px;
+    @media (min-width: 768px) and (max-width: 1199px) {
+      font-size: @baseFontSize;
+    }
+  }
+  input, textarea, select, #skills_chzn {
+    margin-bottom: 30px;
+  }
+  .tips {
+    margin-top: 35px;
+  }
+  .chzn-choices input {
+    margin-bottom: 1px;
+    font-size: @baseFontSize;
+  }
+  .search-choice {
+    padding: 5px 20px 5px 5px;
+    span {
+      font-size: @baseFontSize - 2;
+    }
+  }
+}
+@import "../bootstrap/responsive.less";
