@@ -108,9 +108,12 @@ BEGIN
 
     -- Select all rows with slots that need filling
     DECLARE cur_page CURSOR FOR
-    SELECT `id`, `url_fragment`, `geographic`, `niche_id`, `contest_type_id`, `c1`, `c2`, `c3`, `c4`, `c5`, `b1`, `b2`, `b3`, `b4`, `b5`
-    FROM `seo_contest`;
-    where b1 IS NULL AND b2 IS NULL AND b3 IS NULL AND b4 IS NULL AND b5 is NULL;
+    select `id`, `url_fragment`, `geographic`, `niche_id`, `contest_type_id`, `c1`, `c2`, `c3`, `c4`, `c5`, `b1`, `b2`, `b3`, `b4`, `b5`
+    from `seo_contest`
+    where b1 is null and b2 is null and b3 is null and b4 is null and b5 is null
+    ;
+
+    call `createContestMetadata`;
 
     seo_contest: begin
         -- Loop through each page and update it's slots
@@ -162,9 +165,17 @@ BEGIN
             ) AS sc
             GROUP BY 1;
 
-            -- if the page has contests on it - i.e. at least one slot is non-null
+
+
+            DROP TABLE IF EXISTS tmp_geo;
+            CREATE TEMPORARY TABLE tmp_geo (
+              `geographic` VARCHAR(255) DEFAULT NULL,
+              PRIMARY KEY (`geographic`)
+            ) ENGINE = MEMORY;
+
+            -- If the page has contests on it - i.e. at least one slot is non-null
             if not isnull(coalesce(p_c1, p_c2, p_c3, p_c4, p_c5, p_b1, p_b2, p_b3, p_b4, p_b5)) then
-              -- get all the geographic data for the contests on this page(city, state, country)
+              -- Get all the geographic data for the contests on this page(city, state, country)
 
               -- $geo_locations = $this->db->select('geographic')->where_in('contest_id', $contests)->get('contest_metadata')->result();
               -- foreach ( $geo_locations as $location)
@@ -172,10 +183,14 @@ BEGIN
               --   $geographic[] = '"'.$location->geographic.'"';
               -- }
 
-              select `geographic` where `contest_id` in (p_c1, p_c2, p_c3, p_c4, p_c5, p_b1, p_b2, p_b3, p_b4, p_b5);
+              insert into tmp_geo (`geographic`)
+              select `geographic` from contest_metadata where `contest_id` in (p_c1, p_c2, p_c3, p_c4, p_c5, p_b1, p_b2, p_b3, p_b4, p_b5); -- distinct?
 
-            elif not isnull(p_geo)
-              -- if the page has no contests on it but has geographic data, assume the geographic data is a city and attempt to look it up
+              -- Remove the contests already on this page from the weighting table to avoid repeats
+              delete from tmp_contest_weights where contest_id in (p_c1, p_c2, p_c3, p_c4, p_c5, p_b1, p_b2, p_b3, p_b4, p_b5);
+
+            elseif not isnull(p_geo) then
+              -- If the page has no contests on it but has geographic data, assume the geographic data is a city and attempt to look it up
               -- in the seo_cities table to get state and country
 
               -- $location = $this->db->where('city', $page->geographic)->get('seo_cities')->row();
@@ -183,28 +198,72 @@ BEGIN
               --   $geographic = array('"'.$location->city.'"', '"'.$location->state.'"', '"'.$location->country.'"');
               -- }
 
-              select `city`, `state`, `country` from 'seo_cities' where 'city' = p_geo;
+              insert into tmp_geo (`geographic`)
+              select `city` from `seo_cities` where `city` = p_geo
+              union
+              select `state` from `seo_cities` where `city` = p_geo
+              union
+              select `country` from `seo_cities` where `city` = p_geo
+              ;
+
+            end if;
 
 
+            -- Contests with matching geographic data and niche data are the most desirable so they get the largest weighting multiplier
+            if not isnull(p_geo) and exists(select * from tmp_geo) and not isnull(p_niche_id) then
+              update tmp_contest_weights set desireability = 1.15 * desireability where contest_id IN
+                (select contest_id from contest_metadata where geographic IN (select * from tmp_geo) AND niche_id = p_niche_id);
 
-            -- if exists (select * from compas where nombre = nombrecillo and contrasenia = contrilla) then
-            --   set resultado = 0;
-            -- elif exists (select * from compas where nombre = nombrecillo) then
-            --   set resultado = -1;
-            -- else
-            --   set resultado = -2;
-            -- end if;
+            -- Matching niche and contest type are the next most desirable
+            elseif not isnull(p_ctype_id) and not isnull(p_niche_id) then
+              update tmp_contest_weights set desireability = 1.125 * desireability where contest_id IN
+                (select contest_id from contest_metadata where niche_id = p_niche_id AND contest_type_id = p_ctype_id);
 
-        END LOOP page_loop;
-        CLOSE cur_page;
+            -- Just matching niche is next
+            elseif not isnull(p_niche_id) then
+              update tmp_contest_weights set desireability = 1.10 * desireability where contest_id IN
+                (select contest_id from contest_metadata where niche_id = p_niche_id);
+
+            -- Contest type + geographic data
+            elseif not isnull(p_ctype_id) and not isnull(p_geo) then
+              update tmp_contest_weights set desireability = 1.075 * desireability where contest_id IN
+                (select contest_id from contest_metadata where geographic IN (select * from tmp_geo) AND contest_type_id = p_ctype_id);
+
+            -- Just geographic data
+            elseif(not isnull(p_geo) and exists(select * from tmp_geo)) then
+              update tmp_contest_weights set desireability = 1.05 * desireability where contest_id IN
+                (select contest_id from contest_metadata where geographic IN (select * from tmp_geo));
+
+            -- Just contest type
+            elseif(not isnull(p_ctype_id)) then
+              update tmp_contest_weights set desireability = 1.025*desireability where contest_id IN
+                (select contest_id from contest_metadata where contest_type_id = p_ctype_id);
+
+            end if;
+
+            -- Select the 5 more desirable contests
+            set @d_b1 = (select `contest_id` from `tmp_contest_weights` where id = p_id order by `desireability` desc limit 1 offset 0);
+            set @d_b2 = (select `contest_id` from `tmp_contest_weights` where id = p_id order by `desireability` desc limit 1 offset 1);
+            set @d_b3 = (select `contest_id` from `tmp_contest_weights` where id = p_id order by `desireability` desc limit 1 offset 2);
+            set @d_b4 = (select `contest_id` from `tmp_contest_weights` where id = p_id order by `desireability` desc limit 1 offset 3);
+            set @d_b5 = (select `contest_id` from `tmp_contest_weights` where id = p_id order by `desireability` desc limit 1 offset 4);
+
+            -- Assign the most desirable contests to b1-b5
+            update seo_contest
+              set b1 = d_b1, b2 = d_b2, b3 = d_b3, b4 = d_b4, b5 = d_b5
+            where id = p_id;
+
+            drop table if exists tmp_contest_weights;
+        end loop page_loop;
+        close cur_page;
     end seo_contest;
+    drop table if exists contest_metadata;
 END$$
 
 
 DELIMITER ;
 
-call `createContestMetadata`;
-call `backFillNewContestPagesScript`;
+-- call `backFillNewContestPagesScript`;
 
-DROP PROCEDURE IF EXISTS `backFillNewContestPagesScript`;
-DROP PROCEDURE IF EXISTS `createContestMetadata`;
+-- DROP PROCEDURE IF EXISTS `backFillNewContestPagesScript`;
+-- DROP PROCEDURE IF EXISTS `createContestMetadata`;
