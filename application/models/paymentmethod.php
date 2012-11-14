@@ -784,13 +784,16 @@ class PaymentMethod extends BaseModel
   /**
    * add
    *
-   * Creates a new payment method
+   * Creates a new payment method.  If $force_active is true, also set
+   * the payment method's status to active and don't send out the
+   * unverified payment method subscription email.
    *
    * @param mixed object|int
    * @param array
+   * @param bool
    * @return boolean
    */
-  public function add($owner, $params)
+  public function add($owner, $params, $force_active = false)
   {
     $ci = &get_instance();
     $ci->load->library('beanstream');
@@ -821,18 +824,25 @@ class PaymentMethod extends BaseModel
 
       $this->ipValidationHelper($params);
 
-      if( $this->confidence == 1 )
+      // if we force active, don't consider the ip geolocation
+      // confidence
+      if ($force_active)
+      {
         $this->status = self::$_STATUSES['active'];
+      }
       else
-        $this->status = self::$_STATUSES['inProgress'];
+      {
+        $this->status = ($this->confidence == 1) ? self::$_STATUSES['active'] : self::$_STATUSES['inProgress'];
+
+        // create subscription for verification email after 24 hours
+        $ci->load->model(array('Subscription','SystemLog','HTW_User'));
+        $this->HTW_User->read($this->user_id);
+        $this->Subscription->add($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id, 1, true, Subscription::generateTrigger(1));
+        $this->HTW_User->logClassMessage(htw_user::$_LOG_TYPES['payment_method_unverified']);
+      }
 
       $this->save();
 
-      // create subscription for verification email after 24 hours
-      $ci->load->model(array('Subscription','SystemLog','HTW_User'));
-      $this->HTW_User->read($this->user_id);
-      $this->Subscription->add($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id, 1, true, Subscription::generateTrigger(1));
-      $this->HTW_User->logClassMessage(htw_user::$_LOG_TYPES['payment_method_unverified']);
       return true;
     }
 
