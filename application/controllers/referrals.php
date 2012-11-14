@@ -60,18 +60,26 @@ class Referrals extends CI_Controller {
         $userId = null;
       }
 
-      if ($destination == 'signup')
-      {
-        redirect('users/signup/'.$userId);
-        return;
-      }
+      switch ($destination) {
+        case 'signup':
+          redirect('users/signup/'.$userId);
+          return;
+          break;
 
-      if ($destination == 'cc')
-      {
-        redirect('book-cover-contest/'.$userId);
-        return;
-      }
+        case 'cc':
+          redirect('book-cover-contest/'.$userId);
+          return;
+          break;
 
+        case 'browse':
+          redirect('browse/projects/DESIGN/');
+          return;
+          break;
+
+        default:
+          // This should always be set to something
+          break;
+      }
     }
 
     else
