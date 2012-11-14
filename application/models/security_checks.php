@@ -124,7 +124,7 @@ class security_checks extends BaseModel
   /** @var string table name */
   var $_table;
 
-  // cut-off date for iptracking (same as strtotime('2012-12-12'))
+  // cut-off date for iptracking (same as strtotime('2012-07-10'))
   static $_IPTRACK_CUTOFF = 1341903600;
 
   // test descriptions
@@ -405,6 +405,70 @@ class security_checks extends BaseModel
     }
 
     return (empty($total)) ? 0 : ($score / $total);
+  }
+
+  /**
+   * return true if we are confident that this entry is not fraudulent
+   *
+   * $threshold is set to 0.70 which should pass about 90% of new users.
+   * If $threshold >= 1, interpret the number as a percentile such that
+   * the current record has to be better than the percentile to pass.
+   * The recommended number for percentile mode is 10 to 16.
+   *
+   * If $refresh is true, recalculate confidence score instead of using
+   * the stored value (always recalculate confidence score if the stored
+   * value is 0).
+   *
+   * @param float
+   * @param bool
+   * @return bool
+   */
+  public function is_confident($threshold = 0.70, $refresh = false)
+  {
+    $confidence = ($refresh || (empty($this->confidence))) ? $this->confidence() : $this->confidence;
+
+    // use hard-coded threshold
+    if ($threshold < 1)
+    {
+      return ($confidence >= $threshold);
+    }
+
+    // dynamically calculate threshold
+    return ($confidence >= $this->confidence_at_percentile($threshold / 100));
+  }
+
+  /**
+   * get a percentile threshold value from the set of all records in the
+   * database with modified > $_IPTRACK_CUTOFF
+   *
+   * @param float
+   * @return float
+   */
+  public function confidence_at_percentile($percentile = 0.10)
+  {
+    $ci = &get_instance();
+
+    $query = '
+      SELECT {{WHAT}}
+      FROM security_checks AS s1
+      INNER JOIN
+      (
+        SELECT MIN(s.id) AS id
+        FROM security_checks AS s
+        INNER JOIN projects AS p ON s.entry_id = p.project_id AND p.project_type = 102
+        INNER JOIN dt_entries AS e ON p.project_job_id = e.id
+        WHERE s.modified > "' . dbtime(self::$_IPTRACK_CUTOFF) . '"
+        GROUP BY e.designer_id
+      ) AS s2 ON s1.id = s2.id
+      ORDER BY s1.confidence
+    ';
+
+    $count = $ci->db->query(str_replace('{{WHAT}}', 'COUNT(*) AS count', $query))->row()->count;
+    $lower_limit = (int)($count * $percentile);
+    $query .= "LIMIT {$lower_limit}, 1";
+
+    $data = $ci->db->query(str_replace('{{WHAT}}', 'confidence', $query))->row();
+    return (empty($data)) ? null : $data->confidence;
   }
 
   /**
