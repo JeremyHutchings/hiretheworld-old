@@ -34,6 +34,13 @@
 
 .fine-print { font-size: @baseFontSize * 0.9; color: @grayBlueLight; margin-top: 0; margin-bottom: 0; }
 
+.transitions (@duration: 0.2s) {
+  -webkit-transition: all @duration ease-in-out;
+  -moz-transition: all @duration ease-in-out;
+  -o-transition: all @duration ease-in-out;
+  transition: all @duration ease-in-out;
+}
+
 #profile-container {
   background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
   padding: 30px;
@@ -42,6 +49,7 @@
     background-color: @grayLighter;
     cursor: pointer;
     .border-radius(5px);
+    .transitions;
   }
 
   .placeholder { color: @htwGray; }
@@ -66,7 +74,6 @@
     }
 
     //#profile-details {
-      //width: 720px; // TODO: make responsive
       #name { 
         .field-padding;
         @media (max-width: 479px) { font-size: @baseFontSize; line-height: 1em; }
