@@ -117,7 +117,7 @@ function createProjectURL($projInput)
     $proj = $projInput;
   }
 
-  $contest_name = $proj->name;
+  $contest_name = ($proj->project_get_auth_required()) ? 'private-contest' : $proj->name;
   $type_name = $proj->projectType()->name . ' design';
   $project_id = $proj->id;
 
