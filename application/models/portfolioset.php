@@ -89,22 +89,32 @@ class PortfolioSet extends BaseModel
 
   // VISIBILITY FUNCTIONS
 
-  public function isVisible()
-  {
-  }
-
   public function setVisible($visible = true)
   {
     $this->visible = $visible;
     $this->save();
   }
 
+  /**
+   * hide shorthand function for setVisible(false)
+   * 
+   * @access public
+   * @return void
+   */
   public function hide()
   {
+    $this->setVisible(false);
   }
 
+  /**
+   * show shorthand function for setVisible(true)
+   * 
+   * @access public
+   * @return void
+   */
   public function show()
   {
+    $this->setVisible(true);
   }
 
   // PINNING FUNCTIONS

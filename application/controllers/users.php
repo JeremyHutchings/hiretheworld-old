@@ -1572,7 +1572,8 @@ class Users extends CI_Controller {
 
     $data['canonical'] = current_page();
     $data['assets'] = get_assets('users/profile');
-    //$data['update_data'] = $this->getUserFeedback($this->user);
+    // TODO determine what these do, remove if unused
+    $data['update_data'] = $this->getUserFeedback($this->user);
     $data['update_view'] = 'profile/update';
     $data['filter_type'] = 'all';
 

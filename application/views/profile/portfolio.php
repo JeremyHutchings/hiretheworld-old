@@ -36,8 +36,8 @@ $cover = $portfolioItemObj->read($set->coverItem()->id);
           <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
           <div class="edit-hide-wrapper">
             <div class="edit-btn">Edit</div>
-            <div class="top-btn">Feature</div>
-            <div class="hide-btn">Hide</div>
+            <div class="top-btn"><? if ($set->featured): ?>Featured<? else: ?>Feature<? endif ?></div>
+            <div class="hide-btn"><? if ($set->visible): ?>Hide<? else: ?>Show<? endif ?></div>
           </div>
         </div>
       </div>
