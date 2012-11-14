@@ -55,18 +55,28 @@
 
   //#profile-header {
     #avatar-container {
-      float: left; height: 120px; width: 120px;
-      .approval_badge { position: relative; left: 100px; top: -20px; }
+      float: left; width: 120px; height: 120px; 
+      @media (max-width: 479px) { width: 60px; height: 60px; margin-right: 10px; }
+      @media (min-width: 480px) and (max-width: 979px) { width: 80px; height: 80px; margin-right: 10px; }
+      .approval_badge { 
+        position: relative; left: 100px; top: -20px; 
+        @media (max-width: 479px) { left: 40px; }
+        @media (min-width: 480px) and (max-width: 979px) { left: 60px; }
+      }
     }
 
     //#profile-details {
       //width: 720px; // TODO: make responsive
-      #name { .field-padding; }
+      #name { 
+        .field-padding;
+        @media (max-width: 479px) { font-size: @baseFontSize; line-height: 1em; }
+        @media (min-width: 480px) and (max-width: 979px) { font-size: @baseFontSize * 1.2; line-height: 1em; }
+      }
       //#loc-org-container {
         form { display: inline; }
         #city:after, #state:after { content: ','; }
         #city, #state, #country, #company { font-weight: bold; .field-padding; }
-        #company:before { content: "@ "; }
+        #company:before { content: "@\a0"; }
       //}
       #about-section {
         margin: 0.5em auto;

@@ -3337,7 +3337,7 @@ class HTW_User extends BaseModel
 
     if( !isset($this->_custom_vars['_featured']) )
     {
-      $this->_portfolio = $ci->db->where('user_id = '.$this->id)->where('featured','1')->get('portfolio_sets')->result();
+      $this->_featured = $ci->db->where('user_id = '.$this->id)->where('featured','1')->get('portfolio_sets')->result();
       $this->_custom_vars['_featured'] = true;
     }
     return $this->_featured;
