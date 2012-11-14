@@ -195,7 +195,7 @@ class Operation
     $invoice->status = Ledger::$_STATUS['completed'];
     $invoice->save();
 
-    $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $transaction_ids);
+    $confidence = $systemproject->paymentConfidenceFromLedger($global_project_id, $transaction_ids, true);
 
     return array('status' => true,'confidence' => $confidence);
   }

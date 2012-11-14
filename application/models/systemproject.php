@@ -798,12 +798,16 @@ class SystemProject extends BaseModel
   /**
    * Returns payment confidence based on transaction ids and project
    *
+   * If $recalculate_confidence is true, recalculate the payment
+   * confidence score instead of using the return value from
+   * savePaymentMethod.
+   *
    * @param  integer $project_id
-   * @param  integer $project_type
    * @param  array[integer] $transaction_ids
-   * @return double
+   * @param  bool
+   * @return bool
    */
-  public function paymentConfidenceFromLedger($project_id, $transaction_ids)
+  public function paymentConfidenceFromLedger($project_id, $transaction_ids, $recalculate_confidence = false)
   {
     $ci = &get_instance();
     $query = $ci->db->where_in('transaction_id', $transaction_ids)
@@ -822,6 +826,17 @@ class SystemProject extends BaseModel
         // In order to understand this bit, you need to know how the project
         // hierarchy works ( or talk to Samson, because he's awesome ).
         $paymentConfidence = $this->read($project_id)->savePaymentMethod($paymentmethod);
+
+        if ($recalculate_confidence)
+        {
+          $projectsPaymentMethod = $ci->load->model_temp('ProjectsPaymentMethod', true);
+
+          $projectsPaymentMethod->loadByIds($this->{$this->_pk}, $paymentmethod->id);
+          $projectsPaymentMethod->calculateConfidence($paymentmethod);
+
+          $paymentConfidence = $paymentmethod->calculateConfidence($paymentmethod->ip_addr) * $projectsPaymentMethod->confidence;
+        }
+
         return ($paymentConfidence > 0.80);
       }
       // If paypal then the payment is confident
@@ -829,11 +844,13 @@ class SystemProject extends BaseModel
       {
         return true;
       }
+
     }
     else
     {
       return false;
     }
+
   }
 
   /**

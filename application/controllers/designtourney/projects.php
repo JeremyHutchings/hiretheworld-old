@@ -7,6 +7,12 @@
  */
 class Projects extends CI_Controller {
 
+  // admin statuses
+  static $_ADMIN_STATUS = array(
+    'new_contest'   => 1,
+    'not_confident' => 2,
+  );
+
   function __construct()
   {
     parent::__construct();
@@ -1345,6 +1351,16 @@ class Projects extends CI_Controller {
 
               $this->load->model('notification', 'notification', true);
               $this->notification->published($this->project);
+
+              // even if we say that payment is not confident, we will
+              // still start the contest (2012/11/14)
+              if (!$paymentConfident)
+              {
+                $this->project->admin_status = self::$_ADMIN_STATUS['new_contest'] | self::$_ADMIN_STATUS['not_confident'];
+                $this->project->save();
+
+                $paymentConfident = true;
+              }
 
               // additional processing if we're not confident in the
               // payment - do this first so that this message is at the

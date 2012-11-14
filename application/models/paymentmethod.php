@@ -953,7 +953,7 @@ class PaymentMethod extends BaseModel
    * @param string
    * @return mixed
    */
-  public function setIpValidationIfNull($ip_addr =  null)
+  public function setIpValidationIfNull($ip_addr = null)
   {
     if (!$this->exists())
     {
@@ -992,6 +992,42 @@ class PaymentMethod extends BaseModel
 
     return true;
   } // setIpValidationIfNull
+
+  /**
+   * calculate the confidence of this payment method from available data
+   *
+   * @param string
+   * @return float
+   */
+  public function calculateConfidence($ip_addr = null)
+  {
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    // only look up geo lat and long if not set
+    if (is_null($this->geo_lat) || is_null($this->geo_long))
+    {
+      // use the current user address (may not be available)
+      $ci = &get_instance();
+      $user = $ci->load->model_temp('htw_user', true);
+      $user->read($this->user_id);
+
+      $address = $user->address();
+      $params['city'] = $address->city;
+      $params['postalCode'] = $address->zip_code;
+      $params['countryCode'] = $address->country()->code;
+    }
+    else
+    {
+      $params = null;
+    }
+
+    $clone = clone $this;
+    $clone->ipValidationHelper($params, $ip_addr);
+    return $clone->confidence;
+  }
 
   /**
    * close

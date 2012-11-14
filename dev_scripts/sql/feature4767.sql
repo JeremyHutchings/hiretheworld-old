@@ -49,3 +49,5 @@ CREATE TABLE `security_checks` (
 ENGINE = MyISAM
 COMMENT = 'see verification and moderation document';
 
+ALTER TABLE `dt_projects` ADD COLUMN `admin_status` SMALLINT(6)  DEFAULT 0 AFTER `status`;
+
