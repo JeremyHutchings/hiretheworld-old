@@ -4060,14 +4060,22 @@ class HTW_User extends BaseModel
     return $ret;
   }
 
+
   /**
    * Returns an array of jobs and contests belonging to a user for use in the feedback section.
+   *
+   * @param  integer $limit_count    Max number of activities to return
+   * @param  integer $limit_offset   Offset from first activity, for pagination
+   * @param  string $order_by        Order By, either 'asc' or 'desc'
+   * @param  array $conditions       Array of where conditions
+   * @return results                  Retutrns the results as a CI ActiveRecord result object
    */
   public function activities($limit_count = null, $limit_offset = null, $order_by = null, $conditions = null)
   {
     $ci = &get_instance();
 
     if( !$this->exists() ) return false;
+
     $index = '_activities_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {

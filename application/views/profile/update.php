@@ -53,7 +53,7 @@
     $ratings = $project->feedback($activity->user_id, $activity->project_id);
     $rating = $ratings[0];
 
-    $private_project = !($this->auth_user->exists() || (!$systemProject->project_auth_required));
+    $private_project = !$this->auth_user->exists() && $systemProject->project_auth_required;
     if(
       !$private_project
       && $project->project_get_type() == 2
@@ -107,12 +107,15 @@
           <div class="detail-star-rating"><?= starRating($stars/5)?></div>
         </div>
       <? endif ?>
-      <?= ($rating->comment) ? _htmltransform($rating->comment): '<span class="muted">This project was rated, but no comment was left.</span>' ?>
+      <?
+
+       echo ($rating->comment) ? _htmltransform($rating->comment): '<span class="muted">This project was rated, but no comment was left.</span>';
+
+               echo 'Type:'.$activity->user_type;
+        echo 'Private:'.var_export($private_project, true);
+
+       ?>
     </div>
   </div>
   <? $counter++ ?>
 <? endforeach ?>
-
-<div class="span-15 align-right last">
-  <div class="pagination right"><?= $this->pagination->create_links() ?></div>
-</div>
