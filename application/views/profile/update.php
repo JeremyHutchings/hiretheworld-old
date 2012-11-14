@@ -119,3 +119,7 @@
   </div>
   <? $counter++ ?>
 <? endforeach ?>
+
+<div class="row pagination pagination-centered">
+  <?= $this->pagination->create_links() ?>
+</div>
