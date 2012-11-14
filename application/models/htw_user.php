@@ -3408,11 +3408,6 @@ class HTW_User extends BaseModel
     $ci->load->model('SystemMessage');
     $system_msgs = '';
 
-    if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') and $this->isProvider() )
-    {
-      $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
-    }
-
     return $system_msgs;
   }
 

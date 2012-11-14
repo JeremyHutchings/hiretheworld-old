@@ -53,9 +53,9 @@
     $ratings = $project->feedback($activity->user_id, $activity->project_id);
     $rating = $ratings[0];
 
-    // have to get the entry id for design contests
+    $private_project = !($this->auth_user->exists() || (!$systemProject->project_auth_required));
     if(
-      ($this->auth_user->exists() || (!$systemProject->project_auth_required))
+      !$private_project
       && $project->project_get_type() == 2
       && $activity->user_type == 'pr'
     )
@@ -68,16 +68,17 @@
     }
   ?>
   <div class="media" itemscope="itemscope" itemtype="http://schema.org/Event">
-    <a class="pull-left thumbnail"<?=($link)?' href="'.$url.'"':''?>>
       <?
-        if ($link) {
-          echo '<img class="media-object" width="176px" height="176px" src="'.$link.'">';
+        if (!$private_project && $link) {
+          echo '<a class="pull-left thumbnail" href="'.$url.'">';
+          echo '<img class="media-object" width="176px" height="176px" alt="" src="'.$link.'">';
+          echo '</a>';
         } else {
-          // TODO: replace with private placeholder
-          echo '<img class="media-object" src="http://placehold.it/176x176/&text=Private">';
+          echo '<span class="pull-left thumbnail">';
+          echo '<img class="media-object" width="176px" height="176px" alt="" src="/application/images/profiles/private-project-thumbnail.png">';
+          echo '</span>';
         }
       ?>
-    </a>
     <div class="media-body">
       <h4 itemprop="name" class="media-heading">
       <? if ((!$this->auth_user->exists()) && $systemProject->project_auth_required): ?>
@@ -91,7 +92,6 @@
       <? endif ?>
       </h4>
       <? if(!empty($rating->score)): ?>
-        <div class = "left divider"></div>
         <div class = "left" itemscope="itemscope" itemtype="http://schema.org/AggregateRating" >
           <? $stars = 0 ?>
           <div class = "hidden star-ratings" >
