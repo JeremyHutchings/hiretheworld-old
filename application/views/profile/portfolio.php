@@ -30,13 +30,14 @@ $cover = $portfolioItemObj->read($set->coverItem()->id);
         <div class="thumb">
           <img alt="<?= $set->_html->title ?>" src="<?= $cover->thumbFile() ?>" class="portfolio-thumb" />
         </div>
+        <? if(!$set->visible): ?><div class="hidden-set-overlay">This set is hidden from public</div><? endif ?>
         <div class="hover-set-info hide">
           <h3 class="set-title"><?= $set->_html->title ?></h3>
           <div class="set-description"><?= $set->_html->description ?></div>
           <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
           <div class="edit-hide-wrapper">
             <div class="edit-btn">Edit</div>
-            <div class="top-btn"><? if ($set->featured): ?>Featured<? else: ?>Feature<? endif ?></div>
+            <div class="top-btn">Feature</div>
             <div class="hide-btn"><? if ($set->visible): ?>Hide<? else: ?>Show<? endif ?></div>
           </div>
         </div>
