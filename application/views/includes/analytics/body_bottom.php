@@ -10,7 +10,7 @@
   ///////////////////////////////////////////////////////////
 
   if ($output_analytics) {
-    // These can either be same-request, in which case they should be set using the $head_top_code variable,
+    // These can either be same-request, in which case they should be set using $this->htw_analytics->body_bottom_code,
     // or they can be set using flashdata, if you need the data to surivive a redirect
     $flash_body_bottom_code = $this->session->flashdata('body_bottom_code');
     if (isset($this->htw_analytics->body_bottom_code) && !empty($this->htw_analytics->body_bottom_code)) { echo $this->htw_analytics->body_bottom_code; }

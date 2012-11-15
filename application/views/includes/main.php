@@ -24,7 +24,7 @@
 ?>
 
   <head>
-    <? include('analytics/head_top.php');?>
+    <?= $this->htw_analytics->output_head_top($assets['site'], $assets['path']); ?>
     <? include('css.php');?>
     <?
       if( $page_description == '') $page_description = $page_title.'.';
@@ -86,11 +86,11 @@
     <link href='https://fonts.googleapis.com/css?family=Covered+By+Your+Grace' rel='stylesheet' type='text/css' />
 
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=3" type="image/x-icon" />
-    <? include('analytics/head_bottom.php');?>
+    <?= $this->htw_analytics->output_head_bottom($assets['site'], $assets['path']); ?>
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
     <? include('social-widgets/init.php'); ?>
-    <? include('analytics/body_top.php');?>
+    <?= $this->htw_analytics->output_body_top($assets['site'], $assets['path']); ?>
     <? if( empty($blank) ): ?>
 <!-- Header Starts -->
       <?
@@ -219,7 +219,7 @@
     <script type="text/javascript">
       var HTW = <?= (isset($this->jsData))?json_encode($this->jsData):"{}" ?>;
     </script>
-    <? include('analytics/body_bottom.php');?>
+    <?= $this->htw_analytics->output_body_bottom($assets['site'], $assets['path']); ?>
     <? if( ENVIRONMENT !== 'local' && ENVIRONMENT !== 'testing' && ($this->auth_user->isClient() || (!empty($showOlark) && $showOlark)) ): ?>
       <? include('application/views/includes/olark.php'); ?>
     <? endif ?>

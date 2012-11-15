@@ -63,7 +63,7 @@
   if ($output_analytics) {
     // Output any conversion codes or events set by controllers
     //
-    // These can either be same-request, in which case they should be set using the $head_top_code variable,
+    // These can either be same-request, in which case they should be set using $this->htw_analytics->head_top_code,
     // or they can be set using flashdata, if you need the data to surivive a redirect
     $flash_head_top_code = $this->session->flashdata('head_top_code');
     if (isset($this->htw_analytics->head_top_code) && !empty($this->htw_analytics->head_top_code)) { echo $this->htw_analytics->head_top_code; }
