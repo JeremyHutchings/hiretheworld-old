@@ -30,7 +30,7 @@ $cover = $portfolioItemObj->read($set->coverItem()->id);
         <div class="thumb">
           <img alt="<?= $set->_html->title ?>" src="<?= $cover->thumbFile() ?>" class="portfolio-thumb" />
         </div>
-        <div class="hidden-set-overlay<? if($set->visible): ?> hide<? endif ?>">This set is hidden from public</div>
+        <div class="hidden-set-overlay<? if($set->visible): ?> hide<? endif ?>"><p>This set is hidden from public</p></div>
         <div class="set-info-overlay hide">
           <h3 class="set-title"><?= $set->_html->title ?></h3>
           <div class="set-description"><?= $set->_html->description ?></div>
