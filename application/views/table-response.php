@@ -5,6 +5,10 @@
   {
     $current = current($data);
     $keys = (is_object($current)) ? array_keys(get_object_vars($current)) : array_keys($current);
+    foreach ($keys as &$lval)
+    {
+      $lval = preg_replace('/_+/', ' ', $lval);
+    }
 
     array_unshift($data, $keys);
   }

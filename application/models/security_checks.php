@@ -423,8 +423,9 @@ class security_checks extends BaseModel
    * @param bool
    * @return bool
    */
-  public function is_confident($threshold = 0.70, $refresh = false)
+  public function is_confident($threshold = null, $refresh = false)
   {
+    $threshold = (empty($threshold)) ? 0.70 : $threshold;
     $confidence = ($refresh || (empty($this->confidence))) ? $this->confidence() : $this->confidence;
 
     // use hard-coded threshold

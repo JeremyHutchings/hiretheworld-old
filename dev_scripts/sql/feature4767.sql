@@ -49,5 +49,9 @@ CREATE TABLE `security_checks` (
 ENGINE = MyISAM
 COMMENT = 'see verification and moderation document';
 
+ALTER TABLE `security_checks`
+ ADD INDEX `project_id`(`project_id`),
+ ADD INDEX `entry_id`(`entry_id`);
+
 ALTER TABLE `dt_projects` ADD COLUMN `admin_status` SMALLINT(6)  DEFAULT 0 AFTER `status`;
 

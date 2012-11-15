@@ -351,6 +351,74 @@ class Entries extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function securityReport($id)
+  {
+    if (!$this->auth_user->hasAdmin())
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->entry->read($id);
+    $this->project = $this->entry->project();
+
+    $this->load->model('security_checks', 'security_checks', true);
+    $summary = $this->security_checks->summarize();
+    $sdata = $this->db->where('entry_id', $this->entry->project_get_project_id())->order_by('id', 'DESC')->limit(1)->get('security_checks')->row();
+    if (empty($sdata))
+    {
+      view_raw_response('no security check done on this entry yet');
+      return;
+    }
+    $this->security_checks->load($sdata);
+
+    foreach ($summary as $key => &$value)
+    {
+      $value->global_pass_rate = $value->pass;
+
+      switch ($this->security_checks->{"c{$value->name}"})
+      {
+        case -1 :
+          $value->status = '<span class="security-fail">fail</span>';
+          break;
+        case  0 :
+          $value->status = '<span class="security-not-run">not run</span>';
+          break;
+        case  1 :
+          $value->status = '<span class="security-pass">pass</span>';
+          break;
+        default :
+          $value->status = '<span class="security-error">error</span>';
+      }
+
+      unset($value->pass);
+      unset($value->fail);
+      unset($value->run);
+      unset($value->notrun);
+      unset($value->report);
+    }
+
+    $data['summary'] = $summary;
+
+    $data['score'][0]['score'] = $this->security_checks->confidence();
+    $data['score'][0]['10th percentile'] = $this->security_checks->confidence_at_percentile(0.10);
+    $data['score'][0]['16th percentile'] = $this->security_checks->confidence_at_percentile(0.16);
+    $data['score'][0]['25th percentile'] = $this->security_checks->confidence_at_percentile(0.25);
+    $data['score'][0]['50th percentile'] = $this->security_checks->confidence_at_percentile(0.50);
+    $data['score'][0]['status'] = $this->security_checks->is_confident(0.70, true) ? '<span class="security-pass">pass</span>' : '<span class="security-fail">fail</span>';
+
+    $data['entry'] = $this->entry;
+    $data['project'] = $this->project;
+
+    $data['page'] = 'entries';
+    $data['assets'] = get_assets('entries/security');
+    $data['view'] = 'entries/security';
+    $data['page_title'] = 'Verification Report';
+    $data['page_description'] = 'Verification report for design entry #'.$this->entry->number.' by '.$this->entry->designer()->_html->user_name.' for &quot;'.$this->entry->project()->_html->name.'&quot; listed under '.$this->entry->project()->projectType()->category()->_html->name.' - '.$this->entry->project()->projectType()->_html->name.'.';
+    $this->load->view('includes/main', $data);
+  }
+
   public function saveRating()
   {
     $this->history->exclude();
