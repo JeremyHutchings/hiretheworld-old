@@ -151,11 +151,11 @@
                             $budgetType = (object) $project->budgetType();
                           ?>
                           <? if( $budgetType->code == 'Pro' ): ?>
-                            <img class="pro" src="<?= site_url('application/images/elite-badge.png') ?>">
+                            <img class="pro" src="<?= site_url('application/images/elite-badge.png') ?>" alt="Elite Project">
                           <? elseif( $budgetType->code == 'Standard' ): ?>
-                            <img class="pro" src="<?= site_url('application/images/pro-badge.png') ?>">
+                            <img class="pro" src="<?= site_url('application/images/pro-badge.png') ?>" alt="Professional Project">
                           <? else: ?>
-                            <img class="pro" src="<?= site_url('application/images/budget-badge.png') ?>">
+                            <img class="pro" src="<?= site_url('application/images/budget-badge.png') ?>" alt="Budget Project">
                           <? endif ?>
                           <? if( $this->auth_user->isProvider() ): ?>
                             <br />
