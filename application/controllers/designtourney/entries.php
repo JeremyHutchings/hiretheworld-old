@@ -408,10 +408,18 @@ class Entries extends CI_Controller {
 
   public function winner()
   {
-    $this->load->helper('file');
+    ini_set('memory_limit', '64M');
+
     $this->load->library('operation');
-    $this->history->exclude();
+    $this->load->helper('pdf');
+    $this->load->helper('file');
+
+    $this->load->model('file', 'file', true);
+    $this->load->model('notification', 'notification', true);
     $this->load->model('project', 'project', true);
+
+    $this->history->exclude();
+
     $this->entry->read( $this->input->post('id') );
     if( !$this->auth_user->owns($this->entry->project()) )
     {
@@ -464,11 +472,8 @@ class Entries extends CI_Controller {
     $data['file'] = $this->entry->file()->thumb();
 
     $html = $this->load->view('contracts/transfer-of-rights', $data, true);
-    $this->load->helper('pdf');
     pdf_create($html, 'design-contest-contract-'.$this->entry->id);
     $original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
-
-    $this->load->model('file', 'file', true);
 
     $file_data = array();
     $file_data['orig_name'] = 'design-contest-contract-'.$this->entry->id.'.pdf';
@@ -480,7 +485,6 @@ class Entries extends CI_Controller {
     //add to contest owners my freelancers page
     $this->project->owner()->addMyFreelancer($this->entry->designer_id);
 
-    $this->load->model('notification', 'notification', true);
     $this->notification->winner($this->entry, $this->entry->designer());
     $this->notification->pickWinner($this->entry);
     $this->session->set_usermsg(2, 'Congratulations! The contest winner has now been notified via email.');

@@ -201,33 +201,43 @@ class Entry extends BaseProject
   /**
    * Set this entry as the winner of the associated project, with a prize rank of $prize_rank.
    *
+   * $site and $type don't need to be set for design contests (and
+   * currently only need to be set for idea contests)
+   *
    * @param integer $prize_rank
+   * @param string
+   * @param string
    */
   public function setWinner($prize_rank, $site = null, $type = null)
   {
+    //In case of a double-click or similar double-entry problem
+    if ($this->isWinner())
+    {
+      return;
+    }
+
     $ci = &get_instance();
 
-    if (!isset($site))
-      $site = 'designtourney';
-    if (!isset($type))
-      $type = 'design contest';
+    $site = (empty($site)) ? 'designtourney' : $site;
+    $type = (empty($type)) ? 'design contest' : $type;
+
+    $data = array(
+      'project_id' => $this->project_id,
+      'entry_id' => $this->id,
+      'prize_rank' => $prize_rank,
+    );
 
     $budgetType = $this->project()->budgetType();
-    if ($this->isWinner() == 0){ //In case of a double-click or similar double-entry problem
-      if( $this->project()->prize($prize_rank)->amount < $this->project()->minimumPrize() * $budgetType['prize_multiplier'] )
-      {
-        $ci->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank, 'confirmed'=>dbtime()));
-      }
-      else
-      {
-        $ci->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank));
-      }
-    }
-    /*if( !$this->project()->professional and !$this->project()->private and $this->project()->featured )
+    if( $this->project()->prize($prize_rank)->amount < $this->project()->minimumPrize() * $budgetType['prize_multiplier'] )
     {
-      $this->featured = 1;
-      $this->save();
-    }*/
+      $data['confirmed'] = dbtime();
+    }
+
+    $ci->db->insert('dt_projects_winners', $data);
+
+    $security_checks = $ci->load->model_temp('security_checks', true);
+    $security_checks->run_check(null, $this->project_get_project_id());
+    $security_checks->save();
   }
 
   /**
