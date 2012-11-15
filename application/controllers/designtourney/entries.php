@@ -316,41 +316,39 @@ class Entries extends CI_Controller {
       redirect('users/login'); // checked message and aware of problems
       return;
     }
-    else
-    {
-      $this->load->helper('s3_auth');
-      $this->load->model('comment', 'comment', true);
-      $this->load->model('country', 'country', true);
-      $this->load->model('dt_user', 'author', true);
 
-      $this->comment->project_id = $this->project->id;
-      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = payment_years();
+    $this->load->helper('s3_auth');
+    $this->load->model('comment', 'comment', true);
+    $this->load->model('country', 'country', true);
+    $this->load->model('dt_user', 'author', true);
 
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-      $data['comments'] = $this->comment->designs( $this->entry->designer(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator() );
-      $data['author'] = $this->author;
-      $data['description'] = $this->entry->description;
-      $data['disclaimer'] = $this->entry->disclaimer;
-      $data['designer'] = $this->entry->designer();
-      $data['single_entry'] = true;
-      $data['entry'] = $this->entry;
-      $data['commentObject'] = $this->comment;
-      $data['paymentMethodObject'] = $this->paymentMethod;
-      $data['project'] = $this->project;
-      $data['page'] = 'entries';
-      $data['mktBanner'] = false;
-      $data['IncludeSessionID'] = true;
+    $this->comment->project_id = $this->project->id;
+    $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+    $data['years'] = payment_years();
 
-      $data['canonical'] = current_page();
-      $data['assets'] = get_assets('entries/view');
-      // $data['robots'] = 'noindex';
-      $data['view'] = 'entries/view';
-      $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design No. '. $this->entry->number .' by '.$this->entry->designer()->_html->user_name;
-      $data['page_description'] = 'Original submission of design entry #'.$this->entry->number.' by '.$this->entry->designer()->_html->user_name.' for &quot;'.$this->entry->project()->_html->name.'&quot; listed under '.$this->entry->project()->projectType()->category()->_html->name.' - '.$this->entry->project()->projectType()->_html->name.'.';
-      set_OG_data( $this->entry, $data );
-      $this->load->view('includes/main', $data);
-    }
+    $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+    $data['comments'] = $this->comment->designs( $this->entry->designer(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator() );
+    $data['author'] = $this->author;
+    $data['description'] = $this->entry->description;
+    $data['disclaimer'] = $this->entry->disclaimer;
+    $data['designer'] = $this->entry->designer();
+    $data['single_entry'] = true;
+    $data['entry'] = $this->entry;
+    $data['commentObject'] = $this->comment;
+    $data['paymentMethodObject'] = $this->paymentMethod;
+    $data['project'] = $this->project;
+    $data['page'] = 'entries';
+    $data['mktBanner'] = false;
+    $data['IncludeSessionID'] = true;
+
+    $data['canonical'] = current_page();
+    $data['assets'] = get_assets('entries/view');
+    // $data['robots'] = 'noindex';
+    $data['view'] = 'entries/view';
+    $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design No. '. $this->entry->number .' by '.$this->entry->designer()->_html->user_name;
+    $data['page_description'] = 'Original submission of design entry #'.$this->entry->number.' by '.$this->entry->designer()->_html->user_name.' for &quot;'.$this->entry->project()->_html->name.'&quot; listed under '.$this->entry->project()->projectType()->category()->_html->name.' - '.$this->entry->project()->projectType()->_html->name.'.';
+    set_OG_data( $this->entry, $data );
+    $this->load->view('includes/main', $data);
   }
 
   public function saveRating()
@@ -364,7 +362,6 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as the contest holder before rating.');
       $data = 'users/login'; // checked message and aware of problems
-      view_raw_response($data);
     }
     else
     {
@@ -373,9 +370,9 @@ class Entries extends CI_Controller {
       $this->project->last_rated = date('Y-m-j H:i:s');
       $this->project->save();
       $data = true;
-      view_raw_response($data);
     }
 
+    view_raw_response($data);
   }
 
   public function processMove($entry_id, $dragged_to_id, $new_position)
@@ -429,81 +426,78 @@ class Entries extends CI_Controller {
       redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
       return;
     }
-    else
-    {
-      $this->project->read( $this->entry->project_id );
-      if( !$this->project->status('Wrap Up') && !$this->project->refunded )
-      {
-        $this->project->changeStatus(project::$_STATUS['Wrap Up']);
-      }
-      $this->entry->setWinner($this->input->post('prize_rank'));
-      $this->project->updateEntriesRanks();
 
-      $ret = $this->operation->payDCWinner($this->entry->winner(), true);
+    $this->project->read( $this->entry->project_id );
+    if( !$this->project->status('Wrap Up') && !$this->project->refunded )
+    {
+      $this->project->changeStatus(project::$_STATUS['Wrap Up']);
+    }
+    $this->entry->setWinner($this->input->post('prize_rank'));
+    $this->project->updateEntriesRanks();
+
+    $ret = $this->operation->payDCWinner($this->entry->winner(), true);
+    if( $ret['status'] == false )
+    {
+      $this->session->set_usermsg(4, 'Unable to select this entry as the winner');
+      redirect('designtourney/projects/wrap-up/'.$this->project->id);
+      return;
+    }
+    // If the prize is less than the required amount, or the contest is refunded
+    // just release the prize to the freelancer
+    $budgetType = $this->project->budgetType();
+    $min_prize = $budgetType['prize_multiplier'] * $this->project->minimumPrize();
+    if( $this->project->prize($this->input->post('prize_rank'))->amount < $min_prize || $this->project->refunded )
+    {
+      $ret = $this->operation->payDCWinner($this->entry->winner(), false);
       if( $ret['status'] == false )
       {
         $this->session->set_usermsg(4, 'Unable to select this entry as the winner');
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
         return;
       }
-      // If the prize is less than the required amount, or the contest is refunded
-      // just release the prize to the freelancer
-      $budgetType = $this->project->budgetType();
-      $min_prize = $budgetType['prize_multiplier'] * $this->project->minimumPrize();
-      if( $this->project->prize($this->input->post('prize_rank'))->amount < $min_prize || $this->project->refunded )
-      {
-        $ret = $this->operation->payDCWinner($this->entry->winner(), false);
-        if( $ret['status'] == false )
-        {
-          $this->session->set_usermsg(4, 'Unable to select this entry as the winner');
-          redirect('designtourney/projects/wrap-up/'.$this->project->id);
-          return;
-        }
 
-      }
+    }
 
-      $data['project'] = $this->project;
-      $data['minimum_prize'] = $min_prize;
-      $data['prize_rank'] = $this->input->post('prize_rank');
-      $data['file'] = $this->entry->file()->thumb();
+    $data['project'] = $this->project;
+    $data['minimum_prize'] = $min_prize;
+    $data['prize_rank'] = $this->input->post('prize_rank');
+    $data['file'] = $this->entry->file()->thumb();
 
-      $html = $this->load->view('contracts/transfer-of-rights', $data, true);
-      $this->load->helper('pdf');
-      pdf_create($html, 'design-contest-contract-'.$this->entry->id);
-      $original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
+    $html = $this->load->view('contracts/transfer-of-rights', $data, true);
+    $this->load->helper('pdf');
+    pdf_create($html, 'design-contest-contract-'.$this->entry->id);
+    $original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
 
-      $this->load->model('file', 'file', true);
+    $this->load->model('file', 'file', true);
 
-      $file_data = array();
-      $file_data['orig_name'] = 'design-contest-contract-'.$this->entry->id.'.pdf';
-      $file_data['file_name'] = 'design-contest-contract-'.$this->entry->id.'.pdf';
-      $file_data['full_path'] = $original;
+    $file_data = array();
+    $file_data['orig_name'] = 'design-contest-contract-'.$this->entry->id.'.pdf';
+    $file_data['file_name'] = 'design-contest-contract-'.$this->entry->id.'.pdf';
+    $file_data['full_path'] = $original;
 
-      $this->file->uploadFromServer($file_data, $this->entry->id, 'design_contest_contracts');
+    $this->file->uploadFromServer($file_data, $this->entry->id, 'design_contest_contracts');
 
-      //add to contest owners my freelancers page
-      $this->project->owner()->addMyFreelancer($this->entry->designer_id);
+    //add to contest owners my freelancers page
+    $this->project->owner()->addMyFreelancer($this->entry->designer_id);
 
-      $this->load->model('notification', 'notification', true);
-      $this->notification->winner($this->entry, $this->entry->designer());
-      $this->notification->pickWinner($this->entry);
-      $this->session->set_usermsg(2, 'Congratulations! The contest winner has now been notified via email.');
+    $this->load->model('notification', 'notification', true);
+    $this->notification->winner($this->entry, $this->entry->designer());
+    $this->notification->pickWinner($this->entry);
+    $this->session->set_usermsg(2, 'Congratulations! The contest winner has now been notified via email.');
 
-      // add watchers to winning entry
-      $this->entry->project()->owner()->watch($this->entry);
-      $this->entry->designer()->watch($this->entry);
+    // add watchers to winning entry
+    $this->entry->project()->owner()->watch($this->entry);
+    $this->entry->designer()->watch($this->entry);
 
-      if( $this->project->winnersSelected() )
-      {
-        redirect('designtourney/projects/wrap-up/'.$this->project->id);
-        return;
-      }
-      else
-      {
-        redirect('designtourney/entries/rate/'.$this->project->id);
-        return;
-      }
-
+    if( $this->project->winnersSelected() )
+    {
+      redirect('designtourney/projects/wrap-up/'.$this->project->id);
+      return;
+    }
+    else
+    {
+      redirect('designtourney/entries/rate/'.$this->project->id);
+      return;
     }
 
   }
@@ -524,39 +518,35 @@ class Entries extends CI_Controller {
       redirect('users/login'); // checked message and aware of problems
       return;
     }
+
+    $ci = &get_instance();
+    $ci->load->model_only('systemlog');
+
+    $diff = diff('now', $this->entry->date);
+    if (($diff->days > 0) || ($diff->hours > 0))
+    {
+      $this->entry->withdrawn = 1;
+      $action = 'withdrawn';
+      $log_message = htw_user::$_LOG_TYPES['dc_entry_withdrawn'];
+
+      $this->entry->file()->watermark('withdrawn', 'thumb');
+    }
     else
     {
-      $ci = &get_instance();
-      $ci->load->model_only('systemlog');
-
-      $diff = diff('now', $this->entry->date);
-      if (($diff->days > 0) || ($diff->hours > 0))
-      {
-        $this->entry->withdrawn = 1;
-        $action = 'withdrawn';
-        $log_message = htw_user::$_LOG_TYPES['dc_entry_withdrawn'];
-
-        $this->entry->file()->watermark('withdrawn', 'thumb');
-      }
-      else
-      {
-        $this->entry->deleted = 1;
-        $action = 'deleted';
-        $log_message = htw_user::$_LOG_TYPES['dc_entry_deleted'];
-      }
-
-      $this->entry->save();
-
-      // Log that the entry was withdrawn or deleted
-      $latest_log = systemlog::log( $this->auth_user->logGetGlobalClass(), 0, 'HTW_User', $this->auth_user->id, $log_message, json_encode(array('entry'=>$this->entry->id)), false, true );
-
-      // Set the successor for the new_entry log message to the deleted or withdrawn one
-      SystemLog::setSuccessor($latest_log->id, 'HTW_User', $this->auth_user->id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_dc_entry']));
-      $this->session->set_usermsg(2, "You have successfully $action your entry.");
-      redirect(createProjectURL($this->entry->project_id));
-      return;
+      $this->entry->deleted = 1;
+      $action = 'deleted';
+      $log_message = htw_user::$_LOG_TYPES['dc_entry_deleted'];
     }
 
+    $this->entry->save();
+
+    // Log that the entry was withdrawn or deleted
+    $latest_log = systemlog::log( $this->auth_user->logGetGlobalClass(), 0, 'HTW_User', $this->auth_user->id, $log_message, json_encode(array('entry'=>$this->entry->id)), false, true );
+
+    // Set the successor for the new_entry log message to the deleted or withdrawn one
+    SystemLog::setSuccessor($latest_log->id, 'HTW_User', $this->auth_user->id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_dc_entry']));
+    $this->session->set_usermsg(2, "You have successfully $action your entry.");
+    redirect(createProjectURL($this->entry->project_id));
   }
 
   public function generatePDF()
@@ -586,10 +576,12 @@ class Entries extends CI_Controller {
       $this->image_lib->resize();
       $data['logo'] = $file_data['file_name'];
       $this->auth_user->saveLogo($file_data);
-
     }
     elseif( $logo = $this->input->post('image') )
+    {
       $data['logo'] = $logo;
+    }
+
     $five = $this->input->post('5_star');
     $four = $this->input->post('4_star');
     $three = $this->input->post('3_star');
