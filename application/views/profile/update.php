@@ -53,13 +53,12 @@
     $ratings = $project->feedback($activity->user_id, $activity->project_id);
     $rating = $ratings[0];
 
-    $private_project = !$this->auth_user->exists() && $systemProject->project_auth_required;
-    if(
-      !$private_project
-      && $project->project_get_type() == 2
-      && $activity->user_type == 'pr'
-    )
-    {
+    // Consider this feedback item to be private if it's marked as private AND the current visitor is NOT logged in
+    $private_project = ((!$this->auth_user->exists()) && $systemProject->project_auth_required)? true : false;
+
+
+    // If this is a public contest, show a thumbnail
+    if(!$private_project && $project->project_get_type() == 2) {
       $entry = $entryObj->read($activity->object_id);
       $link = $entry->thumbFile();
     } else {
@@ -73,15 +72,21 @@
           echo '<a class="pull-left thumbnail" href="'.$url.'">';
           echo '<img class="media-object" width="176px" height="176px" alt="" src="'.$link.'">';
           echo '</a>';
+        } elseif (!$private_project && !$link) {
+          echo '<span class="pull-left thumbnail">';
+          // echo '<img class="media-object" width="176px" height="176px" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==">';
+          echo '<span class="media-object " width="176px" height="176px"><i class="icon-lock icon-large"></i>&nbsp;Private</span>';
+          echo '</span>';
         } else {
           echo '<span class="pull-left thumbnail">';
           echo '<img class="media-object" width="176px" height="176px" alt="" src="/application/images/profiles/private-project-thumbnail.png">';
+
           echo '</span>';
         }
       ?>
     <div class="media-body">
       <h4 itemprop="name" class="media-heading">
-      <? if ((!$this->auth_user->exists()) && $systemProject->project_auth_required): ?>
+      <? if ($private_project): ?>
         <? if ($systemProject->type_name('designtourney')): ?>
           Private <?= $categories[$systemProject->project_subcategory_id] ?> Design Contest
         <? else: ?>
@@ -111,8 +116,9 @@
 
        echo ($rating->comment) ? _htmltransform($rating->comment): '<span class="muted">This project was rated, but no comment was left.</span>';
 
-               echo 'Type:'.$activity->user_type;
-        echo 'Private:'.var_export($private_project, true);
+      echo '<br />Type: '.$project->typeFull().'<br />';
+      echo 'URL: '.$url.'<br />';
+      echo 'Private: '.var_export($private_project, true);
 
        ?>
     </div>
