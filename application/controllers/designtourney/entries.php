@@ -455,8 +455,9 @@ class Entries extends CI_Controller {
       // If the prize is less than the required amount, or the contest is refunded
       // just release the prize to the freelancer
       $budgetType = $this->project->budgetType();
-      $min_prize = round($budgetType['prize_multiplier'] * $this->project->minimumPrize());
-      if( $this->project->prize($this->input->post('prize_rank'))->amount < $min_prize || $this->project->refunded )
+      $min_prize = $budgetType['prize_multiplier'] * $this->project->minimumPrize();
+      $prize_rank = $this->input->post('prize_rank');
+      if( ($prize_rank > 1 && $this->project->prize($prize_rank)->amount < $min_prize) || $this->project->refunded )
       {
         $ret = $this->operation->payDCWinner($this->entry->winner(), false);
         if( $ret['status'] == false )
