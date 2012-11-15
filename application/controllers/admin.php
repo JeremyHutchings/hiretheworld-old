@@ -976,7 +976,7 @@ class Admin extends CI_Controller {
     self::preparePagination($data);
 
     // modify the filter to include all of today in star_date max
-    if (isset($filter['start_date']['max']))
+    if (isset($filter['start_date']['max']) && (!empty($filter['start_date']['max'])))
     {
       $filter['start_date']['max'] = dbtime(strtotime($filter['start_date']['max']) + (24 * 60 * 60) - 1);
     }
