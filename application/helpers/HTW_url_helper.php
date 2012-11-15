@@ -128,23 +128,31 @@ function createProjectURL($projInput)
   return site_url($url);
 }
 
-function createPortfolioURL($folioInput)
+/**
+ * createPortsetURL  creates url for /profile/#/portfolio/#
+ *
+ * @param mixed $setInput
+ * @access public
+ * @return void
+ */
+function createPortsetURL($setInput)
 {
-  if (is_numeric($folioInput))
+  if (is_numeric($setInput))
   {
     $ci = &get_instance();
-    $folio = $ci->load->model_temp('portfolioSet', true);
-    $folio->read($folioInput);
+    $set = $ci->load->model_temp('portsetSet', true);
+    $set->read($setInput);
   }
   else
   {
-    $folio = $folioInput;
+    $set = $setInput;
   }
 
-  $folioName = pre_ci_run_db_routing_helper_url_segment($folio->title);
-  $folioOwner = $folio->owner()->user_name;
+  $setName = pre_ci_run_db_routing_helper_url_segment($set->title);
+  $setId = $set->id;
+  $setOwner = $set->owner()->user_name;
 
-  $url = "profile/$folioOwner/portfolio/$folioName";
+  $url = "profile/$setOwner/portfolio/$setName";
   return site_url($url);
 }
 

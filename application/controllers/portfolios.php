@@ -19,26 +19,32 @@ class Portfolios extends CI_Controller {
 
   /**
    * viewSet loads a portfolio set. Assumes unique set names per user.
-   * 
-   * @param mixed $owner 
-   * @param mixed $set_name 
+   *
+   * @param mixed $owner
+   * @param mixed $set_name
    * @access public
    * @return void
    */
   public function viewSet($owner, $set_name)
   {
+    // fetch set by owner and name
+
+    $data['assets'] = get_assets('users/portfolio');
+    $data['page_title'] = '';
+    $data['page_description'] = '';
+
     $data['view'] = 'portfolio/view-set';
 
     $this->load->view('includes/main', $data);
   }
 
-  public function hideSet($set_id) 
+  public function hideSet($set_id)
   {
     $this->pSet->read($set_id);
     $this->pSet->hide();
   }
 
-  public function showSet($set_id) 
+  public function showSet($set_id)
   {
     $this->pSet->read($set_id);
     $this->pSet->show();

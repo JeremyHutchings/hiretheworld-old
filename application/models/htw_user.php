@@ -3255,11 +3255,12 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns all the portfolio records of the user.
+   * Returns individual portfolio items of a user.
    *
    * If $this->id is not currently available, return the empty array.
    *
    * @return array : stdClass (portfolio)
+   * @deprecated user portfolio() instead
    */
   public function oldPortfolio()
   {
