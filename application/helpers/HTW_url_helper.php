@@ -128,6 +128,26 @@ function createProjectURL($projInput)
   return site_url($url);
 }
 
+function createPortfolioURL($folioInput)
+{
+  if (is_numeric($folioInput))
+  {
+    $ci = &get_instance();
+    $folio = $ci->load->model_temp('portfolioSet', true);
+    $folio->read($folioInput);
+  }
+  else
+  {
+    $folio = $folioInput;
+  }
+
+  $folioName = pre_ci_run_db_routing_helper_url_segment($folio->title);
+  $folioOwner = $folio->owner()->user_name;
+
+  $url = "profile/$folioOwner/portfolio/$folioName";
+  return site_url($url);
+}
+
 /**
  * creates url for emails
  *

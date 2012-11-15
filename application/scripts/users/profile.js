@@ -150,10 +150,18 @@ function setupBinds() {
     $(this).find('.set-info-overlay, .edit-hide-wrapper').stop(true, true).fadeOut();
   }}, ".set-wrapper");
 
+  d.on({click: function() {
+    var url = $(this).children('input[name="set_url"]').val();
+    window.location.href = url;
+  }}, ".set");
+
   // edit, featured, hide
+  d.on({click: function(e) {
+    e.stopPropagation();
+  }}, ".edit-hide-wrapper");
   d.on({click: function() {
     var that = $(this);
-    var id = $(this).parents('.set-info-overlay').siblings('input').val();
+    var id = $(this).parents('.set-info-overlay').siblings('input[name="set_id"]').val();
     if ( $(this).html() == 'Hide' ) {
       var url = $('#base_url').val() + 'portfolios/hideSet/' + id;
       $.getJSON(url, function() {

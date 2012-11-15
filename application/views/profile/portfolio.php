@@ -25,6 +25,7 @@ $cover = $portfolioItemObj->read($set->coverItem()->id);
 
       <div class="set">
         <?= form_hidden('set_id', $set->id); ?>
+        <?= form_hidden('set_url', createPortfolioURL($set)); ?>
         <div class="runner-up-ribbon hide"></div>
         <div class="winner-ribbon hide"></div>
         <div class="thumb">

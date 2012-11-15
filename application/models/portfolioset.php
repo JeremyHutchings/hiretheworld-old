@@ -15,7 +15,7 @@ class PortfolioSet extends BaseModel
   var $description;
   var $url;
   var $visible;
-  var $pinned;
+  var $featured;
   var $contest_Id;
   var $last_modified;
   var $cover_item_id;
@@ -34,6 +34,22 @@ class PortfolioSet extends BaseModel
   {
   }
 
+  public function owner()
+  {
+    $index = '_portfolio_' . $this->id . '_owner';
+
+    if ( !isset($this->_custom_vars[$index] ) )
+    {
+      $ci = &get_instance();
+      $owner = $ci->load->model_temp('htw_user',true);
+      $owner->read($this->user_id);
+      $this->$index = $owner;
+      $this->_custom_vars[$index] = $owner;
+    }
+
+    return $this->$index;
+  }
+
   /**
    * coverItem retrieves cover item based on cover_item_id.
    * 
@@ -42,11 +58,11 @@ class PortfolioSet extends BaseModel
    */
   public function coverItem()
   {
-    $ci = &get_instance();
     $index = '_portfolio_' . $this->id . '_cover_item';
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
+      $ci = &get_instance();
       $this->$index = $ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.cover_item_id = portfolio_items.id')->get('portfolio_sets')->row();
       $this->_custom_vars[$index] = true;
     }
@@ -117,23 +133,7 @@ class PortfolioSet extends BaseModel
     $this->setVisible(true);
   }
 
-  // PINNING FUNCTIONS
-
-  public function isPinned()
-  {
-  }
-
-  public function setPinned()
-  {
-  }
-
-  public function pin()
-  {
-  }
-
-  public function unpin()
-  {
-  }
+  // 
 
   // HEART/EYEBALL/SOCIAL COUNTS
 
