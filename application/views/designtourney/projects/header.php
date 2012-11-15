@@ -221,7 +221,13 @@
     <table class="statusbar span-19 last">
       <thead>
         <tr>
-          <th><span class="icon-prize">prize</span></th>
+          <th>
+            <? if( $this->auth_user->isProvider() ): ?>
+              <span class="icon-prize">prize</span>
+            <? else: ?>
+              <span class="icon-prize">Package</span>
+            <? endif ?>
+          </th>
           <th><span class="icon-entries">entries</span></th>
           <? if( $project->ended() ): ?>
           <th><span class="icon-time">date ended</span></th>
@@ -234,9 +240,24 @@
       </thead>
       <tbody>
         <tr>
-          <td>
-            <?= money( $project->combinedPrizeAmounts(), true) ?>
-          </td>
+          <? if( $this->auth_user->isProvider() ): ?>
+            <td>
+              <?= money( $project->combinedPrizeAmounts(), true) ?>
+            </td>
+          <? else: ?>
+            <td style="text-align: center;">
+              <?
+                $budgetType = (object) $project->budgetType();
+              ?>
+              <? if( $budgetType->code == 'Pro' ): ?>
+                <img class="pro" src="<?= site_url('application/images/elite-badge.png') ?>">
+              <? elseif( $budgetType->code == 'Standard'): ?>
+                <img class="pro" src="<?= site_url('application/images/pro-badge.png') ?>">
+              <? else: ?>
+                <img class="pro" src="<?= site_url('application/images/budget-badge.png') ?>">
+              <? endif ?>
+            </td>
+          <? endif ?>
           <td><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></td>
           <? if( $project->ended() ): ?>
             <td><?= dateShort($project->end_date()) ?></td>
