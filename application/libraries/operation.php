@@ -48,6 +48,8 @@ class Operation
   {
     // Check to see if there are enough available funds to start the
     // contest.  Flag the contest if there are not enough funds.
+    error_log($contest->owner()->hasUnverifiedPaymentMethods() ? 1 : 0);
+    error_log($contest->owner()->canVerifyBalance($amount) ? 1 : 0);
     if ($contest->owner()->hasUnverifiedPaymentMethods() || (!$contest->owner()->canVerifyBalance($amount)))
     {
       $systemProject = $contest->systemProject();
@@ -100,8 +102,6 @@ class Operation
     $invoice->setCreated();
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
-
-    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
 
     // Transfer the admin fee from the project account to HTW
     if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->adminFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for '.$contest->name, $invoice->id ) ) === false )
@@ -195,8 +195,11 @@ class Operation
     $invoice->status = Ledger::$_STATUS['completed'];
     $invoice->save();
 
-    $confidence = $systemproject->paymentConfidenceFromLedger($global_project_id, $transaction_ids, true);
+    // only flag for unverified funds after payment because we could
+    // have added a new credit card during the payment process
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
 
+    $confidence = $systemproject->paymentConfidenceFromLedger($global_project_id, $transaction_ids, true);
     return array('status' => true,'confidence' => $confidence);
   }
 
@@ -238,8 +241,6 @@ class Operation
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
 
-    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
-
     // Transfer the extension fee from the project account to HTW
     if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->extensionFee(true), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, 'Extension fee for '.$contest->name, $invoice->id ) ) === false )
     {
@@ -268,7 +269,11 @@ class Operation
     $invoice->status = Ledger::$_STATUS['completed'];
     $invoice->save();
 
-    $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $transaction_ids);
+    // only flag for unverified funds after payment because we could
+    // have added a new credit card during the payment process
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
+
+    $confidence = $systemproject->paymentConfidenceFromLedger($global_project_id, $transaction_ids, true);
     return array('status' => true,'confidence' => $confidence);
   }
 
@@ -327,8 +332,6 @@ class Operation
     $invoice->amt_tax = $tax;
     $invoice->amt_htw = $amount;
 
-    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
-
     // Transfer the features tax from the project account to HTW
     if( $tax > 0 )
     {
@@ -350,7 +353,11 @@ class Operation
     $invoice->status = Ledger::$_STATUS['completed'];
     $invoice->save();
 
-    $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $transaction_ids);
+    // only flag for unverified funds after payment because we could
+    // have added a new credit card during the payment process
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
+
+    $confidence = $systemproject->paymentConfidenceFromLedger($global_project_id, $transaction_ids, true);
     return array('status' => true,'confidence' => $confidence);
   }
 
@@ -412,8 +419,6 @@ class Operation
     $invoice->amt_htw = $com;
     $invoice->amt_freelancer = $invoice->amt_total - $invoice->amt_tax - $invoice->amt_htw;
 
-    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
-
     // Transfer the commision from the project to HTW
     if( $com > 0 )
     {
@@ -451,7 +456,11 @@ class Operation
     $invoice->status = Ledger::$_STATUS['completed'];
     $invoice->save();
 
-    $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $transaction_ids);
+    // only flag for unverified funds after payment because we could
+    // have added a new credit card during the payment process
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
+
+    $confidence = $systemproject->paymentConfidenceFromLedger($global_project_id, $transaction_ids, true);
     return array('status' => true,'confidence' => $confidence);
   }
 
