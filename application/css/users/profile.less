@@ -168,27 +168,25 @@
       position: relative;
     }
     .thumb { margin: 10px; }
-    .hover-set-info {
-      text-align: left;
-      background: #fff;
-      background: rgba(255,255,255,0.90);
+    .overlay {
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
       position: absolute;
       z-index: 9999;
+    }
+    .set-info-overlay {
+      text-align: left;
+      background: #fff;
+      background: rgba(255,255,255,0.90);
+      .overlay;
       .rounded-corners(7px);
     }
     .hidden-set-overlay {
       background: @grayLight;
       background: fadeout(@grayLight, 20%);
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      position: absolute;
-      z-index: 9999;
+      .overlay;
       .rounded-corners(7px);
     }
     .set-title { font-size: @baseFontSize * 1.2; line-height: 1em; margin: 20px 20px 10px 20px; }
@@ -206,7 +204,7 @@
       bottom: 0;
     }
     .btn-margins { margin: 0.5em 1em; padding-left: 16px; }
-    .edit-btn, .top-btn { .btn-margins; float: left; }
+    .edit-btn, .feature-btn { .btn-margins; float: left; }
     .hide-btn { .btn-margins; float: right; }
   //}
 }

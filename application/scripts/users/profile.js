@@ -95,8 +95,10 @@ function resizeChzn() {
 }
 
 function setupBinds() {
+  var d = $(document);
+
   // set up hover, unhover and click states
-  $(document).on({mouseenter: function() {
+  d.on({mouseenter: function() {
     $(this).addClass('hoveredit');
   }, mouseleave: function() {
     $(this).removeClass('hoveredit');
@@ -141,11 +143,31 @@ function setupBinds() {
   });
   */
 
-  $(document).on({mouseenter: function() {
-    $(this).find('.hover-set-info, .edit-hide-wrapper').stop(true, true).fadeIn();
+  // set-info overlay
+  d.on({mouseenter: function() {
+    $(this).find('.set-info-overlay, .edit-hide-wrapper').stop(true, true).fadeIn();
   }, mouseleave: function() {
-    $(this).find('.hover-set-info, .edit-hide-wrapper').stop(true, true).fadeOut();
+    $(this).find('.set-info-overlay, .edit-hide-wrapper').stop(true, true).fadeOut();
   }}, ".set-wrapper");
+
+  // edit, featured, hide
+  d.on({click: function() {
+    var that = $(this);
+    var id = $(this).parents('.set-info-overlay').siblings('input').val();
+    if ( $(this).html() == 'Hide' ) {
+      var url = $('#base_url').val() + 'portfolios/hideSet/' + id;
+      $.getJSON(url, function() {
+        that.html('Show');
+        that.parents('.set-info-overlay').siblings('.hidden-set-overlay').show();
+      });
+    } else {
+      var url = $('#base_url').val() + 'portfolios/showSet/' + id;
+      $.getJSON(url, function() {
+        that.html('Hide');
+        that.parents('.set-info-overlay').siblings('.hidden-set-overlay').hide();
+      });
+    }
+  }}, ".hide-btn");
 }
 
 $(function(){
