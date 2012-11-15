@@ -66,6 +66,8 @@ class Project extends BaseProject
   /** @var integer */
   var $status;
   /** @var integer */
+  var $admin_status;
+  /** @var integer */
   var $promo_code_id;
   /** @var integer */
   var $mkt_material_checked;
@@ -107,6 +109,11 @@ class Project extends BaseProject
   static $_TOURNEY_PERCENT = 0.1;
   /** @var static array */
   static $_STATUS = array('Draft'=>1, 'Open'=>2, 'Wrap Up'=>3, 'Complete'=>4, 'Refund'=>5, 'Moderation'=>6);
+  /** @var static array */
+  static $_ADMIN_STATUS = array(
+    'new_contest'   => 1,
+    'not_confident' => 2,
+  );
   /** @var static array */
   static $_QUESTION_TYPES = array('text'=>1, 'slider'=>2, 'radio'=>3);
   /** @var static array */

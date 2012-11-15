@@ -7,12 +7,6 @@
  */
 class Projects extends CI_Controller {
 
-  // admin statuses
-  static $_ADMIN_STATUS = array(
-    'new_contest'   => 1,
-    'not_confident' => 2,
-  );
-
   function __construct()
   {
     parent::__construct();
@@ -579,6 +573,27 @@ class Projects extends CI_Controller {
     }
 
     redirect('admin/designContests');
+  }
+
+  /**
+   * clear old moderation flag
+   *
+   * @param int
+   */
+  public function adminClearOldModerationFlag($id)
+  {
+    if (!$this->auth_user->isAdministrator())
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->project->read($id);
+    $this->project->admin_status &= ~Project::$_ADMIN_STATUS['not_confident'];
+    $this->project->save();
+
+    redirect('REFERER');
   }
 
   public function update()
@@ -1356,7 +1371,7 @@ class Projects extends CI_Controller {
               // still start the contest (2012/11/14)
               if (!$paymentConfident)
               {
-                $this->project->admin_status = self::$_ADMIN_STATUS['new_contest'] | self::$_ADMIN_STATUS['not_confident'];
+                $this->project->admin_status = Project::$_ADMIN_STATUS['new_contest'] | Project::$_ADMIN_STATUS['not_confident'];
                 $this->project->save();
 
                 $paymentConfident = true;
