@@ -135,7 +135,7 @@ function createProjectURL($projInput)
  * @access public
  * @return void
  */
-function createPortsetURL($setInput)
+function createPortfolioURL($setInput)
 {
   if (is_numeric($setInput))
   {
@@ -152,7 +152,7 @@ function createPortsetURL($setInput)
   $setId = $set->id;
   $setOwner = $set->owner()->user_name;
 
-  $url = "profile/$setOwner/portfolio/$setName";
+  $url = "profile/$setOwner/portfolio/$setName/$setId";
   return site_url($url);
 }
 
