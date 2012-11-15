@@ -13,7 +13,7 @@
     // These can either be same-request, in which case they should be set using the $head_top_code variable,
     // or they can be set using flashdata, if you need the data to surivive a redirect
     $flash_head_bottom_code = $this->session->flashdata('head_bottom_code');
-    if (isset($assets['head_bottom_code']) && !empty($assets['head_bottom_code'])) { echo $assets['head_bottom_code']; }
+    if (isset($this->htw_analytics->head_bottom_code) && !empty($this->htw_analytics->head_bottom_code)) { echo $this->htw_analytics->head_bottom_code; }
     if (isset($flash_head_bottom_code) && !empty($flash_head_bottom_code)) { echo $flash_head_bottom_code; }
 
     // Output the default head bottom code which is output on every page

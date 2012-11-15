@@ -13,7 +13,7 @@
     // These can either be same-request, in which case they should be set using the $head_top_code variable,
     // or they can be set using flashdata, if you need the data to surivive a redirect
     $flash_body_top_code = $this->session->flashdata('body_top_code');
-    if (isset($assets['body_top_code']) && !empty($assets['body_top_code'])) { echo $assets['body_top_code']; }
+    if (isset($this->htw_analytics->body_top_code) && !empty($this->htw_analytics->body_top_code)) { echo $this->htw_analytics->body_top_code; }
     if (isset($flash_body_top_code) && !empty($flash_body_top_code)) { echo $flash_body_top_code; }
 
     // Output the default body top code which is output on every page

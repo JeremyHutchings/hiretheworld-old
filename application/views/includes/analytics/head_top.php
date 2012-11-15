@@ -22,7 +22,7 @@
   // debug
   // $output_analytics_live = false;
   // $output_analytics_dev = false;
-  // $output_analytics = true;
+  $output_analytics = true;
   // echo $assets['site'];
   // echo $assets['path'];
   // echo $_SERVER['SERVER_NAME'];
@@ -65,9 +65,8 @@
     //
     // These can either be same-request, in which case they should be set using the $head_top_code variable,
     // or they can be set using flashdata, if you need the data to surivive a redirect
-
     $flash_head_top_code = $this->session->flashdata('head_top_code');
-    if (isset($assets['head_top_code']) && !empty($assets['head_top_code'])) { echo $assets['head_top_code']; }
+    if (isset($this->htw_analytics->head_top_code) && !empty($this->htw_analytics->head_top_code)) { echo $this->htw_analytics->head_top_code; }
     if (isset($flash_head_top_code) && !empty($flash_head_top_code)) { echo $flash_head_top_code; }
 
     // Output the default head top code which is output on every page

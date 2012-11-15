@@ -897,7 +897,7 @@ class Projects extends CI_Controller {
         $data['IncludeSessionID'] = true;
 
         $data['assets'] = get_assets('projects/view');
-        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-completion');
+        $this->htw_analytics->body_bottom_code = self::getConversionCode('p2p-completion');
 
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
@@ -955,7 +955,7 @@ class Projects extends CI_Controller {
       $data['content_file'] = 'projects/add-ons';
       $data['view'] = 'projects/view';
 
-      $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-completion');
+      $this->htw_analytics->body_bottom_code = self::getConversionCode('p2p-completion');
       $data['assets'] = get_assets('projects/addOns');
       $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Add-Ons';
       $data['page_description'] = '';
@@ -2638,7 +2638,7 @@ class Projects extends CI_Controller {
         $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
         $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
         $data['logo_styles'] = $this->getStyles();
-        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-2');
+        $this->htw_analytics->body_bottom_code = self::getConversionCode('p2p-step-2');
         $this->session->add_event('New Contest Funnel: Step 2: Design Brief', array());
         $data['view'] = 'projects/page-two';
         if( $this->project->published() )
@@ -2665,7 +2665,7 @@ class Projects extends CI_Controller {
         $this->load->model('country');
         $this->load->model('ledger');
         $this->load->model('paymentmethod');
-        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-3');
+        $this->htw_analytics->body_bottom_code = self::getConversionCode('p2p-step-3');
         if(ENVIRONMENT == 'production') {
           $this->load->helper('cookie');
           create_conversion_cookie($this->project);
