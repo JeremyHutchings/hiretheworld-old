@@ -5648,7 +5648,7 @@ class HTW_User extends BaseModel
   */
   public function isElite()
   {
-    return $this->db->where('designer_id', $this->id)->where('is_winner', 1)->get('dt_entries')->num_rows() > 0;
+    return $this->db->where('designer_id', $this->id)->where('is_winner', 1)->count_all_results('dt_entries') > 0;
   }
 
   /**

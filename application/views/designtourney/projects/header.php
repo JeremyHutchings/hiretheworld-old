@@ -225,7 +225,7 @@
             <? if( $this->auth_user->isProvider() ): ?>
               <span class="icon-prize">prize</span>
             <? else: ?>
-              <span class="icon-prize">Package</span>
+              <span class="icon-prize">package</span>
             <? endif ?>
           </th>
           <th><span class="icon-entries">entries</span></th>

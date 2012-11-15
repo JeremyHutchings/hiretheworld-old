@@ -212,15 +212,12 @@ class Entry extends BaseProject
     if (!isset($type))
       $type = 'design contest';
 
-    $budgetType = $this->project()->budgetType();
-    if ($this->isWinner() == 0){ //In case of a double-click or similar double-entry problem
-      if( $prize_rank >1 && $this->project()->prize($prize_rank)->amount < $this->project()->minimumPrize() * $budgetType['prize_multiplier'] )
+    if ($this->isWinner() == 0)
+    { //In case of a double-click or similar double-entry problem
+      $ci->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank));
+      if( !$this->winner()->mustConfirm() )
       {
-        $ci->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank, 'confirmed'=>dbtime()));
-      }
-      else
-      {
-        $ci->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank));
+        $ci->db->update('dt_projects_winners', array('confirmed'=>dbtime()), array('id'=>$this->winner()->id));
       }
     }
     /*if( !$this->project()->professional and !$this->project()->private and $this->project()->featured )

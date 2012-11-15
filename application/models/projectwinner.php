@@ -88,7 +88,7 @@ class ProjectWinner extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $budgetType = $this->project()->budgetType();
-      if( $this->prize_rank > 1 && ($this->project()->prize($this->prize_rank)->amount < $budgetType['prize_multiplier'] * $this->project()->minimumPrize()) )
+      if( !$this->mustConfirm() )
       {
         $this->$index = false;
       }
@@ -198,6 +198,21 @@ class ProjectWinner extends BaseModel
       $this->_fileUploaded = $result > 0;
     }
     return $this->_fileUploaded;
+  }
+
+  /**
+  * This function returns true if
+  * this winner must be confirmed
+  * The criteria is for the prize
+  * rank to either be 1 or the prize
+  * amount be bigger than the minimum
+  * for the praticular budgetType
+  */
+  public function mustConfirm()
+  {
+    $budgetType = $this->project()->budgetType();
+    $min_prize = $budgetType['prize_multiplier'] * $this->project()->minimumPrize();
+    return ( $this->prize_rank == 1 || $this->project()->prize($this->prize_rank)->amount < $min_prize);
   }
 
   /****************************************************************

@@ -457,7 +457,7 @@ class Entries extends CI_Controller {
       $budgetType = $this->project->budgetType();
       $min_prize = $budgetType['prize_multiplier'] * $this->project->minimumPrize();
       $prize_rank = $this->input->post('prize_rank');
-      if( ($prize_rank > 1 && $this->project->prize($prize_rank)->amount < $min_prize) || $this->project->refunded )
+      if( !$this->project->winners($prize_rank)->mustConfirm() || $this->project->refunded )
       {
         $ret = $this->operation->payDCWinner($this->entry->winner(), false);
         if( $ret['status'] == false )
