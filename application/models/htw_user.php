@@ -6152,7 +6152,7 @@ class HTW_User extends BaseModel
 
   /********************************************************************
    * THIS SPACE IS FOR UNUSED CODE.  PLEASE DON'T ADD ANYTHING IN THIS
-   * SECTION OR BELOW THIS LINE.  ADD IT DO JUST ABOVE THE FIRST GROUPED
+   * SECTION OR BELOW THIS LINE.  ADD IT TO JUST ABOVE THE FIRST GROUPED
    * SECTION.  SEARCH ON THE STRING '/***'
    ********************************************************************/
 }
