@@ -417,11 +417,6 @@ class Jobs extends CI_Controller {
     // If we're on production use the secure connection
     //$data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
 
-    // If we are on step 1, then put the
-    // google conversion code in
-//    if( $step == 1 )
-//      $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-post-a-job'));
-
     $this->load->view('includes/main', $data);
   }
 
@@ -643,11 +638,6 @@ class Jobs extends CI_Controller {
 
     // If we're on production use the secure connection
     //$data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
-
-    // If we are on step 1, then put the
-    // google conversion code in
-//    if( $step == 1 )
-//      $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-post-a-job'));
 
     $this->load->view('includes/main', $data);
   }
@@ -1165,7 +1155,7 @@ class Jobs extends CI_Controller {
             $this->session->set_usermsg(2, 'Congratulations on posting a new project!');
           }
 
-          $this->session->set_flashdata('body_bottom_code', self::getConversionCode('p2h-completion', $this->job));
+          $this->session->set_flashdata('body_bottom_code', $this->htw_analytics->get_cc_job_started($this->job));
 
           $this->session->add_event('Post Project', array('Category' => $this->job->category()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
         }
@@ -1635,64 +1625,6 @@ class Jobs extends CI_Controller {
       $this->application->load($candidate);
       $this->notification->jobCriteriaChange($this->job, $this->application);
     }
-  }
-
-  private static function getConversionCode( $type, $job_object = null )
-  {
-    switch( $type )
-    {
-      case 'home-to-post-a-job':
-        // Homepage v3 vs Homepage v4
-        return "
-        <script type=\"text/javascript\">
-            var _gaq = _gaq || [];
-            _gaq.push(['gwo._setAccount', 'UA-16971460-1']);
-            _gaq.push(['gwo._trackPageview', '/2324835550/goal']);
-            (function() {
-              var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-              ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-              var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-            })();
-          </script>";
-      break;
-
-      // Google Adwords PPC Conversion
-      case 'p2h-completion':
-        /*if
-          (
-             ENVIRONMENT == 'local' and
-             $this->job->published()
-          ) {
-          */    return "
-                <!-- Google Code for Purchase Conversion Page -->
-                <script type=\"text/javascript\">
-                /* <![CDATA[ */
-                var google_conversion_id = 1025899625;
-                var google_conversion_language = 'en';
-                var google_conversion_format = 3;
-                var google_conversion_color = 'ffffff';
-                var google_conversion_label = 'TNebCInEsgEQ6fiX6QM';
-                if ($job_object->budget) {
-                  var google_conversion_value = $job_object->budget;
-                }
-                /* ]]> */
-                </script>
-                <script type=\"text/javascript\" src=\"https://www.googleadservices.com/pagead/conversion.js\">
-                </script>
-                <noscript>
-                <div style=\"display:inline;\">
-                <img height=\"1\" width=\"1\" style=\"border-style:none;\" alt=\"\" src=\"https://www.googleadservices.com/pagead/conversion/1025899625/?value=$job_object->budget&label=TNebCInEsgEQ6fiX6QM&amp;guid=ON&amp;script=0\"/>
-                </div>
-                </noscript>";
-            //}
-
-      break;
-
-      default:
-        return '';
-        break;
-    }
-
   }
 
 }
