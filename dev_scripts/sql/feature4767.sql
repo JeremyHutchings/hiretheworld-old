@@ -55,3 +55,119 @@ ALTER TABLE `security_checks`
 
 ALTER TABLE `dt_projects` ADD COLUMN `admin_status` SMALLINT(6)  DEFAULT 0 AFTER `status`;
 
+-- support withdrawal_date
+ALTER TABLE `users` ADD COLUMN `withdrawal_date` DATETIME  DEFAULT NULL COMMENT 'only allow withdrawals for this user if this value is not null AND less than the current time' AFTER `registration_date`;
+
+-- reset withdrawal_date
+UPDATE users SET withdrawal_date = NULL;
+
+-- step 1a: set for all confirmed entries
+UPDATE users AS u
+INNER JOIN
+(
+  SELECT user_id, TIMESTAMPADD(DAY, 48, MIN(confirmed)) AS withdrawal_date
+  FROM
+  (
+    SELECT e.designer_id AS user_id, w.confirmed
+    FROM dt_entries AS e
+    INNER JOIN dt_projects_winners AS w ON e.id = w.entry_id AND w.confirmed IS NOT NULL
+
+    UNION
+
+    SELECT p.owner_id AS user_id, w.confirmed
+    FROM dt_entries AS e
+    INNER JOIN dt_projects_winners AS w ON e.id = w.entry_id AND w.confirmed IS NOT NULL
+    INNER JOIN dt_projects AS p ON w.project_id = p.id
+  ) AS t2
+  GROUP BY t2.user_id
+) AS t1 ON u.id = t1.user_id AND (u.withdrawal_date IS NULL OR u.withdrawal_date > t1.withdrawal_date)
+SET u.withdrawal_date = t1.withdrawal_date;
+
+-- step 1b: set for all ended contracts
+UPDATE users AS u
+INNER JOIN
+(
+  SELECT user_id, TIMESTAMPADD(DAY, 48, MIN(end_date)) AS withdrawal_date
+  FROM
+  (
+    SELECT provider_id AS user_id, end_date
+    FROM fr_assignments
+    WHERE reason_id = 1 AND end_date IS NOT NULL
+
+    UNION
+
+    SELECT j.owner_id AS user_id, f.end_date
+    FROM fr_assignments AS f
+    INNER JOIN fr_jobs AS j ON f.job_id = j.id
+    WHERE f.reason_id = 1 AND f.end_date IS NOT NULL
+  ) AS t2
+  GROUP BY t2.user_id
+) AS t1 ON u.id = t1.user_id AND (u.withdrawal_date IS NULL OR u.withdrawal_date > t1.withdrawal_date)
+SET u.withdrawal_date = t1.withdrawal_date;
+
+-- step 2a: set again for all withdrawals
+UPDATE users AS u
+INNER JOIN
+(
+  SELECT user_id, MIN(withdrawal_date) AS withdrawal_date
+  FROM
+  (
+    SELECT user_id, MIN(date) AS withdrawal_date
+    FROM withdrawals
+    WHERE status = 2
+    GROUP BY user_id
+
+    UNION
+
+    SELECT e.designer_id AS user_id, MIN(r.date) AS withdrawal_date
+    FROM dt_entries AS e
+    INNER JOIN dt_projects_winners AS w ON e.id = w.entry_id AND w.confirmed IS NOT NULL
+    INNER JOIN dt_projects AS p ON e.project_id = p.id
+    INNER JOIN withdrawals AS r ON p.owner_id = r.user_id AND r.status = 2
+    GROUP BY e.designer_id
+
+    UNION
+
+    SELECT p.owner_id AS user_id, MIN(r.date) AS withdrawal_date
+    FROM dt_entries AS e
+    INNER JOIN dt_projects_winners AS w ON e.id = w.entry_id AND w.confirmed IS NOT NULL
+    INNER JOIN dt_projects AS p ON e.project_id = p.id
+    INNER JOIN withdrawals AS r ON e.designer_id = r.user_id AND r.status = 2
+    GROUP BY p.owner_id
+  ) AS t2
+  GROUP BY t2.user_id
+) AS t1 ON u.id = t1.user_id AND (u.withdrawal_date IS NULL OR u.withdrawal_date > t1.withdrawal_date)
+SET u.withdrawal_date = t1.withdrawal_date;
+
+-- step 2b: set again for all withdrawals
+UPDATE users AS u
+INNER JOIN
+(
+  SELECT user_id, MIN(withdrawal_date) AS withdrawal_date
+  FROM
+  (
+    SELECT user_id, MIN(date) AS withdrawal_date
+    FROM withdrawals
+    WHERE status = 2
+    GROUP BY user_id
+
+    UNION
+
+    SELECT f.provider_id AS user_id, MIN(r.date) AS withdrawal_date
+    FROM fr_assignments AS f
+    INNER JOIN fr_jobs AS j ON f.job_id = j.id AND f.reason_id = 1 AND f.end_date IS NOT NULL
+    INNER JOIN withdrawals AS r ON j.owner_id = r.user_id AND r.status = 2
+    GROUP BY f.provider_id
+
+    UNION
+
+    SELECT j.owner_id AS user_id, MIN(r.date) AS withdrawal_date
+    FROM fr_assignments AS f
+    INNER JOIN fr_jobs AS j ON f.job_id = j.id AND f.reason_id = 1 AND f.end_date IS NOT NULL
+    INNER JOIN withdrawals AS r ON f.provider_id = r.user_id AND r.status = 2
+    GROUP BY j.owner_id
+  ) AS t2
+  GROUP BY t2.user_id
+) AS t1 ON u.id = t1.user_id AND (u.withdrawal_date IS NULL OR u.withdrawal_date > t1.withdrawal_date)
+SET u.withdrawal_date = t1.withdrawal_date;
+
