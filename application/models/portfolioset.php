@@ -16,7 +16,7 @@ class PortfolioSet extends BaseModel
   var $url;
   var $visible;
   var $featured;
-  var $contest_Id;
+  var $contest_id;
   var $last_modified;
   var $cover_item_id;
 

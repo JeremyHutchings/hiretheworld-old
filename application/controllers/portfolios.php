@@ -28,6 +28,7 @@ class Portfolios extends CI_Controller {
   {
     $this->pSet->read($setId);
     $data['set'] = $this->pSet;
+    $data['owner'] = $this->pSet->owner();
 
     $data['pItemObj'] = $this->pItem;
 
