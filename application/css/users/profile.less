@@ -164,7 +164,6 @@
       .rounded-corners(10px);
       .box-shadows;
       text-align: center;
-      cursor: pointer;
       position: relative;
     }
     .thumb { margin: 10px; }
@@ -191,7 +190,7 @@
       p { width: 100%; position: absolute; bottom: 0; }
     }
     .set-title { font-size: @baseFontSize * 1.2; line-height: 1em; margin: 20px 20px 10px 20px; }
-    .set-description { margin: 10px 20px; max-height: 80%; overflow: hidden; text-overflow: ellipsis; }
+    .set-description { margin: 10px 20px; }
     .last-modified { margin: 10px 20px; .fine-print; }
     .edit-hide-wrapper {
       background: @grayLighter;
@@ -205,8 +204,8 @@
       bottom: 0;
     }
     .btn-margins { margin: 0.5em 1em; padding-left: 16px; }
-    .edit-btn, .feature-btn { .btn-margins; float: left; }
-    .hide-btn { .btn-margins; float: right; }
+    .edit-btn, .feature-btn { .btn-margins; float: left; cursor: pointer; }
+    .hide-btn { .btn-margins; float: right; cursor: pointer; }
   //}
 }
 

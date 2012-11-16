@@ -1,4 +1,5 @@
 <? if ($owns): ?>
+
   <div class="create-button-wrapper">
     <div class="cta-box">
       <a href="<?= site_url('portfolio/newSet') ?>" class="action huge cta">Create a Set</a>
@@ -33,7 +34,8 @@ $cover = $portfolioItemObj->read($set->coverItem()->id);
         </div>
         <div class="hidden-set-overlay<? if($set->visible): ?> hide<? endif ?>"><p>This set is hidden from public</p></div>
         <div class="set-info-overlay hide">
-          <h3 class="set-title"><?= $set->_html->title ?></h3>
+          <h3 class="set-title">
+            <a href="<?= createPortfolioURL($set) ?>"><?= $set->_html->title ?></a></h3>
           <div class="set-description"><?= $set->_html->description ?></div>
           <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
           <div class="edit-hide-wrapper">

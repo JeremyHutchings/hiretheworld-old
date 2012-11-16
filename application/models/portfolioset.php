@@ -44,7 +44,7 @@ class PortfolioSet extends BaseModel
       $owner = $ci->load->model_temp('htw_user',true);
       $owner->read($this->user_id);
       $this->$index = $owner;
-      $this->_custom_vars[$index] = $owner;
+      $this->_custom_vars[$index] = true;
     }
 
     return $this->$index;
