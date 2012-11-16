@@ -1212,33 +1212,6 @@ class HTW_User extends BaseModel
     }
   }
 
-  /*****************************************
-    WE SHOULD NOT USE THIS FUNCTION ANYMORE
-    USE Ledger::userBalance(user_id)
-    KEEPING IT FOR SCRIPTS
-  ******************************************/
-  /**
-   * Returns the balance (total credits and total debits added).
-   *
-   * @param date $end_date : Specify the end date of the balance; if null, end_date is set to current date. Default null.
-   * @param integer $funded : Filters the search to whether the payments are funded. Default null.
-   * @param boolean $include_promo_credits : Filters out promo code credits
-   * @return integer|float
-   */
-  public function balance($end_date = null, $funded = null, $include_promo_credits = true)
-  {
-
-      $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded.'_'.$include_promo_credits;
-      if( !isset($this->_custom_vars[$index]) )
-      {
-        if( is_null($end_date) )
-          $end_date = dbtime();
-        $this->$index = $this->totalCredits($this->registration_date, $end_date, $funded, true, $include_promo_credits) + $this->totalDebits($this->registration_date, $end_date);
-        $this->_custom_vars[$index] = true;
-      }
-      return $this->$index;
-  }
-
   /**
    * Saves the connect token ( facebook, twitter , etc ) for the user
    */
@@ -1694,91 +1667,6 @@ class HTW_User extends BaseModel
     return ($balance < 0) ? 0 : $balance;
   }
 
-  /*************************************
-    WE DONT USE THIS FUNCTION ANYWHERE
-  ***************************************/
-  /**
-   * Returns the total number of promotional credits. Used to calculate withdrawable amounts.
-   * @return float
-   */
-  public function promoCredits()
-  {
-    $ci = &get_instance();
-
-    $total = 0;
-    $ci = &get_instance();
-    $ci->load->model('payment');
-
-    $query = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.type = '.payment::$_TYPES['promo code credit'].' )';
-
-    $promo_credits = $ci->db->query($query)->result();
-
-    foreach( $promo_credits as $credit )
-    {
-      $ci->payment->load($credit);
-      $total += $ci->payment->amount($this);
-      $ci->payment->clear();
-    }
-
-    return round($total, 2);
-  }
-
-  /*************************************
-    WE DONT USE THIS FUNCTION ANYWHERE
-    KEEPING THIS FOR SCRIPTS
-  ***************************************/
-  /**
-   * Returns the total number of credits over a period of time.
-   *
-   * @param date $start_date : The start date of the credit records, used to set retrieval range.
-   * @param date $end_date : The end date of the credit records, used to set retrieval range.
-   * @param boolean $funded : Filters the search to whether the payments are funded. Default null.
-   * @param boolean $include_cc: Filters the search to whether the payments include credit card payments. Default true.
-   *
-   * @return integer|float
-   */
-  public function totalCredits($start_date, $end_date, $funded = null, $include_cc = true, $include_promo_credits = true)
-  {
-    $index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_promo_credits;
-    $total = 0;
-    $ci = &get_instance();
-    $payment = $ci->load->model_temp('payment');
-    foreach( $this->credits($start_date, $end_date, null, $funded, $include_promo_credits) as $credit )
-    {
-      $payment->load($credit);
-      if( $include_cc or !$payment->is('payment method') )
-        $total += $payment->amount($this);
-    }
-    return round($total, 2);
-  }
-
-  /*************************************
-    WE DONT USE THIS FUNCTION ANYWHERE
-    KEEPING THIS FOR SCRIPTS
-  ***************************************/
-  /**
-   * Returns the total number of debits over a period of time.
-   *
-   * @param date $start_date : The start date of the credit records, used to set retrieval range.
-   * @param date $end_date : The end date of the credit records, used to set retrieval range.
-   * @param integer $funded : Filters the search to whether the payments are funded. Default null.
-   *
-   * @return integer|float
-   */
-  public function totalDebits($start_date, $end_date, $funded = null, $include_withdrawal = true)
-  {
-    $index = '_debit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
-    $total = 0;
-    $ci = &get_instance();
-    $payment = $ci->load->model_temp('payment');
-    foreach( $this->debits($start_date, $end_date, $funded, $include_withdrawal) as $debit )
-    {
-      $payment->load($debit);
-      $total += $payment->amount($this);
-    }
-    return round($total, 2);
-  }
-
   /**
    * Return an object with earning stats for the user
    *
@@ -2013,56 +1901,6 @@ class HTW_User extends BaseModel
         $this->$index = $ci->$name->load($credit[0]);
       else
         $this->$index = $ci->$name;
-    }
-    return $this->$index;
-  }
-
-  /**
-   * determines whether user has rated the $object and $type
-   *
-   * DEPRECATED!
-   *
-   * This function should not be used anymore.  Use ratedBy instead
-   * which is defined as protected in baseModel and made public by
-   * models which may be rated.
-   *
-   * @deprecated use baseModel::ratedBy instead
-   *
-   * @param mixed $object valid inputs are Assignment or ProjectWinner objects
-   * @param string $type valid inputs are 'user' and 'site'
-   * @access public
-   * @return boolean
-   */
-  public function rated($object, $type = 'user', $site = null)
-  {
-    error_log('use of deprecated function htw_user::rated');
-
-    $ci = &get_instance();
-
-    $index = '_rated_'.$type.'_'.$this->id.'_'.$object->id.'_'.$site;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $ci = &get_instance();
-      $ci->load->model_only('rating');
-
-      if( $type == 'user' )
-      {
-        $this->$index = Rating::rated($this->id, $object, $site);
-      }
-      elseif( $type == 'site' )
-      {
-        switch( $object->getClass() )
-        {
-        case 'ProjectWinner':
-          $projectWinner = $object;
-          $this->$index = $ci->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id, 'site' => Rating::$_SITES['designtourney'], 'user_id'=>$this->id) )->get()->num_rows() > 0;
-          break;
-        case 'Project':
-          $this->$index = Rating::rated($this->id, $object);
-          break;
-        }
-      }
-      $this->_custom_vars[$index] = true;
     }
     return $this->$index;
   }
@@ -4931,125 +4769,6 @@ class HTW_User extends BaseModel
     return true;
   }
 
-  /********************************************************************
-   * ACTIVITY LOGGING, BROWSE UPDATE COUNTER, BLOG & FORUM INTEGRATION
-   ********************************************************************/
-  /**
-   * returns number of forum diiscussions unread by this user
-   * @return {integer}
-   */
-  public function countUnreadDiscussions()
-  {
-    $ci = &get_instance();
-
-    if( !$this->exists() ) return 0;
-
-    $index = '_unread_discussions_'.$this->id;
-    if( !isset( $this->_custom_vars[$index] ) )
-    {
-      $this->_custom_vars[$index] = $ci->db
-        ->select('AVG(CountUnreadDiscussions) cnt')
-        ->where(array('GDN_User.Name' => $this->user_name))
-        ->get('GDN_User')->row()->cnt;
-    }
-
-    return $this->_custom_vars[$index];
-  }
-
-  /**
-   * Records user's last activity date
-   *
-   * Counts new blog posts and projects modifications since the last time
-   * this user checked browse page/blog and saves result in the database.
-   *
-   * We set these counters to zero only when the user goes to specific pages,
-   * so we cannot count this data on the fly
-   */
-  public function recordActivity()
-  {
-    $ci = &get_instance();
-
-    if( !$this->exists() ) return;
-
-    if( isset($this->last_active) )
-    {
-      $lastBlogPosts = $ci->db
-        ->select('count(*) cnt')
-        ->where(array(
-          'post_date >' => $this->last_active,
-          'post_type' => 'post',
-          'post_status' => 'publish'))
-        ->get('wp_posts')->row()->cnt;
-      $this->unread_blog_posts += $lastBlogPosts;
-
-      $dateTime = new DateTime($this->last_active, new DateTimeZone('UTC'));
-
-      $projCount = $ci->db
-        ->select('count(*) cnt')
-        ->where(array(
-          'project_modified >' => $dateTime->format('Y-m-d H:i:s'),
-          'project_status' => 4,
-          'project_deleted' => 0,
-          'project_visible' => 1))
-        ->get('projects')->row()->cnt;
-      $this->new_projects += $projCount;
-    }
-
-    $this->last_active = dbtime();
-    $this->save();
-
-    $this->recordSessionLength();
-  }
-
-  /**
-   * record session length
-   *
-   * Called from recordActivity.  Table session_length does not have an
-   * associated model and is only used for analysis.
-   */
-  protected function recordSessionLength()
-  {
-    $ci = &get_instance();
-
-    // admin logged in as doesn't count
-    if ($this->session->userdata('admin_id'))
-    {
-      return;
-    }
-
-    // session timeout is how many minutes the user is inactive before
-    // we consider the session inactive (and start a new session)
-    $session_timeout = 30 * 60;
-
-    $now = time();
-    $now_str = dbtime($now);
-
-    // get the last user session time if it exists
-    $row = $ci->db
-      ->where('user_id', $this->id)
-      ->order_by('modified', 'DESC')
-      ->limit(1)
-      ->get('session_length')->row();
-
-    if (empty($row) || (strtotime($row->modified) + $session_timeout < $now))
-    {
-      // session doesn't exist or is expired
-      $ci->db->insert('session_length', array(
-        'user_id' => $this->id,
-        'time_begin' => $now_str,
-        'modified' => $now_str
-      ));
-    }
-    else
-    {
-      // session exists: update current session
-      $row->modified = $now_str;
-      $row->update_count++;
-      $ci->db->where('id', $row->id)->update('session_length', $row);
-    }
-
-  }
-
   /**
   * countEmailInvites
   * returns the number of emails sent by this user
@@ -5169,150 +4888,6 @@ class HTW_User extends BaseModel
 
     $this->vo_last_update = dbtime();
     return $this->save();
-  }
-
-  /**********************************************
-   * FORM VALIDATION FUNCTIONALITY
-   **********************************************/
-  public function validateChild()
-  {
-    $valid = true;
-    if( !$this->_ov->valid_id_not_required( $this->id ) )
-    {
-      $this->session->set_validationmsg('Invalid ID');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->first_name, 125 ) )
-    {
-      $this->session->set_validationmsg('First name cannot exceed max length of 125');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->last_name, 125 ) )
-    {
-      $this->session->set_validationmsg('Last name cannot exceed max length of 125');
-      $valid = false;
-    }
-    if( !$this->_ov->required( $this->user_name ) )
-    {
-      $this->session->set_validationmsg('Username is required');
-      $valid = false;
-    }
-    elseif( !$this->_ov->max_length( $this->user_name, 25 ) )
-    {
-      $this->session->set_validationmsg('Username cannot exceed max length of 25');
-      $valid = false;
-    }
-    if( !$this->_ov->required( $this->password ) )
-    {
-      $this->session->set_validationmsg('Password is required');
-      $valid = false;
-    }
-    elseif( !$this->_ov->max_length( $this->password, 100 ) )
-    {
-      $this->session->set_validationmsg('Password cannot exceed max length of 100');
-      $valid = false;
-    }
-    if( !$this->_ov->required( $this->email_address ) )
-    {
-      $this->session->set_validationmsg('Email address is required');
-      $valid = false;
-    }
-    elseif( !$this->_ov->max_length( $this->email_address, 120 ) )
-    {
-      $this->session->set_validationmsg('Email address cannot exceed max length of 120');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->user_type_id ) )
-    {
-      $this->session->set_validationmsg('Invalid user type');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->confirmed ) )
-    {
-      $this->session->set_validationmsg('Invalid confirmation status');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->avatar_type ) )
-    {
-      $this->session->set_validationmsg('Invalid avatar');
-      $valid = false;
-    }
-    if( !$this->_ov->valid_date_not_required( $this->registration_date ) )
-    {
-      $this->session->set_validationmsg('Invalid registration date');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->show_name ) )
-    {
-      $this->session->set_validationmsg('Invalid show name status');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->notifications, 350 ) )
-    {
-      $this->session->set_validationmsg('Notifications cannot exceed max length of 250');
-      $valid = false;
-    }
-    if( !$this->_ov->required( $this->last_active ) )
-    {
-      $this->session->set_validationmsg('Last active date is required');
-      $valid = false;
-    }
-    if( !$this->_ov->valid_datetime( $this->last_active ) )
-    {
-      $this->session->set_validationmsg('Invalid last active date');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->english_lvl ) )
-    {
-      $this->session->set_validationmsg('Invalid English level');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project ) )
-    {
-      $this->session->set_validationmsg('Invalid last project');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project_site ) )
-    {
-      $this->session->set_validationmsg('Invalid last project site');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->company_name, 50 ) )
-    {
-      $this->session->set_validationmsg('Company name cannot exceed max length of 50');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->newsletters ) )
-    {
-      $this->session->set_validationmsg('Invalid newletter status');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->role_id ) )
-    {
-      $this->session->set_validationmsg('Invalid role');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->hourly_rate ) )
-    {
-      $this->session->set_validationmsg('Invalid hourly rate');
-      $valid = false;
-    }
-    if( !$this->_ov->is_positive_not_required( $this->availability ) )
-    {
-      $this->session->set_validationmsg('Invalid availability');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->title, 75 ) )
-    {
-      $this->session->set_validationmsg('Title cannot exceed max length of 75');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->about, 16777215 ) )
-    {
-      $this->session->set_validationmsg('About cannot exceed max length of 16777215');
-      $valid = false;
-    }
-    return $valid;
   }
 
   /*
@@ -6029,4 +5604,434 @@ class HTW_User extends BaseModel
     $ci->db->delete('projects_watchers', array('system_project_id'=>$project_id, 'user_id'=>$this->id));
   }
 
+  /********************************************************************
+   * ACTIVITY LOGGING, BROWSE UPDATE COUNTER, BLOG & FORUM INTEGRATION
+   ********************************************************************/
+  /**
+   * returns number of forum diiscussions unread by this user
+   * @return {integer}
+   */
+  public function countUnreadDiscussions()
+  {
+    $ci = &get_instance();
+
+    if( !$this->exists() ) return 0;
+
+    $index = '_unread_discussions_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $ci->db
+        ->select('AVG(CountUnreadDiscussions) cnt')
+        ->where(array('GDN_User.Name' => $this->user_name))
+        ->get('GDN_User')->row()->cnt;
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Records user's last activity date
+   *
+   * Counts new blog posts and projects modifications since the last time
+   * this user checked browse page/blog and saves result in the database.
+   *
+   * We set these counters to zero only when the user goes to specific pages,
+   * so we cannot count this data on the fly
+   */
+  public function recordActivity()
+  {
+    $ci = &get_instance();
+
+    if( !$this->exists() ) return;
+
+    if( isset($this->last_active) )
+    {
+      $lastBlogPosts = $ci->db
+        ->select('count(*) cnt')
+        ->where(array(
+          'post_date >' => $this->last_active,
+          'post_type' => 'post',
+          'post_status' => 'publish'))
+        ->get('wp_posts')->row()->cnt;
+      $this->unread_blog_posts += $lastBlogPosts;
+
+      $dateTime = new DateTime($this->last_active, new DateTimeZone('UTC'));
+
+      $projCount = $ci->db
+        ->select('count(*) cnt')
+        ->where(array(
+          'project_modified >' => $dateTime->format('Y-m-d H:i:s'),
+          'project_status' => 4,
+          'project_deleted' => 0,
+          'project_visible' => 1))
+        ->get('projects')->row()->cnt;
+      $this->new_projects += $projCount;
+    }
+
+    $this->last_active = dbtime();
+    $this->save();
+
+    $this->recordSessionLength();
+  }
+
+  /**
+   * record session length
+   *
+   * Called from recordActivity.  Table session_length does not have an
+   * associated model and is only used for analysis.
+   */
+  protected function recordSessionLength()
+  {
+    $ci = &get_instance();
+
+    // admin logged in as doesn't count
+    if ($this->session->userdata('admin_id'))
+    {
+      return;
+    }
+
+    // session timeout is how many minutes the user is inactive before
+    // we consider the session inactive (and start a new session)
+    $session_timeout = 30 * 60;
+
+    $now = time();
+    $now_str = dbtime($now);
+
+    // get the last user session time if it exists
+    $row = $ci->db
+      ->where('user_id', $this->id)
+      ->order_by('modified', 'DESC')
+      ->limit(1)
+      ->get('session_length')->row();
+
+    if (empty($row) || (strtotime($row->modified) + $session_timeout < $now))
+    {
+      // session doesn't exist or is expired
+      $ci->db->insert('session_length', array(
+        'user_id' => $this->id,
+        'time_begin' => $now_str,
+        'modified' => $now_str
+      ));
+    }
+    else
+    {
+      // session exists: update current session
+      $row->modified = $now_str;
+      $row->update_count++;
+      $ci->db->where('id', $row->id)->update('session_length', $row);
+    }
+
+  }
+
+  /**********************************************
+   * FORM VALIDATION FUNCTIONALITY
+   **********************************************/
+  public function validateChild()
+  {
+    $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->first_name, 125 ) )
+    {
+      $this->session->set_validationmsg('First name cannot exceed max length of 125');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->last_name, 125 ) )
+    {
+      $this->session->set_validationmsg('Last name cannot exceed max length of 125');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->user_name ) )
+    {
+      $this->session->set_validationmsg('Username is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->user_name, 25 ) )
+    {
+      $this->session->set_validationmsg('Username cannot exceed max length of 25');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->password ) )
+    {
+      $this->session->set_validationmsg('Password is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->password, 100 ) )
+    {
+      $this->session->set_validationmsg('Password cannot exceed max length of 100');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->email_address ) )
+    {
+      $this->session->set_validationmsg('Email address is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->email_address, 120 ) )
+    {
+      $this->session->set_validationmsg('Email address cannot exceed max length of 120');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->user_type_id ) )
+    {
+      $this->session->set_validationmsg('Invalid user type');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->confirmed ) )
+    {
+      $this->session->set_validationmsg('Invalid confirmation status');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->avatar_type ) )
+    {
+      $this->session->set_validationmsg('Invalid avatar');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_date_not_required( $this->registration_date ) )
+    {
+      $this->session->set_validationmsg('Invalid registration date');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->show_name ) )
+    {
+      $this->session->set_validationmsg('Invalid show name status');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->notifications, 350 ) )
+    {
+      $this->session->set_validationmsg('Notifications cannot exceed max length of 250');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->last_active ) )
+    {
+      $this->session->set_validationmsg('Last active date is required');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime( $this->last_active ) )
+    {
+      $this->session->set_validationmsg('Invalid last active date');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->english_lvl ) )
+    {
+      $this->session->set_validationmsg('Invalid English level');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project ) )
+    {
+      $this->session->set_validationmsg('Invalid last project');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project_site ) )
+    {
+      $this->session->set_validationmsg('Invalid last project site');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->company_name, 50 ) )
+    {
+      $this->session->set_validationmsg('Company name cannot exceed max length of 50');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->newsletters ) )
+    {
+      $this->session->set_validationmsg('Invalid newletter status');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->role_id ) )
+    {
+      $this->session->set_validationmsg('Invalid role');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->hourly_rate ) )
+    {
+      $this->session->set_validationmsg('Invalid hourly rate');
+      $valid = false;
+    }
+    if( !$this->_ov->is_positive_not_required( $this->availability ) )
+    {
+      $this->session->set_validationmsg('Invalid availability');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->title, 75 ) )
+    {
+      $this->session->set_validationmsg('Title cannot exceed max length of 75');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->about, 16777215 ) )
+    {
+      $this->session->set_validationmsg('About cannot exceed max length of 16777215');
+      $valid = false;
+    }
+    return $valid;
+  }
+
+  /**
+   * determines whether user has rated the $object and $type
+   *
+   * DEPRECATED!
+   *
+   * This function should not be used anymore.  Use ratedBy instead
+   * which is defined as protected in baseModel and made public by
+   * models which may be rated.
+   *
+   * @deprecated use baseModel::ratedBy instead
+   *
+   * @param mixed $object valid inputs are Assignment or ProjectWinner objects
+   * @param string $type valid inputs are 'user' and 'site'
+   * @access public
+   * @return boolean
+   */
+  public function rated($object, $type = 'user', $site = null)
+  {
+    error_log('use of deprecated function htw_user::rated');
+
+    $ci = &get_instance();
+
+    $index = '_rated_'.$type.'_'.$this->id.'_'.$object->id.'_'.$site;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $ci->load->model_only('rating');
+
+      if( $type == 'user' )
+      {
+        $this->$index = Rating::rated($this->id, $object, $site);
+      }
+      elseif( $type == 'site' )
+      {
+        switch( $object->getClass() )
+        {
+        case 'ProjectWinner':
+          $projectWinner = $object;
+          $this->$index = $ci->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id, 'site' => Rating::$_SITES['designtourney'], 'user_id'=>$this->id) )->get()->num_rows() > 0;
+          break;
+        case 'Project':
+          $this->$index = Rating::rated($this->id, $object);
+          break;
+        }
+      }
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  /*****************************************
+    WE SHOULD NOT USE THIS FUNCTION ANYMORE
+    USE Ledger::userBalance(user_id)
+    KEEPING IT FOR SCRIPTS
+  ******************************************/
+  /**
+   * Returns the balance (total credits and total debits added).
+   *
+   * @param date $end_date : Specify the end date of the balance; if null, end_date is set to current date. Default null.
+   * @param integer $funded : Filters the search to whether the payments are funded. Default null.
+   * @param boolean $include_promo_credits : Filters out promo code credits
+   * @return integer|float
+   */
+  public function balance($end_date = null, $funded = null, $include_promo_credits = true)
+  {
+
+      $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded.'_'.$include_promo_credits;
+      if( !isset($this->_custom_vars[$index]) )
+      {
+        if( is_null($end_date) )
+          $end_date = dbtime();
+        $this->$index = $this->totalCredits($this->registration_date, $end_date, $funded, true, $include_promo_credits) + $this->totalDebits($this->registration_date, $end_date);
+        $this->_custom_vars[$index] = true;
+      }
+      return $this->$index;
+  }
+
+  /*************************************
+    WE DONT USE THIS FUNCTION ANYWHERE
+  ***************************************/
+  /**
+   * Returns the total number of promotional credits. Used to calculate withdrawable amounts.
+   * @return float
+   */
+  public function promoCredits()
+  {
+    $ci = &get_instance();
+
+    $total = 0;
+    $ci = &get_instance();
+    $ci->load->model('payment');
+
+    $query = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.type = '.payment::$_TYPES['promo code credit'].' )';
+
+    $promo_credits = $ci->db->query($query)->result();
+
+    foreach( $promo_credits as $credit )
+    {
+      $ci->payment->load($credit);
+      $total += $ci->payment->amount($this);
+      $ci->payment->clear();
+    }
+
+    return round($total, 2);
+  }
+
+  /*************************************
+    WE DONT USE THIS FUNCTION ANYWHERE
+    KEEPING THIS FOR SCRIPTS
+  ***************************************/
+  /**
+   * Returns the total number of credits over a period of time.
+   *
+   * @param date $start_date : The start date of the credit records, used to set retrieval range.
+   * @param date $end_date : The end date of the credit records, used to set retrieval range.
+   * @param boolean $funded : Filters the search to whether the payments are funded. Default null.
+   * @param boolean $include_cc: Filters the search to whether the payments include credit card payments. Default true.
+   *
+   * @return integer|float
+   */
+  public function totalCredits($start_date, $end_date, $funded = null, $include_cc = true, $include_promo_credits = true)
+  {
+    $index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_promo_credits;
+    $total = 0;
+    $ci = &get_instance();
+    $payment = $ci->load->model_temp('payment');
+    foreach( $this->credits($start_date, $end_date, null, $funded, $include_promo_credits) as $credit )
+    {
+      $payment->load($credit);
+      if( $include_cc or !$payment->is('payment method') )
+        $total += $payment->amount($this);
+    }
+    return round($total, 2);
+  }
+
+  /*************************************
+    WE DONT USE THIS FUNCTION ANYWHERE
+    KEEPING THIS FOR SCRIPTS
+  ***************************************/
+  /**
+   * Returns the total number of debits over a period of time.
+   *
+   * @param date $start_date : The start date of the credit records, used to set retrieval range.
+   * @param date $end_date : The end date of the credit records, used to set retrieval range.
+   * @param integer $funded : Filters the search to whether the payments are funded. Default null.
+   *
+   * @return integer|float
+   */
+  public function totalDebits($start_date, $end_date, $funded = null, $include_withdrawal = true)
+  {
+    $index = '_debit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
+    $total = 0;
+    $ci = &get_instance();
+    $payment = $ci->load->model_temp('payment');
+    foreach( $this->debits($start_date, $end_date, $funded, $include_withdrawal) as $debit )
+    {
+      $payment->load($debit);
+      $total += $payment->amount($this);
+    }
+    return round($total, 2);
+  }
+
+  /********************************************************************
+   * THIS SPACE IS FOR UNUSED CODE.  PLEASE DON'T ADD ANYTHING IN THIS
+   * SECTION OR BELOW THIS LINE.  ADD IT DO JUST ABOVE THE FIRST GROUPED
+   * SECTION.
+   ********************************************************************/
 }
