@@ -6,7 +6,6 @@
  * Just returns strings that get output by main.php in the appropriate places.
  * Strings a a mixture of js, html with php stuff and is formatted for output -
  * expect funky quoting and indenting shenanigans.
- *
  */
 class htw_analytics {
 
@@ -48,7 +47,7 @@ class htw_analytics {
       }
 
       // Use the appropriate tracking code for the current site
-      $this->google_analytics_property_codes = $this->ci->config->item['google_analytics_property_codes'];
+      $this->google_analytics_property_codes = $this->ci->config->item('google_analytics_property_codes');
       $http_host = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? $_SERVER['HTTP_X_FORWARDED_HOST'] : '';
 
       if (array_key_exists($http_host, $this->google_analytics_property_codes)) {
