@@ -110,7 +110,7 @@
 <!-- Header Ends -->
 
     <?
-      if( $output_analytics )
+      if( $this->htw_analytics->output_analytics )
       {
         // stack of events
         $events = array();
