@@ -2555,7 +2555,7 @@ class Projects extends CI_Controller {
       } else {
         // returns the latest 4 open jobs
         $data['jobs'] = $this->job->get(array('status' => 'open', 'private' => 0), null, 4);
-        $data['view'] = 'emails/newsletters/coupon-code-october-2012';
+        $data['view'] = 'emails/newsletters/coupon-code-november-2012';
         $data['exclude_header'] = true;
         $data['exclude_footer'] = true;
       }
