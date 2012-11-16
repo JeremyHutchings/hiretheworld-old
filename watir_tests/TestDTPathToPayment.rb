@@ -414,6 +414,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     assert_equal 'Han Solo', $b.text_field(:name, 'cardOwner').value
 
+    sleep 3 #wait for animation
     form_fill_credit_card
     sleep 0.5 # Give ajax call time to start
     wait_for_spinner
