@@ -401,11 +401,12 @@ class Entries extends CI_Controller {
 
     $data['summary'] = $summary;
 
-    $data['score'][0]['score'] = $this->security_checks->confidence();
-    $data['score'][0]['10th percentile'] = $this->security_checks->confidence_at_percentile(0.10);
-    $data['score'][0]['16th percentile'] = $this->security_checks->confidence_at_percentile(0.16);
-    $data['score'][0]['25th percentile'] = $this->security_checks->confidence_at_percentile(0.25);
-    $data['score'][0]['50th percentile'] = $this->security_checks->confidence_at_percentile(0.50);
+    $data['score'][0]['stored score'] = round($this->security_checks->confidence, 3);
+    $data['score'][0]['live score'] = round($this->security_checks->confidence(), 3);
+    $data['score'][0]['10th percentile'] = round($this->security_checks->confidence_at_percentile(0.10), 3);
+    $data['score'][0]['16th percentile'] = round($this->security_checks->confidence_at_percentile(0.16), 3);
+    $data['score'][0]['25th percentile'] = round($this->security_checks->confidence_at_percentile(0.25), 3);
+    $data['score'][0]['50th percentile'] = round($this->security_checks->confidence_at_percentile(0.50), 3);
     $data['score'][0]['status'] = $this->security_checks->is_confident(0.70, true) ? '<span class="security-pass">pass</span>' : '<span class="security-fail">fail</span>';
 
     $data['entry'] = $this->entry;

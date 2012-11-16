@@ -2,7 +2,7 @@
   <? $this->load->view('projects/header') ?>
 
   <h1>score</h1>
-  <p>Percentile scores are calculated across all scored entries.</p>
+  <p>Percentile scores are calculated across all scored entries.  The pass score is currently set at about 0.70 which is around the 10th percentile.</p>
   <? view_table_response($score, true) ?>
 
   <h1>details</h1>
