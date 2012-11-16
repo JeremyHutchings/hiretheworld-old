@@ -869,7 +869,7 @@ class HTW_User extends BaseModel
       // full names are split such that last word is last name, and rest is first name
       if(!empty($name) && empty($this->first_name) && empty($this->last_name))
       {
-        $this->first_name = implode(' ',explode(' ', $name, -1));
+        $this->first_name = implode(' ', explode(' ', $name, -1));
         $name = explode(' ', $name);
         $this->last_name = array_pop($name);
       }
@@ -2218,7 +2218,7 @@ class HTW_User extends BaseModel
       $ci->db->order_by('users_skills.level DESC, users_skills.featured DESC');
 
     if( !is_null($level) )
-      $ci->db->where('level',$level);
+      $ci->db->where('level', $level);
 
     $this->_skills = $ci->db->select('skills_and_subcategories.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills_and_subcategories.id')->where('users_skills.user_id = '.$this->id)->get('skills_and_subcategories')->result();
     $this->_custom_vars['_skills'] = true;
@@ -3521,7 +3521,7 @@ class HTW_User extends BaseModel
     // Try first name if there is no last name
     if( $this->first_name ) $baseUsername[] = substr( $this->first_name, 0, 20 );
     // Try email
-    if( $this->email_address ) $baseUsername[] = substr($this->email_address, 0, min(strpos($this->email_address, '@'),20));
+    if( $this->email_address ) $baseUsername[] = substr($this->email_address, 0, min(strpos($this->email_address, '@'), 20));
 
     // disallow characters
     $baseUsername = preg_replace('/[^\w._-]/', '', $baseUsername);
@@ -5115,7 +5115,7 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
     $payment_method = $ci->load->model_temp('paymentmethod', true);
 
-    $status = array(PaymentMethod::$_STATUSES['unverified'],PaymentMethod::$_STATUSES['inProgress'],PaymentMethod::$_STATUSES['active']);
+    $status = array(PaymentMethod::$_STATUSES['unverified'], PaymentMethod::$_STATUSES['inProgress'], PaymentMethod::$_STATUSES['active']);
 
     if($include_locked)
       $status[] = PaymentMethod::$_STATUSES['locked'];
@@ -5749,11 +5749,11 @@ class HTW_User extends BaseModel
         @fclose($urandom);
       }
 
-      $time_low = bin2hex(substr($rdata,0, 4));
-      $time_mid = bin2hex(substr($rdata,4, 2));
-      $time_hi_and_version = bin2hex(substr($rdata,6, 2));
-      $clock_seq_hi_and_reserved = bin2hex(substr($rdata,8, 2));
-      $node = bin2hex(substr($rdata,10, 6));
+      $time_low = bin2hex(substr($rdata, 0, 4));
+      $time_mid = bin2hex(substr($rdata, 4, 2));
+      $time_hi_and_version = bin2hex(substr($rdata, 6, 2));
+      $clock_seq_hi_and_reserved = bin2hex(substr($rdata, 8, 2));
+      $node = bin2hex(substr($rdata, 10, 6));
 
       /**
        * Set the four most significant bits (bits 12 through 15) of the

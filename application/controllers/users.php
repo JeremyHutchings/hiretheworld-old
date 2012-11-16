@@ -1882,7 +1882,7 @@ class Users extends CI_Controller {
       $data['auth_user_owns_invoice'] = $this->auth_user->owns($this->invoice);
 
       $this->load->helper('pdf');
-      $this->load->model('SystemProject','systemproject', true);
+      $this->load->model('SystemProject', 'systemproject', true);
 
       $this->systemproject->read($this->invoice->project_id);
 
@@ -2818,7 +2818,8 @@ class Users extends CI_Controller {
   /**********************************************************
     AJAX SUPPORT
    ***********************************************************/
-  public function userConfirmed(){
+  public function userConfirmed()
+  {
     $data = $this->auth_user->confirmed;
     view_raw_response($data);
   }
@@ -3131,9 +3132,9 @@ class Users extends CI_Controller {
   // Called when a user agrees to the expectations page.
   function agreeToTerms($application_id = null)
   {
-    if ($this->auth_user->mustSee('expectations','confirm'))
+    if ($this->auth_user->mustSee('expectations', 'confirm'))
     {
-      $this->auth_user->recordSystemMessageAction('expectations','confirm');
+      $this->auth_user->recordSystemMessageAction('expectations', 'confirm');
       if (!empty($application_id))
       {
         redirect('/freelance/applications/finishApplication/' . $application_id);

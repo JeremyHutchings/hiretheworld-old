@@ -323,7 +323,8 @@ class Referrals extends CI_Controller {
   * The manual referral page
   *
   **/
-  public function manualReferral() {
+  public function manualReferral()
+  {
     $data['manual'] = true;
     $data['emails'] = array();
     $data['page_title'] = 'Invite Your Friends';
@@ -342,7 +343,8 @@ class Referrals extends CI_Controller {
   *
   * @return prints out json encoded response indicating if sending emails was successful, and a error message if not
   **/
-  public function sendReferrals() {
+  public function sendReferrals()
+  {
     if( $this->auth_user->loggedIn() )
     {
       $emails = $this->input->post('email');

@@ -1303,7 +1303,8 @@ class Admin extends CI_Controller {
    * Saves niches for a contest - intended to be used via ajax
    * @return json Returns true if everything worked
    */
-  public function updateContestNiches() {
+  public function updateContestNiches() 
+  {
     $this->checkAccess();
 
     $niches = $this->input->post('niches');
