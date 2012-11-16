@@ -32,6 +32,22 @@ class PortfolioItem extends BaseModel
   }
 
   /**
+   * Returns the file corresponding to the current entry item.
+   *
+   * @return {object} file model object
+   */
+  public function file()
+  {
+    $self = $this;
+    return $this->scache(__METHOD__, function($id) use ($self) {
+      $ci = &get_instance();
+      $file = $ci->load->model_temp('file', true);
+      $file->read(array('source_id' => $id, 'type' => $file->type('pf')->id, 'deleted' => 0));
+      return $file;
+    }, array($this->id));
+  }
+
+  /**
    * thumbFile 
    * 
    * @access public
@@ -45,9 +61,6 @@ class PortfolioItem extends BaseModel
       $ci = &get_instance();
       $file = $ci->load->model_temp('file', true);
 
-      // rely on the fact that type of 'dccf' > type of 'dce'
-      // order by type desc so that if a dccf record exists, we will
-      // return that instead of the dce record
       $ci->db
         ->from($file->_table)
         ->where('source_id', $id)

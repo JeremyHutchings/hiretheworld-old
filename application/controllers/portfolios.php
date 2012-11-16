@@ -29,6 +29,8 @@ class Portfolios extends CI_Controller {
     $this->pSet->read($setId);
     $data['set'] = $this->pSet;
 
+    $data['pItemObj'] = $this->pItem;
+
     $data['assets'] = get_assets('users/portfolio');
     $data['page_title'] = $this->pSet->title;
     $data['page_description'] = 'Portfolio set "'. $this->pSet->title . '" by ' . $this->pSet->owner()->displayName(false);

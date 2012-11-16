@@ -19,7 +19,8 @@
   <? foreach($portfolio as $set): ?>
     <?
 $set = $portfolioSetObj->read($set->id);
-$cover = $portfolioItemObj->read($set->coverItem()->id);
+$coverId = $set->coverItem()->id;
+$cover = ($coverId)? $portfolioItemObj->read($set->coverItem()->id) : "";
     ?>
 
     <div class="set-wrapper">

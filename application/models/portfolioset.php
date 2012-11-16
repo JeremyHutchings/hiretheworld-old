@@ -20,10 +20,13 @@ class PortfolioSet extends BaseModel
   var $last_modified;
   var $cover_item_id;
 
+  var $_ci;
+
   public function __construct()
   {
     parent::__construct();
     $this->_table = 'portfolio_sets';
+    $this->_ci = &get_instance();
   }
 
   public function generateFromContest()
@@ -32,6 +35,15 @@ class PortfolioSet extends BaseModel
 
   public function items()
   {
+    $index = '_portfolio_' . $this->id . '_item';
+
+    if ( !isset($this->_custom_vars[$index] ) )
+    {
+      $this->$index = $this->_ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->get('portfolio_sets')->result();
+      $this->_custom_vars[$index] = true;
+    }
+
+    return $this->$index;
   }
 
   public function owner()
@@ -40,8 +52,7 @@ class PortfolioSet extends BaseModel
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
-      $ci = &get_instance();
-      $owner = $ci->load->model_temp('htw_user',true);
+      $owner = $this->_ci->load->model_temp('htw_user',true);
       $owner->read($this->user_id);
       $this->$index = $owner;
       $this->_custom_vars[$index] = true;
@@ -52,7 +63,7 @@ class PortfolioSet extends BaseModel
 
   /**
    * coverItem retrieves cover item based on cover_item_id.
-   * 
+   *
    * @access public
    * @return void
    */
@@ -62,8 +73,7 @@ class PortfolioSet extends BaseModel
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
-      $ci = &get_instance();
-      $this->$index = $ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.cover_item_id = portfolio_items.id')->get('portfolio_sets')->row();
+      $this->$index = $this->_ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.cover_item_id = portfolio_items.id')->get('portfolio_sets')->row();
       $this->_custom_vars[$index] = true;
     }
 
@@ -76,7 +86,7 @@ class PortfolioSet extends BaseModel
 
   /**
    * tags returns array of tags associated with set
-   * 
+   *
    * @param mixed $filter industry, product, adjective, or all
    * @access public
    * @return void
@@ -91,7 +101,7 @@ class PortfolioSet extends BaseModel
 
   /**
    * isWinner checks whether this set came from a winning contest
-   * 
+   *
    * @access public
    * @return void
    */
@@ -113,7 +123,7 @@ class PortfolioSet extends BaseModel
 
   /**
    * hide shorthand function for setVisible(false)
-   * 
+   *
    * @access public
    * @return void
    */
@@ -124,7 +134,7 @@ class PortfolioSet extends BaseModel
 
   /**
    * show shorthand function for setVisible(true)
-   * 
+   *
    * @access public
    * @return void
    */
@@ -133,7 +143,7 @@ class PortfolioSet extends BaseModel
     $this->setVisible(true);
   }
 
-  // 
+  //
 
   // HEART/EYEBALL/SOCIAL COUNTS
 
