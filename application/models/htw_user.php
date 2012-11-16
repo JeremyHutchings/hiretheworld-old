@@ -5263,150 +5263,6 @@ class HTW_User extends BaseModel
     return $this->save();
   }
 
-  /**********************************************
-   * FORM VALIDATION FUNCTIONALITY
-   **********************************************/
-  public function validateChild()
-  {
-    $valid = true;
-    if( !$this->_ov->valid_id_not_required( $this->id ) )
-    {
-      $this->session->set_validationmsg('Invalid ID');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->first_name, 125 ) )
-    {
-      $this->session->set_validationmsg('First name cannot exceed max length of 125');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->last_name, 125 ) )
-    {
-      $this->session->set_validationmsg('Last name cannot exceed max length of 125');
-      $valid = false;
-    }
-    if( !$this->_ov->required( $this->user_name ) )
-    {
-      $this->session->set_validationmsg('Username is required');
-      $valid = false;
-    }
-    elseif( !$this->_ov->max_length( $this->user_name, 25 ) )
-    {
-      $this->session->set_validationmsg('Username cannot exceed max length of 25');
-      $valid = false;
-    }
-    if( !$this->_ov->required( $this->password ) )
-    {
-      $this->session->set_validationmsg('Password is required');
-      $valid = false;
-    }
-    elseif( !$this->_ov->max_length( $this->password, 100 ) )
-    {
-      $this->session->set_validationmsg('Password cannot exceed max length of 100');
-      $valid = false;
-    }
-    if( !$this->_ov->required( $this->email_address ) )
-    {
-      $this->session->set_validationmsg('Email address is required');
-      $valid = false;
-    }
-    elseif( !$this->_ov->max_length( $this->email_address, 120 ) )
-    {
-      $this->session->set_validationmsg('Email address cannot exceed max length of 120');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->user_type_id ) )
-    {
-      $this->session->set_validationmsg('Invalid user type');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->confirmed ) )
-    {
-      $this->session->set_validationmsg('Invalid confirmation status');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->avatar_type ) )
-    {
-      $this->session->set_validationmsg('Invalid avatar');
-      $valid = false;
-    }
-    if( !$this->_ov->valid_date_not_required( $this->registration_date ) )
-    {
-      $this->session->set_validationmsg('Invalid registration date');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->show_name ) )
-    {
-      $this->session->set_validationmsg('Invalid show name status');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->notifications, 350 ) )
-    {
-      $this->session->set_validationmsg('Notifications cannot exceed max length of 250');
-      $valid = false;
-    }
-    if( !$this->_ov->required( $this->last_active ) )
-    {
-      $this->session->set_validationmsg('Last active date is required');
-      $valid = false;
-    }
-    if( !$this->_ov->valid_datetime( $this->last_active ) )
-    {
-      $this->session->set_validationmsg('Invalid last active date');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->english_lvl ) )
-    {
-      $this->session->set_validationmsg('Invalid English level');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project ) )
-    {
-      $this->session->set_validationmsg('Invalid last project');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project_site ) )
-    {
-      $this->session->set_validationmsg('Invalid last project site');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->company_name, 50 ) )
-    {
-      $this->session->set_validationmsg('Company name cannot exceed max length of 50');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->newsletters ) )
-    {
-      $this->session->set_validationmsg('Invalid newletter status');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->role_id ) )
-    {
-      $this->session->set_validationmsg('Invalid role');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->hourly_rate ) )
-    {
-      $this->session->set_validationmsg('Invalid hourly rate');
-      $valid = false;
-    }
-    if( !$this->_ov->is_positive_not_required( $this->availability ) )
-    {
-      $this->session->set_validationmsg('Invalid availability');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->title, 75 ) )
-    {
-      $this->session->set_validationmsg('Title cannot exceed max length of 75');
-      $valid = false;
-    }
-    if( !$this->_ov->max_length( $this->about, 16777215 ) )
-    {
-      $this->session->set_validationmsg('About cannot exceed max length of 16777215');
-      $valid = false;
-    }
-    return $valid;
-  }
-
   /*
   * getNiches
   * returns an array of all the niches for a user
@@ -6119,6 +5975,150 @@ class HTW_User extends BaseModel
 
     $project_id = $project->project_get_project_id();
     $ci->db->delete('projects_watchers', array('system_project_id'=>$project_id, 'user_id'=>$this->id));
+  }
+
+  /**********************************************
+   * FORM VALIDATION FUNCTIONALITY
+   **********************************************/
+  public function validateChild()
+  {
+    $valid = true;
+    if( !$this->_ov->valid_id_not_required( $this->id ) )
+    {
+      $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->first_name, 125 ) )
+    {
+      $this->session->set_validationmsg('First name cannot exceed max length of 125');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->last_name, 125 ) )
+    {
+      $this->session->set_validationmsg('Last name cannot exceed max length of 125');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->user_name ) )
+    {
+      $this->session->set_validationmsg('Username is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->user_name, 25 ) )
+    {
+      $this->session->set_validationmsg('Username cannot exceed max length of 25');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->password ) )
+    {
+      $this->session->set_validationmsg('Password is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->password, 100 ) )
+    {
+      $this->session->set_validationmsg('Password cannot exceed max length of 100');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->email_address ) )
+    {
+      $this->session->set_validationmsg('Email address is required');
+      $valid = false;
+    }
+    elseif( !$this->_ov->max_length( $this->email_address, 120 ) )
+    {
+      $this->session->set_validationmsg('Email address cannot exceed max length of 120');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->user_type_id ) )
+    {
+      $this->session->set_validationmsg('Invalid user type');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->confirmed ) )
+    {
+      $this->session->set_validationmsg('Invalid confirmation status');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->avatar_type ) )
+    {
+      $this->session->set_validationmsg('Invalid avatar');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_date_not_required( $this->registration_date ) )
+    {
+      $this->session->set_validationmsg('Invalid registration date');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->show_name ) )
+    {
+      $this->session->set_validationmsg('Invalid show name status');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->notifications, 350 ) )
+    {
+      $this->session->set_validationmsg('Notifications cannot exceed max length of 250');
+      $valid = false;
+    }
+    if( !$this->_ov->required( $this->last_active ) )
+    {
+      $this->session->set_validationmsg('Last active date is required');
+      $valid = false;
+    }
+    if( !$this->_ov->valid_datetime( $this->last_active ) )
+    {
+      $this->session->set_validationmsg('Invalid last active date');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->english_lvl ) )
+    {
+      $this->session->set_validationmsg('Invalid English level');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project ) )
+    {
+      $this->session->set_validationmsg('Invalid last project');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project_site ) )
+    {
+      $this->session->set_validationmsg('Invalid last project site');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->company_name, 50 ) )
+    {
+      $this->session->set_validationmsg('Company name cannot exceed max length of 50');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->newsletters ) )
+    {
+      $this->session->set_validationmsg('Invalid newletter status');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->role_id ) )
+    {
+      $this->session->set_validationmsg('Invalid role');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->hourly_rate ) )
+    {
+      $this->session->set_validationmsg('Invalid hourly rate');
+      $valid = false;
+    }
+    if( !$this->_ov->is_positive_not_required( $this->availability ) )
+    {
+      $this->session->set_validationmsg('Invalid availability');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->title, 75 ) )
+    {
+      $this->session->set_validationmsg('Title cannot exceed max length of 75');
+      $valid = false;
+    }
+    if( !$this->_ov->max_length( $this->about, 16777215 ) )
+    {
+      $this->session->set_validationmsg('About cannot exceed max length of 16777215');
+      $valid = false;
+    }
+    return $valid;
   }
 
 }
