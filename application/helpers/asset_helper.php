@@ -831,14 +831,9 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/jquery.history.js', 'jquery/chosen.jquery.js', 'jquery/jquery.masonry.min.js', 'jquery/timeago.js', 'users/profile.js');
       $assets['category'] = 'settings';
       break;
-    case 'users/privateProfile':
-      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/icons.css', 'HTW/headers.css', 'users/profile.css');
-      $assets['scripts'] = array();
-      $assets['category'] = 'settings';
-      break;
     case 'users/portfolio':
       $assets['style_version'] = 2;
-      $assets['style_sheets'] = array();
+      $assets['style_sheets'] = array('users/portfolio.less');
       $assets['scripts'] = array();
       $assets['category'] = 'settings';
       break;

@@ -1,0 +1,17 @@
+.rounded-corners (@radius: 12px) {
+  -webkit-border-radius: @radius;
+  -moz-border-radius: @radius;
+  border-radius: @radius;
+}
+
+#portfolio-container {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
+  padding: 30px;
+
+  .container {
+    background-color: white;
+    padding: 30px;
+    color: @grayBlueDark;
+    .rounded-corners;
+  }
+}
