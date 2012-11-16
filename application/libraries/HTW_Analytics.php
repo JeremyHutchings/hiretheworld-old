@@ -38,7 +38,7 @@ class htw_analytics {
       // debug
       // $output_analytics_live = true;
       // $output_analytics_dev = true;
-      $this->_output_analytics = true;
+      // $this->_output_analytics = true;
 
       if ($output_analytics_live) {
         $this->kmk = '25170061b584ceb062312fb5ad65df875c30e62f'; // KISSMetrics Live site
