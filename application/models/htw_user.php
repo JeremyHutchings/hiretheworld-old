@@ -5119,6 +5119,27 @@ class HTW_User extends BaseModel
     return $ci->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0, 'type !='=>withdrawalmethod::$_UNKNOWN_TYPE) );
   }
 
+  /*
+   * Returns the amount of credits that are withdrawable.
+   * @return float
+   */
+  public function withdrawable()
+  {
+    $ci = &get_instance();
+
+    // users may only withdraw verified amounts
+    $balance = $this->getVerifiedBalance();
+
+    // specifically exclude credits and discounts
+    $ci->load->model('ledger', 'ledger', true);
+    $credits =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwcredit'], false, false, null);
+    $discounts =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwdiscount'], false, false, null);
+
+    $balance -= ($credits + $discounts);
+
+    return ($balance < 0) ? 0 : $balance;
+  }
+
   /**
    * Withdraw $amount of money, using $method_id method, from the user's account.
    * The request is added to the withdrawals table, and then the payment is added to the payments table.
@@ -5307,27 +5328,6 @@ class HTW_User extends BaseModel
     }
 
     return $this->$index;
-  }
-
-  /*
-   * Returns the amount of credits that are withdrawable.
-   * @return float
-   */
-  public function withdrawable()
-  {
-    $ci = &get_instance();
-
-    // users may only withdraw verified amounts
-    $balance = $this->getVerifiedBalance();
-
-    // specifically exclude credits and discounts
-    $ci->load->model('ledger', 'ledger', true);
-    $credits =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwcredit'], false, false, null);
-    $discounts =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwdiscount'], false, false, null);
-
-    $balance -= ($credits + $discounts);
-
-    return ($balance < 0) ? 0 : $balance;
   }
 
   /**
