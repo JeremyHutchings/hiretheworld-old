@@ -25,7 +25,7 @@ class htw_analytics {
     private $kmk = '""';
     private $ci;
 
-    public function __construct($params) {
+    public function __construct() {
       $this->ci = &get_instance();
       // Decide if we should be outputting analytics stuff at all
       // Is set here in head_top & is used by all the other analytics includes.
