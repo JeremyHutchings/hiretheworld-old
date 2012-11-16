@@ -43,6 +43,8 @@ class HTW_User extends BaseModel
   var $avatar_check_time;
   /** @var date */
   var $registration_date;
+  /** @var date */
+  var $withdrawal_date;
   /** @var integer */
   var $show_name;
   /** @var string */

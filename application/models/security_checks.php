@@ -319,10 +319,10 @@ class security_checks extends BaseModel
       }
 
       // round
-      $obj->fail = round($obj->fail, 3);
-      $obj->pass = round($obj->pass, 3);
-      $obj->run = round($obj->run, 3);
-      $obj->notrun = round($obj->notrun, 3);
+      $obj->fail = number_format($obj->fail, 3);
+      $obj->pass = number_format($obj->pass, 3);
+      $obj->run = number_format($obj->run, 3);
+      $obj->notrun = number_format($obj->notrun, 3);
 
       $ret[] = $obj;
     }
