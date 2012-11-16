@@ -736,483 +736,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * determines whether user pays taxes (i.e., whether they live in canada)
-   *
-   * @access public
-   * @return boolean
-   */
-  public function paysTax()
-  {
-    return strtolower( $this->address()->country()->code ) == 'ca';
-  }
-
-  /**
-   * Returns all the live user's payment methods in an array.
-   *
-   * @param {string} $status : If set, only payment methods with $status will be returned
-   *
-   * @return {array:stdClass}
-   */
-  public function paymentMethods($status = null)
-  {
-    if( !$this->exists() )
-      return array();
-    $ci = &get_instance();
-    $pm = $ci->load->model_temp('paymentmethod', true);
-    if( !is_numeric( $status ) and !empty($status) )
-    {
-      $status = paymentMethod::$_STATUSES[$status];
-    }
-    return $pm->get( array('user_id' => $this->id, 'status' => $status, 'external' => 0, 'deleted'=>0) );
-  }
-
-  /**
-   * Returns the user's primary payment method if there is one.
-   * Otherwise returns an empty 'PaymentMethod' object
-   *
-   * @return {object:PaymentMethod}
-   */
-  public function primaryPaymentMethod()
-  {
-    if( !$this->exists() )
-      return false;
-
-    $index = 'primaryPaymentMethod_'.$this->id;
-    $ci = &get_instance();
-    $ci->load->model('paymentmethod', $index, true);
-    if ( $this->exists() )
-      $ci->$index->readPrimary( $this->id );
-    return $ci->$index;
-  }
-
-  /**
-   * Returns 'true' if the user has a primary, verified payment method.
-   *
-   * @return boolean
-   */
-  public function hasVerifiedPaymentMethod()
-  {
-    if ( !$this->exists() ) return false;
-    $index = '_has_verified_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $method = $this->primaryPaymentMethod();
-      $this->_custom_vars[$index] = $method->isVerified() && $method->type()->code != 'PP';
-    }
-    return $this->_custom_vars[$index];
-  }
-
-  /**
-   * returns the total unverified charges across all payment methods
-   * belonging to $user_id
-   *
-   * @param integer
-   * @return float
-   */
-  public function getTotalUnverified()
-  {
-    $ci = &get_instance();
-    $ci->load->model_only('PaymentMethod');
-
-    return PaymentMethod::getTotalUnverified($this->id);
-  }
-
-  /**
-   * gets the total amount that can be charged to a project
-   *
-   * The total amount that can be charged to a project is the total
-   * amount in the project account + the user's default amount - the
-   * total unverified amounts on all payment methods.
-   *
-   * @param integer
-   * @return float
-   */
-  public function getVerifiedBalance($project_id = null)
-  {
-    if( !$this->exists() )
-      return 0;
-
-    $ci = &get_instance();
-    $ci->load->model_only('Ledger');
-
-    $balance = 0;
-    $balance += (empty($project_id)) ? 0 : Ledger::userBalance($this->id, $project_id);
-    $balance += Ledger::userBalance($this->id, null);
-    $balance -= $this->getTotalUnverified();
-
-    return $balance;
-  }
-
-  /**
-   * calls getVerifiedBalance to determine if $amount can be safely
-   * charged to the user.
-   *
-   * If the user has a primary payment method that is not external,
-   * always return true for canVerifyBalance.
-   *
-   * @param float
-   * @param integer
-   * @return bool
-   */
-  public function canVerifyBalance($amount, $project_id = null)
-  {
-    if( !$this->exists() )
-      return false;
-
-    $paymentMethod = $this->primaryPaymentMethod();
-    if
-    (
-      $paymentMethod->exists() &&
-      (!$paymentMethod->deleted) &&
-      (!$paymentMethod->external) &&
-      $paymentMethod->is('active') &&
-      ($paymentMethod->queued == 0) &&
-      (!$paymentMethod->isExpired())
-    )
-    {
-      return true;
-    }
-
-    $ci = &get_instance();
-    $ci->load->model_only('Ledger');
-
-    return Ledger::le($amount, $this->getVerifiedBalance($project_id));
-  }
-
-  /**
-   * Returns the user's payment method object with type 'paypal'.
-   * The payment method's results cannot have 'disabled' status.
-   *
-   * @return PaymentMethod Object
-   */
-  public function paypalPaymentMethod()
-  {
-    $index = '_payPal_paymentMethod_'.$this->id;
-    $ci = &get_instance();
-    $ci->load->model('paymentmethod', $index, true);
-    if ( $this->exists() )
-      $ci->$index->makeExternal( $this->id, 'paypal' );
-    return $ci->$index;
-  }
-
-  /**
-   * Returns the user's payment method object with type 'unknown'.
-   * The payment method's results cannot have 'disabled' status.
-   *
-   * @return PaymentMethod Object
-   */
-  public function unknownPaymentMethod()
-  {
-    $index = '_payPal_paymentMethod_'.$this->id;
-    $ci = &get_instance();
-    $ci->load->model('paymentmethod', $index, true);
-    if ( $this->exists() )
-      $ci->$index->makeExternal( $this->id );
-    return $ci->$index;
-  }
-
-  /**
-   * add a new payment method that does a ratio verification
-   *
-   * Works like addPaymentMethod, except that the credit card is charged
-   * twice before the profile is created.
-   *
-   * If ratio_amt_1 is properly set, a payment profile is initially
-   * created with status 'preRatio'.  If ratio_amt_2 is properly set too
-   * then the status is set to 'inProgress'.
-   *
-   * Ensure that $amount is at least 1.  It really should be at least 2,
-   * and ideally at least 10.
-   *
-   * If the payment method object was created return the object EVEN IF
-   * the second charge does NOT succeed.  If the second charge does not
-   * succeed, ratio_amt_2 will be empty.
-   *
-   * If a matching credit card number already exists for the user,
-   * return 0.
-   *
-   * @param array
-   * @param float
-   * @return object|false|0
-   */
-  public function addPaymentMethodRatio($params, $amount)
-  {
-    if
-    (
-      (!$this->exists()) ||
-      (!is_array($params)) ||
-      (!is_numeric($amount)) ||
-      ($amount < 1.00)
-    )
-    {
-      return false;
-    }
-
-    $amount = Ledger::roundExternal($amount);
-
-    if(!isset($params['email']))
-      $params['email'] = $this->email_address;
-
-    // create amounts
-    // - amount1 must be at least 0.20
-    // - ratio should be <= 0.5
-    $amount1 = 0;
-    while ($amount1 < 0.20)
-    {
-      $ratio = rand() / getrandmax();
-      $ratio = ($ratio <= 0.5) ? $ratio : (1 - $ratio);
-
-      $amount1 = $ratio * $amount;
-      $amount1 = Ledger::roundExternal($amount1);
-    }
-
-    $amount2 = Ledger::roundExternal($amount - $amount1);
-
-    if (isset($params['country_code']) && is_numeric($params['country_code']) && is_numeric($params['area_code']) && is_numeric($params['number']))
-    {
-      $params['phone'] = $params['country_code'] . '-' . $params['area_code'] . '-' . $params['number'];
-    }
-
-    // charge card
-    $ci = &get_instance();
-    $ci->load->library('beanstream');
-    $paymentmethod = $ci->load->model_temp('paymentmethod', true, true);
-
-    $orderNumber = time();
-
-    // charge with amount 1
-    $ci->beanstream->clear();
-    $ci->beanstream->populate($params);
-
-    // calculate fingerprint
-    $paymentmethod->identifier = $paymentmethod->extractIdentifier($ci->beanstream->cardNumber);
-    $paymentmethod->expired = $paymentmethod->calculateExpiredField($ci->beanstream->expMonth, $ci->beanstream->expYear);
-    $paymentmethod->fingerprint = $paymentmethod->fingerprint($ci->beanstream->cardNumber, $ci->beanstream->CVDNumber, $ci->beanstream->expMonth . $ci->beanstream->expYear);
-    if (!$paymentmethod->isUserUnique($this->id))
-    {
-      return 0;
-    }
-
-    $ci->beanstream->orderNumber = $this->id . 'T' . $orderNumber;
-    $ci->beanstream->amount = $amount1;
-
-    $result = $ci->beanstream->chargeCard();
-
-    if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
-    {
-      $profileOk = $paymentmethod->add($this->id, $params);
-      if ($profileOk === false)
-      {
-        // we've already successfully charged the card, so even if the
-        // profile isn't created successfully, we still need to create
-        // a payment method record to record the charge operation
-        $paymentmethod->clear();
-        $paymentmethod->addFailed($this->id, $params);
-      }
-
-      // avs address and postal match fields from beanstream
-      $avs_addr_match = (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
-      $avs_postal_match = (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
-
-      // patch the payment method to preRatio status
-      $paymentmethod->status = PaymentMethod::$_STATUSES['preRatio'];
-      $paymentmethod->verification_amount = $amount;
-      $paymentmethod->ratio_amt_1 = $amount1;
-      $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
-
-      $paymentmethod->save();
-
-      if ($profileOk === false)
-      {
-        // don't want to do anything more with the payment method, but
-        // since the payment method was created, we should return it for
-        // the caller to handle
-        return $paymentmethod;
-      }
-
-    }
-    else
-    {
-      return false;
-    }
-
-    // charge with amount 2
-    $ci->beanstream->clear();
-    $ci->beanstream->populate($params);
-    $ci->beanstream->orderNumber = $this->id . 'T' . ($orderNumber + 1);
-    $ci->beanstream->amount = $amount2;
-
-    $result = $ci->beanstream->chargeCard();
-    if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
-    {
-      // both avs_*_match fields must have been '1' to store as '1' in
-      // the payment method
-      $avs_addr_match = (!$avs_addr_match) ? false : (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
-      $avs_postal_match = (!$avs_postal_match) ? false : (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
-
-      $payment_method = new stdClass;
-      $payment_method->avs_addr_match = ($avs_addr_match) ? 1 : 0;
-      $payment_method->avs_postal_match = ($avs_postal_match) ? 1 : 0;
-
-      // patch the payment method to preRatio status
-      $paymentmethod->status = PaymentMethod::$_STATUSES['inProgress'];
-      $paymentmethod->ratio_amt_2 = $amount2;
-      $paymentmethod->save();
-    }
-
-    // Update the users address
-    $this->auth_user->saveAddressFromPayment();
-
-    // NOTE!  The second charge may NOT have succeeded.  Always check to
-    // see if ratio_amt_2 is not empty!
-    return $paymentmethod;
-  }
-
-  /**
-   * Return true if the user has unverified payment methods
-   *
-   * This includes expired (and optionally preRatio) payment methods
-   * that have not yet been verified, but does not include deleted
-   * payment methods.
-   */
-  public function hasUnverifiedPaymentMethods($includePreRatio = false)
-  {
-    return (count($this->getUnverifiedPaymentMethods($includePreRatio)) > 0);
-  }
-
-  /**
-   * return an array of unverified payment methods
-   *
-   * An unverified payment method is a payment method that has a non-
-   * null or a non-empty ratio_amt_* field.
-   *
-   * This includes expired (and optionally preRatio) payment methods
-   * that have not yet been verified, but does not include deleted
-   * payment methods.
-   *
-   * @param boolean
-   * @return array (of objects)
-   */
-  public function getUnverifiedPaymentMethods($includePreRatio = false)
-  {
-    $ci = &get_instance();
-    $payment_method = $ci->load->model_temp('paymentmethod', true);
-
-    $buf = array();
-
-    $results = $ci->db->where('user_id', $this->id)->where('deleted', 0)->get('payment_methods')->result();
-    foreach ($results as $row)
-    {
-      $payment_method->load($row);
-      if
-      (
-        ($includePreRatio || ($payment_method->status != PaymentMethod::$_STATUSES['preRatio'])) &&
-        (
-          ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
-          ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
-        )
-      )
-      {
-        $buf[] = $row;
-      }
-
-    }
-
-    return $buf;
-  }
-
-  /**
-   * return an array of available payment methods
-   *
-   *
-   * @param boolean
-   * @return array (of objects)
-   */
-  public function getAvailablePaymentMethods($include_locked = false)
-  {
-    $ci = &get_instance();
-    $payment_method = $ci->load->model_temp('paymentmethod', true);
-
-    $status = array(PaymentMethod::$_STATUSES['unverified'],PaymentMethod::$_STATUSES['inProgress'],PaymentMethod::$_STATUSES['active']);
-
-    if($include_locked)
-      $status[] = PaymentMethod::$_STATUSES['locked'];
-
-    $results = $ci->db->where('user_id', $this->id)->where('deleted', 0)
-                      ->where_in('status',$status)
-                      ->get('payment_methods')->result();
-
-    return $results;
-  }
-
-  /**
-   * clear project_has_unverified_funds
-   */
-  public function clear_project_has_unverified_funds()
-  {
-    $ci = &get_instance();
-    $ci->load->model_only('SystemProject');
-    SystemProject::clear_project_has_unverified_funds($this->id);
-  }
-
-  /**
-   * Return true if the user has payment methods with queued amounts
-   */
-  public function hasQueuedPaymentMethods()
-  {
-    $ci = &get_instance();
-
-    $ci->db->select('count(*) AS cnt')->where('user_id', $this->id)->where('queued >', 0);
-    return ($ci->db->get('payment_methods')->row()->cnt > 0);
-  }
-
-  /**
-   * Return the undeleted withdrawal methods of this user.
-   *
-   * @param $type : Can be used to specify the type of withdrawal method. Default null.
-   *
-   * @return array : stdClass (withdrawal methods)
-   */
-  public function withdrawalMethods($type = null)
-  {
-    $ci = &get_instance();
-    $ci->load->model('withdrawalmethod', 'withdrawalMethod', true);
-    return $ci->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0, 'type !='=>withdrawalmethod::$_UNKNOWN_TYPE) );
-  }
-
-  /**
-   * Withdraw $amount of money, using $method_id method, from the user's account.
-   * The request is added to the withdrawals table, and then the payment is added to the payments table.
-   *
-   * @param float $amount : Specifies the amount to withdraw
-   * @param integer $method_id : Specifies the method of withdrawal
-   */
-  public function withdraw($amount, $method_id)
-  {
-    if ( $this->exists() )
-    {
-      $index_w = '_withdrawal_'.$this->id.'_'.$method_id;
-      $ci = &get_instance();
-      $ci->load->model('withdrawal', $index_w, true);
-
-      $ci->$index_w->user_id = $this->id;
-      $ci->$index_w->amount = $amount;
-      $ci->$index_w->method_id = $method_id;
-      $ci->$index_w->date = dbtime();
-      $ci->$index_w->status = withdrawal::$_STATUS['requested'];
-      $ci->$index_w->save();
-
-      $index_p = '_payment_'.$this->id.'_'.$method_id;
-      $ci->load->model('payment', $index_p, true);
-      $ci->$index_p->amount = $amount;
-      $ci->$index_p->date = dbtime();
-      $ci->$index_p->source_id = $ci->$index_w->id;
-      $ci->$index_p->type = payment::$_TYPES['withdrawal'];
-      $ci->$index_p->save();
-    }
-  }
-
-  /**
    * Saves the connect token ( facebook, twitter , etc ) for the user
    */
   public function saveToken($token, $type)
@@ -1394,89 +917,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * subscribe
-   *
-   * subscribe the user for given notification emails
-   *
-   * @param {mixed} $notifications : a single code or an array of notification
-   *   codes to add to the user's subscription
-   */
-  public function subscribe($notifications)
-  {
-    $ci = &get_instance();
-    $ci->load->model('notification', 'notification', true);
-    if( !is_array($notifications) ) $notifications = array($notifications);
-
-    foreach( $notifications as $key=>$value )
-    {
-      $ci->db->update('users_settings', array('wants_email'=>'1'), array('user_id'=>$this->id, 'event_id'=>$value));
-    }
-  } // subscribe
-
-  /**
-   * unsubscribe
-   *
-   * unsubscribe the user from given notification emails
-   *
-   * @param {mixed} $notifications : a single code or an array of notification
-   *   codes to add to the user's subscription
-   */
-  public function unsubscribe($notifications)
-  {
-    $ci = &get_instance();
-    $ci->load->model('notification', 'notification', true);
-    if( !is_array($notifications) ) $notifications = array($notifications);
-
-    foreach( $notifications as $key=>$value )
-    {
-      $ci->db->update('users_settings', array('wants_email'=>'0'), array('user_id'=>$this->id, 'event_id'=>$value));
-    }
-  } // unsubscribe
-
-  /**
-   * Returns true if the user wants to receive an emeil on the given notification.
-   *
-   * @param {string|integer} $preference : a notification code to check for
-   *
-   * @return {boolean}
-   */
-  public function prefers($preference)
-  {
-    $ci = &get_instance();
-    $ci->load->model('notification', 'notification', true);
-    return $ci->notification->userWantsEmail($this->id, $preference);
-  }
-  /**
-   * Returns an array of days a user wants to get notified about for a specific
-   * notification type.
-   *
-   * @param {integer} $preference : a notification code to check for
-   *
-   * @return {array}
-   */
-  public function preferredNotificationDays($preference)
-  {
-    $notifications = explode('|', $this->notifications);
-    $pref_days = array();
-    foreach( self::$_DAYS_OF_WEEK as $day )
-    {
-      if( in_array($preference.'_'.$day, $notifications) )
-        $pref_days[] = $day;
-    }
-    return $pref_days;
-  }
-
-  /**
-   * Saves the notifications subscription days for the user
-   */
-  function saveNotifications()
-  {
-    $ci = &get_instance();
-
-    $ci->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
-  }
-
-  /**
    * Returns true if the user is interested in $product.
    * This searches to see if the user is a user of $product.
    *
@@ -1540,131 +980,6 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
-  }
-
-  /**
-   * Uses the promo code if it exists, has not expired, and has not already been used. These would be cash credit promo codes. Percentage ones would be ignored.
-   * @param object $promoCode : promocode object
-   * @return boolean
-   */
-  public function usePromoCode($promoCode)
-  {
-    $ci = &get_instance();
-
-    if( $promoCode->exists() and !$promoCode->expired() and !$promoCode->usedBy($this) and $promoCode->type == promocode::$_TYPES['credit'] )
-    {
-      $ci->db->insert('users_promo_codes', array( 'user_id'=>$this->id, 'promo_code_id'=>$promoCode->id ));
-
-      // add credits to ledger/invoice
-      $ci->load->model_only('ledger');
-      $invoice = $ci->load->model_temp('invoice', true);
-
-      $amount = $promoCode->amount;
-      $type = 'credits';
-      $note = 'Promo code credit for code '.$promoCode->code;
-      $user_id = $this->id;
-
-      $ledger_type = 'htwcredit';
-      $ledger_attr = 'htwcredit';
-
-      $invoice->systemInvoice($amount, $user_id, null, $type, $note);
-      $invoice->save();
-
-      $status = Ledger::transfer($amount, null, null, Ledger::$_TYPE[$ledger_type], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $invoice->note, $invoice->id);
-
-      if ($status === false)
-      {
-        $invoice->action |= Invoice::$_ACTION['flag_fail'];
-      }
-      else
-      {
-        $invoice->status = Ledger::$_STATUS['completed'];
-      }
-
-      $invoice->save();
-
-      // payments are still recorded, but should not be used
-      $ci->load->model('payment');
-      $ci->payment->source_id = $ci->db->insert_id();
-      $ci->payment->date = dbtime();
-      $ci->payment->type = payment::$_TYPES['promo code credit'];
-      $ci->payment->amount = $promoCode->amount;
-      $ci->payment->note = 'Promo code credit for code '.$promoCode->code;
-      $ci->payment->site = config_item('sites')->hiretheworld;
-      $ci->payment->funded = 1;
-      return $ci->payment->save();
-    }
-    return false;
-  }
-
-  /**
-   * Returns the credits the user has over a period of time.
-   *
-   * @param date $start_date : The start date of the credit records, used to set retrieval range.
-   * @param date $end_date : The end date of the credit records, used to set retrieval range.
-   * @param integer $limit : Limits the number of records returned. Default null.
-   * @param integer $funded : Filters the search to whether the payments are funded. Default null.
-   *
-   * @return array : stdClass (payments)
-   */
-  public function credits($start_date, $end_date, $limit = null, $funded = null, $include_promo_credits = true)
-  {
-    $ci = &get_instance();
-
-    $start_date .=' 00:00:00';
-    $end_date .=' 23:59:59';
-    $index = '_credits_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$limit.'_'.$funded.'_'.$include_promo_credits;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      if( isset($funded) )
-        $funded_string = 'AND payments.funded = '.$funded;
-      else
-        $funded_string = '';
-      // CLIENT PART
-      if ($include_promo_credits)
-      {
-        $promo_codes1 = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].' )';
-      }
-      $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['refund'].' ) '.$funded_string.' )';
-
-      // PROVIDER PART
-      $assignments2 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id WHERE fr_assignments.provider_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' ) '.$funded_string.' )';
-
-      $dt_projects = '( SELECT payments.* FROM payments JOIN dt_projects_winners ON dt_projects_winners.id = payments.source_id JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id WHERE dt_entries.designer_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['design contest'].' OR payments.type = '.payment::$_TYPES['idea contest'] .' ) '.$funded_string.' )';
-
-      $assignments2 = $assignments2.' UNION '.$dt_projects;
-      $payment_methods = '( SELECT payments.* FROM payments JOIN payment_methods ON payment_methods.id = payments.source_id WHERE payment_methods.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['payment method'].' ) '.$funded_string.' )';
-
-      if ($include_promo_credits) $query = $promo_codes1.' UNION '.$assignments1.' UNION '.$assignments2.' UNION '.$payment_methods.' ORDER BY date ASC';
-      else $query = $assignments1.' UNION '.$assignments2.' UNION '.$payment_methods.' ORDER BY date ASC';
-
-      if( isset($limit) )
-        $query .=' LIMIT '.$limit;
-      $this->_custom_vars[$index] = true;
-      $this->$index = $ci->db->query($query)->result();
-    }
-    return $this->$index;
-  }
-
-  /*
-   * Returns the amount of credits that are withdrawable.
-   * @return float
-   */
-  public function withdrawable()
-  {
-    $ci = &get_instance();
-
-    // users may only withdraw verified amounts
-    $balance = $this->getVerifiedBalance();
-
-    // specifically exclude credits and discounts
-    $ci->load->model('ledger', 'ledger', true);
-    $credits =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwcredit'], false, false, null);
-    $discounts =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwdiscount'], false, false, null);
-
-    $balance -= ($credits + $discounts);
-
-    return ($balance < 0) ? 0 : $balance;
   }
 
   /**
@@ -1803,106 +1118,6 @@ class HTW_User extends BaseModel
     return (float)$ci->db->query('SELECT IFNULL(SUM(amt_freelancer), 0) AS total_paid FROM invoices
             WHERE secondary_user_id = '.$this->id.' AND
             (invoices.action & 0xFF000000) = 0x02000000')->row()->total_paid;
-  }
-
-  /**
-   * Returns the debits the user has over a period of time.
-   *
-   * @param date $start_date : The start date of the debit records, used to set retrieval range.
-   * @param date $end_date : The end date of the debit records, used to set retrieval range.
-   * @param integer $funded : Filters the search to whether the payments are funded. Default null.
-   *
-   * @return array : stdClass (payments)
-   */
-  public function debits($start_date, $end_date, $funded = null, $include_withdrawal = true)
-  {
-    $ci = &get_instance();
-
-    // pre-process the date so that it's something we expect
-    $start_date = dbdate(strtotime($start_date));
-    $end_date = dbdate(strtotime($end_date));
-
-    $start_date .= ' 00:00:00';
-    $end_date .= ' 23:59:59';
-    $index = '_debits_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      if( isset($funded) )
-        $funded_string = 'AND payments.funded = '.$funded;
-      else
-        $funded_string = '';
-      // CLIENT PART
-      $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' OR payments.type = '.payment::$_TYPES['freelance final payment'].'  ) '.$funded_string.' )';
-
-      $dt_projects_fees = '( SELECT payments.* FROM payments JOIN dt_projects ON dt_projects.id = payments.source_id WHERE dt_projects.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['design contest fee'].' OR payments.type = '.payment::$_TYPES['idea contest fee'].' ) '.$funded_string.' )';
-
-      $fr_jobs_fees = '( SELECT payments.* FROM payments JOIN fr_jobs ON fr_jobs.id = payments.source_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['freelance posting fee'].' ) )';
-
-      $vt_contests_fees = '( SELECT payments.* FROM payments JOIN vt_contests ON vt_contests.id = payments.source_id WHERE vt_contests.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['viral contest fee'].' ) '.$funded_string.' )';
-
-      $assignments1 = $assignments1.' UNION '.$dt_projects_fees.' UNION '.$vt_contests_fees.' UNION '.$fr_jobs_fees;
-      // PROVIDER PART
-      $assignments2 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id WHERE fr_assignments.provider_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['refund'].' ) '.$funded_string.' )';
-
-      if ($include_withdrawal)
-      {
-        $withdrawals = '( SELECT payments.* FROM payments JOIN withdrawals ON payments.source_id = withdrawals.id WHERE withdrawals.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['withdrawal'].' '.$funded_string.' )';
-      }
-
-      if ($include_withdrawal) $query = $assignments1.' UNION '.$assignments2.' UNION '.$withdrawals.' ORDER BY date ASC';
-      else $query = $assignments1.' UNION '.$assignments2.' ORDER BY date ASC';
-
-      $this->_custom_vars[$index] = true;
-      $this->$index = $ci->db->query($query)->result();
-    }
-
-    return $this->$index;
-  }
-
-  /**
-   * @todo
-   *
-   * @param date $start_date
-   */
-  public function fundDebits($start_date)
-  {
-    $index = '_financial_'.$this->id;
-    $name = $index.'_model';
-    $ci = &get_instance();
-    $ci->load->model('payment', $name, true);
-    foreach( $this->financials($start_date, dbtime()) as $financial )
-    {
-      $ci->$name->load($financial);
-      if( $ci->$name->amount($this) < 0 )
-      {
-        $ci->$name->funded = 1;
-        $ci->$name->save();
-      }
-    }
-  }
-
-  /**
-   * Returns the most recent credit entry for this user.
-   *
-   * @return Payment Object
-   */
-  public function lastCredit()
-  {
-    $index = '_last_credit_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $ci = &get_instance();
-      $ci->load->model('payment', $name, true);
-      $credit = $this->credits($this->registration_date, dbtime(), 1, 1);
-      $this->_custom_vars[$index] = true;
-      return $credit;
-      if( count($credit) > 0 )
-        $this->$index = $ci->$name->load($credit[0]);
-      else
-        $this->$index = $ci->$name;
-    }
-    return $this->$index;
   }
 
   /**
@@ -3154,214 +2369,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns the number of new (unread and undeleted) messages the user has received.
-   *
-   * @return integer
-   */
-  public function newMessages()
-  {
-    $ci = &get_instance();
-
-    $query = '
-      SELECT count(id) as number
-      FROM messages
-      WHERE `receiver_id` = ?
-      AND sender_id is not null AND sender_id != 0
-      AND `read` = ?
-      AND `receiver_deleted` = ?';
-
-    $result = $ci->db->query( $query, array($this->id, '0', '0') );
-    return $result->row()->number;
-  }
-
-  /**
-   * Returns the number of new (unread and undeleted) notifications the user has received.
-   *
-   * @return integer
-   */
-  public function newNotifications()
-  {
-    $ci = &get_instance();
-
-    $query = '
-      SELECT count(id) as number
-      FROM notifications
-      WHERE `user_id` = ?
-      AND `read` = ?
-      AND `deleted` = ?';
-    $result = $ci->db->query( $query, array($this->id, '0', '0') );
-    return $result->row()->number;
-  }
-
-  /**
-   * systemMessages : checks for whether user needs to see sticky system messages
-   *
-   * @access public
-   * @return {array} : array of
-   */
-  public function systemMessages()
-  {
-    $ci = &get_instance();
-    $ci->load->model('SystemMessage');
-    $system_msgs = '';
-
-    return $system_msgs;
-  }
-
-  /**
-   * mustSee : checks whether a user has done any action on a particular message.
-   * If $type is set, it checks whether they have done a particular type of action on a
-   * particular message.
-   *
-   * @param string
-   * @param string
-   * @return bool
-   */
-  public function mustSee($message, $type = null)
-  {
-    $ci = &get_instance();
-
-    if( !$this->exists() or $this->isAdministrator() )  { return false; }
-
-    $ci = &get_instance();
-    $ci->load->model_only('SystemMessage');
-
-    $message_id = (!is_numeric($message)) ? SystemMessage::$_TYPES[$message]['id'] : $message;
-
-    if (isset($type))
-    {
-      $action = (!is_numeric($type)) ? SystemMessage::$_ACTIONS[$type] : $type;
-      $cnt = $ci->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id' => $action))->get('users_system_messages')->row()->cnt;
-      return ($cnt == 0);
-    }
-
-    else
-    {
-      $cnt = $ci->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
-      return ($cnt == 0);
-    }
-  }
-
-  /**
-   * records action that this user did on the specific system message
-   * (i.e. if the user closes the sticky note)
-   */
-  public function recordSystemMessageAction($message, $action)
-  {
-    if( $this->exists() )
-    {
-      if( !is_numeric($action) or !is_numeric($message) )
-      {
-        $ci = &get_instance();
-        $ci->load->model('SystemMessage');
-      }
-
-      if( !is_numeric($action) ) $action_id = SystemMessage::$_ACTIONS[$action];
-      else $action_id = $action;
-
-      if( !is_numeric($message) ) $message_id = SystemMessage::$_TYPES[$message]['id'];
-      else $message_id = $message;
-
-      $record = array(
-        'user_id' => $this->id,
-        'message_id' => $message_id,
-        'action_id' => $action_id,
-        'date' => dbtime()
-      );
-      $ci->db->insert('users_system_messages', $record);
-    }
-  }
-
-  public function getUserSystemMessage($message, $action = null)
-  {
-    $ci = &get_instance();
-
-    if( !$this->exists() ) return false;
-
-    if( !is_numeric($message) )
-    {
-      $ci = &get_instance();
-      $ci->load->model('SystemMessage');
-      $message_id = SystemMessage::$_TYPES[$message]['id'];
-    }
-    else
-      $message_id = $message;
-
-    if (isset($action))
-    {
-      if( !is_numeric($action) ) $action_id = SystemMessage::$_ACTIONS[$action];
-      else $action_id = $action;
-      $ci->db->where('action_id', $action_id);
-    }
-
-    return $ci->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('date DESC')->get('users_system_messages')->row();
-  }
-
-  /**
-   * Return 'true' if the user should get credited for the transaction
-   *
-   * @param payment object $payment
-   *
-   * @return boolean
-   */
-  public function getsCreditedFor($payment)
-  {
-    $source = $payment->source();
-    if( $payment->is('assignment') )
-      return $this->id == $source->provider_id;
-    elseif( $payment->is('refund') )
-      return $this->id == $source->job()->owner_id;
-    elseif( $payment->is('payment method') )
-      return true;
-    elseif( $payment->is('withdrawal') )
-      return false;
-    elseif( $payment->is('design contest') or $payment->is('idea contest') )
-      return $this->id == $source->entry()->designer_id;
-    elseif( $payment->is('design contest fee') or $payment->is('idea contest fee'))
-      return false;
-  }
-
-  /**
-   * Checks if the user should get debited for the transaction
-   *
-   * True if:
-   * - $payment is for a freelance project (milestone, bonus, or final payment) AND the user is the job's owner
-   * - $payment is a refund AND the user is the provider
-   * - $payment is a withdrawal
-   * - $payment is a design or idea contest fee AND the user is the contest's owner
-   * - $payment is a viral contest fee AND the user is the contest's owner
-   *
-   * False if:
-   * - $payment is a payment method
-   * - $payment is a design or idea contest prize
-   *
-   * @param payment object $payment
-   *
-   * @return boolean
-   */
-  public function getsDebitedFor($payment)
-  {
-
-    $source = $payment->source();
-    if( $payment->is('assignment') or $payment->is('freelance final payment') )
-      return $this->id == $source->job()->owner_id;
-    elseif( $payment->is('refund') )
-      return $this->id == $source->provider_id;
-    elseif( $payment->is('payment method') )
-      return false;
-    elseif( $payment->is('withdrawal') )
-      return true;
-    elseif( $payment->is('design contest') or $payment->is('idea contest') )
-      return false;
-    elseif( $payment->is('design contest fee') or $payment->is('idea contest fee') or $payment->is('freelance posting fee') )
-      return $this->id == $source->owner_id;
-    elseif( $payment->is('viral contest fee') )
-      return $this->id == $source->user_id;
-
-
-  }
-
-  /**
    * Returns the user's user_name, trimmed to five characters with "..." appended.
    *
    * @return string $user_name
@@ -3672,83 +2679,6 @@ class HTW_User extends BaseModel
 
       }
 
-    }
-
-  }
-
-  /**
-   * Returns the badge object if the user has it. Returns null if user
-   * does not have badge.
-   *
-   * See Badge::getBadgeId for documentation on the $badge_id parameter.
-   *
-   * @param integer $badge_id
-   * @return badge object
-   */
-  function getBadge($badge_id)
-  {
-    $ci = &get_instance();
-    $ci->load->model_only('Badge');
-
-    return Badge::getBadge($this->id, $badge_id);
-  }
-
-  /**
-   * sets a badge
-   *
-   * Return false if the badge already exists.  See Badge::setBadge for
-   * documentation on the $badge_id parameter.
-   *
-   * @param integer|string
-   * @return bool
-   */
-  function setBadge($badge_id)
-  {
-    if ($this->getBadge($badge_id))
-    {
-      return false;
-    }
-
-    return Badge::setBadge($this->id, $badge_id);
-  }
-
-  /**
-   * unsets a badge
-   *
-   * Return false if the badge doesn't exist.  See Badge::unsetBadge for
-   * documentation on the $badge_id parameter.
-   *
-   * @param integer|string
-   * @return bool
-   */
-  function unsetBadge($badge_id)
-  {
-    if (!$this->getBadge($badge_id))
-    {
-      return false;
-    }
-
-    return Badge::unsetBadge($this->id, $badge_id);
-  }
-
-  /**
-   * update the verified payment badge
-   *
-   * Sets or unsets the verified payment badge according to if the user
-   * has an active default payment method.
-   */
-  function updateVerifiedPaymentBadge()
-  {
-    $ci = &get_instance();
-    $paymentMethod = $ci->load->model_temp('paymentmethod', 'paymentMethod', true);
-
-    if ($paymentMethod->readPrimary($this->id) && ($paymentMethod->status == PaymentMethod::$_STATUSES['active']))
-    {
-      $this->setBadge('verified-payment');
-    }
-    else
-    {
-      $this->unsetBadge('verified-payment');
     }
 
   }
@@ -4525,35 +3455,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Checks to see if the user is subscribed to a specific
-   * subscription type of a specific object
-   *
-   * @param  string  $objectType
-   * @param  int  $objectKey
-   * @param  int  $messageType
-   *
-   * @return boolean
-   */
-  public function hasSubscription($objectType, $objectKey, $messageType)
-  {
-    $index = '_user_has_subscribed_' . $objectKey . '_' . $messageType;
-    if( !isset( $this->_custom_vars[$index] ) )
-    {
-      $ci = &get_instance();
-      $subscription = $ci->load->model_temp('subscription', true);
-      $systemLog = $ci->load->model_temp('systemlog', true);
-      $conditions['user_id'] = $this->id;
-      $conditions['object_key'] = $objectKey;
-      $conditions['object_type'] = SystemLog::getObjectType( $objectType );
-      $conditions['message_type'] = $messageType;
-
-      $subscription->read( $conditions );
-      $this->_custom_vars[$index] = $subscription->exists() ? $subscription : false;
-    }
-    return $this->_custom_vars[$index];
-  }
-
-  /**
   * GenerateUsername
   * This function generates a username
   * based on other information of this
@@ -4646,6 +3547,314 @@ class HTW_User extends BaseModel
     else
       return 'What is your HiretheWorld password?';
   }
+
+  /*
+  * getNiches
+  * returns an array of all the niches for a user
+  *
+  * @return array of niche ids
+  */
+  public function getNiches()
+  {
+    $ci = &get_instance();
+
+    $niches = $ci->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 3))->get('mkt_metadata_all_niches')->result();
+    if(empty($niches))
+      return array('0');
+    $niche_array = array();
+    foreach ($niches as $row) {
+      $niche_array[] = $row->mkt_metadata_niche_id;
+    }
+    return $niche_array;
+  }
+
+  /**
+  * Return log entries according to the options
+  * refer to basemodel for better documentation
+  */
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
+  {
+    // If we don't have a populated object, we will exit
+    // This is to make sure that we are only getting
+    // log entries that belong to this user
+    if( !$this->exists() )
+      return array();
+    $ci = &get_instance();
+    $obj = $ci->load->model_temp('systemlog');
+    $table = $obj->_table;
+
+    $objType = SystemLog::getObjectType($this->getClass());
+
+    $conditions['successor'] = null;
+    $conditions['object_type'] = $objType;
+    $conditions['message_type'] = $messageType;
+    $conditions['object_key'] = $this->id;
+    if (!is_null($lastProcessed))
+    {
+      $conditions['modified >='] = $lastProcessed;
+    }
+
+    return $ci->db->where($conditions)->get($table)->result();
+  }
+
+   /**
+   * Uploads the users to zoho as a contact and assigns the zoho id.  If the record exists in zoho, the id will be assigned as well.
+   *
+   * @param  array additional data you want to send, the key of the array will be the field name in zoho and the value will be the value of the field
+   * @return boolean true if successful, false if not
+   */
+   public function createZohoContact($additional_data = null)
+   {
+      if(empty($this->zoho_id))
+      {
+        $address = $this->address();
+
+        $options = $additional_data;
+        $options["Contact Owner"] = 'andrew.king@hiretheworld.com';
+
+        if(!empty($this->last_name))
+          $options["Last Name"] = $this->last_name;
+        else //zoho forces you to have last name as a required field
+          $options["Last Name"] = '*';
+
+        if(!empty($this->first_name))
+          $options["First Name"] = $this->first_name;
+        if(!empty($this->user_name))
+          $options["Username"] = $this->user_name;
+        if(!empty($this->email_address))
+          $options["Email"] = $this->email_address;
+        if(!empty($this->company_name))
+          $options["Account Name"] = $this->company_name;
+        if(!empty($address->phone_number))
+          $options["Phone"] = $address->phone_number;
+        if(!empty($address->country()->name))
+          $options["Mailing Country"] = $address->country()->name;
+        if(!empty($address->state))
+          $options["Mailing State"] = $address->state;
+        if(!empty($address->street))
+          $options["Mailing Street"] = $address->street;
+        if(!empty($address->zip_code))
+          $options["Mailing Zip Code"] = $address->zip_code;
+        if(!empty($address->city))
+          $options["Mailing City"] = $address->city;
+        if(!empty($this->timezone))
+          $options["Time Zone"] = $this->timezone;
+        if(!empty($this->last_active))
+          $options["Last Activity"] = $this->last_active;
+
+        $ci = &get_instance();
+        $ci->load->library('zoho');
+        $zoho_id = $ci->zoho->insert_contact($options);
+        if(!empty($zoho_id))
+        {
+          $this->zoho_id = $zoho_id;
+          return $this->save();
+        }
+      }
+      return false;
+   }
+
+  /**
+   * Returns the time of the last contest entry for this user from the bp_entered table
+   *
+   * @return string The time of the last entry from this user
+   */
+  public function lastContestEntry()
+  {
+    $ci = &get_instance();
+
+    if($this->private)
+      return 'Private';
+    if($this->banned)
+      return 'Banned';
+
+    $ci->db->select('date')->where('user_id', $this->id)->limit(1);
+    $query = $ci->db->get('bp_entered');
+    $result = $query->row();
+
+    if(!empty($result) && !empty($result->date))
+      return $result->date;
+
+    return 'Never';
+  }
+
+  /**
+   * Returns the last time the user did freelance work calculated as the maximum of:
+   *    Last Virtual Office Update
+   *    Last Started Project
+   *    Last Finished Project
+   *  From the bp_worked table
+   *
+   * @return string The time of the last freelance work from this user
+   */
+  public function lastFreelanceWork()
+  {
+    $ci = &get_instance();
+
+    if($this->private)
+      return 'Private';
+
+    if($this->banned)
+      return 'Banned';
+
+    $ci->db->select('date')->where('user_id', $this->id)->limit(1);
+    $query = $ci->db->get('bp_worked');
+    $result = $query->row();
+    if(!empty($result) && !empty($result->date))
+      return $result->date;
+
+    return 'Never';
+  }
+
+  /**
+   * Gets the time of the last contest entry from the user and the last time they did freelancer work.
+   *
+   * @return string Returns the most recent of the two times
+   */
+  public function lastWorked()
+  {
+    if($this->private)
+      return 'Private';
+
+    if($this->banned)
+      return 'Banned';
+
+    $contestTime = $this->lastContestEntry();
+    $freelanceTime = $this->lastFreelanceWork();
+    if($contestTime == 'Never')
+      return $freelanceTime;
+    elseif($freelanceTime == 'Never')
+      return $contestTime;
+    if($contestTime >= $freelanceTime)
+      return $contestTime;
+    else
+      return $freelanceTime;
+  }
+
+  /**
+  * Determines permissions for landing page editor, either admin, or having a confirmed htw email and the exclude from analytics flag
+  *
+  **/
+  public function isEditor()
+  {
+    if($this->isAdministrator())
+      return true;
+
+    if(preg_match('/@hiretheworld.com$/i', $this->email_address) && $this->confirmed && $this->exclude_from_analytics)
+      return true;
+  }
+
+  /********************************************************************
+   * REFERRALS FUNCTIONS
+   ********************************************************************/
+
+  /**
+  * countEmailInvites
+  * returns the number of emails sent by this user
+  *
+  * @return int number of emails sent
+  **/
+  public function countEmailInvites()
+  {
+    $ci = &get_instance();
+
+    if( !$this->exists() ) return 0;
+
+    $index = '_email_invite_count'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $ci->db->select('count(*) as cnt')->where('user_id', $this->id)->get('users_email_referrals')->row()->cnt;
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * countReferrals
+  * returns the number of users referred by this user
+  *
+  * @return int number of users referred
+  **/
+  public function countReferrals()
+  {
+    $ci = &get_instance();
+
+    if( !$this->exists() ) return 0;
+
+    $index = '_referral_count'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $ci->db->select('count(*) as cnt')->where('inviter_id', $this->id)->get('users_referral_connections')->row()->cnt;
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * getReferralLink
+  * returns link used by this user to refer people
+  *
+  * @return string the referral link
+  **/
+  public function getReferralLink()
+  {
+    return site_url('referrals/'.$this->id.'/'.$this->user_name);
+  }
+
+  /**
+  * getReferralTotals
+  * returns totals earned by this user through the referral system
+  *
+  * @return array the totals by category contest/employer/freelancer/total
+  **/
+  public function getReferralTotals()
+  {
+    $ci = &get_instance();
+    $ci->load->model('invoice', 'invoice', true);
+    $invoices = $ci->db->where('secondary_user_id', $this->id)
+                         ->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])
+                         ->get('invoices')->result();
+
+
+    $project = $ci->load->model_temp('SystemProject', true);
+    $totals['contest'] = 0;
+    $totals['employer'] = 0;
+    $totals['freelancer'] = 0;
+    $totals['total'] = 0;
+
+    foreach ($invoices as $invoice) {
+      $project->read($invoice->project_id);
+      $totals['total'] += $invoice->amt_total;
+
+      switch ($project->project_type) {
+        case 2://contest
+          $totals['contest'] += $invoice->amt_total;
+          break;
+
+        case 3://job
+          if($project->project_owner_id == $invoice->origin_user_id)
+            $totals['employer'] += $invoice->amt_total;
+          else
+            $totals['freelancer'] += $invoice->amt_total;
+          break;
+
+        case 101://assignment
+          if($project->project_owner_id == $invoice->origin_user_id)
+            $totals['employer'] += $invoice->amt_total;
+          else
+            $totals['freelancer'] += $invoice->amt_total;
+          break;
+
+        default:
+          break;
+      }
+    }
+    return $totals;
+  }
+
+  /********************************************************************
+   * 'MY FREELANCERS' FUNCTIONS
+   ********************************************************************/
 
   /*
   * myFreelancers
@@ -4769,146 +3978,90 @@ class HTW_User extends BaseModel
     return true;
   }
 
+  /********************************************************************
+   * BADGE FUNCTIONS
+   ********************************************************************/
+
   /**
-  * countEmailInvites
-  * returns the number of emails sent by this user
-  *
-  * @return int number of emails sent
-  **/
-  public function countEmailInvites()
+   * Returns the badge object if the user has it. Returns null if user
+   * does not have badge.
+   *
+   * See Badge::getBadgeId for documentation on the $badge_id parameter.
+   *
+   * @param integer $badge_id
+   * @return badge object
+   */
+  function getBadge($badge_id)
   {
     $ci = &get_instance();
+    $ci->load->model_only('Badge');
 
-    if( !$this->exists() ) return 0;
+    return Badge::getBadge($this->id, $badge_id);
+  }
 
-    $index = '_email_invite_count'.$this->id;
-    if( !isset( $this->_custom_vars[$index] ) )
+  /**
+   * sets a badge
+   *
+   * Return false if the badge already exists.  See Badge::setBadge for
+   * documentation on the $badge_id parameter.
+   *
+   * @param integer|string
+   * @return bool
+   */
+  function setBadge($badge_id)
+  {
+    if ($this->getBadge($badge_id))
     {
-      $this->_custom_vars[$index] = $ci->db->select('count(*) as cnt')->where('user_id', $this->id)->get('users_email_referrals')->row()->cnt;
+      return false;
     }
 
-    return $this->_custom_vars[$index];
+    return Badge::setBadge($this->id, $badge_id);
   }
 
   /**
-  * countReferrals
-  * returns the number of users referred by this user
-  *
-  * @return int number of users referred
-  **/
-  public function countReferrals()
+   * unsets a badge
+   *
+   * Return false if the badge doesn't exist.  See Badge::unsetBadge for
+   * documentation on the $badge_id parameter.
+   *
+   * @param integer|string
+   * @return bool
+   */
+  function unsetBadge($badge_id)
   {
-    $ci = &get_instance();
-
-    if( !$this->exists() ) return 0;
-
-    $index = '_referral_count'.$this->id;
-    if( !isset( $this->_custom_vars[$index] ) )
+    if (!$this->getBadge($badge_id))
     {
-      $this->_custom_vars[$index] = $ci->db->select('count(*) as cnt')->where('inviter_id', $this->id)->get('users_referral_connections')->row()->cnt;
+      return false;
     }
 
-    return $this->_custom_vars[$index];
+    return Badge::unsetBadge($this->id, $badge_id);
   }
 
   /**
-  * getReferralLink
-  * returns link used by this user to refer people
-  *
-  * @return string the referral link
-  **/
-  public function getReferralLink()
-  {
-    return site_url('referrals/'.$this->id.'/'.$this->user_name);
-  }
-
-  /**
-  * getReferralTotals
-  * returns totals earned by this user through the referral system
-  *
-  * @return array the totals by category contest/employer/freelancer/total
-  **/
-  public function getReferralTotals()
+   * update the verified payment badge
+   *
+   * Sets or unsets the verified payment badge according to if the user
+   * has an active default payment method.
+   */
+  function updateVerifiedPaymentBadge()
   {
     $ci = &get_instance();
-    $ci->load->model('invoice', 'invoice', true);
-    $invoices = $ci->db->where('secondary_user_id', $this->id)
-                         ->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])
-                         ->get('invoices')->result();
+    $paymentMethod = $ci->load->model_temp('paymentmethod', 'paymentMethod', true);
 
-
-    $project = $ci->load->model_temp('SystemProject', true);
-    $totals['contest'] = 0;
-    $totals['employer'] = 0;
-    $totals['freelancer'] = 0;
-    $totals['total'] = 0;
-
-    foreach ($invoices as $invoice) {
-      $project->read($invoice->project_id);
-      $totals['total'] += $invoice->amt_total;
-
-      switch ($project->project_type) {
-        case 2://contest
-          $totals['contest'] += $invoice->amt_total;
-          break;
-
-        case 3://job
-          if($project->project_owner_id == $invoice->origin_user_id)
-            $totals['employer'] += $invoice->amt_total;
-          else
-            $totals['freelancer'] += $invoice->amt_total;
-          break;
-
-        case 101://assignment
-          if($project->project_owner_id == $invoice->origin_user_id)
-            $totals['employer'] += $invoice->amt_total;
-          else
-            $totals['freelancer'] += $invoice->amt_total;
-          break;
-
-        default:
-          break;
-      }
+    if ($paymentMethod->readPrimary($this->id) && ($paymentMethod->status == PaymentMethod::$_STATUSES['active']))
+    {
+      $this->setBadge('verified-payment');
     }
-    return $totals;
-  }
-
-  /**
-  * updateVOLastUpdate
-  * updates the users last use update sent date for Virtual Office to now
-  *
-  * @param string version The string representation of the version as passed by the client
-  *
-  * @return true if save was successful
-  **/
-  public function updateVOLastUpdate($version = false)
-  {
-    if(!empty($version))
-      $this->vo_version = $version;
-
-    $this->vo_last_update = dbtime();
-    return $this->save();
-  }
-
-  /*
-  * getNiches
-  * returns an array of all the niches for a user
-  *
-  * @return array of niche ids
-  */
-  public function getNiches()
-  {
-    $ci = &get_instance();
-
-    $niches = $ci->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 3))->get('mkt_metadata_all_niches')->result();
-    if(empty($niches))
-      return array('0');
-    $niche_array = array();
-    foreach ($niches as $row) {
-      $niche_array[] = $row->mkt_metadata_niche_id;
+    else
+    {
+      $this->unsetBadge('verified-payment');
     }
-    return $niche_array;
+
   }
+
+  /********************************************************************
+   * SHARING FUNCTIONS
+   ********************************************************************/
 
   /**
   * Returns true if the user
@@ -5257,241 +4410,1036 @@ class HTW_User extends BaseModel
     }
   }
 
+  /********************************************************************
+   * SUBSCRIPTION AND NOTIFICATION FUNCTIONS
+   ********************************************************************/
 
   /**
-  * Return log entries according to the options
-  * refer to basemodel for better documentation
-  */
-  public function logMessageList($messageType, $lastProcessed = null, $options = null)
+   * subscribe
+   *
+   * subscribe the user for given notification emails
+   *
+   * @param {mixed} $notifications : a single code or an array of notification
+   *   codes to add to the user's subscription
+   */
+  public function subscribe($notifications)
   {
-    // If we don't have a populated object, we will exit
-    // This is to make sure that we are only getting
-    // log entries that belong to this user
+    $ci = &get_instance();
+    $ci->load->model('notification', 'notification', true);
+    if( !is_array($notifications) ) $notifications = array($notifications);
+
+    foreach( $notifications as $key=>$value )
+    {
+      $ci->db->update('users_settings', array('wants_email'=>'1'), array('user_id'=>$this->id, 'event_id'=>$value));
+    }
+  } // subscribe
+
+  /**
+   * unsubscribe
+   *
+   * unsubscribe the user from given notification emails
+   *
+   * @param {mixed} $notifications : a single code or an array of notification
+   *   codes to add to the user's subscription
+   */
+  public function unsubscribe($notifications)
+  {
+    $ci = &get_instance();
+    $ci->load->model('notification', 'notification', true);
+    if( !is_array($notifications) ) $notifications = array($notifications);
+
+    foreach( $notifications as $key=>$value )
+    {
+      $ci->db->update('users_settings', array('wants_email'=>'0'), array('user_id'=>$this->id, 'event_id'=>$value));
+    }
+  } // unsubscribe
+
+  /**
+   * Checks to see if the user is subscribed to a specific
+   * subscription type of a specific object
+   *
+   * @param  string  $objectType
+   * @param  int  $objectKey
+   * @param  int  $messageType
+   *
+   * @return boolean
+   */
+  public function hasSubscription($objectType, $objectKey, $messageType)
+  {
+    $index = '_user_has_subscribed_' . $objectKey . '_' . $messageType;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = &get_instance();
+      $subscription = $ci->load->model_temp('subscription', true);
+      $systemLog = $ci->load->model_temp('systemlog', true);
+      $conditions['user_id'] = $this->id;
+      $conditions['object_key'] = $objectKey;
+      $conditions['object_type'] = SystemLog::getObjectType( $objectType );
+      $conditions['message_type'] = $messageType;
+
+      $subscription->read( $conditions );
+      $this->_custom_vars[$index] = $subscription->exists() ? $subscription : false;
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Returns true if the user wants to receive an emeil on the given notification.
+   *
+   * @param {string|integer} $preference : a notification code to check for
+   *
+   * @return {boolean}
+   */
+  public function prefers($preference)
+  {
+    $ci = &get_instance();
+    $ci->load->model('notification', 'notification', true);
+    return $ci->notification->userWantsEmail($this->id, $preference);
+  }
+  /**
+   * Returns an array of days a user wants to get notified about for a specific
+   * notification type.
+   *
+   * @param {integer} $preference : a notification code to check for
+   *
+   * @return {array}
+   */
+  public function preferredNotificationDays($preference)
+  {
+    $notifications = explode('|', $this->notifications);
+    $pref_days = array();
+    foreach( self::$_DAYS_OF_WEEK as $day )
+    {
+      if( in_array($preference.'_'.$day, $notifications) )
+        $pref_days[] = $day;
+    }
+    return $pref_days;
+  }
+
+  /**
+   * Saves the notifications subscription days for the user
+   */
+  function saveNotifications()
+  {
+    $ci = &get_instance();
+
+    $ci->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
+  }
+
+  /**
+   * Returns the number of new (unread and undeleted) messages the user has received.
+   *
+   * @return integer
+   */
+  public function newMessages()
+  {
+    $ci = &get_instance();
+
+    $query = '
+      SELECT count(id) as number
+      FROM messages
+      WHERE `receiver_id` = ?
+      AND sender_id is not null AND sender_id != 0
+      AND `read` = ?
+      AND `receiver_deleted` = ?';
+
+    $result = $ci->db->query( $query, array($this->id, '0', '0') );
+    return $result->row()->number;
+  }
+
+  /**
+   * Returns the number of new (unread and undeleted) notifications the user has received.
+   *
+   * @return integer
+   */
+  public function newNotifications()
+  {
+    $ci = &get_instance();
+
+    $query = '
+      SELECT count(id) as number
+      FROM notifications
+      WHERE `user_id` = ?
+      AND `read` = ?
+      AND `deleted` = ?';
+    $result = $ci->db->query( $query, array($this->id, '0', '0') );
+    return $result->row()->number;
+  }
+
+  /**
+   * systemMessages : checks for whether user needs to see sticky system messages
+   *
+   * @access public
+   * @return {array} : array of
+   */
+  public function systemMessages()
+  {
+    $ci = &get_instance();
+    $ci->load->model('SystemMessage');
+    $system_msgs = '';
+
+    return $system_msgs;
+  }
+
+  /**
+   * mustSee : checks whether a user has done any action on a particular message.
+   * If $type is set, it checks whether they have done a particular type of action on a
+   * particular message.
+   *
+   * @param string
+   * @param string
+   * @return bool
+   */
+  public function mustSee($message, $type = null)
+  {
+    $ci = &get_instance();
+
+    if( !$this->exists() or $this->isAdministrator() )  { return false; }
+
+    $ci = &get_instance();
+    $ci->load->model_only('SystemMessage');
+
+    $message_id = (!is_numeric($message)) ? SystemMessage::$_TYPES[$message]['id'] : $message;
+
+    if (isset($type))
+    {
+      $action = (!is_numeric($type)) ? SystemMessage::$_ACTIONS[$type] : $type;
+      $cnt = $ci->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id' => $action))->get('users_system_messages')->row()->cnt;
+      return ($cnt == 0);
+    }
+
+    else
+    {
+      $cnt = $ci->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
+      return ($cnt == 0);
+    }
+  }
+
+  /**
+   * records action that this user did on the specific system message
+   * (i.e. if the user closes the sticky note)
+   */
+  public function recordSystemMessageAction($message, $action)
+  {
+    if( $this->exists() )
+    {
+      if( !is_numeric($action) or !is_numeric($message) )
+      {
+        $ci = &get_instance();
+        $ci->load->model('SystemMessage');
+      }
+
+      if( !is_numeric($action) ) $action_id = SystemMessage::$_ACTIONS[$action];
+      else $action_id = $action;
+
+      if( !is_numeric($message) ) $message_id = SystemMessage::$_TYPES[$message]['id'];
+      else $message_id = $message;
+
+      $record = array(
+        'user_id' => $this->id,
+        'message_id' => $message_id,
+        'action_id' => $action_id,
+        'date' => dbtime()
+      );
+      $ci->db->insert('users_system_messages', $record);
+    }
+  }
+
+  public function getUserSystemMessage($message, $action = null)
+  {
+    $ci = &get_instance();
+
+    if( !$this->exists() ) return false;
+
+    if( !is_numeric($message) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('SystemMessage');
+      $message_id = SystemMessage::$_TYPES[$message]['id'];
+    }
+    else
+      $message_id = $message;
+
+    if (isset($action))
+    {
+      if( !is_numeric($action) ) $action_id = SystemMessage::$_ACTIONS[$action];
+      else $action_id = $action;
+      $ci->db->where('action_id', $action_id);
+    }
+
+    return $ci->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('date DESC')->get('users_system_messages')->row();
+  }
+
+  /********************************************************************
+   * PAYMENT FUNCTIONS
+   ********************************************************************/
+
+  /**
+   * determines whether user pays taxes (i.e., whether they live in canada)
+   *
+   * @access public
+   * @return boolean
+   */
+  public function paysTax()
+  {
+    return strtolower( $this->address()->country()->code ) == 'ca';
+  }
+
+  /**
+   * Returns all the live user's payment methods in an array.
+   *
+   * @param {string} $status : If set, only payment methods with $status will be returned
+   *
+   * @return {array:stdClass}
+   */
+  public function paymentMethods($status = null)
+  {
     if( !$this->exists() )
       return array();
     $ci = &get_instance();
-    $obj = $ci->load->model_temp('systemlog');
-    $table = $obj->_table;
-
-    $objType = SystemLog::getObjectType($this->getClass());
-
-    $conditions['successor'] = null;
-    $conditions['object_type'] = $objType;
-    $conditions['message_type'] = $messageType;
-    $conditions['object_key'] = $this->id;
-    if (!is_null($lastProcessed))
+    $pm = $ci->load->model_temp('paymentmethod', true);
+    if( !is_numeric( $status ) and !empty($status) )
     {
-      $conditions['modified >='] = $lastProcessed;
+      $status = paymentMethod::$_STATUSES[$status];
     }
-
-    return $ci->db->where($conditions)->get($table)->result();
+    return $pm->get( array('user_id' => $this->id, 'status' => $status, 'external' => 0, 'deleted'=>0) );
   }
 
+  /**
+   * Returns the user's primary payment method if there is one.
+   * Otherwise returns an empty 'PaymentMethod' object
+   *
+   * @return {object:PaymentMethod}
+   */
+  public function primaryPaymentMethod()
+  {
+    if( !$this->exists() )
+      return false;
+
+    $index = 'primaryPaymentMethod_'.$this->id;
+    $ci = &get_instance();
+    $ci->load->model('paymentmethod', $index, true);
+    if ( $this->exists() )
+      $ci->$index->readPrimary( $this->id );
+    return $ci->$index;
+  }
 
   /**
-   * Creates a new GUID for client software and returns it.
+   * Returns 'true' if the user has a primary, verified payment method.
    *
-   * Use /dev/urandom for random data if possible for security reasons
-   *
-   * Generated version 4 UUID's
-   * http://tools.ietf.org/html/rfc4122#section-4.4
-   *
-   * Based on code from http://php.net/manual/en/function.uniqid.php - Comment sean at seancolombo dot com 06-Jan-2009 07:56
-   *
-   * @return string $guid
+   * @return boolean
    */
-   public function generateClientGUID()
-   {
-      $rdata = null;
-      $urandom = @fopen('/dev/urandom', 'rb');
-      if($urandom == false)
+  public function hasVerifiedPaymentMethod()
+  {
+    if ( !$this->exists() ) return false;
+    $index = '_has_verified_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $method = $this->primaryPaymentMethod();
+      $this->_custom_vars[$index] = $method->isVerified() && $method->type()->code != 'PP';
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * returns the total unverified charges across all payment methods
+   * belonging to $user_id
+   *
+   * @param integer
+   * @return float
+   */
+  public function getTotalUnverified()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('PaymentMethod');
+
+    return PaymentMethod::getTotalUnverified($this->id);
+  }
+
+  /**
+   * gets the total amount that can be charged to a project
+   *
+   * The total amount that can be charged to a project is the total
+   * amount in the project account + the user's default amount - the
+   * total unverified amounts on all payment methods.
+   *
+   * @param integer
+   * @return float
+   */
+  public function getVerifiedBalance($project_id = null)
+  {
+    if( !$this->exists() )
+      return 0;
+
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    $balance = 0;
+    $balance += (empty($project_id)) ? 0 : Ledger::userBalance($this->id, $project_id);
+    $balance += Ledger::userBalance($this->id, null);
+    $balance -= $this->getTotalUnverified();
+
+    return $balance;
+  }
+
+  /**
+   * calls getVerifiedBalance to determine if $amount can be safely
+   * charged to the user.
+   *
+   * If the user has a primary payment method that is not external,
+   * always return true for canVerifyBalance.
+   *
+   * @param float
+   * @param integer
+   * @return bool
+   */
+  public function canVerifyBalance($amount, $project_id = null)
+  {
+    if( !$this->exists() )
+      return false;
+
+    $paymentMethod = $this->primaryPaymentMethod();
+    if
+    (
+      $paymentMethod->exists() &&
+      (!$paymentMethod->deleted) &&
+      (!$paymentMethod->external) &&
+      $paymentMethod->is('active') &&
+      ($paymentMethod->queued == 0) &&
+      (!$paymentMethod->isExpired())
+    )
+    {
+      return true;
+    }
+
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    return Ledger::le($amount, $this->getVerifiedBalance($project_id));
+  }
+
+  /**
+   * Returns the user's payment method object with type 'paypal'.
+   * The payment method's results cannot have 'disabled' status.
+   *
+   * @return PaymentMethod Object
+   */
+  public function paypalPaymentMethod()
+  {
+    $index = '_payPal_paymentMethod_'.$this->id;
+    $ci = &get_instance();
+    $ci->load->model('paymentmethod', $index, true);
+    if ( $this->exists() )
+      $ci->$index->makeExternal( $this->id, 'paypal' );
+    return $ci->$index;
+  }
+
+  /**
+   * Returns the user's payment method object with type 'unknown'.
+   * The payment method's results cannot have 'disabled' status.
+   *
+   * @return PaymentMethod Object
+   */
+  public function unknownPaymentMethod()
+  {
+    $index = '_payPal_paymentMethod_'.$this->id;
+    $ci = &get_instance();
+    $ci->load->model('paymentmethod', $index, true);
+    if ( $this->exists() )
+      $ci->$index->makeExternal( $this->id );
+    return $ci->$index;
+  }
+
+  /**
+   * add a new payment method that does a ratio verification
+   *
+   * Works like addPaymentMethod, except that the credit card is charged
+   * twice before the profile is created.
+   *
+   * If ratio_amt_1 is properly set, a payment profile is initially
+   * created with status 'preRatio'.  If ratio_amt_2 is properly set too
+   * then the status is set to 'inProgress'.
+   *
+   * Ensure that $amount is at least 1.  It really should be at least 2,
+   * and ideally at least 10.
+   *
+   * If the payment method object was created return the object EVEN IF
+   * the second charge does NOT succeed.  If the second charge does not
+   * succeed, ratio_amt_2 will be empty.
+   *
+   * If a matching credit card number already exists for the user,
+   * return 0.
+   *
+   * @param array
+   * @param float
+   * @return object|false|0
+   */
+  public function addPaymentMethodRatio($params, $amount)
+  {
+    if
+    (
+      (!$this->exists()) ||
+      (!is_array($params)) ||
+      (!is_numeric($amount)) ||
+      ($amount < 1.00)
+    )
+    {
+      return false;
+    }
+
+    $amount = Ledger::roundExternal($amount);
+
+    if(!isset($params['email']))
+      $params['email'] = $this->email_address;
+
+    // create amounts
+    // - amount1 must be at least 0.20
+    // - ratio should be <= 0.5
+    $amount1 = 0;
+    while ($amount1 < 0.20)
+    {
+      $ratio = rand() / getrandmax();
+      $ratio = ($ratio <= 0.5) ? $ratio : (1 - $ratio);
+
+      $amount1 = $ratio * $amount;
+      $amount1 = Ledger::roundExternal($amount1);
+    }
+
+    $amount2 = Ledger::roundExternal($amount - $amount1);
+
+    if (isset($params['country_code']) && is_numeric($params['country_code']) && is_numeric($params['area_code']) && is_numeric($params['number']))
+    {
+      $params['phone'] = $params['country_code'] . '-' . $params['area_code'] . '-' . $params['number'];
+    }
+
+    // charge card
+    $ci = &get_instance();
+    $ci->load->library('beanstream');
+    $paymentmethod = $ci->load->model_temp('paymentmethod', true, true);
+
+    $orderNumber = time();
+
+    // charge with amount 1
+    $ci->beanstream->clear();
+    $ci->beanstream->populate($params);
+
+    // calculate fingerprint
+    $paymentmethod->identifier = $paymentmethod->extractIdentifier($ci->beanstream->cardNumber);
+    $paymentmethod->expired = $paymentmethod->calculateExpiredField($ci->beanstream->expMonth, $ci->beanstream->expYear);
+    $paymentmethod->fingerprint = $paymentmethod->fingerprint($ci->beanstream->cardNumber, $ci->beanstream->CVDNumber, $ci->beanstream->expMonth . $ci->beanstream->expYear);
+    if (!$paymentmethod->isUserUnique($this->id))
+    {
+      return 0;
+    }
+
+    $ci->beanstream->orderNumber = $this->id . 'T' . $orderNumber;
+    $ci->beanstream->amount = $amount1;
+
+    $result = $ci->beanstream->chargeCard();
+
+    if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
+    {
+      $profileOk = $paymentmethod->add($this->id, $params);
+      if ($profileOk === false)
       {
-        $rdata = "";
-        for($i = 0; $i < 16; $i++)
-        {
-            $rdata .= chr(mt_rand(0, 255));
-        }
+        // we've already successfully charged the card, so even if the
+        // profile isn't created successfully, we still need to create
+        // a payment method record to record the charge operation
+        $paymentmethod->clear();
+        $paymentmethod->addFailed($this->id, $params);
+      }
+
+      // avs address and postal match fields from beanstream
+      $avs_addr_match = (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
+      $avs_postal_match = (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
+
+      // patch the payment method to preRatio status
+      $paymentmethod->status = PaymentMethod::$_STATUSES['preRatio'];
+      $paymentmethod->verification_amount = $amount;
+      $paymentmethod->ratio_amt_1 = $amount1;
+      $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
+
+      $paymentmethod->save();
+
+      if ($profileOk === false)
+      {
+        // don't want to do anything more with the payment method, but
+        // since the payment method was created, we should return it for
+        // the caller to handle
+        return $paymentmethod;
+      }
+
+    }
+    else
+    {
+      return false;
+    }
+
+    // charge with amount 2
+    $ci->beanstream->clear();
+    $ci->beanstream->populate($params);
+    $ci->beanstream->orderNumber = $this->id . 'T' . ($orderNumber + 1);
+    $ci->beanstream->amount = $amount2;
+
+    $result = $ci->beanstream->chargeCard();
+    if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
+    {
+      // both avs_*_match fields must have been '1' to store as '1' in
+      // the payment method
+      $avs_addr_match = (!$avs_addr_match) ? false : (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
+      $avs_postal_match = (!$avs_postal_match) ? false : (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
+
+      $payment_method = new stdClass;
+      $payment_method->avs_addr_match = ($avs_addr_match) ? 1 : 0;
+      $payment_method->avs_postal_match = ($avs_postal_match) ? 1 : 0;
+
+      // patch the payment method to preRatio status
+      $paymentmethod->status = PaymentMethod::$_STATUSES['inProgress'];
+      $paymentmethod->ratio_amt_2 = $amount2;
+      $paymentmethod->save();
+    }
+
+    // Update the users address
+    $this->auth_user->saveAddressFromPayment();
+
+    // NOTE!  The second charge may NOT have succeeded.  Always check to
+    // see if ratio_amt_2 is not empty!
+    return $paymentmethod;
+  }
+
+  /**
+   * Return true if the user has unverified payment methods
+   *
+   * This includes expired (and optionally preRatio) payment methods
+   * that have not yet been verified, but does not include deleted
+   * payment methods.
+   */
+  public function hasUnverifiedPaymentMethods($includePreRatio = false)
+  {
+    return (count($this->getUnverifiedPaymentMethods($includePreRatio)) > 0);
+  }
+
+  /**
+   * return an array of unverified payment methods
+   *
+   * An unverified payment method is a payment method that has a non-
+   * null or a non-empty ratio_amt_* field.
+   *
+   * This includes expired (and optionally preRatio) payment methods
+   * that have not yet been verified, but does not include deleted
+   * payment methods.
+   *
+   * @param boolean
+   * @return array (of objects)
+   */
+  public function getUnverifiedPaymentMethods($includePreRatio = false)
+  {
+    $ci = &get_instance();
+    $payment_method = $ci->load->model_temp('paymentmethod', true);
+
+    $buf = array();
+
+    $results = $ci->db->where('user_id', $this->id)->where('deleted', 0)->get('payment_methods')->result();
+    foreach ($results as $row)
+    {
+      $payment_method->load($row);
+      if
+      (
+        ($includePreRatio || ($payment_method->status != PaymentMethod::$_STATUSES['preRatio'])) &&
+        (
+          ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
+          ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+        )
+      )
+      {
+        $buf[] = $row;
+      }
+
+    }
+
+    return $buf;
+  }
+
+  /**
+   * return an array of available payment methods
+   *
+   *
+   * @param boolean
+   * @return array (of objects)
+   */
+  public function getAvailablePaymentMethods($include_locked = false)
+  {
+    $ci = &get_instance();
+    $payment_method = $ci->load->model_temp('paymentmethod', true);
+
+    $status = array(PaymentMethod::$_STATUSES['unverified'],PaymentMethod::$_STATUSES['inProgress'],PaymentMethod::$_STATUSES['active']);
+
+    if($include_locked)
+      $status[] = PaymentMethod::$_STATUSES['locked'];
+
+    $results = $ci->db->where('user_id', $this->id)->where('deleted', 0)
+                      ->where_in('status',$status)
+                      ->get('payment_methods')->result();
+
+    return $results;
+  }
+
+  /**
+   * clear project_has_unverified_funds
+   */
+  public function clear_project_has_unverified_funds()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+    SystemProject::clear_project_has_unverified_funds($this->id);
+  }
+
+  /**
+   * Return true if the user has payment methods with queued amounts
+   */
+  public function hasQueuedPaymentMethods()
+  {
+    $ci = &get_instance();
+
+    $ci->db->select('count(*) AS cnt')->where('user_id', $this->id)->where('queued >', 0);
+    return ($ci->db->get('payment_methods')->row()->cnt > 0);
+  }
+
+  /**
+   * Return the undeleted withdrawal methods of this user.
+   *
+   * @param $type : Can be used to specify the type of withdrawal method. Default null.
+   *
+   * @return array : stdClass (withdrawal methods)
+   */
+  public function withdrawalMethods($type = null)
+  {
+    $ci = &get_instance();
+    $ci->load->model('withdrawalmethod', 'withdrawalMethod', true);
+    return $ci->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0, 'type !='=>withdrawalmethod::$_UNKNOWN_TYPE) );
+  }
+
+  /**
+   * Withdraw $amount of money, using $method_id method, from the user's account.
+   * The request is added to the withdrawals table, and then the payment is added to the payments table.
+   *
+   * @param float $amount : Specifies the amount to withdraw
+   * @param integer $method_id : Specifies the method of withdrawal
+   */
+  public function withdraw($amount, $method_id)
+  {
+    if ( $this->exists() )
+    {
+      $index_w = '_withdrawal_'.$this->id.'_'.$method_id;
+      $ci = &get_instance();
+      $ci->load->model('withdrawal', $index_w, true);
+
+      $ci->$index_w->user_id = $this->id;
+      $ci->$index_w->amount = $amount;
+      $ci->$index_w->method_id = $method_id;
+      $ci->$index_w->date = dbtime();
+      $ci->$index_w->status = withdrawal::$_STATUS['requested'];
+      $ci->$index_w->save();
+
+      $index_p = '_payment_'.$this->id.'_'.$method_id;
+      $ci->load->model('payment', $index_p, true);
+      $ci->$index_p->amount = $amount;
+      $ci->$index_p->date = dbtime();
+      $ci->$index_p->source_id = $ci->$index_w->id;
+      $ci->$index_p->type = payment::$_TYPES['withdrawal'];
+      $ci->$index_p->save();
+    }
+  }
+
+  /**
+   * Uses the promo code if it exists, has not expired, and has not already been used. These would be cash credit promo codes. Percentage ones would be ignored.
+   * @param object $promoCode : promocode object
+   * @return boolean
+   */
+  public function usePromoCode($promoCode)
+  {
+    $ci = &get_instance();
+
+    if( $promoCode->exists() and !$promoCode->expired() and !$promoCode->usedBy($this) and $promoCode->type == promocode::$_TYPES['credit'] )
+    {
+      $ci->db->insert('users_promo_codes', array( 'user_id'=>$this->id, 'promo_code_id'=>$promoCode->id ));
+
+      // add credits to ledger/invoice
+      $ci->load->model_only('ledger');
+      $invoice = $ci->load->model_temp('invoice', true);
+
+      $amount = $promoCode->amount;
+      $type = 'credits';
+      $note = 'Promo code credit for code '.$promoCode->code;
+      $user_id = $this->id;
+
+      $ledger_type = 'htwcredit';
+      $ledger_attr = 'htwcredit';
+
+      $invoice->systemInvoice($amount, $user_id, null, $type, $note);
+      $invoice->save();
+
+      $status = Ledger::transfer($amount, null, null, Ledger::$_TYPE[$ledger_type], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $invoice->note, $invoice->id);
+
+      if ($status === false)
+      {
+        $invoice->action |= Invoice::$_ACTION['flag_fail'];
       }
       else
       {
-        $rdata .= @fread($urandom, 16);
-        @fclose($urandom);
+        $invoice->status = Ledger::$_STATUS['completed'];
       }
 
-      $time_low = bin2hex(substr($rdata,0, 4));
-      $time_mid = bin2hex(substr($rdata,4, 2));
-      $time_hi_and_version = bin2hex(substr($rdata,6, 2));
-      $clock_seq_hi_and_reserved = bin2hex(substr($rdata,8, 2));
-      $node = bin2hex(substr($rdata,10, 6));
+      $invoice->save();
 
-      /**
-       * Set the four most significant bits (bits 12 through 15) of the
-       * time_hi_and_version field to the 4-bit version number from
-       * Section 4.1.3.
-       * @see http://tools.ietf.org/html/rfc4122#section-4.1.3
-       */
-      $time_hi_and_version = hexdec($time_hi_and_version);
-      $time_hi_and_version = $time_hi_and_version >> 4;
-      $time_hi_and_version = $time_hi_and_version | 0x4000;
+      // payments are still recorded, but should not be used
+      $ci->load->model('payment');
+      $ci->payment->source_id = $ci->db->insert_id();
+      $ci->payment->date = dbtime();
+      $ci->payment->type = payment::$_TYPES['promo code credit'];
+      $ci->payment->amount = $promoCode->amount;
+      $ci->payment->note = 'Promo code credit for code '.$promoCode->code;
+      $ci->payment->site = config_item('sites')->hiretheworld;
+      $ci->payment->funded = 1;
+      return $ci->payment->save();
+    }
+    return false;
+  }
 
-      /**
-       * Set the two most significant bits (bits 6 and 7) of the
-       * clock_seq_hi_and_reserved to zero and one, respectively.
-       */
-      $clock_seq_hi_and_reserved = hexdec($clock_seq_hi_and_reserved);
-      $clock_seq_hi_and_reserved = $clock_seq_hi_and_reserved >> 2;
-      $clock_seq_hi_and_reserved = $clock_seq_hi_and_reserved | 0x8000;
-
-      return strtoupper(sprintf('%08s-%04s-%04x-%04x-%012s', $time_low, $time_mid, $time_hi_and_version, $clock_seq_hi_and_reserved, $node));
-   }
-
-   /**
-   * Uploads the users to zoho as a contact and assigns the zoho id.  If the record exists in zoho, the id will be assigned as well.
+  /**
+   * Returns the credits the user has over a period of time.
    *
-   * @param  array additional data you want to send, the key of the array will be the field name in zoho and the value will be the value of the field
-   * @return boolean true if successful, false if not
+   * @param date $start_date : The start date of the credit records, used to set retrieval range.
+   * @param date $end_date : The end date of the credit records, used to set retrieval range.
+   * @param integer $limit : Limits the number of records returned. Default null.
+   * @param integer $funded : Filters the search to whether the payments are funded. Default null.
+   *
+   * @return array : stdClass (payments)
    */
-   public function createZohoContact($additional_data = null)
-   {
-      if(empty($this->zoho_id))
+  public function credits($start_date, $end_date, $limit = null, $funded = null, $include_promo_credits = true)
+  {
+    $ci = &get_instance();
+
+    $start_date .=' 00:00:00';
+    $end_date .=' 23:59:59';
+    $index = '_credits_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$limit.'_'.$funded.'_'.$include_promo_credits;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( isset($funded) )
+        $funded_string = 'AND payments.funded = '.$funded;
+      else
+        $funded_string = '';
+      // CLIENT PART
+      if ($include_promo_credits)
       {
-        $address = $this->address();
-
-        $options = $additional_data;
-        $options["Contact Owner"] = 'andrew.king@hiretheworld.com';
-
-        if(!empty($this->last_name))
-          $options["Last Name"] = $this->last_name;
-        else //zoho forces you to have last name as a required field
-          $options["Last Name"] = '*';
-
-        if(!empty($this->first_name))
-          $options["First Name"] = $this->first_name;
-        if(!empty($this->user_name))
-          $options["Username"] = $this->user_name;
-        if(!empty($this->email_address))
-          $options["Email"] = $this->email_address;
-        if(!empty($this->company_name))
-          $options["Account Name"] = $this->company_name;
-        if(!empty($address->phone_number))
-          $options["Phone"] = $address->phone_number;
-        if(!empty($address->country()->name))
-          $options["Mailing Country"] = $address->country()->name;
-        if(!empty($address->state))
-          $options["Mailing State"] = $address->state;
-        if(!empty($address->street))
-          $options["Mailing Street"] = $address->street;
-        if(!empty($address->zip_code))
-          $options["Mailing Zip Code"] = $address->zip_code;
-        if(!empty($address->city))
-          $options["Mailing City"] = $address->city;
-        if(!empty($this->timezone))
-          $options["Time Zone"] = $this->timezone;
-        if(!empty($this->last_active))
-          $options["Last Activity"] = $this->last_active;
-
-        $ci = &get_instance();
-        $ci->load->library('zoho');
-        $zoho_id = $ci->zoho->insert_contact($options);
-        if(!empty($zoho_id))
-        {
-          $this->zoho_id = $zoho_id;
-          return $this->save();
-        }
+        $promo_codes1 = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].' )';
       }
+      $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['refund'].' ) '.$funded_string.' )';
+
+      // PROVIDER PART
+      $assignments2 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id WHERE fr_assignments.provider_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' ) '.$funded_string.' )';
+
+      $dt_projects = '( SELECT payments.* FROM payments JOIN dt_projects_winners ON dt_projects_winners.id = payments.source_id JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id WHERE dt_entries.designer_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['design contest'].' OR payments.type = '.payment::$_TYPES['idea contest'] .' ) '.$funded_string.' )';
+
+      $assignments2 = $assignments2.' UNION '.$dt_projects;
+      $payment_methods = '( SELECT payments.* FROM payments JOIN payment_methods ON payment_methods.id = payments.source_id WHERE payment_methods.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['payment method'].' ) '.$funded_string.' )';
+
+      if ($include_promo_credits) $query = $promo_codes1.' UNION '.$assignments1.' UNION '.$assignments2.' UNION '.$payment_methods.' ORDER BY date ASC';
+      else $query = $assignments1.' UNION '.$assignments2.' UNION '.$payment_methods.' ORDER BY date ASC';
+
+      if( isset($limit) )
+        $query .=' LIMIT '.$limit;
+      $this->_custom_vars[$index] = true;
+      $this->$index = $ci->db->query($query)->result();
+    }
+    return $this->$index;
+  }
+
+  /**
+   * Returns the debits the user has over a period of time.
+   *
+   * @param date $start_date : The start date of the debit records, used to set retrieval range.
+   * @param date $end_date : The end date of the debit records, used to set retrieval range.
+   * @param integer $funded : Filters the search to whether the payments are funded. Default null.
+   *
+   * @return array : stdClass (payments)
+   */
+  public function debits($start_date, $end_date, $funded = null, $include_withdrawal = true)
+  {
+    $ci = &get_instance();
+
+    // pre-process the date so that it's something we expect
+    $start_date = dbdate(strtotime($start_date));
+    $end_date = dbdate(strtotime($end_date));
+
+    $start_date .= ' 00:00:00';
+    $end_date .= ' 23:59:59';
+    $index = '_debits_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( isset($funded) )
+        $funded_string = 'AND payments.funded = '.$funded;
+      else
+        $funded_string = '';
+      // CLIENT PART
+      $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' OR payments.type = '.payment::$_TYPES['freelance final payment'].'  ) '.$funded_string.' )';
+
+      $dt_projects_fees = '( SELECT payments.* FROM payments JOIN dt_projects ON dt_projects.id = payments.source_id WHERE dt_projects.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['design contest fee'].' OR payments.type = '.payment::$_TYPES['idea contest fee'].' ) '.$funded_string.' )';
+
+      $fr_jobs_fees = '( SELECT payments.* FROM payments JOIN fr_jobs ON fr_jobs.id = payments.source_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['freelance posting fee'].' ) )';
+
+      $vt_contests_fees = '( SELECT payments.* FROM payments JOIN vt_contests ON vt_contests.id = payments.source_id WHERE vt_contests.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['viral contest fee'].' ) '.$funded_string.' )';
+
+      $assignments1 = $assignments1.' UNION '.$dt_projects_fees.' UNION '.$vt_contests_fees.' UNION '.$fr_jobs_fees;
+      // PROVIDER PART
+      $assignments2 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id WHERE fr_assignments.provider_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['refund'].' ) '.$funded_string.' )';
+
+      if ($include_withdrawal)
+      {
+        $withdrawals = '( SELECT payments.* FROM payments JOIN withdrawals ON payments.source_id = withdrawals.id WHERE withdrawals.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['withdrawal'].' '.$funded_string.' )';
+      }
+
+      if ($include_withdrawal) $query = $assignments1.' UNION '.$assignments2.' UNION '.$withdrawals.' ORDER BY date ASC';
+      else $query = $assignments1.' UNION '.$assignments2.' ORDER BY date ASC';
+
+      $this->_custom_vars[$index] = true;
+      $this->$index = $ci->db->query($query)->result();
+    }
+
+    return $this->$index;
+  }
+
+  /*
+   * Returns the amount of credits that are withdrawable.
+   * @return float
+   */
+  public function withdrawable()
+  {
+    $ci = &get_instance();
+
+    // users may only withdraw verified amounts
+    $balance = $this->getVerifiedBalance();
+
+    // specifically exclude credits and discounts
+    $ci->load->model('ledger', 'ledger', true);
+    $credits =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwcredit'], false, false, null);
+    $discounts =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwdiscount'], false, false, null);
+
+    $balance -= ($credits + $discounts);
+
+    return ($balance < 0) ? 0 : $balance;
+  }
+
+  /**
+   * @todo
+   *
+   * @param date $start_date
+   */
+  public function fundDebits($start_date)
+  {
+    $index = '_financial_'.$this->id;
+    $name = $index.'_model';
+    $ci = &get_instance();
+    $ci->load->model('payment', $name, true);
+    foreach( $this->financials($start_date, dbtime()) as $financial )
+    {
+      $ci->$name->load($financial);
+      if( $ci->$name->amount($this) < 0 )
+      {
+        $ci->$name->funded = 1;
+        $ci->$name->save();
+      }
+    }
+  }
+
+  /**
+   * Returns the most recent credit entry for this user.
+   *
+   * @return Payment Object
+   */
+  public function lastCredit()
+  {
+    $index = '_last_credit_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
+      $credit = $this->credits($this->registration_date, dbtime(), 1, 1);
+      $this->_custom_vars[$index] = true;
+      return $credit;
+      if( count($credit) > 0 )
+        $this->$index = $ci->$name->load($credit[0]);
+      else
+        $this->$index = $ci->$name;
+    }
+    return $this->$index;
+  }
+
+  /**
+   * Return 'true' if the user should get credited for the transaction
+   *
+   * @param payment object $payment
+   *
+   * @return boolean
+   */
+  public function getsCreditedFor($payment)
+  {
+    $source = $payment->source();
+    if( $payment->is('assignment') )
+      return $this->id == $source->provider_id;
+    elseif( $payment->is('refund') )
+      return $this->id == $source->job()->owner_id;
+    elseif( $payment->is('payment method') )
+      return true;
+    elseif( $payment->is('withdrawal') )
       return false;
-   }
-
-  /**
-   * Returns the time of the last contest entry for this user from the bp_entered table
-   *
-   * @return string The time of the last entry from this user
-   */
-  public function lastContestEntry()
-  {
-    $ci = &get_instance();
-
-    if($this->private)
-      return 'Private';
-    if($this->banned)
-      return 'Banned';
-
-    $ci->db->select('date')->where('user_id', $this->id)->limit(1);
-    $query = $ci->db->get('bp_entered');
-    $result = $query->row();
-
-    if(!empty($result) && !empty($result->date))
-      return $result->date;
-
-    return 'Never';
+    elseif( $payment->is('design contest') or $payment->is('idea contest') )
+      return $this->id == $source->entry()->designer_id;
+    elseif( $payment->is('design contest fee') or $payment->is('idea contest fee'))
+      return false;
   }
 
   /**
-   * Returns the last time the user did freelance work calculated as the maximum of:
-   *    Last Virtual Office Update
-   *    Last Started Project
-   *    Last Finished Project
-   *  From the bp_worked table
+   * Checks if the user should get debited for the transaction
    *
-   * @return string The time of the last freelance work from this user
-   */
-  public function lastFreelanceWork()
-  {
-    $ci = &get_instance();
-
-    if($this->private)
-      return 'Private';
-
-    if($this->banned)
-      return 'Banned';
-
-    $ci->db->select('date')->where('user_id', $this->id)->limit(1);
-    $query = $ci->db->get('bp_worked');
-    $result = $query->row();
-    if(!empty($result) && !empty($result->date))
-      return $result->date;
-
-    return 'Never';
-  }
-
-  /**
-   * Gets the time of the last contest entry from the user and the last time they did freelancer work.
+   * True if:
+   * - $payment is for a freelance project (milestone, bonus, or final payment) AND the user is the job's owner
+   * - $payment is a refund AND the user is the provider
+   * - $payment is a withdrawal
+   * - $payment is a design or idea contest fee AND the user is the contest's owner
+   * - $payment is a viral contest fee AND the user is the contest's owner
    *
-   * @return string Returns the most recent of the two times
+   * False if:
+   * - $payment is a payment method
+   * - $payment is a design or idea contest prize
+   *
+   * @param payment object $payment
+   *
+   * @return boolean
    */
-  public function lastWorked()
+  public function getsDebitedFor($payment)
   {
-    if($this->private)
-      return 'Private';
-
-    if($this->banned)
-      return 'Banned';
-
-    $contestTime = $this->lastContestEntry();
-    $freelanceTime = $this->lastFreelanceWork();
-    if($contestTime == 'Never')
-      return $freelanceTime;
-    elseif($freelanceTime == 'Never')
-      return $contestTime;
-    if($contestTime >= $freelanceTime)
-      return $contestTime;
-    else
-      return $freelanceTime;
-  }
-
-  /**
-  * Determines permissions for landing page editor, either admin, or having a confirmed htw email and the exclude from analytics flag
-  *
-  **/
-  public function isEditor()
-  {
-    if($this->isAdministrator())
+    $source = $payment->source();
+    if( $payment->is('assignment') or $payment->is('freelance final payment') )
+      return $this->id == $source->job()->owner_id;
+    elseif( $payment->is('refund') )
+      return $this->id == $source->provider_id;
+    elseif( $payment->is('payment method') )
+      return false;
+    elseif( $payment->is('withdrawal') )
       return true;
-
-    if(preg_match('/@hiretheworld.com$/i', $this->email_address) && $this->confirmed && $this->exclude_from_analytics)
-      return true;
+    elseif( $payment->is('design contest') or $payment->is('idea contest') )
+      return false;
+    elseif( $payment->is('design contest fee') or $payment->is('idea contest fee') or $payment->is('freelance posting fee') )
+      return $this->id == $source->owner_id;
+    elseif( $payment->is('viral contest fee') )
+      return $this->id == $source->user_id;
   }
 
+  /********************************************************************
+   * WATCH FUNCTIONS
+   ********************************************************************/
 
   /**
    * updates a user's last seen date to a project in the
@@ -5607,6 +5555,7 @@ class HTW_User extends BaseModel
   /********************************************************************
    * ACTIVITY LOGGING, BROWSE UPDATE COUNTER, BLOG & FORUM INTEGRATION
    ********************************************************************/
+
   /**
    * returns number of forum diiscussions unread by this user
    * @return {integer}
@@ -5721,6 +5670,84 @@ class HTW_User extends BaseModel
       $ci->db->where('id', $row->id)->update('session_length', $row);
     }
 
+  }
+
+  /********************************************************************
+   * VIRTUAL OFFICE FUNCTIONS
+   ********************************************************************/
+
+  /**
+   * Creates a new GUID for client software and returns it.
+   *
+   * Use /dev/urandom for random data if possible for security reasons
+   *
+   * Generated version 4 UUID's
+   * http://tools.ietf.org/html/rfc4122#section-4.4
+   *
+   * Based on code from http://php.net/manual/en/function.uniqid.php - Comment sean at seancolombo dot com 06-Jan-2009 07:56
+   *
+   * @return string $guid
+   */
+   public function generateClientGUID()
+   {
+      $rdata = null;
+      $urandom = @fopen('/dev/urandom', 'rb');
+      if($urandom == false)
+      {
+        $rdata = "";
+        for($i = 0; $i < 16; $i++)
+        {
+            $rdata .= chr(mt_rand(0, 255));
+        }
+      }
+      else
+      {
+        $rdata .= @fread($urandom, 16);
+        @fclose($urandom);
+      }
+
+      $time_low = bin2hex(substr($rdata,0, 4));
+      $time_mid = bin2hex(substr($rdata,4, 2));
+      $time_hi_and_version = bin2hex(substr($rdata,6, 2));
+      $clock_seq_hi_and_reserved = bin2hex(substr($rdata,8, 2));
+      $node = bin2hex(substr($rdata,10, 6));
+
+      /**
+       * Set the four most significant bits (bits 12 through 15) of the
+       * time_hi_and_version field to the 4-bit version number from
+       * Section 4.1.3.
+       * @see http://tools.ietf.org/html/rfc4122#section-4.1.3
+       */
+      $time_hi_and_version = hexdec($time_hi_and_version);
+      $time_hi_and_version = $time_hi_and_version >> 4;
+      $time_hi_and_version = $time_hi_and_version | 0x4000;
+
+      /**
+       * Set the two most significant bits (bits 6 and 7) of the
+       * clock_seq_hi_and_reserved to zero and one, respectively.
+       */
+      $clock_seq_hi_and_reserved = hexdec($clock_seq_hi_and_reserved);
+      $clock_seq_hi_and_reserved = $clock_seq_hi_and_reserved >> 2;
+      $clock_seq_hi_and_reserved = $clock_seq_hi_and_reserved | 0x8000;
+
+      return strtoupper(sprintf('%08s-%04s-%04x-%04x-%012s', $time_low, $time_mid, $time_hi_and_version, $clock_seq_hi_and_reserved, $node));
+   }
+
+  /**
+  * updateVOLastUpdate
+  * updates the users last use update sent date for Virtual Office to now
+  *
+  * @param string version The string representation of the version as passed by the client
+  *
+  * @return true if save was successful
+  **/
+  public function updateVOLastUpdate($version = false)
+  {
+    if(!empty($version))
+      $this->vo_version = $version;
+
+    $this->vo_last_update = dbtime();
+    return $this->save();
   }
 
   /**********************************************
@@ -6032,6 +6059,6 @@ class HTW_User extends BaseModel
   /********************************************************************
    * THIS SPACE IS FOR UNUSED CODE.  PLEASE DON'T ADD ANYTHING IN THIS
    * SECTION OR BELOW THIS LINE.  ADD IT DO JUST ABOVE THE FIRST GROUPED
-   * SECTION.
+   * SECTION.  SEARCH ON THE STRING '/***'
    ********************************************************************/
 }
