@@ -4851,6 +4851,97 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * add a new payment method and immediately set it to active if
+   * beanstream allows the charge
+   *
+   * Does not split $amount into two charges, and either creates a
+   * payment method, or fails.
+   *
+   * @param array
+   * @param float
+   * @return object|false|0
+   */
+  public function addPaymentMethod($params, $amount)
+  {
+    $amount = Ledger::roundExternal($amount);
+    if
+    (
+      (!$this->exists()) ||
+      (!is_array($params)) ||
+      (!is_numeric($amount)) ||
+      ($amount <= 0)
+    )
+    {
+      return false;
+    }
+
+    if(!isset($params['email']))
+      $params['email'] = $this->email_address;
+
+    if (isset($params['country_code']) && is_numeric($params['country_code']) && is_numeric($params['area_code']) && is_numeric($params['number']))
+    {
+      $params['phone'] = $params['country_code'] . '-' . $params['area_code'] . '-' . $params['number'];
+    }
+
+    // charge card
+    $ci = &get_instance();
+    $ci->load->library('beanstream');
+    $paymentmethod = $ci->load->model_temp('paymentmethod', true, true);
+
+    $orderNumber = time();
+
+    // charge with amount
+    $ci->beanstream->clear();
+    $ci->beanstream->populate($params);
+
+    // calculate fingerprint
+    $paymentmethod->identifier = $paymentmethod->extractIdentifier($ci->beanstream->cardNumber);
+    $paymentmethod->expired = $paymentmethod->calculateExpiredField($ci->beanstream->expMonth, $ci->beanstream->expYear);
+    $paymentmethod->fingerprint = $paymentmethod->fingerprint($ci->beanstream->cardNumber, $ci->beanstream->CVDNumber, $ci->beanstream->expMonth . $ci->beanstream->expYear);
+    if (!$paymentmethod->isUserUnique($this->id))
+    {
+      return 0;
+    }
+
+    $ci->beanstream->orderNumber = $this->id . 'T' . $orderNumber;
+    $ci->beanstream->amount = $amount;
+
+    $result = $ci->beanstream->chargeCard();
+    if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
+    {
+      // Since we don't verify payment methods any more, force the
+      // payment method status to 'active'.
+      $profileOk = $paymentmethod->add($this->id, $params, true);
+      if ($profileOk === false)
+      {
+        // we've already successfully charged the card, so even if the
+        // profile isn't created successfully, we still need to create
+        // a payment method record to record the charge operation
+        $paymentmethod->clear();
+        $paymentmethod->addFailed($this->id, $params);
+      }
+
+      // save avs address and postal match fields from beanstream
+      $avs_addr_match = (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
+      $avs_postal_match = (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
+
+      $paymentmethod->avs_addr_match = ($avs_addr_match) ? 1 : 0;
+      $paymentmethod->avs_postal_match = ($avs_postal_match) ? 1 : 0;
+      $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
+
+      $paymentmethod->save();
+
+      // Update the user's address
+      $this->auth_user->saveAddressFromPayment();
+
+      return $paymentmethod;
+    }
+
+    // couldn't charge the payment method
+    return false;
+  }
+
+  /**
    * add a new payment method that does a ratio verification
    *
    * Works like addPaymentMethod, except that the credit card is charged
@@ -4876,6 +4967,7 @@ class HTW_User extends BaseModel
    */
   public function addPaymentMethodRatio($params, $amount)
   {
+    $amount = Ledger::roundExternal($amount);
     if
     (
       (!$this->exists()) ||
@@ -4886,8 +4978,6 @@ class HTW_User extends BaseModel
     {
       return false;
     }
-
-    $amount = Ledger::roundExternal($amount);
 
     if(!isset($params['email']))
       $params['email'] = $this->email_address;
@@ -4936,7 +5026,6 @@ class HTW_User extends BaseModel
     $ci->beanstream->amount = $amount1;
 
     $result = $ci->beanstream->chargeCard();
-
     if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
     {
       $profileOk = $paymentmethod->add($this->id, $params);
@@ -4949,15 +5038,18 @@ class HTW_User extends BaseModel
         $paymentmethod->addFailed($this->id, $params);
       }
 
-      // avs address and postal match fields from beanstream
+      // save avs address and postal match fields from beanstream
       $avs_addr_match = (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
       $avs_postal_match = (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
+
+      $paymentmethod->avs_addr_match = ($avs_addr_match) ? 1 : 0;
+      $paymentmethod->avs_postal_match = ($avs_postal_match) ? 1 : 0;
+      $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
 
       // patch the payment method to preRatio status
       $paymentmethod->status = PaymentMethod::$_STATUSES['preRatio'];
       $paymentmethod->verification_amount = $amount;
       $paymentmethod->ratio_amt_1 = $amount1;
-      $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
 
       $paymentmethod->save();
 
@@ -4999,7 +5091,7 @@ class HTW_User extends BaseModel
       $paymentmethod->save();
     }
 
-    // Update the users address
+    // Update the user's address
     $this->auth_user->saveAddressFromPayment();
 
     // NOTE!  The second charge may NOT have succeeded.  Always check to
