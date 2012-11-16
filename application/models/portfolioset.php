@@ -80,8 +80,28 @@ class PortfolioSet extends BaseModel
     return $this->$index;
   }
 
+  /**
+   * originContest returns a project object of the originating contest. if set is user-created, returns null.
+   * 
+   * @access public
+   * @return void
+   */
   public function originContest()
   {
+    $index = '_portfolio_' . $this->id . '_origin_contest';
+
+    if ( !isset($this->_custom_vars[$index] ) )
+    {
+      if (is_numeric($this->contest_id))
+      {
+        $this->load->model("project", "project", true);
+        $this->project->read($this->contest_id);
+        $this->$index = $this->project;
+        $this->_custom_vars[$index] = true;
+      }
+    }
+
+    return $this->$index;
   }
 
   /**

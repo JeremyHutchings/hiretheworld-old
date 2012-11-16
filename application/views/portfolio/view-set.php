@@ -5,11 +5,13 @@
     <div class="row">
       <div class="span9" id="set-content">
 <?
-foreach($set->items() as $item) {
+  foreach($set->items() as $item) {
   $item = $pItemObj->load($item); 
-  $t = $item->file()->link();
+  $f = $item->file()->link();
 ?>
-        <img src="<?= $t ?>" />
+        <div class="image-wrapper">
+          <img class="img-rounded" src="<?= $f ?>" />
+        </div>
 <? } //endforeach ?>
       </div>
 
@@ -20,7 +22,7 @@ foreach($set->items() as $item) {
             <img itemprop="image" class="avatar pull-left img-rounded" src="<?= $owner->avatar(60) ?>" alt ="" />
           </a>
           <a href="<?= site_url('profile/'.$owner->user_name)?>">
-            <?= $owner->displayName(true); ?>
+            <?= $owner->displayName(); ?>
           </a>
           <div id="loc-container">
             <span id="location" itemprop="address" itemscope="itemscope" itemtype="http://schema.org/PostalAddress">
@@ -39,12 +41,14 @@ foreach($set->items() as $item) {
           </div>
         </div>
 
-        <? if($set->contest_id): ?>
+        <? if(is_numeric($set->contest_id)): ?>
           <div class="section" id="contest-deets">
+          This is an entry from the contest: <a href="<?= createProjectURL($set->originContest()) ?>"><?= $set->originContest()->name ?></a>.
           </div>
         <? endif ?>
 
         <div class="section" id="set-deets">
+          
           <p><?= $set->description ?></p>
           <p id="last-modified">Last modified: <?= dateShort($set->last_modified) ?></p>
         </div>
@@ -61,9 +65,21 @@ foreach($set->items() as $item) {
         </div>
 
         <div class="section" id="stats">
+          <div id="views"></div>
+          <div id="loves"></div>
+          <div id="comments"></div>
+          <div id="link"></div>
         </div>
 
-        <div class="section" id="tags">
+        <div class="section" id="set-tags">
+          <h2>Set Tags</h2>
+          <div id="tag-cloud">
+            <span class="tag-item">more <span class="tag-count">5</span></span>
+            <span class="tag-item">tags <span class="tag-count">3</span></span>
+            <span class="tag-item">that <span class="tag-count">2</span></span>
+            <span class="tag-item">don't <span class="tag-count">1</span></span>
+            <span class="tag-item">work <span class="tag-count">1</span></span>
+          </div>
         </div>
 
       </div>
