@@ -2072,7 +2072,6 @@ class Projects extends CI_Controller {
     $this->checkType();
     if($this->auth_user->owns($this->project) and !$this->project->isConfirmed($prize_rank))
     {
-
       $this->project->setConfirmed($prize_rank);
       $winner = $this->project->winners($prize_rank);
 
@@ -2083,7 +2082,6 @@ class Projects extends CI_Controller {
 
       $this->load->model('notification', 'notification', true);
       $this->notification->filesConfirmDesigner($this->projectWinner);
-
 
       // Move funs from Employer Project account into Client's project account
       $this->load->library('operation');
@@ -2096,6 +2094,22 @@ class Projects extends CI_Controller {
         $this->operation->payDCWinner($this->projectWinner, false);
 
         $this->notification->filesConfirmOwner($this->projectWinner);
+      }
+
+      // set minimum withdrawal date to the time the employer is happy
+      // with the final files
+      $this->auth_user->setMinWithdrawableDate();
+
+      // run security checks on this entry
+      $this->load->model('security_checks', 'security_checks', true);
+      $this->security_checks->run_check(null, $this->projectWinner->entry()->project_get_project_id());
+      $this->security_checks->save();
+
+      // only set minimum withdrawable date for the freelancer because
+      // we don't want to transfer trust back to the employer
+      if ($this->security_checks->is_confident())
+      {
+        $this->projectWinner->entry()->designer()->setMinWithdrawableDate(null, 0);
       }
 
       redirect('designtourney/projects/wrap-up/'.$id.'/#prize-'.$prize_rank, true);

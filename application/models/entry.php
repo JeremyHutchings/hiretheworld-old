@@ -234,10 +234,6 @@ class Entry extends BaseProject
     }
 
     $ci->db->insert('dt_projects_winners', $data);
-
-    $security_checks = $ci->load->model_temp('security_checks', true);
-    $security_checks->run_check(null, $this->project_get_project_id());
-    $security_checks->save();
   }
 
   /**

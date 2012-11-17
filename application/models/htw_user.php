@@ -5213,12 +5213,105 @@ class HTW_User extends BaseModel
     return $ci->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0, 'type !='=>withdrawalmethod::$_UNKNOWN_TYPE) );
   }
 
+  /**
+   * set minimum withdrawable date
+   *
+   * The minimum withdrawable date is the date before which withdrawals
+   * for this user are not allowed.
+   *
+   * $date should be no later than today because it will be offset by
+   * $offset days into the future.
+   *
+   * If this user already has a withdrawable date less than $date +
+   * $offset, use that date instead.
+   *
+   * Also set the same withdrawable date to all directly related
+   * freelancers.  This implements shared trust where if we trust the
+   * current user, we also trust his freelancers to the same degree.
+   *
+   * @param integer|string
+   * @param integer
+   */
+  public function setMinWithdrawableDate($date = null, $offset = null)
+  {
+    if (!$this->exists())
+    {
+      return;
+    }
+
+    $offset = (empty($offset)) ? 48 : (int)$offset;
+
+    $date = (empty($date) || ($date <= 0)) ? time() : $date;
+    $date = (is_numeric($date)) ? $date : strtotime($date);
+    $date = dbtime($date + ($offset * 24 * 60 * 60));
+
+    if ((!empty($this->withdrawal_date)) && ($this->withdrawal_date < $date))
+    {
+      $date = $this->withdrawal_date;
+    }
+    else
+    {
+      $this->withdrawal_date = $date;
+      $this->save();
+    }
+
+    // apply the same date to all directly related users
+    $query = '
+      UPDATE users AS u
+      INNER JOIN
+      (
+        -- related designers
+        SELECT e.designer_id AS user_id
+        FROM dt_projects_winners AS w
+        INNER JOIN dt_entries AS e on w.entry_id = e.id AND w.confirmed IS NOT NULL
+        INNER JOIN dt_projects AS p ON w.project_id = p.id AND p.owner_id = ' . $this->id . '
+
+        UNION
+
+        -- related freelancers
+        SELECT provider_id AS user_id
+        FROM fr_assignments AS a
+        INNER JOIN fr_jobs AS j ON a.job_id = j.id AND a.reason_id = 1 AND a.end_date IS NOT NULL AND j.owner_id = ' . $this->id . '
+      ) AS t ON u.id = t.user_id AND (u.withdrawal_date IS NULL OR u.withdrawal_date > "' . $date . '")
+      SET u.withdrawal_date = "' . $date . '";
+    ';
+
+    $ci = &get_instance();
+    $ci->db->query($query);
+  }
+
+  /**
+   * is the minimum withdrawable date less than $date?
+   *
+   * If $date is null, set $date to today.
+   *
+   * @param integer|string
+   * @return bool
+   */
+  public function canWithdraw($date = null)
+  {
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    $date = (empty($date) || ($date <= 0)) ? time() : $date;
+    $date = (is_numeric($date)) ? dbtime($date) : dbtime(strtotime($date));
+
+    return ((!empty($this->withdrawal_date)) && ($this->withdrawal_date < $date));
+  }
+
   /*
    * Returns the amount of credits that are withdrawable.
    * @return float
    */
   public function withdrawable()
   {
+    if (!$this->exists())
+    {
+      return 0;
+    }
+
     $ci = &get_instance();
 
     // users may only withdraw verified amounts
