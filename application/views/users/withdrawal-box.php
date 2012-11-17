@@ -1,4 +1,4 @@
-<? if ($this->auth_user->canWithdraw()): ?>
+<? if ($this->auth_user->canWithdraw() || empty($this->auth_user->withdrawal_date) || ($this->auth_user->withdrawable() == 0)): ?>
   <div class="span-3 prepend-15 last">
     <? if ($this->auth_user->withdrawable() > 0): ?>
       <a href="#" class="action multi-click" id="withdraw-link">Withdraw</a>
@@ -6,7 +6,7 @@
       <a href="#" class="action disabled" id="withdraw-link-disabled">Withdraw</a>
     <? endif ?>
   </div>
-<? else: ?>
+<? elseif ($this->auth_user->withdrawable() > 0): ?>
   <div class="span-14 prepend-4 last">
     <p>
       In order to keep our community secure we are required to hold your first withdrawal request for <span class="security-time-left"><?= remainingTimeString($this->auth_user->withdrawal_date) ?></span>. This is a one time security measure. All future withdrawal requests will be executed as per our normal withdrawal schedule. (Usually in a couple days).
