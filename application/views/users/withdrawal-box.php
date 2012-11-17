@@ -1,10 +1,21 @@
-<div class="span-3 prepend-15 last">
-  <? if( $this->auth_user->withdrawable() > 0 ): ?>
-    <a href="#" class="action multi-click" id="withdraw-link">Withdraw</a>
-  <? else: ?>
-    <a href="#" class="action disabled" id="withdraw-link-disabled">Withdraw</a>
-  <? endif ?>
-</div>
+<? if ($this->auth_user->canWithdraw()): ?>
+  <div class="span-3 prepend-15 last">
+    <? if ($this->auth_user->withdrawable() > 0): ?>
+      <a href="#" class="action multi-click" id="withdraw-link">Withdraw</a>
+    <? else: ?>
+      <a href="#" class="action disabled" id="withdraw-link-disabled">Withdraw</a>
+    <? endif ?>
+  </div>
+<? else: ?>
+  <div class="span-14 prepend-4 last">
+    <p>
+      In order to keep our community secure we are required to hold your first withdrawal request for <span class="security-time-left"><?= remainingTimeString($this->auth_user->withdrawal_date) ?></span>. This is a one time security measure. All future withdrawal requests will be executed as per our normal withdrawal schedule. (Usually in a couple days).
+    </p>
+    <p>
+      Want to get your funds faster? Verify your paypal account to bypass the security period.
+    </p>
+  </div>
+<? endif ?>
 <?= form_hidden('total_balance',$this->auth_user->withdrawable()) ?>
 <div id="withdrawal-box" class="sectionEdit span-18 portalBlock hide">
   <div id="addNewDiv" class="portalHeaderEdit span-18">

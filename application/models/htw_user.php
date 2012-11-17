@@ -5303,6 +5303,7 @@ class HTW_User extends BaseModel
 
   /*
    * Returns the amount of credits that are withdrawable.
+   *
    * @return float
    */
   public function withdrawable()
