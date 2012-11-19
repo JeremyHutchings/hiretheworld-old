@@ -1269,6 +1269,8 @@ class Users extends CI_Controller {
       $this->load->model('project', 'contest', true);
       $this->load->model('dt_user', 'dt_user', true);
       $this->load->model('portfolioSet', 'pSet', true);
+      $this->load->model('portfolioItem', 'pItem', true);
+      $this->load->model('entry', 'entry', true);
 
       $this->dt_user->read($this->auth_user->id);
       $contests = $this->dt_user->tourneysParticipated();
@@ -1281,31 +1283,38 @@ class Users extends CI_Controller {
         $contest = $this->contest;
         $entries = $contest->entries(NULL, 1, NULL, NULL, $user = $this->dt_user, 'rating', NULL);
 
-        $cover_item_id = $entries[0]->id;
-        $items_order = ''; $delim = '';
-        foreach($entries as $e)
-        {
-          $items_order .= $delim . $e->id;
-          $delim = ',';
-        }
+        //$items_order = ''; $delim = '';
 
+        // save some pSet fields first so it generates an ID
         $this->pSet->user_id = $this->dt_user->id;
         $this->pSet->contest_id = $contest->id;
+        $cover_item_id = NULL;
+
+        foreach($entries as $e)
+        {
+          $e = $this->entry->load($e);
+
+          // save each entry as a portfolio item
+          $this->pItem->id = NULL;
+
+          $this->pItem->user_id = $this->dt_user->id;
+          $this->pItem->image = ($e->file()->hashed_name) ? $e->file()->hashed_name : $e->file()->name;
+          $this->pItem->set_id = $this->pSet->id;
+          $this->pItem->visible = '1';
+          $this->pItem->save();
+
+          //$items_order .= $delim . $this->pItem->id;
+          //$delim = ',';
+          if (!isset($cover_item_id)) $cover_item_id = $this->pItem->id;
+        }
+
         $this->pSet->cover_item_id = $cover_item_id;
-        $this->pSet->items_order = $items_order;
+        //$this->pSet->items_order = $items_order;
         $this->pSet->title = $contest->name;
         $this->pSet->description = $contest->public_description;
         $this->pSet->url = createProjectURL($contest);
         $this->pSet->visible = '1';
-
-        //$last_modified = new DateTime($contest->start_date);
-        //$last_modified->add(new DateInterval('P7D'));
-
-        //$this->pSet->last_modified = dbtime($last_modified);
-        $this->pSet->last_modified = add_date(7, 'days', $contest->start_date);
-
-        //var_dump($this->pSet->last_modified);
-        //exit;
+        $this->pSet->last_modified = dbtime(time());
 
         $this->pSet->save();
       }

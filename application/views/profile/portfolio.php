@@ -18,12 +18,8 @@
 <div id="boxes-container" class="clearfix">
   <? foreach($portfolio as $set): ?>
     <?
-$set = $portfolioSetObj->read($set->id);
-$cover = '';
-if ($set->contest_id)
-  $cover = $entryObj->read($set->coverItem()->id);
-else
-  $cover = $portfolioItemObj->read($set->coverItem()->id);
+$set = $portfolioSetObj->load($set);
+$cover = ($set->coverItem()->id) ? $portfolioItemObj->load($set->coverItem()) : "";
     ?>
 
     <div class="set-wrapper">

@@ -78,7 +78,7 @@ class PortfolioSet extends BaseModel
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
-      $this->$index = $this->_ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.cover_item_id = portfolio_items.id')->get('portfolio_sets')->row();
+      $this->$index = $this->_ci->db->where('id', $this->cover_item_id)->get('portfolio_items')->row();
       $this->_custom_vars[$index] = true;
     }
 

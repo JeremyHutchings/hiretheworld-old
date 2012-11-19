@@ -31,6 +31,10 @@ class PortfolioItem extends BaseModel
   {
   }
 
+  public function isEntry()
+  {
+  }
+
   /**
    * Returns the file corresponding to the current entry item.
    *
