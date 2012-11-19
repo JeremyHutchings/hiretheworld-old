@@ -505,4 +505,29 @@ class Scripts extends CI_Controller {
     }
   }
 
+  function emailDesigners()
+  {
+    $this->load->helper('email');
+    $this->load->model('htw_user', 'user');
+
+    $users = $this->db->where('winners_count IS NOT NULL', null)->get('bp_freelancer_stats')->result();
+    //$users = $this->db->where('user_name', 'froozle')->get('users')->result();
+    foreach( $users as $user )
+    {
+      $em = array();
+      $this->user->load( $user );
+      $em['subject'] = 'Pricing changes are coming to HiretheWorld';
+      $em['from'] = 'andrew.king@hiretheworld.com';
+      $em['from_name'] = 'Andrew King';
+      $em['view'] = 'emails/pricing-change';
+      $em['exclude_header'] = true;
+      $em['exclude_footer'] = true;
+      $em['user'] = $this->user;
+      $em['email_type'] = 0;
+      sendEmail( $em );
+    }
+
+
+  }
+
 }
