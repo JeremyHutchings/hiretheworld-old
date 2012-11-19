@@ -747,6 +747,9 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'admin/interval-data.js');
       break;
+    case 'admin/bumpVersion':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css');
+      break;
 
       /* assets for home controller */
     case 'home/howItWorks':
@@ -1070,6 +1073,7 @@ function get_assets($path)
       $assets['style_version'] = 2;
       $assets['style_sheets'] = array('landing-pages/layout-4.less');
     }
+
   }
   return $assets;
 }

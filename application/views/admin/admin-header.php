@@ -23,6 +23,7 @@
     <li <?= ($page == 'social_clicks')? 'class="current"' : '' ?>><a href="<?= site_url('admin/social') ?>">Social Clicks</a></li>
     <li <?= ($page == 'bp_data')? 'class="current"' : '' ?>><a href="<?= site_url('admin/bpdata') ?>">BP Data</a></li>
     <li <?= ($page == 'interval_data')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/intervaldata') ?>">Interval Data</a></li>
+  </ul>
 
   <ul id="tabs" class="buttons compact dark-grey">
     <!-- marketing -->
@@ -37,5 +38,10 @@
     <!-- virtual office -->
     <li <?= ($page == 'client_software_updates')? 'class="first current"' : 'class="first"' ?>><a href="<?= site_url('admin/client_software_updates') ?>">Client Software Updates</a></li>
     <li <?= ($page == 'client_software_errors')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/client_software_errors') ?>">Client Software Errors</a></li>
+  </ul>
+
+  <ul id="tabs" class="buttons compact dark-grey">
+    <!-- misc -->
+    <li <?= ($page == 'bumpVersion')? 'class="first last current"' : 'class="first last"' ?>><a href="<?= site_url('admin/bumpVersion') ?>">Bump Version</a></li>
   </ul>
 </div>
