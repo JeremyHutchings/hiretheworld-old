@@ -52,6 +52,11 @@
     <li><a href="<?= site_url('admin/client_software_errors') ?>">View Errors</a></li>
   </ul>
 
+  <h2>Misc</h2>
+  <ul>
+    <li><a href="<?= site_url('admin/bumpVersion') ?>">Bump Version</a></li>
+  </ul>
+
   <p class="hint">* Warning: May not contain actual Magic</p>
 </div>
 
