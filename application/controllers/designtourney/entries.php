@@ -69,7 +69,7 @@ class Entries extends CI_Controller {
     }
     elseif( $budgetType['code'] == 'Pro' && !$this->auth_user->isElite() )
     {
-      $this->session->set_usermsg(3, 'Only "Elite" designers can participate in this contest. To find out more about the elite status, click here');
+      $this->session->set_usermsg(3, 'Only "Elite" designers can participate in this contest. To find out more about the elite status, <a href="https://hiretheworld.zendesk.com/entries/21338095-how-can-i-become-an-elite-designer" target="_blank">click here</a>');
         redirect( createProjectURL($this->project) );
         return;
     }
