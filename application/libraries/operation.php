@@ -48,8 +48,6 @@ class Operation
   {
     // Check to see if there are enough available funds to start the
     // contest.  Flag the contest if there are not enough funds.
-    error_log($contest->owner()->hasUnverifiedPaymentMethods() ? 1 : 0);
-    error_log($contest->owner()->canVerifyBalance($amount) ? 1 : 0);
     if ($contest->owner()->hasUnverifiedPaymentMethods() || (!$contest->owner()->canVerifyBalance($amount)))
     {
       $systemProject = $contest->systemProject();
