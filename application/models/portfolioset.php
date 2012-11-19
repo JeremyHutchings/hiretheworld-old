@@ -37,15 +37,8 @@ class PortfolioSet extends BaseModel
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
-      // if it was contest-generated, fetch entries
-      if ( is_numeric($this->contest_id) )
-      {
-      }
-      else
-      {
-        $this->$index = $this->_ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->get('portfolio_sets')->result();
-        $this->_custom_vars[$index] = true;
-      }
+      $this->$index = $this->_ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->get('portfolio_sets')->result();
+      $this->_custom_vars[$index] = true;
     }
 
     return $this->$index;

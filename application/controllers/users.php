@@ -1236,19 +1236,20 @@ class Users extends CI_Controller {
           // reset pSet id so it creates rather than updates
           $this->pSet->id = NULL;
 
-          $this->p->read($p->id);
-          $this->pItem->read($p->id);
-          $this->pSet->user_id = $this->p->user_id;
-          $this->pSet->cover_item_id = $this->p->id;
-          $this->pSet->title = $this->p->title;
-          $this->pSet->description = $this->p->description;
-          $this->pSet->url = $this->p->url;
-          $this->pSet->featured = $this->p->featured;
-          $this->pSet->last_modified = $this->p->ddate;
+          $p = $this->p->load($p);
+          $this->pItem->load($p);
+          $this->pSet->user_id = $p->user_id;
+          $this->pSet->cover_item_id = $p->id;
+          $this->pSet->title = $p->title;
+          $this->pSet->description = $p->description;
+          $this->pSet->url = $p->url;
+          $this->pSet->featured = $p->featured;
+          $this->pSet->last_modified = $p->ddate;
           $this->pSet->visible = 1;
 
           $this->pSet->save();
 
+          $this->pItem->file_id = $p->file()->id;
           $this->pItem->set_id = $this->pSet->id;
           $this->pItem->save();
         }
