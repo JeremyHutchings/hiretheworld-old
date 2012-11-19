@@ -44,7 +44,7 @@ class Entries extends CI_Controller {
     $this->project->read( $project_id );
 
     $this->checkEntriesLimit();
-
+    $budgetType = $this->project->budgetType();
     if( $this->project->ended() )
     {
       $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
@@ -66,6 +66,12 @@ class Entries extends CI_Controller {
         return;
       }
      // return;
+    }
+    elseif( $budgetType['code'] == 'Pro' && !$this->auth_user->isElite() )
+    {
+      $this->session->set_usermsg(3, 'Only "Elite" designers can participate in this contest. To find out more about the elite status, <a href="https://hiretheworld.zendesk.com/entries/21338095-how-can-i-become-an-elite-designer" target="_blank">click here</a>');
+        redirect( createProjectURL($this->project) );
+        return;
     }
     elseif( $this->auth_user->owns($this->project) )
     {
@@ -523,7 +529,8 @@ class Entries extends CI_Controller {
     // just release the prize to the freelancer
     $budgetType = $this->project->budgetType();
     $min_prize = $budgetType['prize_multiplier'] * $this->project->minimumPrize();
-    if( $this->project->prize($this->input->post('prize_rank'))->amount < $min_prize || $this->project->refunded )
+    $prize_rank = $this->input->post('prize_rank');
+    if( !$this->project->winners($prize_rank)->mustConfirm() || $this->project->refunded )
     {
       $ret = $this->operation->payDCWinner($this->entry->winner(), false);
       if( $ret['status'] == false )

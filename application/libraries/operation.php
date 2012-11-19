@@ -532,7 +532,11 @@ class Operation
     }
     else
     {
-      $invoice->readFirstRow( array('secondary_user_id'=>$designer_id, 'project_id'=>$global_project_id, 'amt_total'=>$prize, '(action & ' . Invoice::$_ACTION['dc_final_pending'] . ') =' => Invoice::$_ACTION['dc_final_pending']), true );
+      $num_invoices = $invoice->db->where( array('secondary_user_id'=>$designer_id, 'project_id'=>$global_project_id, '(action & ' . Invoice::$_ACTION['dc_final_pending'] . ') =' => Invoice::$_ACTION['dc_final_pending']) )->count_all_results('invoices');
+      if( $num_invoices > 1 )
+        $invoice->readFirstRow( array('secondary_user_id'=>$designer_id, 'project_id'=>$global_project_id, 'amt_total'=>$prize, '(action & ' . Invoice::$_ACTION['dc_final_pending'] . ') =' => Invoice::$_ACTION['dc_final_pending']), true );
+      else
+        $invoice->readFirstRow( array('secondary_user_id'=>$designer_id, 'project_id'=>$global_project_id, '(action & ' . Invoice::$_ACTION['dc_final_pending'] . ') =' => Invoice::$_ACTION['dc_final_pending']), true );
       if( ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($prize, $designer_id, $global_project_id, null, 'Releasing prize for "' . $contest->name . '"', $invoice->id) ) === false )
       {
         $invoice->setActionFlag('flag_fail', true);

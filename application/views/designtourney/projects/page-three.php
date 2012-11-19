@@ -101,12 +101,12 @@
                     <div class="selection-box">
                       <div class="row">
                         <div class="span3">
-                          <h1>Basic</h1>
+                          <h1>Budget</h1>
                           <p class="small">Great designs at an unbeatable price</p>
                           <hr />
-                          <p class="details">25+ Designs</p>
+                          <p class="details">40+ Designs</p>
                           <hr />
-                          <p class="details">Basic Support</p>
+                          <p class="details">Some Professional and Elite designers</p>
                         </div>
                       </div>
                       <div class="row">
@@ -122,14 +122,12 @@
                     <div class="selection-box most-popular">
                       <div class="row">
                         <div class="span3">
-                          <h1>Standard</h1>
+                          <h1>Professional</h1>
                           <p class="small">Attract better designers without breaking the bank</p>
                           <hr />
-                          <p class="details">50+ Designs</p>
+                          <p class="details">85+ Designs</p>
                           <hr />
-                          <p class="details">Dedicated Support</p>
-                          <hr />
-                          <p class="details">Promotion to Top Designers</p>
+                          <p class="details">Professional and Elite Designers only</p>
                         </div>
                       </div>
                       <div class="row">
@@ -145,14 +143,14 @@
                     <div class="selection-box">
                       <div class="row">
                         <div class="span3">
-                          <h1>Pro</h1>
-                          <p class="small">Work with our best designers for incredible results</p>
+                          <h1>Elite</h1>
+                          <p class="small">An exclusive contest with only our best designers</p>
                           <hr />
-                          <p class="details">80+ Designs</p>
+                          <p class="details">Unlimited revisions</p>
                           <hr />
-                          <p class="details">Priority Support</p>
+                          <p class="details">Elite Designers only</p>
                           <hr />
-                          <p class="details">Promotion to Top Designers</p>
+                          <p class="details">Free upgrades</p>
                         </div>
                       </div>
                       <div class="row">

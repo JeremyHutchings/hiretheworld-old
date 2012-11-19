@@ -227,8 +227,7 @@ class Entry extends BaseProject
       'prize_rank' => $prize_rank,
     );
 
-    $budgetType = $this->project()->budgetType();
-    if( $this->project()->prize($prize_rank)->amount < $this->project()->minimumPrize() * $budgetType['prize_multiplier'] )
+    if (!$this->winner()->mustConfirm())
     {
       $data['confirmed'] = dbtime();
     }

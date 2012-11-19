@@ -1527,6 +1527,7 @@ class Projects extends CI_Controller {
                 }
 
                 $this->project->length += project::$_EXTENSION_LENGTH;
+                $this->project->status = project::$_STATUS['Open'];
               }
             }
           }

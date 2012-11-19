@@ -106,7 +106,7 @@ class Project extends BaseProject
   /** @var static integer */
   static $_DEFAULT_PRIZE_COUNT = 2;
   /** @var static double */
-  static $_TOURNEY_PERCENT = 0.1;
+  static $_TOURNEY_PERCENT = 0.2;
   /** @var static array */
   static $_STATUS = array('Draft'=>1, 'Open'=>2, 'Wrap Up'=>3, 'Complete'=>4, 'Refund'=>5, 'Moderation'=>6);
   /** @var static array */
@@ -341,7 +341,7 @@ class Project extends BaseProject
    * @access public
    * @return null
    */
-  public function initializeProject($new_project_type_id, $new_budget_type_id = 6)
+  public function initializeProject($new_project_type_id, $new_budget_type_id = 12)
   {
     $ci = &get_instance();
 
@@ -369,7 +369,7 @@ class Project extends BaseProject
     foreach ($budget_types as $type)
     {
       $cur_budget_type_features = $this->budget_type_features($type['id'], $new_project_type_id);;
-      $this->_budget_types[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'deposit'=>$type['deposit'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier']);
+      $this->_budget_types[] = array('id'=>$type['id'], 'name'=>$type['name'], 'code'=>$type['code'], 'fee'=>$type['fee'], 'deposit'=>$type['deposit'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier']);
     }
 
   }
@@ -2948,9 +2948,10 @@ class Project extends BaseProject
     {
       $budgetType = new stdClass();
       $budgetType->name = '';
+      $budgetType->code = '';
       return $budgetType;
     }
-    return $ci->db->select('name')->from('budget_types')->where('id', $id)->get()->row();
+    return $ci->db->select('name, code')->from('budget_types')->where('id', $id)->get()->row();
   }
 
  /**
@@ -3332,7 +3333,7 @@ class Project extends BaseProject
    */
   public function project_get_featured()
   {
-    return $this->getBudgetNameFromID()->name == 'Pro';
+    return $this->getBudgetNameFromID()->code == 'Pro';
   }
 
   /**
@@ -3342,7 +3343,7 @@ class Project extends BaseProject
    */
   public function project_get_display()
   {
-    return $this->getBudgetNameFromID()->name == 'Pro';
+    return $this->getBudgetNameFromID()->code == 'Pro';
   }
 
   /**
