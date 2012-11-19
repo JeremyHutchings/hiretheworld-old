@@ -48,7 +48,7 @@
         <? endif ?>
 
         <div class="section" id="set-deets">
-          
+          <h2>Project Description</h2> 
           <p><?= $set->description ?></p>
           <p id="last-modified">Last modified: <?= dateShort($set->last_modified) ?></p>
         </div>
@@ -68,11 +68,11 @@
           <div id="views"></div>
           <div id="loves"></div>
           <div id="comments"></div>
-          <div id="link"></div>
+          <div id="link"><?= createPortfolioURL($set) ?></div>
         </div>
 
         <div class="section" id="set-tags">
-          <h2>Set Tags</h2>
+          <h2>Tags</h2>
           <div id="tag-cloud">
             <span class="tag-item">more <span class="tag-count">5</span></span>
             <span class="tag-item">tags <span class="tag-count">3</span></span>
