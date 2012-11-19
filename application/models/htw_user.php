@@ -2307,6 +2307,10 @@ class HTW_User extends BaseModel
     return $this->_education;
   }
 
+  /********************************************************************
+   * PORTFOLIO FUNCTIONS
+   * *****************************************************************/
+
   /**
    * Returns individual portfolio items of a user.
    *

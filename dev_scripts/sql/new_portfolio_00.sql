@@ -1,7 +1,7 @@
 DROP TABLE IF EXISTS htw.portfolio_comments, htw.portfolio_sections, htw.portfolio_skills;
 RENAME TABLE htw.portfolio_item TO htw.portfolio_items;
 
-ALTER TABLE htw.portfolio_sets DROP privacy_level_id, CHANGE sort_order items_order INT(11),
+ALTER TABLE htw.portfolio_sets DROP privacy_level_id, CHANGE sort_order items_order TEXT,
 ADD description MEDIUMTEXT, 
 ADD url VARCHAR(256), 
 ADD featured TINYINT, 

@@ -48,39 +48,6 @@ class PortfolioItem extends BaseModel
   }
 
   /**
-   * thumbFile 
-   * 
-   * @access public
-   * @return void
-   * TODO: if is contest entry, use entry->thumbFile instead?
-   */
-  public function thumbFile()
-  {
-    $self = $this;
-    return $this->scache(__METHOD__, function($id) use ($self) {
-      $ci = &get_instance();
-      $file = $ci->load->model_temp('file', true);
-
-      $ci->db
-        ->from($file->_table)
-        ->where('source_id', $id)
-        ->where('type', $file->type('pf')->id)
-        ->where('deleted', 0)
-        ->limit(1);
-
-      $query = $ci->db->get();
-      if ($query->num_rows() < 1)
-      {
-        return '';
-      }
-      $file->load($query->row());
-
-      $url = $file->thumb();
-      return $url;
-    }, array($this->id));
-  }
-
-  /**
    * tags returns array of tags associated with item
    *
    * @access public

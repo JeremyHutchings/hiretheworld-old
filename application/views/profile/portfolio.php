@@ -19,8 +19,11 @@
   <? foreach($portfolio as $set): ?>
     <?
 $set = $portfolioSetObj->read($set->id);
-$coverId = $set->coverItem()->id;
-$cover = ($coverId)? $portfolioItemObj->read($set->coverItem()->id) : "";
+$cover = '';
+if ($set->contest_id)
+  $cover = $entryObj->read($set->coverItem()->id);
+else
+  $cover = $portfolioItemObj->read($set->coverItem()->id);
     ?>
 
     <div class="set-wrapper">
@@ -31,7 +34,7 @@ $cover = ($coverId)? $portfolioItemObj->read($set->coverItem()->id) : "";
         <div class="runner-up-ribbon hide"></div>
         <div class="winner-ribbon hide"></div>
         <div class="thumb">
-          <img alt="<?= $set->_html->title ?>" src="<?= $cover->thumbFile() ?>" class="portfolio-thumb" />
+          <img alt="<?= $set->_html->title ?>" src="<?= $cover->file()->thumb() ?>" class="portfolio-thumb" />
         </div>
         <div class="hidden-set-overlay<? if($set->visible): ?> hide<? endif ?>"><p>This set is hidden from public</p></div>
         <div class="set-info-overlay hide">

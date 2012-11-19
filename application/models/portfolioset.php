@@ -18,6 +18,7 @@ class PortfolioSet extends BaseModel
   var $featured;
   var $contest_id;
   var $last_modified;
+  var $items_order;
   var $cover_item_id;
 
   var $_ci;
@@ -29,18 +30,22 @@ class PortfolioSet extends BaseModel
     $this->_ci = &get_instance();
   }
 
-  public function generateFromContest()
-  {
-  }
 
   public function items()
   {
-    $index = '_portfolio_' . $this->id . '_item';
+    $index = '_portfolio_' . $this->id . '_items';
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
-      $this->$index = $this->_ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->get('portfolio_sets')->result();
-      $this->_custom_vars[$index] = true;
+      // if it was contest-generated, fetch entries
+      if ( is_numeric($this->contest_id) )
+      {
+      }
+      else
+      {
+        $this->$index = $this->_ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->get('portfolio_sets')->result();
+        $this->_custom_vars[$index] = true;
+      }
     }
 
     return $this->$index;

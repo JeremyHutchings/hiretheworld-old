@@ -15,6 +15,7 @@ class Portfolios extends CI_Controller {
     $this->config->setSite('hiretheworld');
     $this->load->model('portfolioSet', 'pSet', true);
     $this->load->model('portfolioItem', 'pItem', true);
+    $this->load->model('entry', 'entry', true);
   }
 
   /**
@@ -31,6 +32,7 @@ class Portfolios extends CI_Controller {
     $data['owner'] = $this->pSet->owner();
 
     $data['pItemObj'] = $this->pItem;
+    $data['entryObj'] = $this->entry;
 
     $data['assets'] = get_assets('users/portfolio');
     $data['page_title'] = $this->pSet->title;

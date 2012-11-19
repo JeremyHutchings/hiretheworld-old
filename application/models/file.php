@@ -651,7 +651,6 @@ class File extends BaseModel
     }
 
     return $success;
-    // @todo: create a small thumbnail for sidebar portfolio section
   }
 
   /**
