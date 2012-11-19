@@ -1288,6 +1288,7 @@ class Users extends CI_Controller {
         // save some pSet fields first so it generates an ID
         $this->pSet->user_id = $this->dt_user->id;
         $this->pSet->contest_id = $contest->id;
+        $this->pSet->save();
         $cover_item_id = NULL;
 
         foreach($entries as $e)
@@ -1298,7 +1299,7 @@ class Users extends CI_Controller {
           $this->pItem->id = NULL;
 
           $this->pItem->user_id = $this->dt_user->id;
-          $this->pItem->image = ($e->file()->hashed_name) ? $e->file()->hashed_name : $e->file()->name;
+          $this->pItem->file_id = $e->file()->id;
           $this->pItem->set_id = $this->pSet->id;
           $this->pItem->visible = '1';
           $this->pItem->save();

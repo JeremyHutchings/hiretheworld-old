@@ -14,7 +14,7 @@ class PortfolioItem extends BaseModel
   var $set_id;
   var $description;
   var $visible;
-  var $image;
+  var $file_id;
 
   /** constructor */
   public function __construct()
@@ -31,8 +31,15 @@ class PortfolioItem extends BaseModel
   {
   }
 
+  /**
+   * isEntry checks if this item originated from a contest entry
+   * 
+   * @access public
+   * @return void
+   */
   public function isEntry()
   {
+    return ($this->file()->type() == 'dce');
   }
 
   /**
@@ -46,7 +53,7 @@ class PortfolioItem extends BaseModel
     return $this->scache(__METHOD__, function($id) use ($self) {
       $ci = &get_instance();
       $file = $ci->load->model_temp('file', true);
-      $file->read(array('source_id' => $id, 'type' => $file->type('pf')->id, 'deleted' => 0));
+      $file->read(array('id' => $self->file_id, 'deleted' => 0));
       return $file;
     }, array($this->id));
   }
