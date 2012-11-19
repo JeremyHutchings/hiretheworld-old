@@ -795,6 +795,15 @@ class PaymentMethod extends BaseModel
    */
   public function add($owner, $params, $force_active = false)
   {
+    // don't allow expired credit cards and don't rely on beanstream to
+    // detect that
+    $expMonth = $params['expYear'];
+    $expYear = $params['expYear'];
+    if (empty($expMonth) || empty($expYear) || (date('my') > "{$expMonth}{$expYear}"))
+    {
+      return false;
+    }
+
     $ci = &get_instance();
     $ci->load->library('beanstream');
     $ci->beanstream->populate($params);

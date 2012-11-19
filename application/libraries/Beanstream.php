@@ -96,6 +96,13 @@ class Beanstream
 
   function chargeCard()
   {
+    // don't allow expired credit cards and don't rely on beanstream to
+    // detect that
+    if (empty($this->expMonth) || empty($this->expYear) || (date('my') > "{$this->expMonth}{$this->expYear}"))
+    {
+      return false;
+    }
+
     if( ENVIRONMENT == 'production' )
       $this->_merchantId = $this->_production_merchantId;
     else
@@ -142,7 +149,6 @@ class Beanstream
     $this->saveErrrors($response);
 
     return $response;
-
   }
 
   function createProfile($card_validation = false)
