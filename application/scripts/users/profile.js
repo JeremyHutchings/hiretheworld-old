@@ -157,22 +157,19 @@ function setupBinds() {
   }}, ".set");
   */
   // edit, featured, hide
-  //d.on({click: function(e) {
-  //  e.stopPropagation();
-  //}}, ".edit-hide-wrapper");
   d.on({click: function() {
     var that = $(this);
     var id = $(this).parents('.set-info-overlay').siblings('input[name="set_id"]').val();
     if ( $(this).html() == 'Hide' ) {
       var url = $('#base_url').val() + 'portfolios/hideSet/' + id;
       $.getJSON(url, function() {
-        that.html('Show');
+        that.html('<i class="icon-eye-open"></i> Show');
         that.parents('.set-info-overlay').siblings('.hidden-set-overlay').show();
       });
     } else {
       var url = $('#base_url').val() + 'portfolios/showSet/' + id;
       $.getJSON(url, function() {
-        that.html('Hide');
+        that.html('<i class="icon-eye-close"></i> Hide');
         that.parents('.set-info-overlay').siblings('.hidden-set-overlay').hide();
       });
     }
@@ -187,9 +184,25 @@ $(function(){
   // everything else is ready... show placeholder text for fields which are still blank
   showPlaceholders();
 
+  // qtips!
   $("img.approval_badge").each(function(){
     $(this).qtip({
       content: $(this).next('.approval_badge_tooltip').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
+  });
+
+  $('.set-type').each(function() {
+    $(this).qtip({
+      content: $(this).children('span').html(),
       style: {
         classes: 'ui-tooltip-dark ui-tooltip-tipsy'
       },

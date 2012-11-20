@@ -39,16 +39,26 @@ $cover = ($set->coverItem()->id) ? $portfolioItemObj->load($set->coverItem()) : 
           <div class="set-description"><?= $set->_html->description ?></div>
           <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
           <div class="edit-hide-wrapper">
-            <div class="edit-btn">Edit</div>
+            <div class="edit-btn"><i class="icon-edit"></i> Edit</div>
             <div class="feature-btn">Feature</div>
-            <div class="hide-btn"><? if ($set->visible): ?>Hide<? else: ?>Show<? endif ?></div>
+            <div class="hide-btn">
+              <? if ($set->visible): ?><i class="icon-eye-close"></i> Hide
+              <? else: ?><i class="icon-eye-open"></i> Show
+              <? endif ?>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="set-stats">
         
-        <div class="set-type"><? if ($set->contest_id): ?><i class="icon-trophy"></i>This is/was a contest<? else: ?><i class="icon-pencil"></i>This is user-created<? endif ?></div>
+        <div class="set-type">
+          <? if ($set->contest_id): ?>
+            <i class="icon-trophy"></i><span class="hide">This set is/was from a contest</span>
+          <? else: ?>
+            <i class="icon-asterisk"></i><span class="hide">This set is user-created</span>
+          <? endif ?>
+        </div>
       </div>
     </div>
 
