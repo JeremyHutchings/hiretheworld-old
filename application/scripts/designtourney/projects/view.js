@@ -371,7 +371,7 @@ $(function()
   //       hide: 'slide'
   //       });
   //     })
-  });
+  // });
 
   $('a#send-message').click(function(ev)
   {
