@@ -51,6 +51,12 @@
         <td>
           <a href="<?= site_url('profile/'.$cur->user_name) ?>" title="View User's Profile">Profile</a>
           <a href="<?= site_url('admin/ledgerCredits/'.$cur->id) ?>" title="Add/Remove User Credits">Credits</a>
+          <select name="designer-level" data-current-level="<?= $userObject->currentLevel()->id ?>">
+            <option value="">Select Level</option>
+            <option value="<?= site_url('admin/setDesignerLevel/basic/'.$cur->id) ?>" <?= $userObject->isBasic()? 'disabled="disabled"': '' ?> data-value="<?= htw_user::designerLevel('basic')->id ?>">Basic</option>
+            <option value="<?= site_url('admin/setDesignerLevel/pro/'.$cur->id) ?>" <?= $userObject->isPro()? 'disabled="disabled"': '' ?> data-value="<?= htw_user::designerLevel('pro')->id ?>">Pro</option>
+            <option value="<?= site_url('admin/setDesignerLevel/elite/'.$cur->id) ?>" <?= $userObject->isElite()? 'disabled="disabled"': '' ?> data-value="<?= htw_user::designerLevel('elite')->id ?>">Elite</option>
+          </select>
           <? if ((!empty($cur->withdrawal_date)) && (!$userObject->canWithdraw())): ?>
             <a class="action tiny" href="<?= site_url('admin/securityReports/' . $cur->id) ?>" target="_blank">Security Reports</a>
           <? endif ?>

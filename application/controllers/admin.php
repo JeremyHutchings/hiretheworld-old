@@ -788,6 +788,35 @@ class Admin extends CI_Controller {
   } // listUsers
 
   /**
+  * Set the designer levels
+  */
+  public function setDesignerLevel( $level, $id, $note = null )
+  {
+    $this->checkAccess();
+    $this->load->model('htw_user', 'user');
+    $this->user->read( $id );
+    if( !$this->user->exists() )
+    {
+      redirect('REFERER');
+      return;
+    }
+
+    $em['previous_level'] = $this->user->currentLevel();
+    $this->user->designer_level = htw_user::designerLevel( $level )->id;
+    $this->user->save();
+
+    $em['user'] = $this->user;
+    $em['subject'] = 'Your designer level on HiretheWorld has changed';
+    $em['view'] = 'emails/designer-level-change';
+    $em['email_type'] = 140;
+    $em['note'] = $note;
+    $this->load->helper('email');
+    sendEmail($em);
+
+    $this->session->set_usermsg(2, 'Updated '.$this->user->user_name.'\'s level to '.htw_user::designerLevel( $level )->name);
+    redirect('REFERER');
+  }
+  /**
    * listPaymentMethods
    *
    * generates a list of registered payment methods filtered by specific criteria
