@@ -60,18 +60,26 @@ class Referrals extends CI_Controller {
         $userId = null;
       }
 
-      if ($destination == 'signup')
-      {
-        redirect('users/signup/'.$userId);
-        return;
-      }
+      switch ($destination) {
+        case 'signup':
+          redirect('users/signup/'.$userId);
+          return;
+          break;
 
-      if ($destination == 'cc')
-      {
-        redirect('book-cover-contest/'.$userId);
-        return;
-      }
+        case 'cc':
+          redirect('book-cover-contest/'.$userId);
+          return;
+          break;
 
+        case 'browse':
+          redirect('browse/projects/DESIGN/');
+          return;
+          break;
+
+        default:
+          // This should always be set to something
+          break;
+      }
     }
 
     else
@@ -315,7 +323,8 @@ class Referrals extends CI_Controller {
   * The manual referral page
   *
   **/
-  public function manualReferral() {
+  public function manualReferral()
+  {
     $data['manual'] = true;
     $data['emails'] = array();
     $data['page_title'] = 'Invite Your Friends';
@@ -334,7 +343,8 @@ class Referrals extends CI_Controller {
   *
   * @return prints out json encoded response indicating if sending emails was successful, and a error message if not
   **/
-  public function sendReferrals() {
+  public function sendReferrals()
+  {
     if( $this->auth_user->loggedIn() )
     {
       $emails = $this->input->post('email');

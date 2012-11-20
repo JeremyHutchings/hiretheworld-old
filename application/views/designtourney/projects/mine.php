@@ -36,7 +36,7 @@
         <? endif ?>
       </ul>
       <? if($user_type == 'client'): ?>
-        <a href="site_url('start-a-design-contest')" class="action-tab right">Start a Contest</a>
+        <a href="<?= site_url('start-a-design-contest') ?>" class="action-tab right">Start a Contest</a>
       <? else: ?>
         <a class="action-tab right" href="<?= site_url('/browse/projects/DESIGN/') ?>" title="Browse Contests">Browse Contests</a>
       <? endif ?>

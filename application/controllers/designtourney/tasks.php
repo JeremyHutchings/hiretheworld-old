@@ -386,12 +386,12 @@ class Tasks extends CI_Controller {
   }
 
   /*
-  * createContestMetadata
-  * Builds a temporary table of contest metadata including niches, geographic data(countries, states, cities), and contest types
-  * This table is used for many of the SEO contest page building functions
-  * There is a single column for all the geographic data, the geographic column can be a country, state/province or city
-  * The niches here are only niches with the industry type(1)
-  */
+   * createContestMetadata
+   * Builds a temporary table of contest metadata including niches, geographic data(countries, states, cities), and contest types
+   * This table is used for many of the SEO contest page building functions
+   * There is a single column for all the geographic data, the geographic column can be a country, state/province or city
+   * The niches here are only niches with the industry type(1)
+   */
   private function createContestMetadata()
   {
     $this->db->query('DROP TABLE IF EXISTS contest_metadata');
@@ -455,13 +455,13 @@ class Tasks extends CI_Controller {
  }
 
  /*
- * addNewContestPages
- * Takes any contests in the contest metadata table which are not on a SEO Contest page and adds the contests to existing SEO Contest Pages or generates new ones
- * After new contests are approved for marketing and put into niches, this can be run to add new SEO pages
- * If the seo_contest table is truncated, running this function will regenerate the table data
- */
- public function addNewContestPages($verification =  null)
- {
+  * addNewContestPages
+  * Takes any contests in the contest metadata table which are not on a SEO Contest page and adds the contests to existing SEO Contest Pages or generates new ones
+  * After new contests are approved for marketing and put into niches, this can be run to add new SEO pages
+  * If the seo_contest table is truncated, running this function will regenerate the table data
+  */
+  public function addNewContestPages($verification =  null)
+  {
     $this->createContestMetadata();
 
     //select any contests in contest metadata that are not on a seo_contest page
@@ -570,13 +570,13 @@ class Tasks extends CI_Controller {
  }
 
  /*
- * backFillNewContestPages
- * This function sets the backfilled contests(columns b1-b5) on all pages in the seo_contest table
- * The algorithm weights all available contests based on the number of pages they appear on and how relevant the contest is to the current page
- * The factors that determine relevance is the same geographic area(city, state, country), the same niches, and the same contest types
- * This should create a relatively even distribution of contests on SEO pages
- */
- public function backfillNewContestPages($verification =  null)
+  * backFillNewContestPages
+  * This function sets the backfilled contests(columns b1-b5) on all pages in the seo_contest table
+  * The algorithm weights all available contests based on the number of pages they appear on and how relevant the contest is to the current page
+  * The factors that determine relevance is the same geographic area(city, state, country), the same niches, and the same contest types
+  * This should create a relatively even distribution of contests on SEO pages
+  */
+  public function backfillNewContestPages($verification =  null)
   {
     $this->load->helper('number');
 

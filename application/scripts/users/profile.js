@@ -95,8 +95,10 @@ function resizeChzn() {
 }
 
 function setupBinds() {
+  var d = $(document);
+
   // set up hover, unhover and click states
-  $(document).on({mouseenter: function() {
+  d.on({mouseenter: function() {
     $(this).addClass('hoveredit');
   }, mouseleave: function() {
     $(this).removeClass('hoveredit');
@@ -141,11 +143,37 @@ function setupBinds() {
   });
   */
 
-  $(document).on({mouseenter: function() {
-    $(this).find('.hover-set-info, .edit-hide-wrapper').stop(true, true).fadeIn();
+  // set-info overlay
+  d.on({mouseenter: function() {
+    $(this).find('.set-info-overlay, .edit-hide-wrapper').stop(true, true).fadeIn();
   }, mouseleave: function() {
-    $(this).find('.hover-set-info, .edit-hide-wrapper').stop(true, true).fadeOut();
+    $(this).find('.set-info-overlay, .edit-hide-wrapper').stop(true, true).fadeOut();
   }}, ".set-wrapper");
+
+  /*
+  d.on({mouseup: function() {
+    var url = $(this).children('input[name="set_url"]').val();
+    window.location.href = url;
+  }}, ".set");
+  */
+  // edit, featured, hide
+  d.on({click: function() {
+    var that = $(this);
+    var id = $(this).parents('.set-info-overlay').siblings('input[name="set_id"]').val();
+    if ( $(this).html() == 'Hide' ) {
+      var url = $('#base_url').val() + 'portfolios/hideSet/' + id;
+      $.getJSON(url, function() {
+        that.html('<i class="icon-eye-open"></i> Show');
+        that.parents('.set-info-overlay').siblings('.hidden-set-overlay').show();
+      });
+    } else {
+      var url = $('#base_url').val() + 'portfolios/showSet/' + id;
+      $.getJSON(url, function() {
+        that.html('<i class="icon-eye-close"></i> Hide');
+        that.parents('.set-info-overlay').siblings('.hidden-set-overlay').hide();
+      });
+    }
+  }}, ".hide-btn");
 }
 
 $(function(){
@@ -156,9 +184,25 @@ $(function(){
   // everything else is ready... show placeholder text for fields which are still blank
   showPlaceholders();
 
+  // qtips!
   $("img.approval_badge").each(function(){
     $(this).qtip({
       content: $(this).next('.approval_badge_tooltip').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
+  });
+
+  $('.set-type').each(function() {
+    $(this).qtip({
+      content: $(this).children('span').html(),
       style: {
         classes: 'ui-tooltip-dark ui-tooltip-tipsy'
       },

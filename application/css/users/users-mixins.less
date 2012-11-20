@@ -1,0 +1,34 @@
+.rounded-corners (@radius: 12px) {
+  -webkit-border-radius: @radius;
+  -moz-border-radius: @radius;
+  border-radius: @radius;
+}
+
+.box-shadows (@colour: rgba(0,0,0,0.1)) {
+  box-shadow: 1px 1px 5px @colour;
+  -moz-box-shadow: 1px 1px 5px @colour;
+  -webkit-box-shadow: 1px 1px 5px @colour;
+}
+
+.grey-pill {
+  color: white;
+  background-color: @htwGray;
+  .rounded-corners(5px);
+  .field-padding;
+  margin-left: 0;
+  margin-right: 5px;
+  line-height: 2em;
+  white-space: nowrap;
+}
+
+.field-padding { padding: 3px 8px; margin-left: -8px; }
+
+.fine-print { font-size: @baseFontSize * 0.9; color: @grayBlueLight; margin-top: 0; margin-bottom: 0; }
+
+.transitions (@duration: 0.2s) {
+  -webkit-transition: all @duration ease-in-out;
+  -moz-transition: all @duration ease-in-out;
+  -o-transition: all @duration ease-in-out;
+  transition: all @duration ease-in-out;
+}
+

@@ -1211,9 +1211,23 @@ class Users extends CI_Controller {
   }
 
   /**
+   * initPortfolio calls functions to get a user's portfolio ready
+   * 
+   * @access public
+   * @return void
+   */
+  function initPortfolio()
+  {
+    $this->migratePortfolioSets();
+    $this->generateSetsFromContests();
+  }
+
+
+  /**
    * migratePortfolioSets copies data from portfolio_items to
-   * portfolio_sets. Needs to only be run once. TODO: take it out of this
-   * controller.
+   * portfolio_sets. Needs to only be run once per user.
+   *
+   * TODO: take it out of this controller.
    *
    * @access public
    * @return void
@@ -1235,23 +1249,90 @@ class Users extends CI_Controller {
           // reset pSet id so it creates rather than updates
           $this->pSet->id = NULL;
 
-          $this->p->read($p->id);
-          $this->pItem->read($p->id);
-          $this->pSet->user_id = $this->p->user_id;
-          $this->pSet->cover_item_id = $this->p->id;
-          $this->pSet->title = $this->p->title;
-          $this->pSet->description = $this->p->description;
-          $this->pSet->url = $this->p->url;
-          $this->pSet->featured = $this->p->featured;
-          $this->pSet->last_modified = $this->p->ddate;
+          $p = $this->p->load($p);
+          $this->pItem->load($p);
+          $this->pSet->user_id = $p->user_id;
+          $this->pSet->cover_item_id = $p->id;
+          $this->pSet->title = $p->title;
+          $this->pSet->description = $p->description;
+          $this->pSet->url = $p->url;
+          $this->pSet->featured = $p->featured;
+          $this->pSet->last_modified = $p->ddate;
+          $this->pSet->visible = 1;
 
           $this->pSet->save();
 
+          $this->pItem->file_id = $p->file()->id;
           $this->pItem->set_id = $this->pSet->id;
           $this->pItem->save();
         }
       }
+    }
+  }
 
+  /**
+   * generateSetsFromContests
+   *
+   * @access public
+   * @return void
+   */
+  public function generateSetsFromContests()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model('project', 'contest', true);
+      $this->load->model('dt_user', 'dt_user', true);
+      $this->load->model('portfolioSet', 'pSet', true);
+      $this->load->model('portfolioItem', 'pItem', true);
+      $this->load->model('entry', 'entry', true);
+
+      $this->dt_user->read($this->auth_user->id);
+      $contests = $this->dt_user->tourneysParticipated();
+      foreach ($contests as $contest)
+      {
+        // reset pSet id so it creates rather than updates
+        $this->pSet->id = NULL;
+
+        $this->contest->load($contest);
+        $contest = $this->contest;
+        $entries = $contest->entries(NULL, 1, NULL, NULL, $user = $this->dt_user, 'rating', NULL);
+
+        //$items_order = ''; $delim = '';
+
+        // save some pSet fields first so it generates an ID
+        $this->pSet->user_id = $this->dt_user->id;
+        $this->pSet->contest_id = $contest->id;
+        $this->pSet->save();
+        $cover_item_id = NULL;
+
+        foreach($entries as $e)
+        {
+          $e = $this->entry->load($e);
+
+          // save each entry as a portfolio item
+          $this->pItem->id = NULL;
+
+          $this->pItem->user_id = $this->dt_user->id;
+          $this->pItem->file_id = $e->file()->id;
+          $this->pItem->set_id = $this->pSet->id;
+          $this->pItem->visible = '1';
+          $this->pItem->save();
+
+          //$items_order .= $delim . $this->pItem->id;
+          //$delim = ',';
+          if (!isset($cover_item_id)) $cover_item_id = $this->pItem->id;
+        }
+
+        $this->pSet->cover_item_id = $cover_item_id;
+        //$this->pSet->items_order = $items_order;
+        $this->pSet->title = $contest->name;
+        $this->pSet->description = $contest->public_description;
+        $this->pSet->url = createProjectURL($contest);
+        $this->pSet->visible = '1';
+        $this->pSet->last_modified = dbtime(time());
+
+        $this->pSet->save();
+      }
     }
   }
 /*
@@ -1881,7 +1962,7 @@ class Users extends CI_Controller {
       $data['auth_user_owns_invoice'] = $this->auth_user->owns($this->invoice);
 
       $this->load->helper('pdf');
-      $this->load->model('SystemProject','systemproject', true);
+      $this->load->model('SystemProject', 'systemproject', true);
 
       $this->systemproject->read($this->invoice->project_id);
 
@@ -2817,7 +2898,8 @@ class Users extends CI_Controller {
   /**********************************************************
     AJAX SUPPORT
    ***********************************************************/
-  public function userConfirmed(){
+  public function userConfirmed()
+  {
     $data = $this->auth_user->confirmed;
     view_raw_response($data);
   }
@@ -3131,9 +3213,9 @@ class Users extends CI_Controller {
   // Called when a user agrees to the expectations page.
   function agreeToTerms($application_id = null)
   {
-    if ($this->auth_user->mustSee('expectations','confirm'))
+    if ($this->auth_user->mustSee('expectations', 'confirm'))
     {
-      $this->auth_user->recordSystemMessageAction('expectations','confirm');
+      $this->auth_user->recordSystemMessageAction('expectations', 'confirm');
       if (!empty($application_id))
       {
         redirect('/freelance/applications/finishApplication/' . $application_id);

@@ -1303,7 +1303,8 @@ class Admin extends CI_Controller {
    * Saves niches for a contest - intended to be used via ajax
    * @return json Returns true if everything worked
    */
-  public function updateContestNiches() {
+  public function updateContestNiches() 
+  {
     $this->checkAccess();
 
     $niches = $this->input->post('niches');
@@ -4291,6 +4292,32 @@ class Admin extends CI_Controller {
     }
 
     $this->zip->download('all-project-'.$pid.'.zip');
+  }
+
+  /**
+   * bump config version by one minor increment
+   */
+  function bumpVersion()
+  {
+    $this->checkAccess();
+
+    // Information about this view
+    $data['view_page'] = 'admin/bumpVersion';
+    $data['page'] = 'bumpVersion';
+    $data['assets'] = get_assets('admin/bumpVersion');
+    $data['page_title'] = 'Bump Version';
+    $data['page_description'] = '';
+
+    // Default admin panel view information
+    $data['view'] = 'admin/wrapper';
+    $this->load->view('includes/main', $data);
+  }
+
+  function processBumpVersion()
+  {
+    $this->checkAccess();
+    system('dev_scripts/update_config_version.pl');
+    redirect('REFERER');
   }
 
 }

@@ -14,7 +14,7 @@ class PortfolioItem extends BaseModel
   var $set_id;
   var $description;
   var $visible;
-  var $image;
+  var $file_id;
 
   /** constructor */
   public function __construct()
@@ -32,38 +32,29 @@ class PortfolioItem extends BaseModel
   }
 
   /**
-   * thumbFile 
+   * isEntry checks if this item originated from a contest entry
    * 
    * @access public
    * @return void
-   * TODO: if is contest entry, use entry->thumbFile instead?
    */
-  public function thumbFile()
+  public function isEntry()
+  {
+    return ($this->file()->type() == 'dce');
+  }
+
+  /**
+   * Returns the file corresponding to the current entry item.
+   *
+   * @return {object} file model object
+   */
+  public function file()
   {
     $self = $this;
     return $this->scache(__METHOD__, function($id) use ($self) {
       $ci = &get_instance();
       $file = $ci->load->model_temp('file', true);
-
-      // rely on the fact that type of 'dccf' > type of 'dce'
-      // order by type desc so that if a dccf record exists, we will
-      // return that instead of the dce record
-      $ci->db
-        ->from($file->_table)
-        ->where('source_id', $id)
-        ->where('type', $file->type('pf')->id)
-        ->where('deleted', 0)
-        ->limit(1);
-
-      $query = $ci->db->get();
-      if ($query->num_rows() < 1)
-      {
-        return '';
-      }
-      $file->load($query->row());
-
-      $url = $file->thumb();
-      return $url;
+      $file->read(array('id' => $self->file_id, 'deleted' => 0));
+      return $file;
     }, array($this->id));
   }
 

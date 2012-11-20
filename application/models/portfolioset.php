@@ -15,52 +15,96 @@ class PortfolioSet extends BaseModel
   var $description;
   var $url;
   var $visible;
-  var $pinned;
-  var $contest_Id;
+  var $featured;
+  var $contest_id;
   var $last_modified;
+  var $items_order;
   var $cover_item_id;
+
+  var $_ci;
 
   public function __construct()
   {
     parent::__construct();
     $this->_table = 'portfolio_sets';
+    $this->_ci = &get_instance();
   }
 
-  public function generateFromContest()
-  {
-  }
 
   public function items()
   {
-  }
-
-  /**
-   * coverItem retrieves cover item based on cover_item_id.
-   * 
-   * @access public
-   * @return void
-   */
-  public function coverItem()
-  {
-    $ci = &get_instance();
-    $index = '_portfolio_' . $this->id . '_cover_item';
+    $index = '_portfolio_' . $this->id . '_items';
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
-      $this->$index = $ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.cover_item_id = portfolio_items.id')->get('portfolio_sets')->row();
+      $this->$index = $this->_ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->get('portfolio_sets')->result();
       $this->_custom_vars[$index] = true;
     }
 
     return $this->$index;
   }
 
+  public function owner()
+  {
+    $index = '_portfolio_' . $this->id . '_owner';
+
+    if ( !isset($this->_custom_vars[$index] ) )
+    {
+      $owner = $this->_ci->load->model_temp('htw_user',true);
+      $owner->read($this->user_id);
+      $this->$index = $owner;
+      $this->_custom_vars[$index] = true;
+    }
+
+    return $this->$index;
+  }
+
+  /**
+   * coverItem retrieves cover item based on cover_item_id.
+   *
+   * @access public
+   * @return void
+   */
+  public function coverItem()
+  {
+    $index = '_portfolio_' . $this->id . '_cover_item';
+
+    if ( !isset($this->_custom_vars[$index] ) )
+    {
+      $this->$index = $this->_ci->db->where('id', $this->cover_item_id)->get('portfolio_items')->row();
+      $this->_custom_vars[$index] = true;
+    }
+
+    return $this->$index;
+  }
+
+  /**
+   * originContest returns a project object of the originating contest. if set is user-created, returns null.
+   * 
+   * @access public
+   * @return void
+   */
   public function originContest()
   {
+    $index = '_portfolio_' . $this->id . '_origin_contest';
+
+    if ( !isset($this->_custom_vars[$index] ) )
+    {
+      if (is_numeric($this->contest_id))
+      {
+        $this->load->model("project", "project", true);
+        $this->project->read($this->contest_id);
+        $this->$index = $this->project;
+        $this->_custom_vars[$index] = true;
+      }
+    }
+
+    return $this->$index;
   }
 
   /**
    * tags returns array of tags associated with set
-   * 
+   *
    * @param mixed $filter industry, product, adjective, or all
    * @access public
    * @return void
@@ -75,7 +119,7 @@ class PortfolioSet extends BaseModel
 
   /**
    * isWinner checks whether this set came from a winning contest
-   * 
+   *
    * @access public
    * @return void
    */
@@ -97,7 +141,7 @@ class PortfolioSet extends BaseModel
 
   /**
    * hide shorthand function for setVisible(false)
-   * 
+   *
    * @access public
    * @return void
    */
@@ -108,7 +152,7 @@ class PortfolioSet extends BaseModel
 
   /**
    * show shorthand function for setVisible(true)
-   * 
+   *
    * @access public
    * @return void
    */
@@ -117,23 +161,7 @@ class PortfolioSet extends BaseModel
     $this->setVisible(true);
   }
 
-  // PINNING FUNCTIONS
-
-  public function isPinned()
-  {
-  }
-
-  public function setPinned()
-  {
-  }
-
-  public function pin()
-  {
-  }
-
-  public function unpin()
-  {
-  }
+  //
 
   // HEART/EYEBALL/SOCIAL COUNTS
 

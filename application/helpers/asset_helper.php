@@ -98,11 +98,6 @@ function get_assets($path)
   $assets['share_ref'] = '';
   $assets['share_link'] = '';
 
-  $assets['head_top_code'] = '';
-  $assets['head_bottom_code'] = '';
-  $assets['body_top_code'] = '';
-  $assets['body_bottom_code'] = '';
-
   /* Patterns */
   $listCSS = array('HTW/pagination.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
   $viewCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/tooltip.css', 'HTW/frames.css');
@@ -747,6 +742,9 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'admin/interval-data.js');
       break;
+    case 'admin/bumpVersion':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css');
+      break;
 
       /* assets for home controller */
     case 'home/howItWorks':
@@ -831,14 +829,10 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/jquery.history.js', 'jquery/chosen.jquery.js', 'jquery/jquery.masonry.min.js', 'jquery/timeago.js', 'users/profile.js');
       $assets['category'] = 'settings';
       break;
-    case 'users/privateProfile':
-      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/icons.css', 'HTW/headers.css', 'users/profile.css');
-      $assets['scripts'] = array();
-      $assets['category'] = 'settings';
-      break;
-    case 'users/profileEdit':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/chosen.css', 'HTW/portal.css', 'HTW/pagination.css', 'users/profile.css', 'users/profile-approval.css'));
-      $assets['scripts'] = array('jquery/chosen.jquery.js', 'jquery/jquery.history.js', 'HTW/form-helper.js', 'users/profile-edit.js', 'users/profile.js', 'users/activity-list.js', 'jquery/modal.js', 'jquery/timeago.js');
+    case 'users/portfolio':
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('HTW/social-widgets.css', 'users/portfolio.less');
+      $assets['scripts'] = array('users/portfolio-view-set.js');
       $assets['category'] = 'settings';
       break;
     case 'users/setRole':
@@ -1071,6 +1065,7 @@ function get_assets($path)
       $assets['style_version'] = 2;
       $assets['style_sheets'] = array('landing-pages/layout-4.less');
     }
+
   }
   return $assets;
 }
