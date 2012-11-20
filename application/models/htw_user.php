@@ -5769,6 +5769,34 @@ class HTW_User extends BaseModel
     return !empty($this->designer_level) && self::designerLevel( 'basic' )->id == $this->designer_level;
   }
 
+  /**
+  * This function sets the banned
+  * status of the user. It basically
+  * bans or unbans the user
+  */
+  public function setBanStatus( $status )
+  {
+    if( !$this->exists() )
+      return;
+    $this->banned = (int)$status;
+    if ($this->banned && (!preg_match('/\.disabled$/', $this->email_address)))
+    {
+      $this->email_address .= '.disabled';
+      foreach( htw_user::$_TOKEN_TYPES as $key => $value )
+      {
+        $this->removeToken( $key );
+      }
+      $this->exclude_from_analytics = 1;
+    }
+    elseif ((!$this->banned) && (preg_match('/^(.+?)\.disabled$/', $this->email_address, $matches)))
+    {
+      $this->email_address = $matches[1];
+      $this->exclude_from_analytics = 0;
+    }
+
+    $this->save();
+  }
+
 /*
    * checks if a user is watching a project
    *

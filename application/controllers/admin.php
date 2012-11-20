@@ -4077,23 +4077,7 @@ class Admin extends CI_Controller {
     $user = $this->load->model_temp('htw_user', true);
     $user->read($user_id);
 
-    $user->banned = (int)$state;
-    if ($user->banned && (!preg_match('/\.disabled$/', $user->email_address)))
-    {
-      $user->email_address .= '.disabled';
-      foreach( htw_user::$_TOKEN_TYPES as $key => $value )
-      {
-        $user->removeToken( $key );
-      }
-    }
-    else if ((!$user->banned) && (preg_match('/^(.+?)\.disabled$/', $user->email_address, $matches)))
-    {
-      $user->email_address = $matches[1];
-    }
-    $user->exclude_from_analytics = 1;
-
-    $user->save();
-
+    $user->setBanStatus( $state );
     redirect('REFERER');
   }
 

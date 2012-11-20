@@ -355,22 +355,22 @@ $(function()
   var current_sorter = $('#current_sorter').val('desc');
   $('select[name="comment_sorter"]').change();
 
-  $('a#showStats').click(function(ev)
-  {
-    var url = $('#base_url').val()+'designtourney/projects/statistics/'+project_id+'/?'+token;
-    ev.preventDefault();
-    $('div#statsContainer').load(
-      url,
-      function()
-      {
-        $.fallr('show', {content: $('div#statsContainer').html(),
-        position: 'center',
-        icon: 'form',
-        width: '550',
-        height: '630',
-        hide: 'slide'
-        });
-      })
+  // $('a#showStats').click(function(ev)
+  // {
+  //   var url = $('#base_url').val()+'designtourney/projects/statistics/'+project_id+'/?'+token;
+  //   ev.preventDefault();
+  //   $('div#statsContainer').load(
+  //     url,
+  //     function()
+  //     {
+  //       $.fallr('show', {content: $('div#statsContainer').html(),
+  //       position: 'center',
+  //       icon: 'form',
+  //       width: '550',
+  //       height: '630',
+  //       hide: 'slide'
+  //       });
+  //     })
   });
 
   $('a#send-message').click(function(ev)
