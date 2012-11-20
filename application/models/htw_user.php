@@ -253,9 +253,7 @@ class HTW_User extends BaseModel
   */
   public function currentLevel()
   {
-    if( !empty($this->designer_level) )
-      return self::designerLevel( $this->designer_level );
-    elseif( $this->isElite() )
+    if( $this->isElite() )
       return self::designerLevel( 'elite' );
     elseif( $this->isPro() )
       return self::designerLevel( 'pro' );

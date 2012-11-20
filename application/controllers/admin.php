@@ -797,7 +797,7 @@ class Admin extends CI_Controller {
     $this->user->read( $id );
     if( !$this->user->exists() )
     {
-      redirect($_SERVER['HTTP_REFERER']);
+      redirect('REFERER');
       return;
     }
 
@@ -814,7 +814,7 @@ class Admin extends CI_Controller {
     sendEmail($em);
 
     $this->session->set_usermsg(2, 'Updated '.$this->user->user_name.'\'s level to '.htw_user::designerLevel( $level )->name);
-    redirect($_SERVER['HTTP_REFERER']);
+    redirect('REFERER');
   }
   /**
    * listPaymentMethods
