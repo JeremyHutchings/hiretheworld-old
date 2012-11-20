@@ -38,6 +38,8 @@
                 <br />
                 [<a href="<?= site_url('admin/processCancelWithdrawal/'.$withdrawal->id.'/') ?>">Cancel Withdrawal</a>]
               <? endif ?>
+              <br />
+              [<a href="<?= site_url('admin/securityReports/' . $withdrawal->method()->user_id) ?>" target="_blank">Security Reports</a>]
             <? endif ?>
           </td>
           </tr>
