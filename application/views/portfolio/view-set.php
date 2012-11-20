@@ -65,15 +65,33 @@
         </div>
 
         <div class="section" id="stats">
-          <div id="views"></div>
-          <div id="loves"></div>
-          <div id="comments"></div>
+          <div id="origin">
+            <a href="<?= $set->url ?>">
+              <i class="icon-globe"></i>
+              <?= $set->url ?>
+            </a>
+            <span class="tooltip-content hide">This website has more info</span>
+          </div>
+
+          <div id="views">
+            <span class="tooltip-content hide"></span>
+          </div>
+
+          <div id="loves">
+            <span class="tooltip-content hide"></span>
+          </div>
+
+          <div id="comments">
+            <span class="tooltip-content hide"></span>
+          </div>
+
           <div id="link">
             <div id="link-text">
               <i class="icon-link"></i>
               <?= createPortfolioURL($set) ?>
             </div>
             <?= form_input('link-field', createPortfolioURL($set), 'class="span3 hide"') ?>
+            <span class="tooltip-content hide">Copy this set's permalink</span>
           </div>
         </div>
 

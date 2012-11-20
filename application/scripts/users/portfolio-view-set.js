@@ -13,4 +13,19 @@ function setupBinds() {
 
 $(function() {
   setupBinds();
+  $('#stats').children('#origin, #link').each( function() {
+    var $content = $(this).children('.tooltip-content').html();
+    $(this).qtip({
+      content: $content,
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
+  });
 })
