@@ -85,11 +85,25 @@
   <? endif ?>
 
 
-  <div class = "span-19 last">
+  <div class="span-19 last">
     <?= form_label('Private Profle:', 'private') ?>
     <?= form_checkbox(array( 'id' => 'private', 'name' => 'private', 'checked' => (bool)$this->auth_user->isPrivate(), 'value' => '1' )) ?>
     <span id="private-profile">Hide my profile from Browse Designers, logged out users and<br/> search engines (like Google).</span>
   </div>
+
+  <div class="span-16 prepend-3 last prepend-top">
+    If you want to deactivate your account, <a href="<?= site_url('settings/deactivate/') ?>" title="dactivate your account" id="deactivate-link" />click here.</a>
+    <div class="hide" id="deactivation-content">
+      <h1 style="font-weight: bold; font-size: 20px;">Are you sure you want to close your account permenantely?</h1>
+      <p>Deactivating your account will have the following effects:</p>
+      <ul>
+        <li>You will immediately be logged out of HiretheWorld</li>
+        <li>You will no longer be able to participate in design contests</li>
+        <li>You will no longer receive email updates from us</li>
+      </ul>
+    </div>
+  </div>
+
 
   <hr class="span-14 prepend-1 prepend-top" />
   <div class="span-9 prepend-half">&nbsp</div>
