@@ -1211,6 +1211,19 @@ class Users extends CI_Controller {
   }
 
   /**
+   * initPortfolio calls functions to get a user's portfolio ready
+   * 
+   * @access public
+   * @return void
+   */
+  function initPortfolio()
+  {
+    $this->migratePortfolioSets();
+    $this->generateSetsFromContests();
+  }
+
+
+  /**
    * migratePortfolioSets copies data from portfolio_items to
    * portfolio_sets. Needs to only be run once per user.
    *
