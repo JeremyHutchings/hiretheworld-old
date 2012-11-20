@@ -1,0 +1,1 @@
+ALTER TABLE `users`     ADD COLUMN `designer_level` TINYINT(1) NULL AFTER `zoho_id`;
