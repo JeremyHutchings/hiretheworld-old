@@ -51,12 +51,15 @@
         <td>
           <a href="<?= site_url('profile/'.$cur->user_name) ?>" title="View User's Profile">Profile</a>
           <a href="<?= site_url('admin/ledgerCredits/'.$cur->id) ?>" title="Add/Remove User Credits">Credits</a>
+          <? if ((!empty($cur->withdrawal_date)) && (!$userObject->canWithdraw())): ?>
+            <a class="action tiny" href="<?= site_url('admin/securityReports/' . $cur->id) ?>" target="_blank">Security Reports</a>
+          <? endif ?>
           <? if ($cur->banned): ?>
             <a class="action tiny" href="<?= site_url('admin/ban/' . $cur->id . '/0') ?>">Unban</a>
           <? else: ?>
             <a class="action tiny" href="<?= site_url('admin/ban/' . $cur->id . '/1') ?>">Ban</a>
           <? endif ?>
-          <a class="action tiny" href="<?= site_url('admin/reset_password/'.$cur->id) ?>" title="Reset the Users Password to '1234'">Reset PWD</a>
+          <a class="action tiny multi-click reset-password" href="<?= site_url('admin/reset_password/'.$cur->id) ?>" title="Reset the Users Password to '1234'">Reset PWD</a>
         </td>
       </tr>
       <tr>

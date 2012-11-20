@@ -655,6 +655,9 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'admin/users.js');
       break;
+    case 'admin/securityReports':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css', 'admin/securityReports.css');
+      break;
     case 'admin/campaigns':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'admin/campaigns.js');

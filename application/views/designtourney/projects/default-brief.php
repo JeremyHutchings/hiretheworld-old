@@ -73,6 +73,11 @@
          <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="action <?= ($page == 'add') ? 'current no-click' : '' ?>">Submit an Entry</a>
         </div>
       <? endif ?>
+      <? if ($project->winnersSelected() && $this->auth_user->hasAdmin() && isset($entry) && $entry->isWinner()): ?>
+        <div id="security-button" class="span-6">
+          <a class="action" href="<?= site_url('designtourney/entries/securityReport/' . $entry->id) ?>">Security Report</a>
+        </div>
+      <? endif ?>
       <? if( !$this->auth_user->loggedIn() ): ?>
         <!-- START A CONTEST BUTTON -->
         <div id="contest-button" class="span-5">

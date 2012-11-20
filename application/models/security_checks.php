@@ -331,6 +331,35 @@ class security_checks extends BaseModel
   }
 
   /**
+   * gets an array of all security reports for a user
+   *
+   * @param integer
+   * @return array
+   */
+  public static function getUserReports($user_id)
+  {
+    $user_id = (int)$user_id;
+    $query = '
+      SELECT
+        s.*,
+        IF(dc.owner_id = ' . $user_id . ', "e", "f") AS role,
+        pc.project_name,
+        de.id AS design_entry_id
+
+      FROM security_checks AS s
+      INNER JOIN projects AS pc ON s.project_id = pc.project_id
+      INNER JOIN dt_projects AS dc ON pc.project_job_id = dc.id
+      INNER JOIN projects AS pe ON s.entry_id = pe.project_id
+      INNER JOIN dt_entries AS de ON pe.project_job_id = de.id
+      WHERE dc.owner_id = ' . $user_id . ' OR de.designer_id = ' . $user_id . '
+      ORDER BY s.confidence;
+    ';
+
+    $ci = &get_instance();
+    return $ci->db->query($query)->result();
+  }
+
+  /**
    * counts the number of tests run and passed
    *
    * @return object
