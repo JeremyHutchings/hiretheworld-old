@@ -474,7 +474,6 @@ class Operation
    */
   public function payDCWinner( $projectWinner, $hold_funds = true )
   {
-
     $invoice = $this->ci->load->model_temp('invoice');
     $invoice->clear();
 
@@ -513,6 +512,7 @@ class Operation
       $invoice->action =  Invoice::$_ACTION['dc_final_pending'];
       $invoice->status = Ledger::$_STATUS['pending'];
       $invoice->save();
+
       if( ledger::pushTransactions($transaction_ids, Ledger::transfer($prize, null, $global_project_id, ledger::$_TYPE['prize'], null, $designer_id, $global_project_id, Ledger::$_TYPE['prize'], null, null, 'Prize transfer for design contest '.$contest->name, $invoice->id) ) === false )
       {
         $invoice->setActionFlag('flag_fail', true);
@@ -540,6 +540,7 @@ class Operation
         $invoice->setActionFlag('flag_fail', true);
         return array('status' => false,'confidence' => false);
       }
+
       // Update the invoice
       if( $invoice->exists() )
       {

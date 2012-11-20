@@ -799,7 +799,7 @@ class PaymentMethod extends BaseModel
     // detect that
     $expMonth = $params['expYear'];
     $expYear = $params['expYear'];
-    if (empty($expMonth) || empty($expYear) || (date('my') > "{$expMonth}{$expYear}"))
+    if (empty($expMonth) || empty($expYear) || (date('ym') > "{$expYear}{$expMonth}"))
     {
       return false;
     }

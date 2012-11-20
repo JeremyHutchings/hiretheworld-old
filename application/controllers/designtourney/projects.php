@@ -2139,7 +2139,6 @@ class Projects extends CI_Controller {
 
     $this->checkDeleted();
 
-
     if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
     {
       $this->load->model('rating', 'rating', true);

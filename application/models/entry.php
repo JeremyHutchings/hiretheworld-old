@@ -227,12 +227,12 @@ class Entry extends BaseProject
       'prize_rank' => $prize_rank,
     );
 
+    $ci->db->insert('dt_projects_winners', $data);
     if (!$this->winner()->mustConfirm())
     {
-      $data['confirmed'] = dbtime();
+      $ci->db->update('dt_projects_winners', array('confirmed'=>dbtime()), array('id'=>$this->winner()->id));
     }
 
-    $ci->db->insert('dt_projects_winners', $data);
   }
 
   /**

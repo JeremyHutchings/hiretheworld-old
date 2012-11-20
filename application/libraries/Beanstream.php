@@ -98,7 +98,7 @@ class Beanstream
   {
     // don't allow expired credit cards and don't rely on beanstream to
     // detect that
-    if (empty($this->expMonth) || empty($this->expYear) || (date('my') > "{$this->expMonth}{$this->expYear}"))
+    if (empty($this->expMonth) || empty($this->expYear) || (date('ym') > "{$this->expYear}{$this->expMonth}"))
     {
       return false;
     }
