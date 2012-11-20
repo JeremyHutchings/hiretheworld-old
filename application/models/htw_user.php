@@ -99,6 +99,8 @@ class HTW_User extends BaseModel
   var $zoho_id;
   /** $var bool */
   var $exclude_from_analytics;
+  /** $var integer */
+  var $designer_level;
 
 
   /**#@-*/
@@ -171,6 +173,12 @@ class HTW_User extends BaseModel
     'working'             => 4
   );
 
+  static $_DESIGNER_LEVELS = array(
+    array('id'=>1, 'code'=>'basic', 'name'=>'basic'),
+    array('id'=>2, 'code'=>'pro', 'name'=>'professional'),
+    array('id'=>3, 'code'=>'elite', 'name'=>'elite')
+  );
+
   static $_LOG_TYPES = array(
     'new_user'                      => 10,  //New user account has been created
     'user_confirmed'                => 11,  //User account confirmed
@@ -224,6 +232,36 @@ class HTW_User extends BaseModel
   {
     parent::__construct();
     $this->_table = 'users';
+  }
+
+  /**
+  * This function returns a stdClass object
+  * of the designer level, given the param
+  */
+  public static function designerLevel( $param )
+  {
+    foreach( self::$_DESIGNER_LEVELS as $level )
+    {
+      if( $level['code'] == $param || $level['id'] == $param )
+        return (object) $level;
+    }
+  }
+
+  /**
+  * This function returns the current
+  * level of this user
+  */
+  public function currentLevel()
+  {
+    if( !empty($this->designer_level) )
+      return self::designerLevel( $this->designer_level );
+    elseif( $this->isElite() )
+      return self::designerLevel( 'elite' );
+    elseif( $this->isPro() )
+      return self::designerLevel( 'pro' );
+    else
+      return self::designerLevel( 'basic' );
+
   }
 
   /**
@@ -5524,9 +5562,27 @@ class HTW_User extends BaseModel
   */
   public function isElite()
   {
-    return $this->db->where('designer_id', $this->id)->where('is_winner', 1)->count_all_results('dt_entries') > 0;
+    return ( !empty($this->designer_level) && self::designerLevel( 'elite' )->id == $this->designer_level ) || ( empty($this->designer_level) && $this->db->where('designer_id', $this->id)->where('is_winner', 1)->count_all_results('dt_entries') > 0 );
   }
-  
+
+  /**
+  * Returns true if the current user
+  * is of "pro" status.
+  */
+  public function isPro()
+  {
+    return !empty($this->designer_level) && self::designerLevel( 'pro' )->id == $this->designer_level;
+  }
+
+  /**
+  * Returns true if the current user
+  * is of "basic" status.
+  */
+  public function isBasic()
+  {
+    return !empty($this->designer_level) && self::designerLevel( 'basic' )->id == $this->designer_level;
+  }
+
 /*
    * checks if a user is watching a project
    *
