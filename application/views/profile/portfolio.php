@@ -48,7 +48,7 @@ $cover = ($set->coverItem()->id) ? $portfolioItemObj->load($set->coverItem()) : 
 
       <div class="set-stats">
         
-        <div class="set-type"><? if ($set->contest_id): ?>generated<? else: ?>custom<? endif ?></div>
+        <div class="set-type"><? if ($set->contest_id): ?><i class="icon-trophy"></i>This is/was a contest<? else: ?><i class="icon-pencil"></i>This is user-created<? endif ?></div>
       </div>
     </div>
 

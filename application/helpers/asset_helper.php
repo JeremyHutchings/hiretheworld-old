@@ -832,7 +832,7 @@ function get_assets($path)
     case 'users/portfolio':
       $assets['style_version'] = 2;
       $assets['style_sheets'] = array('HTW/social-widgets.css', 'users/portfolio.less');
-      $assets['scripts'] = array();
+      $assets['scripts'] = array('users/portfolio-view-set.js');
       $assets['category'] = 'settings';
       break;
     case 'users/setRole':

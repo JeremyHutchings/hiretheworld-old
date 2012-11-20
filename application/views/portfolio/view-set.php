@@ -68,14 +68,20 @@
           <div id="views"></div>
           <div id="loves"></div>
           <div id="comments"></div>
-          <div id="link"><?= createPortfolioURL($set) ?></div>
+          <div id="link">
+            <div id="link-text">
+              <i class="icon-link"></i>
+              <?= createPortfolioURL($set) ?>
+            </div>
+            <?= form_input('link-field', createPortfolioURL($set), 'class="span3 hide"') ?>
+          </div>
         </div>
 
         <div class="section" id="set-tags">
           <h2>Tags</h2>
           <div id="tag-cloud">
-            <span class="tag-item">more <span class="tag-count">5</span></span>
-            <span class="tag-item">tags <span class="tag-count">3</span></span>
+            <span class="tag-item">a handful <span class="tag-count">5</span></span>
+            <span class="tag-item">more tags <span class="tag-count">3</span></span>
             <span class="tag-item">that <span class="tag-count">2</span></span>
             <span class="tag-item">don't <span class="tag-count">1</span></span>
             <span class="tag-item">work <span class="tag-count">1</span></span>
