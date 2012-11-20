@@ -70,14 +70,15 @@
       border: 1px solid @grayLight;
       background: @grayLighter;
       .rounded-corners(5px);
-      padding: 1em 1em 2em 1em;
+      padding: 1em;
       font-weight: bold;
       .info-container {
         clear: both;
         min-height: 1em;
-        line-height: 2em;
-        div:first-child { float: left; }
-        div:last-child { float: right; text-align: right; }
+        //line-height: 2em;
+        margin: 1em 0;
+        .info-label { float: left; }
+        div:last-child { text-align: right; }
       }
     }
     #last-seen { .fine-print; }
