@@ -58,7 +58,7 @@
             <option value="<?= site_url('admin/setDesignerLevel/elite/'.$cur->id) ?>" <?= $userObject->isElite()? 'disabled="disabled"': '' ?> data-value="<?= htw_user::designerLevel('elite')->id ?>">Elite</option>
           </select>
           <? if ((!empty($cur->withdrawal_date)) && (!$userObject->canWithdraw())): ?>
-            <a class="action tiny" href="<?= site_url('admin/securityReports/' . $cur->id) ?>" target="_blank">Security Reports</a>
+            <a class="action tiny multi-click" href="<?= site_url('admin/securityReports/' . $cur->id) ?>" target="_blank">Security Reports</a>
           <? endif ?>
           <? if ($cur->banned): ?>
             <a class="action tiny" href="<?= site_url('admin/ban/' . $cur->id . '/0') ?>">Unban</a>
