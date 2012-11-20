@@ -91,7 +91,9 @@ class DT_User extends HTW_User {
     $index = '_entries_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $ci->db->select('dt_entries.*')->from('dt_entries')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id')->where('dt_entries.private = 0')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->get()->result();
+      $this->$index = $ci->db->select('dt_entries.*')->from('dt_entries')
+        ->join('dt_projects', 'dt_projects.id=dt_entries.project_id')
+        ->where('dt_entries.private = 0')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->get()->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -109,7 +111,9 @@ class DT_User extends HTW_User {
     $index = '_number_of_entries_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $ci->db->from('dt_entries')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id')->where('dt_entries.private = 0')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->count_all_results();
+      $this->$index = $ci->db->from('dt_entries')
+        ->join('dt_projects', 'dt_projects.id=dt_entries.project_id')
+        ->where('dt_entries.private = 0')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->count_all_results();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
