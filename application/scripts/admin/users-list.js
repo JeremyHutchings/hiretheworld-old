@@ -36,15 +36,17 @@ $(function()
 
   // Set the user level, when user level dropdown changes
   $('select[name="designer-level"]').change( function(ev) {
-    var current_level = $(this).data('current-level');
-    var next_level = $(this).find(':selected').data('value');
-    var note = '';
-    if( next_level < current_level )
-      var note = prompt('Why are you demoting this designer? Your answer will be emailed to them. If you don not want to send them an email, leave this box blank');
-    var url = $(this).val();
-    if( $.trim(note) != '' )
-      url += note;
-    if( note != null )
-      window.location.href = url;
+    if( confirm('Are you sure you want to change the designer level for this guy?') ) {
+      var current_level = $(this).data('current-level');
+      var next_level = $(this).find(':selected').data('value');
+      var note = '';
+      if( next_level < current_level )
+        var note = prompt('Why are you demoting this designer? Your answer will be emailed to them. If you don not want to send them an email, leave this box blank');
+      var url = $(this).val();
+      if( $.trim(note) != '' )
+        url += note;
+      if( note != null )
+        window.location.href = url;
+    }
   });
 });
