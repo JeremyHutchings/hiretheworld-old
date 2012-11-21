@@ -83,15 +83,6 @@ function cancelField(ev) {
 function resizeChzn() {
   // make the box as wide as the last textarea
   $('#skills_chzn').css('width', $('#about-edit-box').width());
-  // put the input box on the same line as the choices and adjust the width according to what's left
-  /* doesn't work; for some reason skills_width is always far smaller than actual width
-  var box_width = $('#skills_chzn').width();
-  var skills_widths = 0;
-  $('.search-choice').each(function(i) {
-    skills_widths += parseInt($(this).outerWidth(), 10);
-  });
-  $('.search-field').css('width', box_width - skills_widths);
-  */
 }
 
 function setupBinds() {
