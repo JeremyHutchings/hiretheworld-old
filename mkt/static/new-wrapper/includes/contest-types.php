@@ -103,7 +103,7 @@
 
 <div class="row selection-boxes project-type-choice">
   <a href="<?=site_url('start-a-design-contest/book-cover'.$link_project_id) ?>" id="select-book-cover-design-link" class="span">
-    <div class="selection-box small text-left"><i class="project-type-icon bookcover"></i> Book Cover<br /><small>from $265</small></div>
+    <div class="selection-box small text-left"><i class="project-type-icon bookcover"></i> Book Cover<br /><small>from $365</small></div>
   </a>
   <hr class="visible-phone" />
   <a href="<?=site_url('start-a-design-contest/twitter'.$link_project_id) ?>" id="select-twitter-design-link" class="span">

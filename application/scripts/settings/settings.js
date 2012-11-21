@@ -134,4 +134,21 @@ $(function()
     var phone = $('input[name="country_code"]').val()+'-'+$('input[name="area_code"]').val()+'-'+$('input[name="number"]').val();
     $('input[name="phone_number"]').val(phone);
   });
+
+  // Confirm deactivation
+  $('#deactivate-link').click(function(ev) {
+    ev.preventDefault();
+    var url = $(this).attr('href');
+    var data = $('#deactivation-content').html();
+    $.fallr('show', {
+      icon    : 'minus',
+      position: 'center',
+      width   : '670px',
+      content : data,
+      buttons : {
+        'deactivate' : { text : 'Permanently Deactivate my Account', onclick : function() { window.location.href = url }, danger: true },
+        'cancel' : { text : 'Cancel' }
+      }
+    });
+  });
 });

@@ -5,6 +5,7 @@ class Budget_types extends BaseModel
   var $id;
   var $site;
   var $name;
+  var $code;
   var $fee;
   var $deposit;
   var $min_length;
