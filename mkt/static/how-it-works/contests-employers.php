@@ -79,7 +79,7 @@
                     <div class="row">
                       <div class="span5"><hr /><p>USE OUR RISK FREE DESIGN PROCESS</p><hr /></div>
                       <img class="mb-guarantee pull-left" src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/how-it-works/money-back-guarantee.png"/>
-                      <div class="span5 last"><hr /><p>AREN'T SATISFIED? GET A FULL REFUND</p><hr /></div>
+                      <div class="span5 last"><hr /><p>AREN'T SATISFIED? GET A REFUND</p><hr /></div>
                     </div>
                   </div>
                 </div>

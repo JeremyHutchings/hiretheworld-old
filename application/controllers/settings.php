@@ -620,4 +620,25 @@ class Settings extends CI_Controller {
     redirect('profile/'.$this->auth_user->user_name);
   }
 
+  /**
+  * Deactivate a user account
+  */
+  public function deactivate()
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(4, 'Please log in to continue');
+      redirect('users/login');
+      return;
+    }
+    if( $this->auth_user->hasAdmin() )
+    {
+      $this->session->set_usermsg(4, 'Cannot deactivate an admin account!');
+      redirect('home');
+      return;
+    }
+    $this->auth_user->setBanStatus( 1 );
+    redirect('home');
+  }
+
 }
