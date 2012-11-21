@@ -77,9 +77,19 @@ class PortfolioSet extends BaseModel
     return $this->$index;
   }
 
+  public function shortDescription()
+  {
+    $string = $this->description;
+    if( strlen($string) > 140)
+    {
+      $string = substr($string, 0, 140) . '...';
+    }
+    return $string;
+  }
+
   /**
    * originContest returns a project object of the originating contest. if set is user-created, returns null.
-   * 
+   *
    * @access public
    * @return void
    */

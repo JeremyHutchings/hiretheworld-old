@@ -45,7 +45,7 @@ $cover_is_winner = ($cover->isEntry()) ? ($cover->entry()->isWinner()) : false;
         <div class="set-info-overlay hide">
         <h3 class="set-title<? if ($cover_is_winner): ?> is-winner<? endif ?>">
             <a href="<?= createPortfolioURL($set) ?>"><?= $set->_html->title ?></a></h3>
-          <div class="set-description"><?= $set->_html->description ?></div>
+          <div class="set-description"><?= $set->shortDescription() ?></div>
           <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
           <div class="edit-hide-wrapper">
             <div class="edit-btn"><i class="icon-edit"></i> Edit</div>

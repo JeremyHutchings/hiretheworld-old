@@ -173,7 +173,9 @@
       font-size: @baseFontSize * 1.2; line-height: 1em; margin: 20px 20px 10px 20px; .hyphenate;
       &.is-winner { width: 207px; }
     }
-    .set-description { margin: 10px 20px; }
+    .set-description { 
+      margin: 10px 20px; max-height: 128px; overflow: hidden;
+    }
     .last-modified { margin: 10px 20px; .fine-print; }
     .edit-hide-wrapper {
       background: @grayLighter;
