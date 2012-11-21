@@ -95,15 +95,15 @@
   position: absolute;
   top: -8px;
   right: -10px;
-  width: 57px;
-  height: 91px;
-  background: url('/mkt/images/how-it-works/ribbon-winner.png') no-repeat 100%;
+  width: 38px;
+  height: 50px;
+  background: url('/mkt/images/how-it-works/first-place-ribbon.png') no-repeat 100%;
   z-index: 1;
 }
 
 .contest-posting.large .winner-ribbon {
-  top: 30px;
-  right: 40px;
+  top: 28px;
+  right: 60px;
 }
 
 .contest-posting .title-box img {
