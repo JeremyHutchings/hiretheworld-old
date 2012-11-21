@@ -5372,7 +5372,7 @@ class HTW_User extends BaseModel
       return;
     }
 
-    $offset = (empty($offset)) ? 48 : (int)$offset;
+    $offset = (empty($offset) && ($offset !== 0)) ? 48 : (int)$offset;
 
     $date = (empty($date) || ($date <= 0)) ? time() : $date;
     $date = (is_numeric($date)) ? $date : strtotime($date);
@@ -5431,7 +5431,7 @@ class HTW_User extends BaseModel
     $date = (empty($date) || ($date <= 0)) ? time() : $date;
     $date = (is_numeric($date)) ? dbtime($date) : dbtime(strtotime($date));
 
-    return ((!empty($this->withdrawal_date)) && ($this->withdrawal_date < $date));
+    return ((!empty($this->withdrawal_date)) && ($this->withdrawal_date <= $date));
   }
 
   /*

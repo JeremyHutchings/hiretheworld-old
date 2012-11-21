@@ -18,10 +18,24 @@
           <th>&nbsp;</th>
         </tr>
         <? foreach($withdrawals as $withdrawal): $withdrawal = $withdrawalObject->load($withdrawal) ?>
+          <?
+            $user = get_instance()->load->model_temp('htw_user', true);
+            $user->read($withdrawal->method()->user_id);
+          ?>
           <tr>
           <td><?= $withdrawal->_html->invoice_id ?></td>
           <td><?= $withdrawal->method()->owner()->_html->user_name ?></td>
-          <td><?= $withdrawal->method()->_html->name() ?></td>
+          <td>
+            <?= $withdrawal->method()->_html->name() ?>
+            <? if (!$user->canWithdraw()): ?>
+              <br />
+              <? if (empty($user->withdrawal_date)): ?>
+                This user is untrusted
+              <? else: ?>
+                Earliest withdrawal date is <?= $user->withdrawal_date ?>
+              <? endif ?>
+            <? endif ?>
+          </td>
           <td><?= $withdrawal->method()->_html->credentials() ?></td>
           <td><?= money($withdrawal->amount) ?></td>
           <td><?= $withdrawal->_html->date ?></td>
