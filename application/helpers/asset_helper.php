@@ -98,11 +98,6 @@ function get_assets($path)
   $assets['share_ref'] = '';
   $assets['share_link'] = '';
 
-  $assets['head_top_code'] = '';
-  $assets['head_bottom_code'] = '';
-  $assets['body_top_code'] = '';
-  $assets['body_bottom_code'] = '';
-
   /* Patterns */
   $listCSS = array('HTW/pagination.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
   $viewCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/tooltip.css', 'HTW/frames.css');
@@ -747,6 +742,9 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'admin/interval-data.js');
       break;
+    case 'admin/bumpVersion':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css');
+      break;
 
       /* assets for home controller */
     case 'home/howItWorks':
@@ -1070,6 +1068,7 @@ function get_assets($path)
       $assets['style_version'] = 2;
       $assets['style_sheets'] = array('landing-pages/layout-4.less');
     }
+
   }
   return $assets;
 }

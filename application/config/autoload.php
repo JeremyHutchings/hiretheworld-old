@@ -78,7 +78,7 @@ $autoload['packages'] = array();
 | $autoload['libraries'] = array('database', 'session', 'xmlrpc');
 */
 
-$autoload['libraries'] = array('session', 'history', 'database', 'facebook', 'config', 'carabiner', 'HTW_Debug');
+$autoload['libraries'] = array('session', 'history', 'database', 'facebook', 'config', 'carabiner', 'HTW_Debug', 'HTW_Analytics');
 
 /*
 | -------------------------------------------------------------------

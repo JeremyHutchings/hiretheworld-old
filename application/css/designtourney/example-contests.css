@@ -16,12 +16,12 @@
 #example-contest-page .winner {
   content: " ";
   position: absolute;
-  top: -8px;
-  right: -10px;
-  width: 57px;
-  height: 91px;
-  background: url('/mkt/images/how-it-works/ribbon-winner.png') no-repeat 100%;
-  z-index: 1;
+  top: 15px;
+  right: -16px;
+  width: 38px;
+  height: 50px;
+  z-index:1;
+  background: url('/mkt/images/how-it-works/first-place-ribbon.png') no-repeat 100%;
 }
 #example-contest-page .runner-up {
   content: " ";
@@ -30,7 +30,7 @@
   right: 7px;
   width: 78px;
   height: 77px;
-  background: url('/mkt/images/how-it-works/runner-up.png') no-repeat 100%;
+  background: url('/mkt/images/how-it-works/runner-up-ribbon.png') no-repeat 100%;
   z-index: 1;
 }
 

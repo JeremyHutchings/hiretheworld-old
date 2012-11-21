@@ -788,6 +788,35 @@ class Admin extends CI_Controller {
   } // listUsers
 
   /**
+  * Set the designer levels
+  */
+  public function setDesignerLevel( $level, $id, $note = null )
+  {
+    $this->checkAccess();
+    $this->load->model('htw_user', 'user');
+    $this->user->read( $id );
+    if( !$this->user->exists() )
+    {
+      redirect('REFERER');
+      return;
+    }
+
+    $em['previous_level'] = $this->user->currentLevel();
+    $this->user->designer_level = htw_user::designerLevel( $level )->id;
+    $this->user->save();
+
+    $em['user'] = $this->user;
+    $em['subject'] = 'Your designer level on HiretheWorld has changed';
+    $em['view'] = 'emails/designer-level-change';
+    $em['email_type'] = 140;
+    $em['note'] = $note;
+    $this->load->helper('email');
+    sendEmail($em);
+
+    $this->session->set_usermsg(2, 'Updated '.$this->user->user_name.'\'s level to '.htw_user::designerLevel( $level )->name);
+    redirect('REFERER');
+  }
+  /**
    * listPaymentMethods
    *
    * generates a list of registered payment methods filtered by specific criteria
@@ -4047,23 +4076,7 @@ class Admin extends CI_Controller {
     $user = $this->load->model_temp('htw_user', true);
     $user->read($user_id);
 
-    $user->banned = (int)$state;
-    if ($user->banned && (!preg_match('/\.disabled$/', $user->email_address)))
-    {
-      $user->email_address .= '.disabled';
-      foreach( htw_user::$_TOKEN_TYPES as $key => $value )
-      {
-        $user->removeToken( $key );
-      }
-    }
-    else if ((!$user->banned) && (preg_match('/^(.+?)\.disabled$/', $user->email_address, $matches)))
-    {
-      $user->email_address = $matches[1];
-    }
-    $user->exclude_from_analytics = 1;
-
-    $user->save();
-
+    $user->setBanStatus( $state );
     redirect('REFERER');
   }
 
@@ -4291,6 +4304,32 @@ class Admin extends CI_Controller {
     }
 
     $this->zip->download('all-project-'.$pid.'.zip');
+  }
+
+  /**
+   * bump config version by one minor increment
+   */
+  function bumpVersion()
+  {
+    $this->checkAccess();
+
+    // Information about this view
+    $data['view_page'] = 'admin/bumpVersion';
+    $data['page'] = 'bumpVersion';
+    $data['assets'] = get_assets('admin/bumpVersion');
+    $data['page_title'] = 'Bump Version';
+    $data['page_description'] = '';
+
+    // Default admin panel view information
+    $data['view'] = 'admin/wrapper';
+    $this->load->view('includes/main', $data);
+  }
+
+  function processBumpVersion()
+  {
+    $this->checkAccess();
+    system('dev_scripts/update_config_version.pl');
+    redirect('REFERER');
   }
 
 }

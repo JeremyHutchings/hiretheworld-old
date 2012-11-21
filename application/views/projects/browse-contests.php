@@ -147,10 +147,20 @@
                     <div class="span1-5">
                       <div class="element-block">
                         <div class="span1-5 prize-offset">
-                          <? if ($systemProject->project_featured): ?>
-                            <img class="pro" src="<?= site_url('application/images/icon/browse-icons-pro.png') ?>"><br/>
+                          <?
+                            $budgetType = (object) $project->budgetType();
+                          ?>
+                          <? if( $budgetType->code == 'Pro' ): ?>
+                            <img class="pro" src="<?= site_url('application/images/elite-badge.png') ?>" alt="Elite Project">
+                          <? elseif( $budgetType->code == 'Standard' ): ?>
+                            <img class="pro" src="<?= site_url('application/images/pro-badge.png') ?>" alt="Professional Project">
+                          <? else: ?>
+                            <img class="pro" src="<?= site_url('application/images/budget-badge.png') ?>" alt="Budget Project">
                           <? endif ?>
-                          $<?= (int)$systemProject->project_total ?>
+                          <? if( $this->auth_user->isProvider() ): ?>
+                            <br />
+                            $<?= (int)$systemProject->project_total ?>
+                          <? endif ?>
                         </div>
                       </div>
                     </div>

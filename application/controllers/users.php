@@ -2689,22 +2689,25 @@ class Users extends CI_Controller {
 
   public function reset()
   {
-    $user = $this->user->get( array('email_address'=>$this->input->post('email_address')) );
-    if(count($user) > 0)
+    $user = $this->user->get(array('email_address' => $this->input->post('email_address'), 'banned' => 0));
+    if(count($user) <= 0)
     {
-      $user = $user[0];
-      $this->user->read( $user->id );
-      $this->user->_password = rand(100, 1000);
-      $this->user->password = md5($this->user->_password);
-      $this->user->confirmed = 1;
-      $this->user->save();
-      $this->load->model('notification', 'notification', true);
-      $this->notification->passwordReset($this->user);
-      $this->session->set_usermsg(2, 'You have successfully reset your password. A notification email with the new password has been sent to your email.');
-      redirect('users/login');
       return;
     }
 
+    $user = $user[0];
+    $this->user->read( $user->id );
+    $this->user->_password = rand(100, 1000);
+    $this->user->password = md5($this->user->_password);
+    $this->user->confirmed = 1;
+    $this->user->save();
+    $this->load->model('notification', 'notification', true);
+    $this->notification->passwordReset($this->user);
+    $this->session->set_usermsg(2, 'You have successfully reset your password. A notification email with the new password has been sent to your email.');
+
+    $this->history->clear();
+    $this->history->push('users/login');
+    redirect();
   }
 
   public function updateEmail()

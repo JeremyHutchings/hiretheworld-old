@@ -1,11 +1,10 @@
 #!/usr/bin/php
 <?php
   // generate a vhost file for marketing domains from the variable
-  // google_analytics_property_codes in view/includes/analytics/head_top
 
   $script_path = dirname(realpath($argv[0]));
   $app_path = realpath("$script_path/../application");
-  $configfile = "$app_path/views/includes/analytics/head_top.php";
+  $configfile = "$app_path/config/config.php";
 
   // set dummy variables
   $_SERVER['REMOTE_ADDR'] = null;
@@ -13,6 +12,8 @@
 
   // read config file
   ob_start();
+  define('BASEPATH', 'dummy');
+  $_SERVER['HTTP_HOST'] = 'dummy';
   require_once($configfile);
   ob_end_clean();
 
