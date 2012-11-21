@@ -5250,6 +5250,103 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Return the result of withdrawalMethods filtered by trusted
+   *
+   * If the user is trusted (withdrawal_date is before today), then all
+   * his registered withdrawal methods are trusted.
+   *
+   * If the user is not trusted, then optionally include payment methods
+   * with unknown trust.
+   *
+   * See withdrawalMethods for parameters and return values.  $date is
+   * passed into method canWithdraw.
+   *
+   * @param bool
+   * @param integer
+   * @param integer|string
+   */
+  public function trustedWithdrawalMethods($include_unknown_trust = false, $type = null, $date = null)
+  {
+    $self = $this;
+    return $this->cache(__METHOD__, function($include_unknown_trust = false, $type = null, $date = null) use ($self) {
+      $data = $self->withdrawalMethods($type);
+      if ($self->canWithdraw($date))
+      {
+        return $data;
+      }
+
+      $ci = &get_instance();
+      $withdrawalMethod = $ci->load->model_temp('WithdrawalMethod', true);
+
+      $methods = array();
+      foreach ($data as $method)
+      {
+        $withdrawalMethod->load($method);
+        if
+        (
+          ($include_unknown_trust && (!$withdrawalMethod->trust('n'))) ||
+          $withdrawalMethod->trust('y')
+        )
+        {
+          $methods[] = $method;
+        }
+
+      }
+
+      return $methods;
+    }, func_get_args());
+  }
+
+  /**
+   * Return the greatest trust level for this user's withdrawal methods
+   *
+   * Return values are:
+   * 'y' : trusted
+   * 'u' : unknown trust
+   * 'n' : untrusted
+   *
+   * @param integer
+   * @param integer|string
+   * @return string
+   */
+  public function withdrawalMethodTrustLevel($type = null, $date = null)
+  {
+    $self = $this;
+    return $this->cache(__METHOD__, function($type = null, $date = null) use ($self) {
+      if ($self->canWithdraw($date))
+      {
+        return 'y';
+      }
+
+      $data = $self->withdrawalMethods($type);
+
+      $ci = &get_instance();
+      $withdrawalMethod = $ci->load->model_temp('WithdrawalMethod', true);
+
+      $level = 'n';
+      foreach ($data as $method)
+      {
+        $withdrawalMethod->load($method);
+        switch ($withdrawalMethod->trust())
+        {
+          case 'y' :
+            $level = 'y';
+            break;
+          case 'u' :
+            $level = ($level != 'y') ? 'u' : $level;
+            break;
+          case 'n' :
+            // this is the default so we don't need to do anything
+            break;
+        }
+
+      }
+
+      return $level;
+    }, func_get_args());
+  }
+
+  /**
    * set minimum withdrawable date
    *
    * The minimum withdrawable date is the date before which withdrawals
@@ -5275,7 +5372,7 @@ class HTW_User extends BaseModel
       return;
     }
 
-    $offset = (empty($offset)) ? 48 : (int)$offset;
+    $offset = (empty($offset) && ($offset !== 0)) ? 48 : (int)$offset;
 
     $date = (empty($date) || ($date <= 0)) ? time() : $date;
     $date = (is_numeric($date)) ? $date : strtotime($date);
@@ -5334,7 +5431,7 @@ class HTW_User extends BaseModel
     $date = (empty($date) || ($date <= 0)) ? time() : $date;
     $date = (is_numeric($date)) ? dbtime($date) : dbtime(strtotime($date));
 
-    return ((!empty($this->withdrawal_date)) && ($this->withdrawal_date < $date));
+    return ((!empty($this->withdrawal_date)) && ($this->withdrawal_date <= $date));
   }
 
   /*

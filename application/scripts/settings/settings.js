@@ -146,7 +146,7 @@ $(function()
       width   : '670px',
       content : data,
       buttons : {
-        'deactivate' : { text : 'Permenantly Deactivate my Account', onclick : function() { window.location.href = url }, danger: true },
+        'deactivate' : { text : 'Permanently Deactivate my Account', onclick : function() { window.location.href = url }, danger: true },
         'cancel' : { text : 'Cancel' }
       }
     });

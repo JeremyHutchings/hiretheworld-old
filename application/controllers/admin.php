@@ -1267,11 +1267,15 @@ class Admin extends CI_Controller {
       {
         $this->notification->withdrawProcessed($this->withdrawal, $mtcn);
       }
-
       else
       {
         $this->notification->withdrawProcessed($this->withdrawal);
       }
+
+      // trust this user
+      $this->load->model('htw_user', 'user', true);
+      $this->user->read($this->withdrawal->method()->user_id);
+      $this->user->setMinWithdrawableDate(null, 0);
     }
 
     redirect('admin/withdrawals');

@@ -94,7 +94,7 @@
   <div class="span-16 prepend-3 last prepend-top">
     If you want to deactivate your account, <a href="<?= site_url('settings/deactivate/') ?>" title="dactivate your account" id="deactivate-link" />click here.</a>
     <div class="hide" id="deactivation-content">
-      <h1 style="font-weight: bold; font-size: 20px;">Are you sure you want to close your account permenantely?</h1>
+      <h1 style="font-weight: bold; font-size: 20px;">Are you sure you want to close your account permanently?</h1>
       <p>Deactivating your account will have the following effects:</p>
       <ul>
         <li>You will immediately be logged out of HiretheWorld</li>
