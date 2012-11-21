@@ -62,7 +62,7 @@ $cover_is_winner = ($cover->isEntry()) ? ($cover->entry()->isWinner()) : false;
 
         <div class="set-type">
           <? if ($set->contest_id): ?>
-            <i class="icon-trophy"></i><span class="hide">This set is/was from a contest</span>
+            <i class="icon-trophy"></i><span class="hide">This set was automatically generated from a contest</span>
           <? else: ?>
             <i class="icon-asterisk"></i><span class="hide">This set is user-created</span>
           <? endif ?>

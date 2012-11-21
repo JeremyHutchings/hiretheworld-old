@@ -25,7 +25,7 @@
 
   <div class="info-container" id="design-entries">
     <div class="info-label">Design Entries:</div>
-    <div><?= $dt_user->numberOfEntries() ?></div>
+    <div><?= $dt_user->numberOfEntries(NULL, true, true) ?></div>
   </div>
 
   <div class="info-container" id="total-earned">

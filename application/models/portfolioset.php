@@ -92,7 +92,7 @@ class PortfolioSet extends BaseModel
       $contest = $this->getRelatedModel('project', 'contest_id');
     }
 
-    return $this->$index;
+    return $contest;
   }
 
   /**

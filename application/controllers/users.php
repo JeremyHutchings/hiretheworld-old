@@ -1286,52 +1286,55 @@ class Users extends CI_Controller {
       $this->load->model('portfolioItem', 'pItem', true);
       $this->load->model('entry', 'entry', true);
 
-      $this->dt_user->read($this->auth_user->id);
-      $contests = $this->dt_user->tourneysParticipated();
+      $dt_user = $this->dt_user->read($this->auth_user->id);
+      $contests = $dt_user->tourneysParticipated();
       foreach ($contests as $contest)
       {
-        // reset pSet id so it creates rather than updates
-        $this->pSet->id = NULL;
-
         $contest = $this->contest->load($contest);
-        $entries = $this->dt_user->entries($contest, true, false);
 
-        // save some pSet fields first so it generates an ID
-        $this->pSet->user_id = $this->dt_user->id;
-        $this->pSet->contest_id = $contest->id;
-        $this->pSet->save();
-        $cover_item_id = NULL;
-
-        $sort_order = 1;
-        foreach($entries as $e)
+        if ($dt_user->numberOfEntries($contest, true, false) > 0)
         {
-          $e = $this->entry->load($e);
+          $entries = $dt_user->entries($contest, true, false);
 
-          // save each entry as a portfolio item
-          $this->pItem->id = NULL;
+          // reset pSet id so it creates rather than updates
+          $this->pSet->id = NULL;
 
-          $this->pItem->user_id = $this->dt_user->id;
-          $this->pItem->file_id = $e->file()->id;
-          $this->pItem->set_id = $this->pSet->id;
-          $this->pItem->description = $e->description;
-          $this->pItem->visible = '1';
-          $this->pItem->sort_order = $sort_order++;
-          $this->pItem->save();
+          // save some pSet fields first so it generates an ID
+          $this->pSet->user_id = $dt_user->id;
+          $this->pSet->contest_id = $contest->id;
+          $this->pSet->save();
+          $cover_item_id = NULL;
 
-          if (!isset($cover_item_id)) $cover_item_id = $this->pItem->id;
+          $sort_order = 1;
+          foreach($entries as $e)
+          {
+            $e = $this->entry->load($e);
+
+            // save each entry as a portfolio item
+            $this->pItem->id = NULL;
+
+            $this->pItem->user_id = $dt_user->id;
+            $this->pItem->file_id = $e->file()->id;
+            $this->pItem->set_id = $this->pSet->id;
+            $this->pItem->description = $e->description;
+            $this->pItem->visible = '1';
+            $this->pItem->sort_order = $sort_order++;
+            $this->pItem->save();
+
+            if (!isset($cover_item_id)) $cover_item_id = $this->pItem->id;
+          }
+
+          $this->pSet->cover_item_id = $cover_item_id;
+          $this->pSet->title = $contest->name;
+          $this->pSet->description = $contest->public_description;
+          $this->pSet->url = createProjectURL($contest);
+          $this->pSet->visible = '1';
+
+          $last_modified = add_date($contest->length(), 'days', strtotime($contest->start_date));
+          $this->pSet->last_modified = dbtime($last_modified);
+
+          $this->pSet->save();
         }
-
-        $this->pSet->cover_item_id = $cover_item_id;
-        //$this->pSet->items_order = $items_order;
-        $this->pSet->title = $contest->name;
-        $this->pSet->description = $contest->public_description;
-        $this->pSet->url = createProjectURL($contest);
-        $this->pSet->visible = '1';
-
-        $last_modified = add_date($contest->length(), 'days', strtotime($contest->start_date));
-        $this->pSet->last_modified = dbtime($last_modified);
-
-        $this->pSet->save();
       }
     }
   }

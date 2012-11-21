@@ -92,7 +92,7 @@
               <?= createPortfolioURL($set) ?>
             </div>
             <?= form_input('link-field', createPortfolioURL($set), 'class="span3 hide"') ?>
-            <span class="tooltip-content hide">Copy this set's permalink</span>
+            <span class="tooltip-content hide">Click to copy this set's permalink</span>
           </div>
         </div>
 

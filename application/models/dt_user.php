@@ -79,6 +79,32 @@ class DT_User extends HTW_User {
       $ci->db->insert('dt_users', array('user_id'=>$this->id));
   }
 
+  private function buildQuery($contest = null, $includePrivate = true, $includeWithdrawn = false)
+  {
+    $ci = &get_instance();
+    $query = $ci->db->select('dt_entries.*')->from('dt_entries')
+      ->join('dt_projects', 'dt_projects.id=dt_entries.project_id')
+      ->where('dt_entries.designer_id', $this->id)
+      ->where('dt_projects.deleted', 0)
+      ->order_by('dt_entries.rating', 'desc');
+
+    if ($contest)
+    {
+      $query->where('dt_projects.id', $contest->id);
+    }
+
+    if (!$includePrivate)
+    {
+      $query->where('dt_entries.private', 0);
+    }
+
+    if (!$includeWithdrawn)
+    {
+      $query->where('dt_entries.withdrawn', 0)->where('dt_entries.old_withdrawn', 0);
+    }
+    return $query;
+  }
+
   /**
    * returns an array of a user's design contest entries objects
    *
@@ -92,26 +118,7 @@ class DT_User extends HTW_User {
     $index = '_entries_'.$this->id.'_contest_'.$contest->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $query = $ci->db->select('dt_entries.*')->from('dt_entries')
-        ->join('dt_projects', 'dt_projects.id=dt_entries.project_id')
-        ->where('dt_entries.designer_id', $this->id)
-        ->where('dt_projects.deleted', 0)
-        ->order_by('dt_entries.rating', 'desc');
-
-      if ($contest)
-      {
-        $query->where('dt_projects.id', $contest->id);
-      }
-
-      if (!$includePrivate)
-      {
-        $query->where('dt_entries.private', 0);
-      }
-
-      if (!$includeWithdrawn)
-      {
-        $query->where('dt_entries.withdrawn', 0)->where('dt_entries.old_withdrawn', 0);
-      }
+      $query = $this->buildQuery($contest, $includePrivate, $includeWithdrawn);
       $this->$index = $query->get()->result();
       $this->_custom_vars[$index] = true;
     }
@@ -123,16 +130,15 @@ class DT_User extends HTW_User {
    *
    * @return integer
    */
-  public function numberOfEntries()
+  public function numberOfEntries($contest = null, $includePrivate = true, $includeWithdrawn = false)
   {
     $ci = &get_instance();
 
     $index = '_number_of_entries_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $ci->db->from('dt_entries')
-        ->join('dt_projects', 'dt_projects.id=dt_entries.project_id')
-        ->where('dt_entries.private = 0')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->count_all_results();
+      $query = $this->buildQuery($contest, $includePrivate, $includeWithdrawn);
+      $this->$index = $query->count_all_results();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
