@@ -4,7 +4,7 @@
       <div class="span-16">
         <strong class="font-dark board-title">Clarification Board</strong>
         <? if(!$this->auth_user->owns($job)) : ?>
-          <?= zenhelp('filter', '<strong>Do:</strong> Ask questions about the details of the project <br /><strong>Don\'t:</strong> Post bids or Contact Information.<br/>Click <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="info">here</a> for more about the Clarification Board.') ?>
+          <?= zenhelp('filter', '<strong>Do:</strong> Ask questions about the details of the project <br /><strong>Don\'t:</strong> Post bids or Contact Information.<br/>Click <a target="_blank" href="http://support.hiretheworld.com/entries/20946367-clarification-board-guildelines" rel="info">here</a> for more about the Clarification Board.') ?>
         <? else : ?>
           <?= zenhelp('filter', 'The Clarification Board is for prospective applicants to ask questions about your project before applying.') ?>
         <? endif ?>
@@ -25,7 +25,7 @@
         <div id="anonymous-checkbox" class="span-21">
           <?= form_checkbox('anonymous','yes', false, 'id="anonymous"') ?>
           <?= form_label('Post anonymously?','anonymous') ?>
-          <?= zenhelp('anonymous', 'Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="guidelines">HiretheWorld guidelines</a>.') ?>
+          <?= zenhelp('anonymous', 'Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow <a target="_blank" href="http://support.hiretheworld.com/entries/20946367-clarification-board-guildelines" rel="guidelines">HiretheWorld guidelines</a>.') ?>
           <br />
           <?= form_checkbox('notapp','yes', false, 'id="notapp" class="checkbox required"') ?>
           <?= form_label('My message is not promotional, I need more information about the project.','notapp', false, 'class="red"') ?>

@@ -192,9 +192,9 @@
           <div class="term-title">
             Project Timeline:
             <? if( $this->auth_user->owns($job) ) : ?>
-              <?= zenhelp(false, 'This will allow you to review your designer\'s work through regular screen-shots and text updates. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
+              <?= zenhelp(false, 'This will allow you to review your designer\'s work through regular screen-shots and text updates. Learn more about <a href="http://support.hiretheworld.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
             <? else : ?>
-              <?= zenhelp(false, 'Project Timeline requires that applicants <a href="' . site_url('tools') . '" alt="Download Virtual Design Studio">download</a> and install the Virtual Design Studio application. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
+              <?= zenhelp(false, 'Project Timeline requires that applicants <a href="' . site_url('tools') . '" alt="Download Virtual Design Studio">download</a> and install the Virtual Design Studio application. Learn more about <a href="http://support.hiretheworld.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
             <? endif ?>
           </div>
           <div class="term-value">
@@ -245,7 +245,7 @@
               <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count not-required" maxlength="1500"') ?>
               <div class="span-9 last">
                 Important: <span class="red" >Do not</span> post contact information in your note.
-                <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
+                <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="http://support.hiretheworld.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
               </div>
               <div class="last prepend-top">
                 <div class="files span-9 last prepend-top">
@@ -328,7 +328,7 @@
           <? endif ?>
           <? if ($latest_terms->isHourly()) : ?>
             <div class="first left prepend-top">
-              <div class="left"><?= form_label('I agree to the <a href="https://hiretheworld.zendesk.com/entries/21448273-payment-for-employers-using-project-timeline" title="Payment for Employers Using Project Timeline">Project timeline payment process</a>.', 'autobillok') ?></div>
+              <div class="left"><?= form_label('I agree to the <a href="http://support.hiretheworld.com/entries/21448273-payment-for-employers-using-project-timeline" title="Payment for Employers Using Project Timeline">Project timeline payment process</a>.', 'autobillok') ?></div>
               <div class="left"><?= form_checkbox('autobillok', '', false, 'class="required valign-bottom noqtip"') ?></div>
             </div>
           <? endif ?>

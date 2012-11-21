@@ -64,5 +64,5 @@
     <? endforeach ?>
     </tbody>
   </table>
-  <p>Money will be transferred to your account in accordance with our <a href="https://hiretheworld.zendesk.com/entries/20702071-deposit-schedule">Deposit Schedule</a>.
+  <p>Money will be transferred to your account in accordance with our <a href="http://support.hiretheworld.com/entries/20702071-deposit-schedule">Deposit Schedule</a>.
 </div>
