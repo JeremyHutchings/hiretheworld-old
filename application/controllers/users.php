@@ -1212,7 +1212,7 @@ class Users extends CI_Controller {
 
   /**
    * initPortfolio calls functions to get a user's portfolio ready
-   * 
+   *
    * @access public
    * @return void
    */
@@ -3132,26 +3132,27 @@ class Users extends CI_Controller {
     // keep track of the page we're on to handle the 'back' button
     $this->session->set_userdata('current_filter_page', $per_page);
 
-    $data['activities'] = $user->activities(10, $begin_page * 10, $order_by, $conditions);
-    if (empty($data['activities']) && ($begin_page > 0))
-    {
-      $per_page = 1;
-      $begin_page = 0;
-      $data['activities'] = $user->activities(5, $begin_page * 5, $order_by, $conditions);
-    }
+    // $data['activities'] = $user->activities(10, $begin_page * 10, $order_by, $conditions);
+    $data['activities'] = $user->activities(null, null, $order_by, $conditions);
+    // if (empty($data['activities']) && ($begin_page > 0))
+    // {
+    //   $per_page = 1;
+    //   $begin_page = 0;
+    //   $data['activities'] = $user->activities(5, $begin_page * 5, $order_by, $conditions);
+    // }
     $this->load->model_only('rating');
     $data['numberOfActivities'] = rating::numberOfReviews($user);
     $data['filteredActivities'] = $user->numberOfActivities($conditions);
-    $this->load->library('pagination');
-    $config['base_url'] = is_null($base_url)?site_url('users/updateFeedback/'.$user->user_name):site_url($base_url);
-    $config['total_rows'] = ceil( $data['filteredActivities'] / 5 );
-    $config['num_links'] = 3;
-    $config['per_page'] = 1;
-    $config['cur_page'] = $per_page;
-    $config['page_query_string'] = true;
-    $this->pagination->initialize($config);
-    $this->pagination->use_bootstrap();
-    $data['links'] = $this->pagination->create_links();
+    // $this->load->library('pagination');
+    // $config['base_url'] = is_null($base_url)?site_url('users/updateFeedback/'.$user->user_name):site_url($base_url);
+    // $config['total_rows'] = ceil( $data['filteredActivities'] / 5 );
+    // $config['num_links'] = 3;
+    // $config['per_page'] = 1;
+    // $config['cur_page'] = $per_page;
+    // $config['page_query_string'] = true;
+    // $this->pagination->initialize($config);
+    // $this->pagination->use_bootstrap();
+    // $data['links'] = $this->pagination->create_links();
 
     return $data;
   }

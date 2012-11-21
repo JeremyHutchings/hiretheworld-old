@@ -30,6 +30,9 @@
 
 <? foreach( $activities as $activity ): ?>
   <?
+    if ($counter == 1) {
+      echo '<div class="row">';
+    }
     $budget = '';
     $project = systemproject::factory($activity->project_type, $activity->project_id);
     $systemProject = $project->systemProject();
@@ -52,10 +55,16 @@
 
     $ratings = $project->feedback($activity->user_id, $activity->project_id);
     $rating = $ratings[0];
+    $item_rating = null;
+
+    // If we've got no feedback rating - and this is a design contest we've won - fallback to displaying the entry rating instead
+    if (empty($rating->score) && ($project->project_get_type() == 2 and $activity->user_type == 'pr')) {
+      $entry = $entryObj->read($activity->object_id);
+      $item_rating = $entry->rating;
+    }
 
     // Consider this feedback item to be private if it's marked as private AND the current visitor is NOT logged in
     $private_project = ((!$this->auth_user->exists()) && $systemProject->project_auth_required)? true : false;
-
 
     // If this is a public contest, show a thumbnail
     if(!$private_project && $project->project_get_type() == 2) {
@@ -66,21 +75,19 @@
       $link = NULL;
     }
   ?>
-  <div class="media" itemscope="itemscope" itemtype="http://schema.org/Event">
+  <div class="media media-grid span6" itemscope="itemscope" itemtype="http://schema.org/Event">
       <?
         if (!$private_project && $link) {
           echo '<a class="pull-left thumbnail" href="'.$url.'">';
-          echo '<img class="media-object" width="176px" height="176px" alt="" src="'.$link.'">';
+          echo '<img class="media-object" width="176px" height="176px" alt="" src="'.$link.'" />';
           echo '</a>';
         } elseif (!$private_project && !$link) {
-          echo '<span class="pull-left thumbnail">';
-          // echo '<img class="media-object" width="176px" height="176px" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==">';
-          echo '<span class="media-object " width="176px" height="176px"><i class="icon-lock icon-large"></i>&nbsp;Private</span>';
-          echo '</span>';
+          echo '<a class="pull-left thumbnail" href="'.$url.'">';
+          echo '<img class="media-object" width="176px" height="176px" alt="" src="/application/images/profiles/freelance-project-thumbnail.png" />';
+          echo '</a>';
         } else {
           echo '<span class="pull-left thumbnail">';
-          echo '<img class="media-object" width="176px" height="176px" alt="" src="/application/images/profiles/private-project-thumbnail.png">';
-
+          echo '<img class="media-object" width="176px" height="176px" alt="" src="/application/images/profiles/private-project-thumbnail.png" />';
           echo '</span>';
         }
       ?>
@@ -96,36 +103,60 @@
         <a href="<?=$url?>"><?= (($project->project_get_type() == 2 and $activity->user_type == 'pr')?'Winner - ':'').$project->project_get_name() ?></a>
       <? endif ?>
       </h4>
-      <? if(!empty($rating->score)): ?>
-        <div class = "left" itemscope="itemscope" itemtype="http://schema.org/AggregateRating" >
-          <? $stars = 0 ?>
-          <div class = "hidden star-ratings" >
-            <? foreach ($rating->score as $cur): ?>
-              <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
-              <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
-              <? $stars += $cur->value ?>
-              <meta itemprop="ratingValue" content="<?= round($cur->value) ?>" />
-              <meta itemprop="bestRating" content="5" />
-              <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
-            <? endforeach ?>
-          </div>
-          <div class="detail-star-rating"><?= starRating($stars/5)?></div>
+      <? if($item_rating !== null || count($rating->score) > 0): ?>
+        <div class="left" itemprop="aggregateRating" itemscope itemtype="http://schema.org/AggregateRating">
+          <?
+            $stars = 0;
+            if (count($rating->score) > 0) {
+              ?>
+              <div class = "hidden star-ratings" >
+                <? foreach ($rating->score as $cur): ?>
+                  <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
+                  <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
+                  <? $stars += $cur->value ?>
+                  <meta itemprop="ratingValue" content="<?= round($cur->value) ?>" />
+                  <meta itemprop="bestRating" content="5" />
+                  <meta itemprop="worstRating" content="0" />
+                  <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
+                <? endforeach ?>
+              </div>
+              <div class="detail-star-rating"><?= starRating($stars/5)?></div>
+              <?
+            } elseif ($item_rating > 0) {
+              ?>
+              <div class = "hidden star-ratings" >
+                <div itemprop="name" class="span-3 last">Rating</div>
+                <div class="span-3 align-right"><?= starRating($item_rating) ?></div>
+                <meta itemprop="ratingValue" content="<?= $item_rating ?>" />
+                <meta itemprop="bestRating" content="5" />
+                <meta itemprop="worstRating" content="0" />
+                <meta itemprop="reviewCount" content="1" />
+              </div>
+              <div class="detail-star-rating"><?= starRating($item_rating)?></div><?
+            } else {
+              echo '<div class="muted">Not Rated</div>';
+            }
+          ?>
+
         </div>
+      <? else: ?>
+        <div class="muted">Not Rated</div>
       <? endif ?>
       <?
 
-       echo ($rating->comment) ? _htmltransform($rating->comment): '<span class="muted">This project was rated, but no comment was left.</span>';
-
-      echo '<br />Type: '.$project->typeFull().'<br />';
-      echo 'URL: '.$url.'<br />';
-      echo 'Private: '.var_export($private_project, true);
+       echo ($rating->comment) ? '<blockquote><p itemprop="description">"'.trim(_htmltransform($rating->comment)).'"</p><small><cite itemprop="author">'.$project->owner()->displayName(false).'</cite></small></blockquote>': '<span class="muted">No comment was left for this project.</span>';
 
        ?>
     </div>
   </div>
-  <? $counter++ ?>
-<? endforeach ?>
+  <?
 
-<div class="row pagination pagination-centered">
-  <?= $this->pagination->create_links() ?>
-</div>
+  if ($counter == 2) {
+    $counter = 1;
+    echo '</div>';
+  } else {
+    $counter++;
+  }
+
+  ?>
+<? endforeach ?>
