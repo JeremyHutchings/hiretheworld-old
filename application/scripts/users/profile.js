@@ -157,10 +157,13 @@ function setupBinds() {
   }}, ".set");
   */
   // edit, featured, hide
+  //d.on({click: function(e) {
+  //  e.stopPropagation();
+  //}}, ".edit-hide-wrapper");
   d.on({click: function() {
     var that = $(this);
     var id = $(this).parents('.set-info-overlay').siblings('input[name="set_id"]').val();
-    if ( $(this).html() == 'Hide' ) {
+    if ( $(this).children('i').hasClass('icon-eye-close') ) {
       var url = $('#base_url').val() + 'portfolios/hideSet/' + id;
       $.getJSON(url, function() {
         that.html('<i class="icon-eye-open"></i> Show');

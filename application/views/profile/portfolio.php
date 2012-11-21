@@ -19,6 +19,7 @@
   <? foreach($portfolio as $set): ?>
     <?
 $set = $portfolioSetObj->load($set);
+if ($set->visible) {
 $cover = $portfolioItemObj->load($set->coverItem());
 $cover_is_winner = ($cover->isEntry()) ? ($cover->entry()->isWinner()) : false;
     ?>
@@ -69,7 +70,7 @@ $cover_is_winner = ($cover->isEntry()) ? ($cover->entry()->isWinner()) : false;
         </div>
       </div>
     </div>
-
+  <? } //endif ?>
   <? endforeach ?>
 
 </div>
