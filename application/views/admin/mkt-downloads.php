@@ -51,9 +51,9 @@
                   <img src="<?= $image ?>" alt="#<?= $key ?>"/>
                   <div class="<?= $place ?>">
                     <? if($place=='winner'): ?>
-                      <img src="<?= site_url('mkt/images/how-it-works').'ribbon-winner.png' ?>" alt=""/>
+                      <img src="<?= site_url('mkt/images/how-it-works').'first-place-ribbon.png' ?>" alt=""/>
                     <? else: ?>
-                      <img src="<?= site_url('mkt/images/how-it-works').'runner-up.png' ?>" alt=""/>
+                      <img src="<?= site_url('mkt/images/how-it-works').'runner-up-ribbon.png' ?>" alt=""/>
                     <? endif ?>
                   </div>
                 </a>
