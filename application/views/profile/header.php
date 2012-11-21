@@ -18,43 +18,51 @@
         <? if(!empty($user->address()->city) or $owns): ?>
           <span itemprop="addressLocality" itemscope="itemscope" class="<?= $edit ?>" id="city"><?= $user->address()->_html->city ?></span>
         <? endif ?>
-        <form method="post" id="city-form" action="<?= site_url('users/processLocation') ?>" class="autosave" style="display:none">
-          <?= form_input(array('name' => 'city', 'id' => 'city', 'value' => $user->address()->_html->city, 'placeholder' => 'City/Town', 'class' => 'input-medium')); ?>
-        </form>
+        <? if ($owns): ?>
+          <form method="post" id="city-form" action="<?= site_url('users/processLocation') ?>" class="autosave" style="display:none">
+            <?= form_input(array('name' => 'city', 'id' => 'city', 'value' => $user->address()->_html->city, 'placeholder' => 'City/Town', 'class' => 'input-medium')); ?>
+          </form>
+        <? endif ?>
 
         <? if(!empty($user->address()->state) or $owns): ?>
           <span itemprop="addressRegion" itemscope="itemscope" class="<?= $edit ?>" id="state"><?= $user->address()->_html->state ?></span>
         <? endif ?>
-        <form method="post" id="state-form" action="<?= site_url('users/processLocation') ?>" class="autosave" style="display:none">
-          <? if ( $user->address()->country()->exists() ): ?>
-            <? if ( $user->address()->country()->code == 'CA' or $user->address()->country()->code == 'US' ): ?>
-              <?= form_dropdown('state', $provinces, $user->address()->_html->state, 'class="input-medium"') ?>
+        <? if ($owns): ?>
+          <form method="post" id="state-form" action="<?= site_url('users/processLocation') ?>" class="autosave" style="display:none">
+            <? if ( $user->address()->country()->exists() ): ?>
+              <? if ( $user->address()->country()->code == 'CA' or $user->address()->country()->code == 'US' ): ?>
+                <?= form_dropdown('state', $provinces, $user->address()->_html->state, 'class="input-medium"') ?>
+              <? else: ?>
+               <?= form_input(array('name' => 'state', 'id' => 'state', 'value' => $user->address()->state, 'placeholder' => 'State/Province', 'class' => 'input-medium')) ?>
+              <? endif ?>
             <? else: ?>
-             <?= form_input(array('name' => 'state', 'id' => 'state', 'value' => $user->address()->state, 'placeholder' => 'State/Province', 'class' => 'input-medium')) ?>
+              <?= form_dropdown('state', array('Select One ...'), null, 'class="input-medium"') ?>
             <? endif ?>
-          <? else: ?>
-            <?= form_dropdown('state', array('Select One ...'), null, 'class="input-medium"') ?>
-          <? endif ?>
-        </form>
+          </form>
+        <? endif ?>
 
         <? if(!empty($user->address()->country()->_html->name) or $owns): ?>
           <span itemprop="nationality" itemscope="itemscope" itemtype="Country" class="<?= $edit ?>" id="country"><?= $user->address()->country()->_html->name ?></span>
         <? endif ?>
-        <form method="post" id="country-form" action="<?= site_url('users/processLocation') ?>" class="autosave" style="display:none">
-           <?= form_dropdown_with_separator('country_id', $countries, $user->address()->country_id, 'class="input-medium required"') ?>
-        </form>
+        <? if ($owns): ?>
+          <form method="post" id="country-form" action="<?= site_url('users/processLocation') ?>" class="autosave" style="display:none">
+             <?= form_dropdown_with_separator('country_id', $countries, $user->address()->country_id, 'class="input-medium required"') ?>
+          </form>
+        <? endif ?>
       </span>
 
       <? if(!empty($user->company_name) or $owns): ?>
         <span itemprop="worksFor" itemscope="itemscope" itemtype="Organization" class="<?= $edit ?>" id="company"><?= $user->_html->company_name ?></span>
       <? endif ?>
-      <form method="post" id="compnay-form" action="<?= site_url('users/processOrganization') ?>" class="autosave" style="display:none">
-        <?= form_input(array('name' => 'company_name',
-          'id' => 'company_name',
-          'placeholder' => 'Company or school',
-          'value' => $user->_html->company_name
-        )); ?>
-      </form>
+      <? if ($owns): ?>
+        <form method="post" id="compnay-form" action="<?= site_url('users/processOrganization') ?>" class="autosave" style="display:none">
+          <?= form_input(array('name' => 'company_name',
+            'id' => 'company_name',
+            'placeholder' => 'Company or school',
+            'value' => $user->_html->company_name
+          )); ?>
+        </form>
+      <? endif ?>
 
     </div>
     <?= $this->load->view_escaped('profile/about-section'); ?>
