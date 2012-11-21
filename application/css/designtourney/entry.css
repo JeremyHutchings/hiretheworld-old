@@ -55,10 +55,10 @@
 .winner-ribbon {
   content: " ";
   position: absolute;
-  width: 57px;
-  height: 91px;
+  width: 38px;
+  height: 50px;
   z-index:2;
-  background: url('/application/images/projects/winner-entry.png') no-repeat 100%;
+  background: url('/application/images/projects/first-place-ribbon.png') no-repeat 100%;
 }
 
 h2#did-you-know-title

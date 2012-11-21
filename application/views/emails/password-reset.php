@@ -5,4 +5,4 @@
   We have reset your password. Your new password is <?= $user->_password ?>
 </p>
 <p>Your username is <?= $user->_html->user_name ?></p>
-<p>After you log in, you can change your password by going to the <a href="<?= email_url($email_address, 'settings') ?>">settings page</a> in your account.</p>
+<p>After you log in, you can change your password by going to the <a href="<?= email_url($user->email_address, 'settings') ?>">settings page</a> in your account.</p>
