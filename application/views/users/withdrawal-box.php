@@ -17,6 +17,9 @@
       <? endif ?>
       This is a one time security measure. All future withdrawal requests will be executed as per our normal withdrawal schedule. (Usually in a couple days).
     </p>
+    <p>
+      Want to get your funds faster? Verify your paypal account before submitting your withdrawal request to bypass the security period.
+    </p>
   </div>
 <? endif?>
 <?= form_hidden('total_balance',$this->auth_user->withdrawable()) ?>
@@ -39,22 +42,24 @@
         </div>
       </div>
 
-      <div id="withdrawal-held-warning" class="span-18 append-bottom hidden">
-        <div class="span-7 prepend-7 last">
-          <p>
-            In order to keep our community secure we are required to hold your first withdrawal request
-            <? if (empty($this->auth_user->withdrawal_date)): ?>
-              until we verify your identity.
-            <? else: ?>
-              for <span class="security-time-left"><?= remainingTimeString($this->auth_user->withdrawal_date) ?></span>.
-            <? endif ?>
-            This is a one time security measure. All future withdrawal requests will be executed as per our normal withdrawal schedule. (Usually in a couple days).
-          </p>
-          <p>
-            Want to get your funds faster? Verify your paypal account before submitting your withdrawal request to bypass the security period.
-          </p>
+      <? if (!$this->auth_user->canWithdraw()): ?>
+        <div id="withdrawal-held-warning" class="span-18 append-bottom hidden">
+          <div class="span-7 prepend-7 last">
+            <p>
+              If this is an unverified PayPal account, we are required to hold your first withdrawal request
+              <? if (empty($this->auth_user->withdrawal_date)): ?>
+                until we verify your identity.
+              <? else: ?>
+                for <span class="security-time-left"><?= remainingTimeString($this->auth_user->withdrawal_date) ?></span>.
+              <? endif ?>
+              This is a one time security measure. All future withdrawal requests will be executed as per our normal withdrawal schedule. (Usually in a couple days).
+            </p>
+            <p>
+              Want to get your funds faster? Verify your paypal account before submitting your withdrawal request to bypass the security period.
+            </p>
+          </div>
         </div>
-      </div>
+      <? endif ?>
 
       <div class="span-18 append-bottom">
         <div class="span-7 align-right header-lg">
