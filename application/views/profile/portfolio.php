@@ -20,6 +20,7 @@
     <?
 $set = $portfolioSetObj->load($set);
 $cover = $portfolioItemObj->load($set->coverItem());
+$cover_is_winner = ($cover->isEntry()) ? ($cover->entry()->isWinner()) : false;
     ?>
 
     <div class="set-wrapper">
@@ -27,14 +28,21 @@ $cover = $portfolioItemObj->load($set->coverItem());
       <div class="set">
         <?= form_hidden('set_id', $set->id); ?>
         <?= form_hidden('set_url', createPortfolioURL($set)); ?>
-        <div class="runner-up-ribbon hide"></div>
-        <div class="winner-ribbon hide"></div>
+
+        <? if ($cover_is_winner): ?>
+          <? if ($cover->entry()->prizeRank() == '1'): ?>
+            <div class="winner-ribbon"></div>
+          <? else: ?>
+            <div class="runner-up-ribbon"></div>
+          <? endif ?>
+        <? endif ?>
+
         <div class="thumb">
           <img alt="<?= $set->_html->title ?>" src="<?= $cover->file()->thumb() ?>" class="portfolio-thumb" />
         </div>
         <div class="hidden-set-overlay<? if($set->visible): ?> hide<? endif ?>"><p>This set is hidden from public</p></div>
         <div class="set-info-overlay hide">
-          <h3 class="set-title">
+        <h3 class="set-title<? if ($cover_is_winner): ?> is-winner<? endif ?>">
             <a href="<?= createPortfolioURL($set) ?>"><?= $set->_html->title ?></a></h3>
           <div class="set-description"><?= $set->_html->description ?></div>
           <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
@@ -51,7 +59,7 @@ $cover = $portfolioItemObj->load($set->coverItem());
       </div>
 
       <div class="set-stats">
-        
+
         <div class="set-type">
           <? if ($set->contest_id): ?>
             <i class="icon-trophy"></i><span class="hide">This set is/was from a contest</span>

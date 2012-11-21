@@ -32,7 +32,7 @@ class PortfolioSet extends BaseModel
 
   public function items()
   {
-    $index = '_portfolio_' . $this->id . '_items';
+    $index = '_portfolioset_' . $this->id . '_items';
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
@@ -45,7 +45,7 @@ class PortfolioSet extends BaseModel
 
   public function owner()
   {
-    $index = '_portfolio_' . $this->id . '_owner';
+    $index = '_portfolioset_' . $this->id . '_owner';
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
@@ -66,7 +66,7 @@ class PortfolioSet extends BaseModel
    */
   public function coverItem()
   {
-    $index = '_portfolio_' . $this->id . '_cover_item';
+    $index = '_portfolioset_' . $this->id . '_cover_item';
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
@@ -85,17 +85,11 @@ class PortfolioSet extends BaseModel
    */
   public function originContest()
   {
-    $index = '_portfolio_' . $this->id . '_origin_contest';
+    $contest = NULL;
 
-    if ( !isset($this->_custom_vars[$index] ) )
+    if (is_numeric($this->contest_id))
     {
-      if (is_numeric($this->contest_id))
-      {
-        $this->load->model("project", "project", true);
-        $this->project->read($this->contest_id);
-        $this->$index = $this->project;
-        $this->_custom_vars[$index] = true;
-      }
+      $contest = $this->getRelatedModel('project', 'contest_id');
     }
 
     return $this->$index;

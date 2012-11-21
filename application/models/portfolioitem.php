@@ -39,7 +39,27 @@ class PortfolioItem extends BaseModel
    */
   public function isEntry()
   {
-    return ($this->file()->type() == 'dce');
+    return ($this->file()->type()->code == 'dce');
+  }
+
+  /**
+   * entry returns the entry object from which this item originated
+   * 
+   * @access public
+   * @return void
+   */
+  public function entry()
+  {
+    $index = '_portfolioitem_' . $this->id . '_entry';
+    if ($this->isEntry() && !isset($this->_custom_vars[$index]))
+    {
+      $this->$index = NULL;
+      $ci = &get_instance();
+      $ci->load->model('entry', 'entry', true);
+      $this->$index = $ci->entry->read($this->file()->source_id);
+      $this->_custom_vars[$index] = $this->$index;
+    }
+    return $this->$index;
   }
 
   /**
