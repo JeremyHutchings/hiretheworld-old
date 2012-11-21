@@ -11,6 +11,7 @@
 ?>
         <div class="image-wrapper">
           <img class="img-rounded" src="<?= $f ?>" />
+          <div class="image-description"><?= $item->description ?></div>
         </div>
 <? } //endforeach ?>
       </div>

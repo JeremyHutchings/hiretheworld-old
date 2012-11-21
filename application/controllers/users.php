@@ -1293,11 +1293,8 @@ class Users extends CI_Controller {
         // reset pSet id so it creates rather than updates
         $this->pSet->id = NULL;
 
-        $this->contest->load($contest);
-        $contest = $this->contest;
-        $entries = $contest->entries(NULL, 1, NULL, NULL, $user = $this->dt_user, 'rating', NULL);
-
-        //$items_order = ''; $delim = '';
+        $contest = $this->contest->load($contest);
+        $entries = $this->dt_user->entries($contest, true, false);
 
         // save some pSet fields first so it generates an ID
         $this->pSet->user_id = $this->dt_user->id;
@@ -1305,6 +1302,7 @@ class Users extends CI_Controller {
         $this->pSet->save();
         $cover_item_id = NULL;
 
+        $sort_order = 1;
         foreach($entries as $e)
         {
           $e = $this->entry->load($e);
@@ -1315,11 +1313,11 @@ class Users extends CI_Controller {
           $this->pItem->user_id = $this->dt_user->id;
           $this->pItem->file_id = $e->file()->id;
           $this->pItem->set_id = $this->pSet->id;
+          $this->pItem->description = $e->description;
           $this->pItem->visible = '1';
+          $this->pItem->sort_order = $sort_order++;
           $this->pItem->save();
 
-          //$items_order .= $delim . $this->pItem->id;
-          //$delim = ',';
           if (!isset($cover_item_id)) $cover_item_id = $this->pItem->id;
         }
 
@@ -1329,7 +1327,9 @@ class Users extends CI_Controller {
         $this->pSet->description = $contest->public_description;
         $this->pSet->url = createProjectURL($contest);
         $this->pSet->visible = '1';
-        $this->pSet->last_modified = dbtime(time());
+
+        $last_modified = add_date($contest->length(), 'days', strtotime($contest->start_date));
+        $this->pSet->last_modified = dbtime($last_modified);
 
         $this->pSet->save();
       }
