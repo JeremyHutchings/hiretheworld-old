@@ -478,21 +478,21 @@ class Projects extends CI_Controller {
    */
   public function adminRefund($id)
   {
-    if ($this->auth_user->isAdministrator())
-    {
-      $this->project->read($id);
-
-      $this->checkType();
-      $this->project->refund();
-      $this->session->set_usermsg(2, 'This contest has been refunded.');
-
-    }
-    else
+    if (!$this->auth_user->isAdministrator())
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
       return;
     }
+
+    $this->project->read($id);
+
+    $this->checkType();
+    $this->project->refund();
+    $this->session->set_usermsg(2, 'This contest has been refunded.');
+
+    // trust the user
+    $this->project->owner()->setMinWithdrawableDate(null, 0);
 
     redirect('admin/designContests');
   }
