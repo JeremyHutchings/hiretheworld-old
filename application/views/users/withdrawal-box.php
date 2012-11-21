@@ -1,4 +1,4 @@
-<? if ($this->auth_user->canWithdraw() || empty($this->auth_user->withdrawal_date) || ($this->auth_user->withdrawable() == 0)): ?>
+<? if ($this->auth_user->withdrawalMethodTrustLevel() != 'n'): ?>
   <div class="span-3 prepend-15 last">
     <? if ($this->auth_user->withdrawable() > 0): ?>
       <a href="#" class="action multi-click" id="withdraw-link">Withdraw</a>
@@ -6,16 +6,19 @@
       <a href="#" class="action disabled" id="withdraw-link-disabled">Withdraw</a>
     <? endif ?>
   </div>
-<? elseif ($this->auth_user->withdrawable() > 0): ?>
-  <div class="span-14 prepend-4 last">
+<? else: ?>
+  <div class="span-14 prepend-4 prepend-top last">
     <p>
-      In order to keep our community secure we are required to hold your first withdrawal request for <span class="security-time-left"><?= remainingTimeString($this->auth_user->withdrawal_date) ?></span>. This is a one time security measure. All future withdrawal requests will be executed as per our normal withdrawal schedule. (Usually in a couple days).
-    </p>
-    <p>
-      Want to get your funds faster? Verify your paypal account to bypass the security period.
+      In order to keep our community secure we are required to hold your first withdrawal request
+      <? if (empty($this->auth_user->withdrawal_date)): ?>
+        until we verify your identity.  Please contact HiretheWorld.
+      <? else: ?>
+        for <span class="security-time-left"><?= remainingTimeString($this->auth_user->withdrawal_date) ?></span>.
+      <? endif ?>
+      This is a one time security measure. All future withdrawal requests will be executed as per our normal withdrawal schedule. (Usually in a couple days).
     </p>
   </div>
-<? endif ?>
+<? endif?>
 <?= form_hidden('total_balance',$this->auth_user->withdrawable()) ?>
 <div id="withdrawal-box" class="sectionEdit span-18 portalBlock hide">
   <div id="addNewDiv" class="portalHeaderEdit span-18">
@@ -35,6 +38,24 @@
           <?= form_dropdown('type',$withdrawal_methods,'','class="required popup"') ?>
         </div>
       </div>
+
+      <div id="withdrawal-held-warning" class="span-18 append-bottom hidden">
+        <div class="span-7 prepend-7 last">
+          <p>
+            In order to keep our community secure we are required to hold your first withdrawal request
+            <? if (empty($this->auth_user->withdrawal_date)): ?>
+              until we verify your identity.
+            <? else: ?>
+              for <span class="security-time-left"><?= remainingTimeString($this->auth_user->withdrawal_date) ?></span>.
+            <? endif ?>
+            This is a one time security measure. All future withdrawal requests will be executed as per our normal withdrawal schedule. (Usually in a couple days).
+          </p>
+          <p>
+            Want to get your funds faster? Verify your paypal account before submitting your withdrawal request to bypass the security period.
+          </p>
+        </div>
+      </div>
+
       <div class="span-18 append-bottom">
         <div class="span-7 align-right header-lg">
           <?= form_label('Recipient','method_id') ?>

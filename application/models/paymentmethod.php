@@ -105,17 +105,61 @@ class PaymentMethod extends BaseModel
 
   /** @var static array */
   static $_TYPES = array(
-    0  =>array('name' => 'Error', 'code' => '', 'external' => 0),
-    1  =>array('name' => 'Master Card', 'code' => 'MC', 'external' => 0),
-    2  =>array('name' => 'Visa Card', 'code' => 'VI', 'external' => 0),
-    3  =>array('name' => 'American Express Card', 'code' => 'AM', 'external' => 0),
-    4  =>array('name' => 'Diners Club Card', 'code' => 'DI', 'external' => 0),
-    5  =>array('name' => 'Discover Card', 'code' => 'NN', 'external' => 0),
-    6  =>array('name' => 'JCB Card', 'code' => 'JB', 'external' => 0),
-    7  =>array('name' => 'Nextwave Card', 'code' => 'NW', 'external' => 0),
-    8  =>array('name' => 'Sears Card', 'code' => 'SE', 'external' => 0),
-    9  =>array('name' => 'Paypal', 'code' => 'PP', 'external' => 1),
-    10 =>array('name' => 'Unknown', 'code' => 'UN', 'external' => 1)
+    0  => array(
+            'name'      => 'Error',
+            'code'      => '',
+            'external'  => 0,
+          ),
+    1  => array(
+            'name'      => 'Master Card',
+            'code'      => 'MC',
+            'external'  => 0,
+          ),
+    2  => array(
+            'name'      => 'Visa Card',
+            'code'      => 'VI',
+            'external'  => 0,
+          ),
+    3  => array(
+            'name'      => 'American Express Card',
+            'code'      => 'AM',
+            'external'  => 0,
+          ),
+    4  => array(
+            'name'      => 'Diners Club Card',
+            'code'      => 'DI',
+            'external'  => 0,
+          ),
+    5  => array(
+            'name'      => 'Discover Card',
+            'code'      => 'NN',
+            'external'  => 0,
+          ),
+    6  => array(
+            'name'      => 'JCB Card',
+            'code'      => 'JB',
+            'external'  => 0,
+          ),
+    7  => array(
+            'name'      => 'Nextwave Card',
+            'code'      => 'NW',
+            'external'  => 0,
+          ),
+    8  => array(
+            'name'      => 'Sears Card',
+            'code'      => 'SE',
+            'external'  => 0,
+          ),
+    9  => array(
+            'name'      => 'Paypal',
+            'code'      => 'PP',
+            'external'  => 1,
+          ),
+    10 => array(
+            'name'      => 'Unknown',
+            'code'      => 'UN',
+            'external'  => 1,
+          ),
   );
 
   /** @var static array */
