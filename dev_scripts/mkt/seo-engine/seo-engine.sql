@@ -1,6 +1,56 @@
 DELIMITER $$
 
 /*
+
+  Debuggin PROC's, taken from here:
+
+  http://www.drdobbs.com/database/debugging-mysql-stored-procedures/218100564?pgno=2
+
+ */
+CREATE PROCEDURE setup`tmplog`()
+BEGIN
+   CREATE TEMPORARY TABLE IF NOT EXISTS `tmplog` (`msg` varchar(512)) ENGINE = MEMORY;
+END$$
+
+CREATE PROCEDURE doLog(in logMsg varchar(512))
+BEGIN
+  DECLARE CONTINUE HANDLER FOR 1146 -- Table not found
+  BEGIN
+     call setup`tmplog`();
+     insert into `tmplog` values('resetup tmp table');
+     insert into `tmplog` values(logMsg);
+  END;
+
+  insert into `tmplog` values(logMsg);
+END$$
+
+CREATE PROCEDURE saveAndLog(in thingId int, in lastMsg varchar(512))
+BEGIN
+   call dolog(lastMsg);
+   insert into log(thingId, msg) (select thingId, msg from tmplog);
+   truncate table tmplog;
+END$$
+
+Create Procedure parseAndStoreList(in thingId int, in i_list varchar (128), out returnCode smallInt)
+ BEGIN
+    DECLARE v_loopIndex default 0;
+    DECLARE Exit Handler for SQLEXCEPTION
+    BEGIN
+         call saveAndLog(thingId, 'got exception parsing list');    -- save the logs if things go badly
+         set returnCode = -1;
+    END;
+
+    call dolog(concat_ws('got list:', i_list));   -- say we got to the start
+    pase_loop: LOOP
+         set v_loopIndex = v_loopIndex + 1;
+         call dolog(concat_wc(',', 'at loop iteration ',  v_loopIndex);  -- say we got to nth iteration
+         -- actually do the parsing, or whatever
+    END LOOOP parse_loop;
+    set returnCode = 0;
+ END;
+
+
+/*
 * createContestMetadata
 * Builds a temporary table of contest metadata including niches, geographic data(countries, states, cities), and contest types
 * This table is used for many of the SEO contest page building functions
