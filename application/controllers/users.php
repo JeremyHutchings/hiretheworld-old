@@ -1662,7 +1662,7 @@ class Users extends CI_Controller {
     $data['filter_type'] = 'all';
 
     $data['countries'] = $this->country->countryDropDownList();
-    if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
+    if( $this->user->address()->country()->code == 'CA' or $this->user->address()->country()->code == 'US' )
     {
       $this->load->model('province', 'province', true);
       $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
