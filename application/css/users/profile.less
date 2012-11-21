@@ -9,6 +9,17 @@
   border-bottom-right-radius: @radius;
 }
 
+
+#feedback .media.media-grid {
+  margin-top: 15px;
+}
+#feedback .media-body blockquote {
+  margin-top: 5px;
+}
+#feedback .media-body blockquote p {
+  line-height: 1.3em;
+}
+
 #profile-container {
   background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
   padding: 30px;
@@ -31,12 +42,12 @@
 
   //#profile-header {
     #avatar-container {
-      float: left; width: 120px; height: 120px; 
+      float: left; width: 120px; height: 120px;
       @media (max-width: 479px) { width: 60px; height: 60px; margin-right: 10px; }
       @media (min-width: 480px) and (max-width: 767px) { width: 80px; height: 80px; margin-right: 10px; }
       @media (min-width: 768px) and (max-width: 1023px) { width: 100px; height: 100px; }
-      .approval_badge { 
-        position: relative; left: 100px; top: -20px; 
+      .approval_badge {
+        position: relative; left: 100px; top: -20px;
         @media (max-width: 479px) { left: 40px; }
         @media (min-width: 480px) and (max-width: 979px) { left: 60px; }
         @media (min-width: 768px) and (max-width: 1023px) { left: 80px; }
@@ -44,7 +55,7 @@
     }
 
     //#profile-details {
-      #name { 
+      #name {
         .field-padding;
         @media (max-width: 479px) { font-size: @baseFontSize * 1.1; line-height: 1em; }
         @media (min-width: 480px) and (max-width: 979px) { font-size: @baseFontSize * 1.2; line-height: 1em; }

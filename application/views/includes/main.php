@@ -28,7 +28,7 @@
     <? include('css.php');?>
     <?
       if( $page_description == '') $page_description = $page_title.'.';
-      $page_title = htmlspecialchars($page_title);
+      $page_title = $page_title;
       $page_description = htmlspecialchars($page_description);
     ?>
 

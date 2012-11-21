@@ -1212,7 +1212,7 @@ class Users extends CI_Controller {
 
   /**
    * initPortfolio calls functions to get a user's portfolio ready
-   * 
+   *
    * @access public
    * @return void
    */
@@ -2765,22 +2765,25 @@ class Users extends CI_Controller {
 
   public function reset()
   {
-    $user = $this->user->get( array('email_address'=>$this->input->post('email_address')) );
-    if(count($user) > 0)
+    $user = $this->user->get(array('email_address' => $this->input->post('email_address'), 'banned' => 0));
+    if(count($user) <= 0)
     {
-      $user = $user[0];
-      $this->user->read( $user->id );
-      $this->user->_password = rand(100, 1000);
-      $this->user->password = md5($this->user->_password);
-      $this->user->confirmed = 1;
-      $this->user->save();
-      $this->load->model('notification', 'notification', true);
-      $this->notification->passwordReset($this->user);
-      $this->session->set_usermsg(2, 'You have successfully reset your password. A notification email with the new password has been sent to your email.');
-      redirect('users/login');
       return;
     }
 
+    $user = $user[0];
+    $this->user->read( $user->id );
+    $this->user->_password = rand(100, 1000);
+    $this->user->password = md5($this->user->_password);
+    $this->user->confirmed = 1;
+    $this->user->save();
+    $this->load->model('notification', 'notification', true);
+    $this->notification->passwordReset($this->user);
+    $this->session->set_usermsg(2, 'You have successfully reset your password. A notification email with the new password has been sent to your email.');
+
+    $this->history->clear();
+    $this->history->push('users/login');
+    redirect();
   }
 
   public function updateEmail()
@@ -3132,26 +3135,27 @@ class Users extends CI_Controller {
     // keep track of the page we're on to handle the 'back' button
     $this->session->set_userdata('current_filter_page', $per_page);
 
-    $data['activities'] = $user->activities(10, $begin_page * 10, $order_by, $conditions);
-    if (empty($data['activities']) && ($begin_page > 0))
-    {
-      $per_page = 1;
-      $begin_page = 0;
-      $data['activities'] = $user->activities(5, $begin_page * 5, $order_by, $conditions);
-    }
+    // $data['activities'] = $user->activities(10, $begin_page * 10, $order_by, $conditions);
+    $data['activities'] = $user->activities(null, null, $order_by, $conditions);
+    // if (empty($data['activities']) && ($begin_page > 0))
+    // {
+    //   $per_page = 1;
+    //   $begin_page = 0;
+    //   $data['activities'] = $user->activities(5, $begin_page * 5, $order_by, $conditions);
+    // }
     $this->load->model_only('rating');
     $data['numberOfActivities'] = rating::numberOfReviews($user);
     $data['filteredActivities'] = $user->numberOfActivities($conditions);
-    $this->load->library('pagination');
-    $config['base_url'] = is_null($base_url)?site_url('users/updateFeedback/'.$user->user_name):site_url($base_url);
-    $config['total_rows'] = ceil( $data['filteredActivities'] / 5 );
-    $config['num_links'] = 3;
-    $config['per_page'] = 1;
-    $config['cur_page'] = $per_page;
-    $config['page_query_string'] = true;
-    $this->pagination->initialize($config);
-    $this->pagination->use_bootstrap();
-    $data['links'] = $this->pagination->create_links();
+    // $this->load->library('pagination');
+    // $config['base_url'] = is_null($base_url)?site_url('users/updateFeedback/'.$user->user_name):site_url($base_url);
+    // $config['total_rows'] = ceil( $data['filteredActivities'] / 5 );
+    // $config['num_links'] = 3;
+    // $config['per_page'] = 1;
+    // $config['cur_page'] = $per_page;
+    // $config['page_query_string'] = true;
+    // $this->pagination->initialize($config);
+    // $this->pagination->use_bootstrap();
+    // $data['links'] = $this->pagination->create_links();
 
     return $data;
   }

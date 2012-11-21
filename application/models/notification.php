@@ -1091,6 +1091,11 @@ class Notification extends BaseModel
       'parent' => '',
       'email' => 'emails/contest-reminder-2',
       'label' => 'contest reminder -- lead nurturing'
+    ),
+    '140' => array(
+      'parent' => '',
+      'email' => 'emails/designer-level-change',
+      'label' => 'designer level changed'
     )
   );
 
