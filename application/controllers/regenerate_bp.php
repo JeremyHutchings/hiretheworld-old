@@ -104,6 +104,12 @@ class Regenerate_BP extends CI_Controller
     {
       $userdata = unserialize($session->user_data);
 
+      // exclude admin logged in as
+      if (!empty($userdata['admin_id']))
+      {
+        continue;
+      }
+
       $user_id = (int)$userdata['auth_user_id'];
       $modified = dbtime($session->last_activity);
       $ip_address = ip2long($session->ip_address);
