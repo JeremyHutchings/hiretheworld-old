@@ -319,15 +319,44 @@ class security_checks extends BaseModel
       }
 
       // round
-      $obj->fail = round($obj->fail, 3);
-      $obj->pass = round($obj->pass, 3);
-      $obj->run = round($obj->run, 3);
-      $obj->notrun = round($obj->notrun, 3);
+      $obj->fail = number_format($obj->fail, 3);
+      $obj->pass = number_format($obj->pass, 3);
+      $obj->run = number_format($obj->run, 3);
+      $obj->notrun = number_format($obj->notrun, 3);
 
       $ret[] = $obj;
     }
 
     return $ret;
+  }
+
+  /**
+   * gets an array of all security reports for a user
+   *
+   * @param integer
+   * @return array
+   */
+  public static function getUserReports($user_id)
+  {
+    $user_id = (int)$user_id;
+    $query = '
+      SELECT
+        s.*,
+        IF(dc.owner_id = ' . $user_id . ', "e", "f") AS role,
+        pc.project_name,
+        de.id AS design_entry_id
+
+      FROM security_checks AS s
+      INNER JOIN projects AS pc ON s.project_id = pc.project_id
+      INNER JOIN dt_projects AS dc ON pc.project_job_id = dc.id
+      INNER JOIN projects AS pe ON s.entry_id = pe.project_id
+      INNER JOIN dt_entries AS de ON pe.project_job_id = de.id
+      WHERE dc.owner_id = ' . $user_id . ' OR de.designer_id = ' . $user_id . '
+      ORDER BY s.confidence;
+    ';
+
+    $ci = &get_instance();
+    return $ci->db->query($query)->result();
   }
 
   /**
@@ -423,8 +452,9 @@ class security_checks extends BaseModel
    * @param bool
    * @return bool
    */
-  public function is_confident($threshold = 0.70, $refresh = false)
+  public function is_confident($threshold = null, $refresh = false)
   {
+    $threshold = (empty($threshold)) ? 0.70 : $threshold;
     $confidence = ($refresh || (empty($this->confidence))) ? $this->confidence() : $this->confidence;
 
     // use hard-coded threshold
