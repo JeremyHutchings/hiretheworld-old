@@ -248,7 +248,7 @@
           <div class="offer-row <?= $timeline_changed ? $changed_by : '' ?> clearfix">
             <div class="term-title">
               Project Timeline Settings:
-              <? $text = contract_terms::$_TIMELINE_DESCRIPTIONS_FREELANCER[$latest_terms->project_timeline]." To learn more about autobilling and the project timeline, click <a href='https://hiretheworld.zendesk.com/entries/21439182-autobilling-for-freelancers'>here</a>." ?>
+              <? $text = contract_terms::$_TIMELINE_DESCRIPTIONS_FREELANCER[$latest_terms->project_timeline]." To learn more about autobilling and the project timeline, click <a href='http://support.hiretheworld.com/entries/21439182-autobilling-for-freelancers'>here</a>." ?>
               <?= zenhelp(false, $text) ?>
             </div>
             <div class="term-value span-8"><?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
