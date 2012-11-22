@@ -27,7 +27,7 @@
         'HTW/fallr.css',
         'HTW/qtip.css',
         'HTW/ui.css',
-        'HTW/notification-messages.css'
+        'HTW/notification-messages.less',
       );
 
       if (ENVIRONMENT == 'local' && strpos($_SERVER['QUERY_STRING'], 'debug-css') !== false) {
