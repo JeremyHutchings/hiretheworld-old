@@ -19,7 +19,7 @@
               <div class="item-info">
 
                 <div class="product-type">
-                  [Product types]
+                  <?= form_dropdown('product-types', $product_types) ?>
                 </div>
 
                 <div class="image-description">
