@@ -11,7 +11,7 @@
 ?>
         <div class="image-wrapper">
           <img class="img-rounded" src="<?= $f ?>" />
-          <div class="image-description"><?= $item->description ?></div>
+          <? if (!empty($item->description)): ?><div class="image-description"><?= $item->description ?></div><? endif ?>
         </div>
 <? } //endforeach ?>
       </div>
