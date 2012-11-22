@@ -5,6 +5,7 @@
     $copier_text = $complaint->copiedEntry()->designer()->displayName(false).'\'s';
     $copier_text_2 = 'your';
     $copier_text_3 = $complaint->copiedEntry()->designer()->displayName();
+    $copier_text_4 = 'their';
   }
   else
   {
@@ -12,6 +13,7 @@
     $copier_text = 'your';
     $copier_text_2 = 'their';
     $copier_text_3 = 'You';
+    $copier_text_4 = 'your';
   }
 ?>
 <div id="show-complaint">
@@ -55,7 +57,7 @@
             <p class="span5">
               <strong>
                 <? if( $complaint->copiedEntry()->withdrawn || $complaint->copiedEntry()->deleted ): ?>
-                  <?= $copier_text_3 ?> has withdrawn their entry!
+                  <?= $copier_text_3 ?> withdrew <?= $copier_text_4 ?> entry!
                 <? elseif( !empty($complaint->accused_designer_comment) ): ?>
                   Response to Allegations by <?= $copier_text_3 ?>:<br />
                   <?= nl2br( $complaint->accused_designer_comment ) ?>
@@ -67,7 +69,7 @@
           </div>
           <hr />
           <div class="row">
-            <? if( $this->auth_user->owns( $complaint->copiedEntry() ) ): ?>
+            <? if( $this->auth_user->owns( $complaint->copiedEntry() ) && !$complaint->copiedEntry()->withdrawn && !$complaint->copiedEntry()->deleted && empty($complaint->accused_designer_comment) ): ?>
               <h3 class="span11">My entry is 100% original and my own work</h3>
               <div class="span11">
                 If your work is 100% original and your own, please <a href="#" id="show-response-box">submit a statement of defense here</a>. We will put this defense on file. If this image wins the contest we will then review the claim. Please be aware that users who commit copyright infringement will be banned from the site.
