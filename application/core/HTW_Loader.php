@@ -149,7 +149,7 @@ class HTW_Loader extends CI_Loader {
        * begin abstract class detection
        */
       $class = new ReflectionClass($model);
-      if (!$class->isInstantiable())
+      if ( ! $class->isInstantiable())
       {
         // return here because there is no need to instantiate the model
         return;
