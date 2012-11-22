@@ -50,7 +50,8 @@
 
         <? if(is_numeric($set->contest_id)): ?>
           <div class="section" id="contest-deets">
-          This is an entry from the contest: <a href="<?= createProjectURL($set->originContest()) ?>"><?= $set->originContest()->name ?></a>.
+            These are entries from the contest <a href="<?= createProjectURL($set->originContest()) ?>"><?= $set->originContest()->name ?></a>.
+            <? if($set->coverItem()->entry()->isWinner()): ?>The top image is a winning entry.<? endif ?>
           </div>
         <? endif ?>
 

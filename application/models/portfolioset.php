@@ -56,15 +56,7 @@ class PortfolioSet extends BaseModel
    */
   public function coverItem()
   {
-    $index = '_portfolioset_' . $this->id . '_cover_item';
-
-    if ( !isset($this->_custom_vars[$index] ) )
-    {
-      $this->$index = $this->_ci->db->where('id', $this->cover_item_id)->get('portfolio_items')->row();
-      $this->_custom_vars[$index] = true;
-    }
-
-    return $this->$index;
+    return $this->getRelatedModel('portfolioItem', 'cover_item_id');
   }
 
   public function shortDescription()
@@ -72,7 +64,7 @@ class PortfolioSet extends BaseModel
     $string = $this->description;
     if( strlen($string) > 140)
     {
-      $string = substr($string, 0, 140) . '...';
+      $string = preg_replace('/\s+?(\S+)?$/', '...', substr($string, 0, 140));
     }
     return $string;
   }
