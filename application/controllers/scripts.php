@@ -309,6 +309,38 @@ class Scripts extends CI_Controller {
 
   }
 
+  /**
+   * initial run all security checks
+   */
+  function runSecurityChecks()
+  {
+    // run security checks on all winning entries
+    $this->load->model('security_checks', 'security_checks', true);
+    $this->load->model('entry', 'entry', true);
+
+    $count = 0;
+
+    $entries = $this->db->where('is_winner', 1)->get('dt_entries')->result();
+    foreach ($entries as $entry)
+    {
+      $count++;
+
+      $entry_id = SystemProject::scache_project_id('entry', $entry->id);
+      if (empty($entry_id))
+      {
+        echo "<p>skipped {$entry->id}</p>";
+        continue;
+      }
+
+      $this->security_checks->reset();
+      $confidence = $this->security_checks->run_check(null, $entry_id, $entry->date);
+      $this->security_checks->save();
+
+      view_raw_response("<p>entry {$entry->id}: {$confidence}</p>\n");
+    }
+
+  }
+
   function checkCSS()
   {
     $assets = array();

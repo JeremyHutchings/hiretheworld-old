@@ -1,0 +1,4 @@
+SELECT *
+FROM dt_entries
+WHERE project_id IN (1997, 2010)
+GROUP BY project_id

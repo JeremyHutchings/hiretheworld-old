@@ -33,7 +33,6 @@ $(function()
      }
   });
 
-
   // Set the user level, when user level dropdown changes
   $('select[name="designer-level"]').change( function(ev) {
     if( confirm('Are you sure you want to change the designer level for this guy?') ) {
@@ -49,4 +48,13 @@ $(function()
         window.location.href = url;
     }
   });
+
+  // add confirmation to reset password button
+  $('.reset-password').click(function(ev) {
+    if (!confirm("really reset password?"))
+    {
+      ev.preventDefault();
+    }
+  });
+
 });

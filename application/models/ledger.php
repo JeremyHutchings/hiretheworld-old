@@ -1652,9 +1652,71 @@ class Ledger extends BaseModel
       }
 
     }
+    elseif (empty($payment_method_id->ratio_amt_1) && empty($payment_method_id->ratio_amt_2))
+    {
+      // normal payment method was created
+
+      // post the amount charged as a credit to the user's default
+      // account
+      // - this is recorded as a credit from htw to the user's xdebit
+      //   type, and from the user's xdebit type to the user's default
+      //   type
+
+      // for charged amount
+      $transaction_id = self::transferHelperPrimitive($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'] | self::$_ATTR['external'], $user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id, $parent_id);
+      if ($transaction_id === false)
+      {
+        // @TODO: need to do special handling here if the transfer fails
+        // because we've already withdrawn something from the payment
+        // method
+        return false;
+      }
+      self::pushTransactions($transaction_ids, $transaction_id);
+
+      $payment_transaction_id = $transaction_id;
+
+      $self->readTransaction($transaction_id);
+      $self->status = self::$_STATUS['external'];
+      $self->save();
+
+      $self->readTransaction($transaction_id, false);
+      $self->payment_method_id = $payment_method_id->id;
+      $self->save();
+
+      $transaction_id = self::transferHelperPrimitive($amount, $user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id, $parent_id);
+      if ($transaction_id === false)
+      {
+        // @TODO: need to do special handling here if the transfer fails
+        // because we've already withdrawn something from the payment
+        // method.  It's not as bad here because there was already an
+        // initial credit to the user's xdebit type.
+      }
+      else
+      {
+        self::pushTransactions($transaction_ids, $transaction_id);
+      }
+
+      $self->readTransaction($transaction_id);
+      $self->payment_method_id = $payment_method_id->id;
+      $self->save();
+
+      // record funding operation as a transaction, and patch existing
+      // invoice if necessary
+      $invoice = $ci->load->model_temp('Invoice', true);
+
+      // create an invoice for the transaction
+      $invoice->payment($user_id, $amount, $payment_transaction_id);
+      $invoice->action |= (empty($invoice_id)) ? 0 : Invoice::$_ACTION['flag_direct_payment'];
+      $invoice->note = 'Charge to payment method: initial amount';
+
+      $invoice->save();
+
+      // Patch the transactions affected by this invoice.
+      $ci->db->set('invoice_id', $invoice->id)->where_in('transaction_id', $transaction_ids)->update($self->_table);
+    }
     else
     {
-      // payment method was created
+      // ratio payment method was created
 
       // post the amount charged as a credit to the user's default
       // account
@@ -4061,7 +4123,7 @@ class Ledger extends BaseModel
         return $payment_method->id;
       }
 
-      $payment_method = $user->addPaymentMethodRatio($payment_method, $amount);
+      $payment_method = $user->addPaymentMethod($payment_method, $amount);
 
       // detect duplicate credit cards
       if ($payment_method === 0)

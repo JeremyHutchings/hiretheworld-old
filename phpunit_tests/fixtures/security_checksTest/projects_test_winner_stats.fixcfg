@@ -1,0 +1,9 @@
+SELECT pe.*
+FROM dt_entries AS e
+INNER JOIN projects AS p ON e.project_id = p.project_job_id AND p.project_id IN (1695, 1700)
+INNER JOIN projects AS pe ON e.id = pe.project_job_id AND pe.project_type = 102
+
+UNION
+
+SELECT * FROM projects WHERE project_id IN (1695, 1700)
+

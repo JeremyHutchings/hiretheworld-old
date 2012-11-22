@@ -1004,6 +1004,12 @@ class Admin extends CI_Controller {
     $data['total_pages'] = $this->project->count($filter)/20;
     self::preparePagination($data);
 
+    // modify the filter to include all of today in star_date max
+    if (isset($filter['start_date']['max']) && (!empty($filter['start_date']['max'])))
+    {
+      $filter['start_date']['max'] = dbtime(strtotime($filter['start_date']['max']) + (24 * 60 * 60) - 1);
+    }
+
     // Get the list
     $data['projects'] = $this->project->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
     $data['projectObject'] = $this->project;
@@ -1261,11 +1267,15 @@ class Admin extends CI_Controller {
       {
         $this->notification->withdrawProcessed($this->withdrawal, $mtcn);
       }
-
       else
       {
         $this->notification->withdrawProcessed($this->withdrawal);
       }
+
+      // trust this user
+      $this->load->model('htw_user', 'user', true);
+      $this->user->read($this->withdrawal->method()->user_id);
+      $this->user->setMinWithdrawableDate(null, 0);
     }
 
     redirect('admin/withdrawals');
@@ -2405,11 +2415,6 @@ class Admin extends CI_Controller {
 
     $comment_date = dbtime(time() - ($days * 24 * 60 * 60));
     $data['comment_date'] = $comment_date;
-
-    $this->load->model_only('SystemProject');
-    $this->load->model('Comment', 'comment', true);
-
-    $data['comment_obj'] = $this->comment;
 
     // get a starting point of projects to get comments for
     $query = '
@@ -4330,6 +4335,95 @@ class Admin extends CI_Controller {
   {
     $this->checkAccess();
     system('dev_scripts/update_config_version.pl');
+    redirect('REFERER');
+  }
+
+  /**
+   * security reports
+   *
+   * @param integer
+   */
+  function securityReports($user_id)
+  {
+    $this->checkAccess();
+
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('security_checks', 'security_checks', true);
+
+    $this->user->read($user_id);
+    if (!$this->user->exists())
+    {
+      // shouldn't happen
+      return;
+    }
+
+    $data['user'] = $this->user;
+
+    $data['percentile'][0]['10th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.10), 3);
+    $data['percentile'][0]['16th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.16), 3);
+    $data['percentile'][0]['25th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.25), 3);
+    $data['percentile'][0]['50th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.50), 3);
+
+    $p10 = $data['percentile'][0]['10th percentile'];
+    $p16 = $data['percentile'][0]['16th percentile'];
+
+    $data['percentile'][0]['10th percentile'] = '<span class="security-fail">' . $data['percentile'][0]['10th percentile'] . '</span>';
+    $data['percentile'][0]['16th percentile'] = '<span class="security-warn">' . $data['percentile'][0]['16th percentile'] . '</span>';
+    $data['percentile'][0]['25th percentile'] = '<span class="security-pass">' . $data['percentile'][0]['25th percentile'] . '</span>';
+
+    $reports = $this->security_checks->getUserReports($user_id);
+    foreach ($reports as $report)
+    {
+      $report->confidence = number_format($report->confidence, 3);
+
+      $url = site_url('designtourney/entries/securityReport/' . $report->design_entry_id);
+
+      $rdata = array();
+
+      if ($report->confidence < $p10)
+      {
+        $class = 'fail';
+      }
+      elseif ($report->confidence < $p16)
+      {
+        $class = 'warn';
+      }
+      else
+      {
+        $class = 'pass';
+      }
+
+      $rdata['score'] = "<span class=\"security-{$class}\">{$report->confidence}</span>";
+      $rdata['role'] = ($report->role == 'e') ? 'employer' : 'freelancer';
+      $rdata['checked at'] = $report->checktime;
+      $rdata['name'] = "<a href=\"{$url}\" target=\"_blank\">{$report->project_name}</a>";
+      $rdata['pass'] = $report->pass_count;
+      $rdata['run'] = $report->run_count;
+
+      $data['reports'][] = $rdata;
+    }
+
+    $data['page_title'] = 'Security Reports: '. $this->user->displayName();
+    $data['page_description'] = '';
+    $data['assets'] = get_assets('admin/securityReports');
+    $data['page'] = 'listUsers';
+    $data['view'] = 'admin/wrapper';
+    $data['view_page'] = 'admin/securityReports';
+
+    $this->load->view('includes/main', $data);
+  }
+
+  /**
+   * allow withdrawals for user
+   *
+   * @param integer
+   */
+  function allowWithdrawals($user_id)
+  {
+    $this->checkAccess();
+
+    $this->db->set('withdrawal_date', dbtime(time() - 1))->where('id', $user_id)->update('users');
+
     redirect('REFERER');
   }
 
