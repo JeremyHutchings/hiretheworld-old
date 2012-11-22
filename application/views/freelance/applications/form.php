@@ -45,7 +45,7 @@
       <? endif ?>
       <? if( $job->project_timeline != 0 ): ?>
         <h3>Project Timeline Preference</h3>
-        <?= zenhelp(false, 'To be hired for this position, applicants must have <a href="' . site_url('tools') . '" alt="Download Virtual Design Studio">downloaded</a> and installed the Virtual Design Studio application. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide" alt="Project Timeline">Project Timeline</a>.'); ?>
+        <?= zenhelp(false, 'To be hired for this position, applicants must have <a href="' . site_url('tools') . '" alt="Download Virtual Design Studio">downloaded</a> and installed the Virtual Design Studio application. Learn more about <a href="https://help.hiretheworld.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide" alt="Project Timeline">Project Timeline</a>.'); ?>
         <p><?= contract_terms::$_TIMELINE_SETTINGS[$job->project_timeline] ?> every <?= milisecondsToString($job->interval, true)->string ?></p>
         <hr/>
       <? endif ?>
@@ -226,7 +226,7 @@
           <div class="term-row timeline-row billing-btn <?= !$job->isHourly() ? 'hidden' : '' ?>">
             <div class="term-title header-xlg">
               Project Timeline:
-              <?= zenhelp(false, 'Project Timeline requires that applicants <a href="' . site_url('tools') . '" alt="Download Virtual Office">download</a> and install the Virtual Office application. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
+              <?= zenhelp(false, 'Project Timeline requires that applicants <a href="' . site_url('tools') . '" alt="Download Virtual Office">download</a> and install the Virtual Office application. Learn more about <a href="https://help.hiretheworld.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
             </div>
             <div class="term-value">
               <input type="radio" name="auto-billing" id="standard" value="s" checked="checked" /><label for="standard">Standard Settings</label><?= zenhelp(false, contract_terms::$_TIMELINE_SETTINGS[1] . ' every 10 minutes.') ?>
@@ -266,7 +266,7 @@
               <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count" maxlength="1500"') ?>
               <div class="span-18 last">
                 Important: <span class="red" >Do not</span> post contact information in your cover letter.
-                <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
+                <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="https://help.hiretheworld.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
               </div>
               <div class="last prepend-top">
                 <div class="files span-11 last prepend-top">

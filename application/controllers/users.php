@@ -1964,7 +1964,7 @@ class Users extends CI_Controller {
         $end_date = $this->input->post('end_date');
 
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
-      $withdrawal_methods = $this->auth_user->withdrawalMethods();
+      $withdrawal_methods = $this->auth_user->trustedWithdrawalMethods(true);
       foreach( $withdrawal_methods as &$method)
       {
         $method->name = withdrawalMethod::$_TYPES[$method->type]['name'];
@@ -2625,7 +2625,7 @@ class Users extends CI_Controller {
         {
           $this->load->model('notification', 'notification', true);
           $this->notification->withdrawRequested($this->withdrawal);
-          $this->session->set_usermsg(2, "Your withdrawal request has been successfully submitted.  Your payment will be delivered to you, via the method you requested, according to HireTheWorld's <a href=\"https://hiretheworld.zendesk.com/entries/20702071-deposit-schedule\">Deposit Schedule</a>.");
+          $this->session->set_usermsg(2, "Your withdrawal request has been successfully submitted.  Your payment will be delivered to you, via the method you requested, according to HireTheWorld's <a href=\"https://help.hiretheworld.com/entries/20702071-deposit-schedule\">Deposit Schedule</a>.");
         }
         else
         {

@@ -1,0 +1,12 @@
+- id: 39
+  code: CA
+  name: Canada
+  country_code: 1
+- id: 233
+  code: US
+  name: United States
+  country_code: 1
+- id: 247
+  code: GB
+  name: United Kingdom
+  country_code: 44

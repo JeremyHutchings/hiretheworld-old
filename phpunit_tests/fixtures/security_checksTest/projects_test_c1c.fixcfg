@@ -1,0 +1,4 @@
+SELECT *
+FROM projects
+WHERE project_job_id IN (2678, 2736)
+   OR project_job_id IN (66669, 67037)

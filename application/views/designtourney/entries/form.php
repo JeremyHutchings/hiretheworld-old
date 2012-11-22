@@ -35,7 +35,7 @@
          // one for originality and one for no stock images ?>
       <? if (strtolower($project->projectType()->name) == 'logo' ): ?>
         <div class="span-22 last append-bottom">
-          <strong>No clipart or stock images may be used in logo design entries. <a href="https://hiretheworld.zendesk.com/entries/472469-can-i-use-stock-art-or-other-peoples-royalty-free-designs-in-my-design">Learn More</a></strong>
+          <strong>No clipart or stock images may be used in logo design entries. <a href="https://help.hiretheworld.com/entries/472469-can-i-use-stock-art-or-other-peoples-royalty-free-designs-in-my-design">Learn More</a></strong>
         </div>
         <div class="span-22 last append-bottom">
           <strong>Please confirm the following:</strong>

@@ -201,30 +201,38 @@ class Entry extends BaseProject
   /**
    * Set this entry as the winner of the associated project, with a prize rank of $prize_rank.
    *
+   * $site and $type don't need to be set for design contests (and
+   * currently only need to be set for idea contests)
+   *
    * @param integer $prize_rank
+   * @param string
+   * @param string
    */
   public function setWinner($prize_rank, $site = null, $type = null)
   {
+    //In case of a double-click or similar double-entry problem
+    if ($this->isWinner())
+    {
+      return;
+    }
+
     $ci = &get_instance();
 
-    if (!isset($site))
-      $site = 'designtourney';
-    if (!isset($type))
-      $type = 'design contest';
+    $site = (empty($site)) ? 'designtourney' : $site;
+    $type = (empty($type)) ? 'design contest' : $type;
 
-    if ($this->isWinner() == 0)
-    { //In case of a double-click or similar double-entry problem
-      $ci->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank));
-      if( !$this->winner()->mustConfirm() )
-      {
-        $ci->db->update('dt_projects_winners', array('confirmed'=>dbtime()), array('id'=>$this->winner()->id));
-      }
-    }
-    /*if( !$this->project()->professional and !$this->project()->private and $this->project()->featured )
+    $data = array(
+      'project_id' => $this->project_id,
+      'entry_id' => $this->id,
+      'prize_rank' => $prize_rank,
+    );
+
+    $ci->db->insert('dt_projects_winners', $data);
+    if (!$this->winner()->mustConfirm())
     {
-      $this->featured = 1;
-      $this->save();
-    }*/
+      $ci->db->update('dt_projects_winners', array('confirmed'=>dbtime()), array('id'=>$this->winner()->id));
+    }
+
   }
 
   /**

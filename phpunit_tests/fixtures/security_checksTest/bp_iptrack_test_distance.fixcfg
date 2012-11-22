@@ -1,0 +1,4 @@
+SELECT *
+FROM bp_iptrack
+WHERE id IN (493, 10125, 41865)
+   OR id IN (41143, 41185, 41790)

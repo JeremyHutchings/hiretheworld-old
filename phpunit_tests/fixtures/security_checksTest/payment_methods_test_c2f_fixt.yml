@@ -1,0 +1,90 @@
+- id: 782
+  type: 2
+  identifier: 0000
+  expired: 2012-11-01
+  code: D7d46b3F1cdF4A1fa3047905F38d5416
+  user_id: 11350
+  verification_amount: 284
+  ratio_amt_1: 0.00
+  ratio_amt_2: 0.00
+  tried: 0
+  date: |
+    2012-08-17 07:53:39
+  status: 2
+  primary: 0
+  external: 0
+  deleted: 1
+  ip_addr: 3190474696
+  ip_lat: -5.2
+  ip_long: -80.6333
+  confidence: 1
+  geo_lat: 33.2736111
+  geo_long: -85.8361111
+  avs_id: D
+  avs_addr_match: 
+  avs_postal_match: 
+  fingerprint: a185eb
+  queued: 0.00
+  queue_limit: 
+  failed: 0
+  fail_limit: 
+- id: 783
+  type: 9
+  identifier: 0000
+  expired: 
+  code: D7d46b3F1cdF4A1fa3047905F38d5416
+  user_id: 11455
+  verification_amount: -1
+  ratio_amt_1: 
+  ratio_amt_2: 
+  tried: 0
+  date: |
+    2012-08-20 01:54:01
+  status: 2
+  primary: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+  avs_id: 
+  avs_addr_match: 
+  avs_postal_match: 
+  fingerprint: 
+  queued: 0.00
+  queue_limit: 
+  failed: 0
+  fail_limit: 
+- id: 839
+  type: 2
+  identifier: 0000
+  expired: 2015-11-01
+  code: D7d46b3F1cdF4A1fa3047905F38d5416
+  user_id: 11350
+  verification_amount: 10
+  ratio_amt_1: 0.00
+  ratio_amt_2: 0.00
+  tried: 0
+  date: |
+    2012-10-01 14:40:06
+  status: 2
+  primary: 1
+  external: 0
+  deleted: 0
+  ip_addr: 1613895325
+  ip_lat: 48.4333
+  ip_long: -123.35
+  confidence: 1
+  geo_lat: 42.1947222
+  geo_long: -122.7083333
+  avs_id: D
+  avs_addr_match: 
+  avs_postal_match: 
+  fingerprint: 7c66b6
+  queued: 0.00
+  queue_limit: 
+  failed: 0
+  fail_limit: 
