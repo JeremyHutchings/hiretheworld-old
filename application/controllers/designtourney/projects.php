@@ -3091,6 +3091,64 @@ class Projects extends CI_Controller {
     view_csv_response($data, true, "{$project_id}_designer_list.csv");
   }
 
+  /**
+  * This function displays the page
+  * that designers can use to report
+  * copied designs
+  */
+  public function registerComplaint($project_id)
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(4, 'Log in before registering a complaint');
+      redirect('users/login');
+      return;
+    }
+    $this->project->read( $project_id );
+    if( !$this->project->exists() )
+    {
+      redirect('home');
+      return;
+    }
+    $data['assets'] = get_assets('projects/registerComplaint');
+    $data['view'] = 'projects/register-complaint';
+    $data['page_description'] = 'Register a copyright infringement';
+    $data['page_title'] = 'Register a Complaint';
+    $data['project_id'] = $project_id;
+    $this->load->view('includes/main', $data);
+  }
+
+  /**
+  * This function saves the complaint
+  */
+  public function saveComplaint()
+  {
+    $this->project->read( $this->input->post('project_id') );
+    if( !$this->project->exists() )
+    {
+      redirect('home');
+      return;
+    }
+    $this->load->model('entry', 'orig_entry');
+    $this->load->model('entry', 'copied_entry');
+    $this->copied_entry->read( array('number'=>$this->input->post('copied_entry'), 'project_id'=>$this->project->id) );
+    $this->orig_entry->read( array('number'=>$this->input->post('orig_entry'), 'project_id'=>$this->project->id) );
+    if( !$this->copied_entry->exists() || !$this->orig_entry->exists() )
+    {
+      $this->session->set_usermsg(4, 'The entry number you specified does not exist');
+      redirect('designtourney/projects/registerComplaint/'.$this->project->id);
+      return;
+    }
+    $this->load->model('complaint');
+    $this->complaint->orig_entry_id = $this->orig_entry->id;
+    $this->complaint->copied_entry_id = $this->copied_entry->id;
+    $this->complaint->orig_designer_comment = $this->input->post('comment');
+    $this->complaint->orig_comment_date = dbtime();
+    $this->complaint->save();
+    $this->session->set_usermsg(2, 'Your complaint has been logged and will be handled by HiretheWorld');
+    redirect( createProjectURL($this->project) );
+  }
+
 /**********************************************************
       PRIVATE FUNCTIONS
 ***********************************************************/

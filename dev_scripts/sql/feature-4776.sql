@@ -1,0 +1,2 @@
+CREATE TABLE `complaints`(     `id` INT NOT NULL AUTO_INCREMENT ,     `orig_entry_id` INT NOT NULL ,     `copied_entry_id` INT NOT NULL ,     `orig_designer_comment` TEXT NOT NULL ,     `accused_designer_comment` TEXT ,     `orig_comment_date` DATETIME ,     `accused_comment_date` DATETIME ,     PRIMARY KEY (`id`)  );
+ALTER TABLE `complaints`     ADD COLUMN `copied_entry_url` TEXT NULL AFTER `copied_entry_id`;
