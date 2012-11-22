@@ -7,10 +7,10 @@
 class HTW_Config extends CI_Config {
   protected $currentSite;
 
-	function __construct( )
-	{
-	    parent::__construct();
-	}
+  function __construct( )
+  {
+      parent::__construct();
+  }
 
   public function getSite()
   {
@@ -35,27 +35,27 @@ class HTW_Config extends CI_Config {
   }
 
   function site_url($uri = '',$has_anchor = false)
-	{
-		if (is_array($uri))
-		{
-			$uri = implode('/', $uri);
-		}
+  {
+    if (is_array($uri))
+    {
+      $uri = implode('/', $uri);
+    }
 
-		if ($uri == '')
-		{
-			$return_val = $this->slash_item('base_url').$this->item('index_page');
-		}
-		else
-		{
+    if ($uri == '')
+    {
+      $return_val = $this->slash_item('base_url').$this->item('index_page');
+    }
+    else
+    {
       $return_url = $this->slash_item('base_url').$this->slash_item('index_page').trim($uri, '/');
       $suffix = '';
       if( !is_file(trim($uri,'/')) )
-			  $suffix = ($this->item('url_suffix') == false or $has_anchor == true) ? '' : $this->item('url_suffix');
-			$return_val = $return_url.$suffix;
-		}
+        $suffix = ($this->item('url_suffix') == false or $has_anchor == true) ? '' : $this->item('url_suffix');
+      $return_val = $return_url.$suffix;
+    }
 
     return $this->strip_port( $return_val );
-	}
+  }
 
   /**
    * Base URL
@@ -102,4 +102,3 @@ class HTW_Config extends CI_Config {
     return $url;
   }
 }
-?>
