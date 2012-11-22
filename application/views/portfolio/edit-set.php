@@ -18,6 +18,9 @@
 
               <div class="item-info">
 
+                <div class="remove-hide-button" style="float: right; text-align: right;">
+                </div>
+
                 <div class="product-type">
                   <?= form_dropdown('product-types', $product_types) ?>
                 </div>
@@ -50,7 +53,7 @@
                       'style' => 'resize: none',
                       'value' => $set->description,
                       'maxlength' => '140',
-                      'rows' => '3',
+                      'rows' => '5',
                       'placeholder' => 'Describe the set',
                       'class'=>'char-limit')); ?>
           </form>
@@ -62,6 +65,10 @@
 
         <div class="section" id="adjective-tags">
           <?= $set->tags('adjective') ?>
+        </div>
+
+        <div class="section" id="buttons">
+          <a href="#" class="action"><i class="icon-save"></i> Save</a>
         </div>
 
       </div>
