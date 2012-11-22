@@ -61,7 +61,7 @@ class PortfolioSet extends BaseModel
 
   public function shortDescription()
   {
-    $string = $this->description;
+    $string = $this->_html->description;
     if( strlen($string) > 140)
     {
       $string = preg_replace('/\s+?(\S+)?$/', '...', substr($string, 0, 140));

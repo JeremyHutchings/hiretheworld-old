@@ -1,21 +1,21 @@
 .rounded-corners (@radius: 12px) {
   -webkit-border-radius: @radius;
-  -moz-border-radius: @radius;
-  border-radius: @radius;
+  -moz-border-radius:    @radius;
+  border-radius:         @radius;
 }
 
 .bottom-rounded-corners (@radius: 12px) {
-  -webkit-border-bottom-left-radius: @radius;
-  -moz-border-bottom-left-radius: @radius;
-  border-bottom-left-radius: @radius;
+  -webkit-border-bottom-left-radius : @radius;
+  -moz-border-bottom-left-radius:     @radius;
+  border-bottom-left-radius:          @radius;
   -webkit-border-bottom-right-radius: @radius;
-  -moz-border-bottom-right-radius: @radius;
-  border-bottom-right-radius: @radius;
+  -moz-border-bottom-right-radius:    @radius;
+  border-bottom-right-radius:         @radius;
 }
 
 .box-shadows (@colour: rgba(0,0,0,0.1)) {
-  box-shadow: 1px 1px 5px @colour;
-  -moz-box-shadow: 1px 1px 5px @colour;
+  box-shadow:         1px 1px 5px @colour;
+  -moz-box-shadow:    1px 1px 5px @colour;
   -webkit-box-shadow: 1px 1px 5px @colour;
 }
 
@@ -46,3 +46,13 @@
   -moz-hyphens: auto;
   hyphens: auto;
 }
+
+.hoveredit {
+  background-color: @grayLighter;
+  cursor: pointer;
+  .border-radius(5px);
+  .transitions;
+}
+
+.placeholder { color: @htwGray; }
+

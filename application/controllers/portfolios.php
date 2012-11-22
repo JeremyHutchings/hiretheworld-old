@@ -57,11 +57,12 @@ class Portfolios extends CI_Controller {
     }
 
     $data['set'] = $set;
+    $data['items'] = $set->items();
 
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;
 
-    $data['assets'] = get_assets('users/portfolio');
+    $data['assets'] = get_assets('users/portfolio-edit');
     $data['page_title'] = $set->title;
     $data['page_description'] = 'Portfolio set "'. $set->title . '" by ' . $owner->displayName(false);
 

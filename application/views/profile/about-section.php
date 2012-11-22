@@ -14,9 +14,9 @@ $edit = ($owns)? "editable" : "";
                               'id' => 'about-edit-box',
                               'style' => 'resize: none',
                               'value' => $user->about,
-                              'maxlength' => '100',
+                              'maxlength' => '140',
                               'rows' => '3',
-                              'placeholder' => 'Tell us who you are in 100 words or less',
+                              'placeholder' => 'Tell us who you are in 140 characters',
                               'class'=>'char-limit span7')); ?>
     </form>
 

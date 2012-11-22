@@ -11,7 +11,7 @@
 ?>
         <div class="image-wrapper">
           <img class="img-rounded" src="<?= $f ?>" />
-          <? if (!empty($item->description)): ?><div class="image-description"><?= $item->description ?></div><? endif ?>
+          <? if (!empty($item->description)): ?><div class="image-description"><?= $item->_html->description ?></div><? endif ?>
         </div>
 <? } //endforeach ?>
       </div>
@@ -57,7 +57,7 @@
 
         <div class="section" id="set-deets">
           <h2>Project Description</h2> 
-          <p><?= $set->description ?></p>
+          <p><?= $set->_html->description ?></p>
           <p id="last-modified">Last modified: <?= dateShort($set->last_modified) ?></p>
         </div>
 
