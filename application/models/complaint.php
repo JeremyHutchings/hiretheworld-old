@@ -11,6 +11,7 @@ class Complaint extends BaseModel
 {
   // db attributes;
   var $id;
+  var $reported_by;
   var $orig_entry_id;
   var $copied_entry_id;
   var $copied_entry_url;
@@ -30,6 +31,24 @@ class Complaint extends BaseModel
   {
     parent::__construct();
     $this->_table = 'complaints';
+  }
+
+  /**
+  * This function returns the original
+  * entry filed in this complaint
+  */
+  public function origEntry()
+  {
+    return $this->getRelatedModel('entry', 'orig_entry_id');
+  }
+
+  /**
+  * This function returns the original
+  * entry filed in this complaint
+  */
+  public function copiedEntry()
+  {
+    return $this->getRelatedModel('entry', 'copied_entry_id');
   }
 
 }

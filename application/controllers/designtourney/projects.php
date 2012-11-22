@@ -3123,6 +3123,13 @@ class Projects extends CI_Controller {
   */
   public function saveComplaint()
   {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(4, 'Log in before registering a complaint');
+      redirect('users/login');
+      return;
+    }
+
     $this->project->read( $this->input->post('project_id') );
     if( !$this->project->exists() )
     {
@@ -3144,9 +3151,74 @@ class Projects extends CI_Controller {
     $this->complaint->copied_entry_id = $this->copied_entry->id;
     $this->complaint->orig_designer_comment = $this->input->post('comment');
     $this->complaint->orig_comment_date = dbtime();
+    $this->complaint->reported_by = $this->auth_user->id;
     $this->complaint->save();
     $this->session->set_usermsg(2, 'Your complaint has been logged and will be handled by HiretheWorld');
     redirect( createProjectURL($this->project) );
+  }
+
+  /**
+  * this function saves the response
+  * to a copyright infringment
+  * claim
+  */
+  public function saveComplaintResponse()
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(4, 'Log in before registering a complaint');
+      redirect('users/login');
+      return;
+    }
+    $this->load->model('complaint');
+    $this->complaint->read( $this->input->post('complaint_id') );
+    if( !$this->complaint->exists() )
+    {
+      redirect('home');
+      return;
+    }
+
+    $this->complaint->accused_designer_comment = $this->input->post('comment');
+    $this->complaint->accused_comment_date = dbtime();
+    $this->complaint->save();
+
+    $this->session->set_usermsg(2, 'Thank you for your response. HiretheWorld will review the claim and make a final decision');
+    redirect( createProjectURL($this->complaint->origEntry()->project()) );
+  }
+
+  /**
+  * This function displays an existing
+  * complaint.
+  */
+  public function showComplaint( $id )
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(4, 'Log in before viewing this complaint');
+      redirect('users/login');
+      return;
+    }
+    $this->load->model('complaint');
+    $this->complaint->read( $id );
+    if( !$this->complaint->exists() )
+    {
+      redirect('home');
+      return;
+    }
+    if( !$this->auth_user->canView($this->complaint) )
+    {
+      $this->load->model('entry');
+      $this->entry->read( $this->complaint->orig_entry_id );
+      $this->session->set_usermsg(4, 'You are now allowed to view this complaint');
+      redirect( createProjectURL($this->entry->project()) );
+      return;
+    }
+    $data['complaint'] = $this->complaint;
+    $data['assets'] = get_assets('projects/showComplaint');
+    $data['view'] = 'projects/show-complaint';
+    $data['page_description'] = 'View a copyright infringement';
+    $data['page_title'] = 'Copyright infringement complaint';
+    $this->load->view('includes/main', $data);
   }
 
 /**********************************************************
