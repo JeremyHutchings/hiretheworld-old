@@ -12,6 +12,8 @@ class Entry extends BaseProject
   // db attributes;
   /** @var integer dt_entries id */
   var $id;
+  /** @var integer system project id*/
+  var $spid;
   /** @var integer */
   var $project_id;
   /** @var integer */

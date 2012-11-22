@@ -20,6 +20,12 @@ class Assignment extends BaseProject
   public $id;
 
   /**
+   * @var {integer} system project id
+   * @access public
+   */
+  var $spid;
+
+  /**
    * @var {string} assignment title. Reserved
    * @access public
    */

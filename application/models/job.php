@@ -12,6 +12,8 @@ class Job extends BaseProject
   // db attributes;
   /** @var integer fr_job id */
   public $id;
+  /** @var integer system project id*/
+  var $spid;
   /** @var int */
   public $budget_type_id;
   /** @var string */

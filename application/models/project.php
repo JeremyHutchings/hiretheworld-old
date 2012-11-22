@@ -12,6 +12,8 @@ class Project extends BaseProject
   // db attributes;
   /** @var integer dt_projects id */
   var $id;
+  /** @var integer system project id*/
+  var $spid;
   /** @var string */
   var $name;
   /** @var string */

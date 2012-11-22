@@ -2,6 +2,7 @@
 class VT_Contest extends BaseProject
 {
   var $id;
+  var $spid;
   var $user_id;
   var $name;
   var $description;
