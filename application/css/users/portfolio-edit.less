@@ -24,9 +24,15 @@
   }
 
   .thumb {
-    width: 120px;
-    height: 120px;
-    border: 1px solid @grayLight;
+    margin-right: 1em;
+    text-align: center;
+    font-weight: bold;
+    font-size: @baseFontSize * 0.9;
+    img {
+      border: 1px solid @grayLight;
+      width: 120px;
+      height: 120px;
+    }
   }
 
   .pitem-wrapper {
@@ -35,8 +41,10 @@
     .rounded-corners(6px);
     .box-shadows(rgba(0,0,0,0.2));
     margin: 1em;
-    padding: 1em;
+    padding: 1.5em 2em;
   }
+
+  .item-edit-box { width: 612px; }
 
   .section { 
     padding: 1em 0; border-bottom: 1px solid @grayLight; .clearfix; 

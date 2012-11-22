@@ -46,6 +46,14 @@ class Portfolios extends CI_Controller {
   public function editSet($setId)
   {
     $set = $this->pSet->read($setId);
+    if (empty($set))
+    {
+      //$this->session->set_usermsg(4, 'This set doesn\'t exist.');
+      //redirect();
+      show_404();
+      return;
+    }
+
     $owner = $this->pSet->owner();
     $owns = ($this->pSet->owner()->id == $this->auth_user->id);
 
