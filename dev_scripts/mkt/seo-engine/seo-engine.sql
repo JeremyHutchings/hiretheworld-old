@@ -1,4 +1,9 @@
-
+DROP PROCEDURE IF EXISTS `backFillNewContestPagesScript`;
+DROP PROCEDURE IF EXISTS `createContestMetadata`;
+DROP PROCEDURE IF EXISTS `setupLogging`;
+DROP PROCEDURE IF EXISTS `setuptmplog`;
+DROP PROCEDURE IF EXISTS `saveAndLog`;
+DROP PROCEDURE IF EXISTS `doLog`;
 
 -- Make the seo_contest table support transactions
 ALTER TABLE seo_contest ENGINE=INNODB;
@@ -8,13 +13,14 @@ DELIMITER $$
 
 /*
 
-  Debuggin PROC's, taken from here:
+  Debuggin PROC's, adapted from here:
 
   http://www.drdobbs.com/database/debugging-mysql-stored-procedures/218100564?pgno=2
 
  */
 
-CREATE PROCEDURE setupLogging()
+DROP PROCEDURE IF EXISTS `setupLogging` $$
+CREATE PROCEDURE `setupLogging`()
 BEGIN
   create temporary table if not exists tmplog (
     `log_time` timestamp DEFAULT CURRENT_TIMESTAMP,
@@ -26,10 +32,11 @@ BEGIN
     `context` varchar(512) DEFAULT '',
     `msg` varchar(512)
   ) engine = myisam;
-END;
+END$$
 
 
-CREATE PROCEDURE setuptmplog()
+DROP PROCEDURE IF EXISTS `setuptmplog` $$
+CREATE PROCEDURE `setuptmplog`()
 BEGIN
   CREATE TEMPORARY TABLE IF NOT EXISTS `tmplog` (
     `log_time` timestamp DEFAULT CURRENT_TIMESTAMP,
@@ -38,7 +45,9 @@ BEGIN
   ) ENGINE = MEMORY;
 END$$
 
-CREATE PROCEDURE doLog(in context varchar(512), in logMsg varchar(512))
+
+DROP PROCEDURE IF EXISTS `doLog` $$
+CREATE PROCEDURE `doLog`(in context varchar(512), in logMsg varchar(512))
 BEGIN
   DECLARE CONTINUE HANDLER FOR 1146 -- Table not found
   BEGIN
@@ -50,7 +59,8 @@ BEGIN
   insert into `tmplog` values(context, logMsg);
 END$$
 
-CREATE PROCEDURE saveAndLog(in context varchar(512), in lastMsg varchar(512))
+DROP PROCEDURE IF EXISTS `saveAndLog` $$
+CREATE PROCEDURE `saveAndLog`(in context varchar(512), in lastMsg varchar(512))
 BEGIN
   CALL dolog(context, lastMsg);
   insert into log(log_time, context, msg) (select log_time, context, msg from tmplog);
@@ -171,17 +181,8 @@ END$$
  *
  */
 DROP PROCEDURE IF EXISTS `backFillNewContestPagesScript` $$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `backFillNewContestPagesScript`()
+CREATE DEFINER=`root`@`localhost` PROCEDURE `backFillNewContestPagesScript`(out returnCode smallInt)
 BEGIN
-  START TRANSACTION;
-  CALL dolog('backFillNewContestPagesScript', 'started backFillNewContestPagesScript');
-
-  DECLARE EXIT HANDLER for SQLEXCEPTION
-  BEGIN
-    CALL saveAndLog(context, 'Got exception, bailing!!');  -- save the logs if things go badly
-    ROLLBACK;
-    set returnCode = -1;
-  END;
 
   DECLARE p_id int(11);
   DECLARE p_url varchar(255);
@@ -201,10 +202,20 @@ BEGIN
 
   -- Select all rows with slots that need filling
   DECLARE cur_page CURSOR FOR
-  select `id`, `url_fragment`, `geographic`, `niche_id`, `contest_type_id`, `c1`, `c2`, `c3`, `c4`, `c5`, `b1`, `b2`, `b3`, `b4`, `b5`
-  from `seo_contest`
-  where b1 is null and b2 is null and b3 is null and b4 is null and b5 is null
-  ;
+    select `id`, `url_fragment`, `geographic`, `niche_id`, `contest_type_id`, `c1`, `c2`, `c3`, `c4`, `c5`, `b1`, `b2`, `b3`, `b4`, `b5`
+    from `seo_contest`
+    where b1 is null and b2 is null and b3 is null and b4 is null and b5 is null
+    ;
+
+  DECLARE EXIT HANDLER for SQLEXCEPTION
+  BEGIN
+    CALL saveAndLog(context, 'Got exception, bailing!!');  -- save the logs if things go badly
+    ROLLBACK;
+    set returnCode = -1;
+  END;
+
+  START TRANSACTION;
+  CALL dolog('backFillNewContestPagesScript', 'started backFillNewContestPagesScript');
 
   CALL dolog('backFillNewContestPagesScript', 'Just before CALL `createContestMetadata`');
   CALL `createContestMetadata`;
@@ -214,13 +225,13 @@ BEGIN
     -- Loop through each page and update it's slots
 
     DECLARE no_more_pages BOOLEAN DEFAULT FALSE;
-    DECLARE v_loopIndex default 0;
+    DECLARE v_loopIndex INT DEFAULT 0;
 
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET `no_more_pages` = true;
     OPEN cur_page;
     page_loop: LOOP
       SET v_loopIndex = v_loopIndex + 1;
-      CALL dolog('backFillNewContestPagesScript', concat_wc(',', 'at loop iteration ',  v_loopIndex);
+      CALL dolog('backFillNewContestPagesScript', concat_wc(',', 'at loop iteration ',  v_loopIndex));
       FETCH cur_page
       INTO
         p_id, p_url, p_geo, p_niche_id, p_ctype_id, p_c1, p_c2, p_c3, p_c4, p_c5, p_b1, p_b2, p_b3, p_b4, p_b5;
@@ -364,8 +375,9 @@ BEGIN
     end loop page_loop;
     close cur_page;
   end seo_contest;
-  drop table if exists contest_metadata;
 
+  drop table if exists contest_metadata;
+  set returnCode = 0;
   COMMIT;
 END$$
 
