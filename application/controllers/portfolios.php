@@ -46,6 +46,14 @@ class Portfolios extends CI_Controller {
   public function editSet($setId)
   {
     $set = $this->pSet->read($setId);
+    if (empty($set))
+    {
+      //$this->session->set_usermsg(4, 'This set doesn\'t exist.');
+      //redirect();
+      show_404();
+      return;
+    }
+
     $owner = $this->pSet->owner();
     $owns = ($this->pSet->owner()->id == $this->auth_user->id);
 
@@ -56,12 +64,16 @@ class Portfolios extends CI_Controller {
       return;
     }
 
+    $this->load->model_temp('ProjectType', true);
+
     $data['set'] = $set;
+    $data['items'] = $set->items();
+    $data['product_types'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id', 'Product Types');
 
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;
 
-    $data['assets'] = get_assets('users/portfolio');
+    $data['assets'] = get_assets('users/portfolio-edit');
     $data['page_title'] = $set->title;
     $data['page_description'] = 'Portfolio set "'. $set->title . '" by ' . $owner->displayName(false);
 

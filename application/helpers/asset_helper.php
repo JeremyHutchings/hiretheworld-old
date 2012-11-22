@@ -843,6 +843,12 @@ function get_assets($path)
       $assets['scripts'] = array('users/portfolio-view-set.js');
       $assets['category'] = 'settings';
       break;
+    case 'users/portfolio-edit':
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('HTW/buttons.css', 'users/portfolio-edit.less');
+      $assets['scripts'] = array('users/portfolio-edit-set.js');
+      $assets['category'] = 'settings';
+      break;
     case 'users/setRole':
       $assets['style_version'] = 2;
       break;

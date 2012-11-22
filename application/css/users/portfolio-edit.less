@@ -1,0 +1,58 @@
+@import "users-mixins.less";
+
+.inset-shadows (@colour: rgba(0,0,0,0.2)) {
+  -moz-box-shadow:    inset 2px 2px 8px @colour;
+  -webkit-box-shadow: inset 2px 2px 8px @colour;
+  box-shadow:         inset 2px 2px 8px @colour;
+}
+
+#portfolio-container {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
+  padding: 30px;
+
+  .container {
+    background-color: white;
+    padding: 30px;
+    color: @grayBlueDark;
+    .rounded-corners;
+  }
+
+  #sets-container {
+    .inset-shadows;
+    .rounded-corners;
+    border: 1px solid @grayLight;
+  }
+
+  .thumb {
+    margin-right: 1em;
+    text-align: center;
+    font-weight: bold;
+    font-size: @baseFontSize * 0.9;
+    img {
+      border: 1px solid @grayLight;
+      width: 120px;
+      height: 120px;
+    }
+  }
+
+  .pitem-wrapper {
+    background: @grayLighter;
+    border: 1px solid @grayLight;
+    .rounded-corners(6px);
+    .box-shadows(rgba(0,0,0,0.2));
+    margin: 1em;
+    padding: 1.5em 2em;
+  }
+
+  .item-edit-box { width: 612px; }
+
+  .section { 
+    padding: 1em 0; border-bottom: 1px solid @grayLight; .clearfix; 
+    h2 { font-size: @baseFontSize; font-weight: bold; line-height: 1em; margin: 0; }
+  }
+
+  .section#buttons { border: none; }
+
+}
+
+@import "../bootstrap/responsive.less";

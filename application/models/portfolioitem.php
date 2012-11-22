@@ -25,10 +25,12 @@ class PortfolioItem extends BaseModel
 
   public function parentSet()
   {
+    return $this->getRelatedModel('PortfolioSet', 'set_id');
   }
 
   public function isCover()
   {
+    return ($this->parentSet()->cover_item_id == $this->id );
   }
 
   /**
