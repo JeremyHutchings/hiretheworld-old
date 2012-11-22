@@ -7,11 +7,6 @@
  * @package Application
  * @subpackage Models
  */
-
-// project model depends on the BaseProject model
-$ci = &get_instance();
-$ci->load->model_only('BaseProject');
-
 class Project extends BaseProject
 {
   // db attributes;
