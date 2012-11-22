@@ -256,7 +256,7 @@ function displayNotificationMessage() {
       notification_message_div.addClass(global_message_div.attr('type'));
       $('.notification-message-content', notification_message_div).html(global_message_div.html());
 
-      var notification_message_x = $('<a href="#" class="notification-message-x">X</a>');
+      var notification_message_x = $('<a href="#" class="icon-remove notification-message-x"><span class="notification-message-x-text">X<span></a>');
       notification_message_x.click(function() {
         $(this).parent().css('display', 'none');
         $(window).resize();
