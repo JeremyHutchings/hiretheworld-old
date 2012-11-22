@@ -13,6 +13,18 @@ function setupBinds() {
 
 $(function() {
   setupBinds();
+  $('#owner-deets').qtip({
+    content: $('#owner-deets').children('.tooltip-content').html(),
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+    },
+    position: {
+      my: 'right center',
+      at: 'left center'
+    },
+    show: 'mouseover',
+    hide: 'mouseout',
+  });
   $('#stats').children('#origin, #link').each( function() {
     var $content = $(this).children('.tooltip-content').html();
     $(this).qtip({
@@ -21,8 +33,8 @@ $(function() {
         classes: 'ui-tooltip-dark ui-tooltip-tipsy'
       },
       position: {
-        my: 'left center',
-        at: 'right center'
+        my: 'right center',
+        at: 'left center'
       },
       show: 'mouseover',
       hide: 'mouseout'

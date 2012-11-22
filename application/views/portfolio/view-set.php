@@ -19,10 +19,13 @@
       <div class="span3" id="info-content">
         <div class="section" id="owner-deets">
           <? if ($owns): ?>
-            <p>This set belongs to you. You can:</p>
-            <a href="<?= createPortfolioURL($set) . 'edit' ?>" class="action cta"><i class="icon-edit"></i> edit</a>
-            <a href="" class="action cta"><i class="icon-bookmark"></i> feature</a>
-            <a href="" class="action cta"><i class="icon-eye-close"></i> hide</a>
+            This set belongs to you. 
+            <? if ($set->contest_id): ?>
+              You can <a href="<?= createPortfolioURL($set) . 'edit' ?>">edit</a> the title, description, and tags.
+              <span class="tooltip-content hide">Since this set was automatically generated from a contest, you won't be able to delete or reorder the individual images in this set.</span>
+            <? else: ?> 
+              You can <a href="<?= createPortfolioURL($set) . 'edit' ?>">edit</a> it.
+            <? endif ?>
           <? else: ?>
             <a href="<?= site_url('profile/'.$owner->user_name)?>">
               <img itemprop="image" class="avatar pull-left img-rounded" src="<?= $owner->avatar(60) ?>" alt ="" />
