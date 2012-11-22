@@ -171,7 +171,7 @@
       <?= form_checkbox('agree', '', false, 'class="required valign-bottom noqtip" id="agree"') ?>
     </div>
     <div class="span-1 last">
-        <?= zenhelp(false, 'Learn more about <a href="http://support.hiretheworld.com/entries/21134383-payment-method-verification">verification</a>') ?>
+        <?= zenhelp(false, 'Learn more about <a href="https://help.hiretheworld.com/entries/21134383-payment-method-verification">verification</a>') ?>
     </div>
     <div class="span-10 left prepend-1 align-right">
       (This amount will appear as two charges on your credit card statement.  You will need to find and enter these two charges to finish verifying your payment method.)

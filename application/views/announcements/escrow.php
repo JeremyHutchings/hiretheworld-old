@@ -3,13 +3,13 @@
   <h3>Free for Employers:</h3>
   <div class="free">
   	<p>
-  		You'll never need to pay a <a target="_blank" href="http://support.hiretheworld.com/entries/21087333-what-does-it-cost-to-post-a-project" alt="Fee">fee</a> to post projects or hire designers.*
+  		You'll never need to pay a <a target="_blank" href="https://help.hiretheworld.com/entries/21087333-what-does-it-cost-to-post-a-project" alt="Fee">fee</a> to post projects or hire designers.*
   	</p>
   </div>
   <h3>Payment Security:</h3>
   <div class="secure">
   	<p>
-  		<a target="_blank" href="http://support.hiretheworld.com/entries/20957466-an-introduction-to-escrow" alt="Escrow Payment">Escrow payment</a> is never released until you receive quality work.</p>
+  		<a target="_blank" href="https://help.hiretheworld.com/entries/20957466-an-introduction-to-escrow" alt="Escrow Payment">Escrow payment</a> is never released until you receive quality work.</p>
   	</p>
   </div>
   <h3>Customer Support:</h3>
@@ -18,5 +18,5 @@
   		Our team lives to help you get your design work done. <a href="<?= site_url('contact-us') ?>" alt="Contact Us">Contact us</a> anytime.
   	</p>
   </div>
-  <div class="design-contest-note">*Design Contests do have associated <a target="_blank" href="http://support.hiretheworld.com/entries/21087333-what-does-it-cost-to-post-a-project" alt="Associated Fees">fees</a></div>
+  <div class="design-contest-note">*Design Contests do have associated <a target="_blank" href="https://help.hiretheworld.com/entries/21087333-what-does-it-cost-to-post-a-project" alt="Associated Fees">fees</a></div>
 </div>

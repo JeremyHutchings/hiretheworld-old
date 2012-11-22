@@ -4,5 +4,5 @@
   <p>Your employer has <span class="red">not verified their payment method</span> yet, which means there are no funds that can
     gaurantee your payment at the moment. We advise that you do not start working untill they have verified their payment method.</p>
   <br />
-  <a class="action medium continue-btn" href="#" title="continue to the workroom">Continue to the Workroom</a> <a href="http://support.hiretheworld.com/entries/21454477-why-is-a-verified-payment-method-important">Why should I not start working right away?</a>
+  <a class="action medium continue-btn" href="#" title="continue to the workroom">Continue to the Workroom</a> <a href="https://help.hiretheworld.com/entries/21454477-why-is-a-verified-payment-method-important">Why should I not start working right away?</a>
 </div>

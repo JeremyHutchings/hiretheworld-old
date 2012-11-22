@@ -21,7 +21,7 @@
       <? endif ?>
       <? if( $job->project_timeline != 0 ): ?>
         <h3>Project Timeline Preference</h3>
-        <?= zenhelp(false, 'To be hired for this position, applicants must have <a href="' . site_url('tools') . '" alt="Download Virtual Design Studio">downloaded</a> and installed the Virtual Design Studio application. Learn more about <a href="http://support.hiretheworld.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide" alt="Project Timeline">Project Timeline</a>.'); ?>
+        <?= zenhelp(false, 'To be hired for this position, applicants must have <a href="' . site_url('tools') . '" alt="Download Virtual Design Studio">downloaded</a> and installed the Virtual Design Studio application. Learn more about <a href="https://help.hiretheworld.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide" alt="Project Timeline">Project Timeline</a>.'); ?>
         <p><?= contract_terms::$_TIMELINE_SETTINGS[$job->project_timeline] ?> every <?= milisecondsToString($job->interval, true)->string ?></p>
         <hr/>
       <? endif ?>
