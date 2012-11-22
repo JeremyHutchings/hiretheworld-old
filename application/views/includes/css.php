@@ -27,7 +27,7 @@
         'HTW/fallr.css',
         'HTW/qtip.css',
         'HTW/ui.css',
-        'HTW/notification-messages.css',
+        'HTW/notification-messages.less',
       );
 
       if( (!isset($assets['style_version']) || $assets['style_version'] == 1) )
