@@ -1,0 +1,3 @@
+SELECT *
+FROM bp_elite_contests
+WHERE project_id IN (80335, 80424, 81299)

@@ -1,0 +1,20 @@
+.security-fail
+{
+  display: block;
+  background-color: #ff4444;
+  text-align: center;
+}
+
+.security-warn
+{
+  display: block;
+  background-color: #ffff44;
+  text-align: center;
+}
+
+.security-pass
+{
+  display: block;
+  background-color: #44ff44;
+  text-align: center;
+}

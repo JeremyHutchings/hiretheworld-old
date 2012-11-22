@@ -1,0 +1,3 @@
+SELECT *
+FROM bp_geo
+WHERE id IN (37, 1182)

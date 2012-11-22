@@ -1,0 +1,3 @@
+SELECT *
+FROM bp_dt_healthy
+WHERE project_id IN (80335, 80424, 81299)

@@ -1,0 +1,3 @@
+SELECT *
+FROM bp_iptrack
+WHERE id IN (1, 2, 41, 73, 219)

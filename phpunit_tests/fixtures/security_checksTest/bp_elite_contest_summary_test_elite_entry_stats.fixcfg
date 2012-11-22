@@ -1,0 +1,4 @@
+SELECT *
+FROM bp_elite_contest_summary
+WHERE project_id IN (71685, 72066)
+

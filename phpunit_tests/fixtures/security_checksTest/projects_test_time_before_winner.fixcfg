@@ -1,0 +1,4 @@
+SELECT *
+FROM projects
+WHERE project_job_id IN (42847, 42848)
+
