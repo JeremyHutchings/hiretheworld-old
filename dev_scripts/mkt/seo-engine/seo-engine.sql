@@ -210,7 +210,9 @@ BEGIN
   DECLARE EXIT HANDLER for SQLEXCEPTION
   BEGIN
     CALL saveAndLog(context, 'Got exception, bailing!!');  -- save the logs if things go badly
-    ROLLBACK;
+    -- TODO: take this out when done debugging
+    -- ROLLBACK;
+    COMMIT;
     set returnCode = -1;
   END;
 
