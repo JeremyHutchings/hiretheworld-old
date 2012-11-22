@@ -45,17 +45,7 @@ class PortfolioSet extends BaseModel
 
   public function owner()
   {
-    $index = '_portfolioset_' . $this->id . '_owner';
-
-    if ( !isset($this->_custom_vars[$index] ) )
-    {
-      $owner = $this->_ci->load->model_temp('htw_user',true);
-      $owner->read($this->user_id);
-      $this->$index = $owner;
-      $this->_custom_vars[$index] = true;
-    }
-
-    return $this->$index;
+    return $this->getRelatedModel('htw_user', 'user_id');
   }
 
   /**
