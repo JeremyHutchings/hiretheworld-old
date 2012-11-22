@@ -223,7 +223,7 @@ BEGIN
     ;
 
   -- Gigantic error handler, because MySQL is shit
-  -- need to be edited to change EXIT to CONTINUE when required :NOT FOUND ... */
+  -- Edit to change EXIT to CONTINUE if required, e.g.: NOT FOUND ... */
 
   DECLARE EXIT HANDLER FOR 1000
   BEGIN
@@ -533,11 +533,11 @@ BEGIN
     set returnCode = -1;
   END;
 
-  DECLARE EXIT HANDLER FOR 1051
+  DECLARE CONTINUE HANDLER FOR 1051
   BEGIN
     CALL saveAndLog('backfillNewContestPages', "42S02 (ER_BAD_TABLE_ERROR) Unknown table '%s'");
-    ROLLBACK;
-    set returnCode = -1;
+    -- ROLLBACK;
+    -- set returnCode = -1;
   END;
 
   DECLARE EXIT HANDLER FOR 1052
@@ -560,13 +560,6 @@ BEGIN
     ROLLBACK;
     set returnCode = -1;
   END;
-
-  -- DECLARE CONTINUE HANDLER FOR 1054
-  -- BEGIN
-  --   CALL saveAndLog('backfillNewContestPages', "42S22 (ER_BAD_FIELD_ERROR) Unknown column '%s' in '%s'");
-  --   ROLLBACK;
-  --   set returnCode = -1;
-  -- END;
 
   DECLARE EXIT HANDLER FOR 1055
   BEGIN
@@ -2516,14 +2509,14 @@ BEGIN
 
   DECLARE EXIT HANDLER FOR 1337
   BEGIN
-    CALL saveAndLog('backfillNewContestPages', "42000 (ER_SP_VARCOND_AFTER_CURSHNDLR) Variable or condition declaration after cursor or handler declaration");
+    CALL saveAndLog('backfillNewContestPages', "42000 (ER_SP_VARCOND_AFTER_CURSHNDLR) Variable or condition declaration after  cursor or handler declaration");
     ROLLBACK;
     set returnCode = -1;
   END;
 
   DECLARE EXIT HANDLER FOR 1338
   BEGIN
-    CALL saveAndLog('backfillNewContestPages', "42000 (ER_SP_CURSOR_AFTER_HANDLER) Cursor declaration after handler declaration");
+    CALL saveAndLog('backfillNewContestPages', "42000 (ER_SP_CURSOR_AFTER_HANDLER) Cursor declaration after  handler declaration");
     ROLLBACK;
     set returnCode = -1;
   END;
@@ -4212,7 +4205,7 @@ BEGIN
 
   CALL dolog('backfillNewContestPages', 'Just before CALL `createContestMetadata`');
   CALL `createContestMetadata`;
-  CALL dolog('backfillNewContestPages', 'Just after CALL `createContestMetadata`');
+  CALL dolog('backfillNewContestPages', 'Just after  CALL `createContestMetadata`');
 
   seo_contest: begin
     -- Loop through each page and update it's slots
@@ -4271,7 +4264,7 @@ BEGIN
         SELECT DISTINCT contest_id AS contest FROM contest_metadata
       ) AS sc
       GROUP BY 1;
-      CALL dolog('backfillNewContestPages', 'Just after INSERT INTO tmp_contest_weights');
+      CALL dolog('backfillNewContestPages', 'Just after  INSERT INTO tmp_contest_weights');
 
       CALL dolog('backfillNewContestPages', 'Just before dropping and recreating table tmp_geo');
       DROP TABLE IF EXISTS tmp_geo;
@@ -4281,7 +4274,7 @@ BEGIN
       ) ENGINE = MEMORY;
 
       -- If the page has contests on it - i.e. at least one slot is non-null
-      CALL dolog('backfillNewContestPages', 'Just after dropping and recreating table tmp_geo');
+      CALL dolog('backfillNewContestPages', 'Just after  dropping and recreating table tmp_geo');
       IF NOT ISNULL(coalesce(p_c1, p_c2, p_c3, p_c4, p_c5, p_b1, p_b2, p_b3, p_b4, p_b5)) THEN
         CALL dolog('backfillNewContestPages', 'NOT ISNULL(coalesce(p_c1, p_c2, p_c3, p_c4, p_c5, p_b1, p_b2, p_b3, p_b4, p_b5)');
         -- Get all the geographic data for the contests on this page(city, state, country)
@@ -4293,15 +4286,15 @@ BEGIN
         -- }
 
         CALL dolog('backfillNewContestPages', 'Just before insert into tmp_geo');
-        insert into tmp_geo (`geographic`)
-        select `geographic` from `contest_metadata`
-        where `contest_id` in (p_c1, p_c2, p_c3, p_c4, p_c5, p_b1, p_b2, p_b3, p_b4, p_b5); -- distinct?
-        CALL dolog('backfillNewContestPages', 'Just after insert into tmp_geo');
+        INSERT INTO tmp_geo (`geographic`)
+        SELECT DISTINCT `geographic` FROM `contest_metadata`
+        WHERE `contest_id` IN (p_c1, p_c2, p_c3, p_c4, p_c5, p_b1, p_b2, p_b3, p_b4, p_b5);
+        CALL dolog('backfillNewContestPages', 'Just after  insert into tmp_geo');
 
         -- Remove the contests already on this page from the weighting table to avoid repeats
         CALL dolog('backfillNewContestPages', 'Just before delete from tmp_contest_weights');
         delete from tmp_contest_weights where contest_id in (p_c1, p_c2, p_c3, p_c4, p_c5, p_b1, p_b2, p_b3, p_b4, p_b5);
-        CALL dolog('backfillNewContestPages', 'Just after delete from tmp_contest_weights');
+        CALL dolog('backfillNewContestPages', 'Just after  delete from tmp_contest_weights');
 
       ELSEIF NOT ISNULL(p_geo) THEN
         CALL dolog('backfillNewContestPages', 'NOT ISNULL(p_geo)');
@@ -4321,9 +4314,9 @@ BEGIN
         union
         select `country` from `seo_cities` where `city` = p_geo
         ;
-        CALL dolog('backfillNewContestPages', 'Just after insert into tmp_geo');
+        CALL dolog('backfillNewContestPages', 'Just after  insert into tmp_geo');
       END IF;
-      CALL dolog('backfillNewContestPages', 'Just after tmp_geo stuff');
+      CALL dolog('backfillNewContestPages', 'Just after  tmp_geo stuff');
 
 
       CALL dolog('backfillNewContestPages', 'Just before updating tmp_contest_weights');
@@ -4358,25 +4351,28 @@ BEGIN
        (select contest_id from contest_metadata where contest_type_id = p_ctype_id);
 
       end if;
-      CALL dolog('backfillNewContestPages', 'Just after updating tmp_contest_weights');
+      CALL dolog('backfillNewContestPages', 'Just after  updating tmp_contest_weights');
 
       -- Select the 5 more desirable contests
-      CALL dolog('backfillNewContestPages', 'Just before Select the 5 more desirable contests');
-      set @d_b1 = (select `contest_id` from `tmp_contest_weights` where id = p_id order by `desireability` desc limit 1 offset 0);
-      set @d_b2 = (select `contest_id` from `tmp_contest_weights` where id = p_id order by `desireability` desc limit 1 offset 1);
-      set @d_b3 = (select `contest_id` from `tmp_contest_weights` where id = p_id order by `desireability` desc limit 1 offset 2);
-      set @d_b4 = (select `contest_id` from `tmp_contest_weights` where id = p_id order by `desireability` desc limit 1 offset 3);
-      set @d_b5 = (select `contest_id` from `tmp_contest_weights` where id = p_id order by `desireability` desc limit 1 offset 4);
-      CALL dolog('backfillNewContestPages', 'Just after Select the 5 more desirable contests');
+      CALL dolog('backfillNewContestPages', 'Just before select the 5 more desirable contests');
+      set @d_b1 = (select `contest_id` from `tmp_contest_weights` where `contest_id` = p_id order by `desireability` desc limit 1 offset 0);
+      set @d_b2 = (select `contest_id` from `tmp_contest_weights` where `contest_id` = p_id order by `desireability` desc limit 1 offset 1);
+      set @d_b3 = (select `contest_id` from `tmp_contest_weights` where `contest_id` = p_id order by `desireability` desc limit 1 offset 2);
+      set @d_b4 = (select `contest_id` from `tmp_contest_weights` where `contest_id` = p_id order by `desireability` desc limit 1 offset 3);
+      set @d_b5 = (select `contest_id` from `tmp_contest_weights` where `contest_id` = p_id order by `desireability` desc limit 1 offset 4);
+      CALL dolog('backfillNewContestPages', 'Just after  select the 5 more desirable contests');
 
       -- Assign the most desirable contests to b1-b5
       CALL dolog('backfillNewContestPages', 'Just before Assign the most desirable contests to b1-b5');
       update seo_contest
-      set b1 = d_b1, b2 = d_b2, b3 = d_b3, b4 = d_b4, b5 = d_b5
+      set b1 = @d_b1, b2 = @d_b2, b3 = @d_b3, b4 = @d_b4, b5 = @d_b5
       where id = p_id;
-      CALL dolog('backfillNewContestPages', 'Just after Assign the most desirable contests to b1-b5');
+      CALL dolog('backfillNewContestPages', 'Just after  Assign the most desirable contests to b1-b5');
 
+      CALL dolog('backfillNewContestPages', 'Just before drop table if exists tmp_contest_weights');
       drop table if exists tmp_contest_weights;
+      CALL dolog('backfillNewContestPages', 'Just after  drop table if exists tmp_contest_weights');
+      CALL dolog('backfillNewContestPages', 'end loop page_loop');
     end loop page_loop;
     close cur_page;
   end seo_contest;
@@ -4398,10 +4394,10 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `backfillAllContestPages`(out return
 BEGIN
   CALL dolog('backfillAllContestPages', 'Just before resetting b1 - b5');
   update `seo_contest` set `b1` = NULL, `b2` = NULL, `b3` = NULL, `b4` = NULL, `b5` = NULL;
-  CALL dolog('backfillAllContestPages', 'Just after resetting b1 - b5');
+  CALL dolog('backfillAllContestPages', 'Just after  resetting b1 - b5');
   CALL dolog('backfillAllContestPages', 'Just before calling backfillNewContestPages');
   CALL backfillNewContestPages(@returnCode);
-  CALL dolog('backfillAllContestPages', 'Just after calling backfillNewContestPages');
+  CALL dolog('backfillAllContestPages', 'Just after  calling backfillNewContestPages');
 END$$
 
 
