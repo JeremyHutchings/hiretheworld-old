@@ -105,6 +105,7 @@ $route['users/contact-information'] = 'settings';
 $route['users/contactInformation'] = 'settings';
 $route['users/contact-information/(:any)'] = 'settings';
 $route['profile'] = 'users/profile';
+$route['profile/(:any)/portfolio/(:any)/(:num)/edit'] = 'portfolios/editSet/$3';
 $route['profile/(:any)/portfolio/(:any)/(:num)'] = 'portfolios/viewSet/$3';
 $route['profile/(:any)/(:any)'] = 'users/profile/$1/$2';
 $route['profile/(:any)'] = 'users/profile/$1';

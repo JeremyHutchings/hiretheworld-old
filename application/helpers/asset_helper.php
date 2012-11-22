@@ -126,7 +126,12 @@ function get_assets($path)
       break;
     case 'entries/view':
       $assets['style_sheets'] = array('designtourney/progressbar.css', 'HTW/comments.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/rating.css', 'HTW/thumbnailScroller.css', 'designtourney/stats.css', 'designtourney/comments.css', 'HTW/did-you-know.css', 'designtourney/mkt.css', 'designtourney/entry.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'HTW/slider.css', 'HTW/mini-profiles.css');
-      $assets['scripts'] = array_merge($xmppJS, array('jquery/reverseorder.js', 'jquery/form.js', 'jquery/modal.js', 'jquery/imagecenter.js',  'HTW/expander.js', 'jquery/rating.js', 'designtourney/projects/view.js', 'designtourney/entries/view.js', 'designtourney/projects/comments.js', 'jquery/timeago.js', 'designtourney/projects/contest-brief.js', 'jquery/jquery-ui-1.8.13.custom.min.js', 'jquery/jquery.thumbnailScroller.js'));
+      $assets['scripts'] = array_merge($xmppJS, array('jquery/reverseorder.js', 'jquery/form.js', 'jquery/modal.js', 'jquery/imagecenter.js', 'HTW/expander.js', 'jquery/rating.js', 'designtourney/projects/view.js', 'designtourney/entries/view.js', 'designtourney/projects/comments.js', 'jquery/timeago.js', 'designtourney/projects/contest-brief.js', 'jquery/jquery-ui-1.8.13.custom.min.js', 'jquery/jquery.thumbnailScroller.js'));
+      $assets['category'] = 'projects';
+      break;
+    case 'entries/security':
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/rating.css', 'designtourney/stats.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'designtourney/security.css');
+      $assets['scripts'] = array('jquery/form.js', 'jquery/modal.js', 'jquery/imagecenter.js', 'HTW/expander.js', 'jquery/rating.js', 'designtourney/projects/contest-brief.js');
       $assets['category'] = 'projects';
       break;
     case 'entries/codeofconduct':
@@ -650,6 +655,9 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'admin/users.js');
       break;
+    case 'admin/securityReports':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css', 'admin/securityReports.css');
+      break;
     case 'admin/campaigns':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'admin/campaigns.js');
@@ -831,7 +839,7 @@ function get_assets($path)
       break;
     case 'users/portfolio':
       $assets['style_version'] = 2;
-      $assets['style_sheets'] = array('HTW/social-widgets.css', 'users/portfolio.less');
+      $assets['style_sheets'] = array('HTW/social-widgets.css', 'HTW/buttons.css', 'users/portfolio.less');
       $assets['scripts'] = array('users/portfolio-view-set.js');
       $assets['category'] = 'settings';
       break;

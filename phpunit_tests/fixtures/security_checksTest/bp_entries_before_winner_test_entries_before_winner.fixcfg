@@ -1,0 +1,4 @@
+SELECT * FROM bp_entries_before_winner
+WHERE count > 4
+ORDER BY count
+LIMIT 10

@@ -27,9 +27,9 @@ class Portfolios extends CI_Controller {
    */
   public function viewSet($setId)
   {
-    $this->pSet->read($setId);
-    $data['set'] = $this->pSet;
+    $data['set'] = $this->pSet->read($setId);
     $data['owner'] = $this->pSet->owner();
+    $data['owns'] = ($this->pSet->owner()->id == $this->auth_user->id);
 
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;
@@ -39,6 +39,33 @@ class Portfolios extends CI_Controller {
     $data['page_description'] = 'Portfolio set "'. $this->pSet->title . '" by ' . $this->pSet->owner()->displayName(false);
 
     $data['view'] = 'portfolio/view-set';
+
+    $this->load->view('includes/main', $data);
+  }
+
+  public function editSet($setId)
+  {
+    $set = $this->pSet->read($setId);
+    $owner = $this->pSet->owner();
+    $owns = ($this->pSet->owner()->id == $this->auth_user->id);
+
+    if (!$this->auth_user->loggedIn() || !$owns )
+    {
+      $this->session->set_usermsg(4, 'Please log in to make changes to this set.');
+      redirect(createPortfolioURL($set));
+      return;
+    }
+
+    $data['set'] = $set;
+
+    $data['pItemObj'] = $this->pItem;
+    $data['entryObj'] = $this->entry;
+
+    $data['assets'] = get_assets('users/portfolio');
+    $data['page_title'] = $set->title;
+    $data['page_description'] = 'Portfolio set "'. $set->title . '" by ' . $owner->displayName(false);
+
+    $data['view'] = 'portfolio/edit-set';
 
     $this->load->view('includes/main', $data);
   }

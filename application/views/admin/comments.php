@@ -1,44 +1,28 @@
 <div class="comments">
   <span class="show-comments-days">Show comments for the last <?= form_input('days', $days, 'id="days"') ?> days:</span>
 <?
+  $ci = &get_instance();
+
+  $user_obj = $ci->load->model_temp('htw_user', true);
+  $system_project_obj = $ci->load->model_temp('SystemProject', true);
+  $comment_obj = $ci->load->model_temp('Comment', true);
+
   /**
    * get a user object given a user id
    *
    * @param integer
    */
-  $get_user = function($user_id)
+  $get_user = function($user_id) use ($user_obj)
   {
-    static $cache = array();
-
-    if (isset($cache[$user_id]))
-    {
-      return $cache[$user_id];
-    }
-
-    $ci = &get_instance();
-    $cache[$user_id] = $ci->load->model_temp('htw_user', true);
-    $cache[$user_id]->read($user_id);
-
-    return $cache[$user_id];
+    return $user_obj->scache_read($user_id);
   };
 
   /**
    * get SystemProject object given a system project id
    */
-  $get_system_project = function($project_id)
+  $get_system_project = function($project_id) use ($system_project_obj)
   {
-    static $cache = array();
-
-    if (isset($cache[$project_id]))
-    {
-      return $cache[$project_id];
-    }
-
-    $ci = &get_instance();
-    $cache[$project_id] = $ci->load->model_temp('SystemProject', true);
-    $cache[$project_id]->read($project_id);
-
-    return $cache[$project_id];
+    return $system_project_obj->scache_read($project_id);
   };
 
   /**
@@ -46,19 +30,9 @@
    *
    * @param integer
    */
-  $get_base_project = function($project_id) use (&$get_system_project)
+  $get_base_project = function($project_id) use ($system_project_obj)
   {
-    static $cache = array();
-
-    if (isset($cache[$project_id]))
-    {
-      return $cache[$project_id];
-    }
-
-    $systemProject = $get_system_project($project_id);
-    $cache[$project_id] = $systemProject->project_factory();
-
-    return $cache[$project_id];
+    return $system_project_obj->scache_baseProject($project_id);
   };
 
   /**

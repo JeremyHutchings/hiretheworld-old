@@ -1,0 +1,4 @@
+SELECT *
+FROM bp_geo_dwell
+WHERE geo_count > 2
+  AND modified < "2012-07-31"

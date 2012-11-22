@@ -1,0 +1,3 @@
+SELECT *
+FROM dt_entries
+WHERE project_id IN (451, 1837, 1925, 1926, 2116, 2194)

@@ -1,0 +1,3 @@
+SELECT e.*
+FROM dt_entries AS e
+INNER JOIN projects AS p ON e.project_id = p.project_job_id AND p.project_id IN (1695, 1700)
