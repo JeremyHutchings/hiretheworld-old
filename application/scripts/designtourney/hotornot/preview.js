@@ -99,7 +99,7 @@ $(function()
               }
               else
               {
-                $('#email-form').submit();
+                //$('#email-form').submit();
               }
             }
           },

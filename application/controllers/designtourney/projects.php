@@ -478,21 +478,21 @@ class Projects extends CI_Controller {
    */
   public function adminRefund($id)
   {
-    if ($this->auth_user->isAdministrator())
-    {
-      $this->project->read($id);
-
-      $this->checkType();
-      $this->project->refund();
-      $this->session->set_usermsg(2, 'This contest has been refunded.');
-
-    }
-    else
+    if (!$this->auth_user->isAdministrator())
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
       return;
     }
+
+    $this->project->read($id);
+
+    $this->checkType();
+    $this->project->refund();
+    $this->session->set_usermsg(2, 'This contest has been refunded.');
+
+    // trust the user
+    $this->project->owner()->setMinWithdrawableDate(null, 0);
 
     redirect('admin/designContests');
   }
@@ -573,6 +573,27 @@ class Projects extends CI_Controller {
     }
 
     redirect('admin/designContests');
+  }
+
+  /**
+   * clear old moderation flag
+   *
+   * @param int
+   */
+  public function adminClearOldModerationFlag($id)
+  {
+    if (!$this->auth_user->isAdministrator())
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->project->read($id);
+    $this->project->admin_status &= ~Project::$_ADMIN_STATUS['not_confident'];
+    $this->project->save();
+
+    redirect('REFERER');
   }
 
   public function update()
@@ -1347,6 +1368,16 @@ class Projects extends CI_Controller {
               $this->load->model('notification', 'notification', true);
               $this->notification->published($this->project);
 
+              // even if we say that payment is not confident, we will
+              // still start the contest (2012/11/14)
+              if (!$paymentConfident)
+              {
+                $this->project->admin_status = Project::$_ADMIN_STATUS['new_contest'] | Project::$_ADMIN_STATUS['not_confident'];
+                $this->project->save();
+
+                $paymentConfident = true;
+              }
+
               // additional processing if we're not confident in the
               // payment - do this first so that this message is at the
               // bottom of the stack
@@ -2042,7 +2073,6 @@ class Projects extends CI_Controller {
     $this->checkType();
     if($this->auth_user->owns($this->project) and !$this->project->isConfirmed($prize_rank))
     {
-
       $this->project->setConfirmed($prize_rank);
       $winner = $this->project->winners($prize_rank);
 
@@ -2053,7 +2083,6 @@ class Projects extends CI_Controller {
 
       $this->load->model('notification', 'notification', true);
       $this->notification->filesConfirmDesigner($this->projectWinner);
-
 
       // Move funs from Employer Project account into Client's project account
       $this->load->library('operation');
@@ -2066,6 +2095,22 @@ class Projects extends CI_Controller {
         $this->operation->payDCWinner($this->projectWinner, false);
 
         $this->notification->filesConfirmOwner($this->projectWinner);
+      }
+
+      // set minimum withdrawal date to the time the employer is happy
+      // with the final files
+      $this->auth_user->setMinWithdrawableDate();
+
+      // run security checks on this entry
+      $this->load->model('security_checks', 'security_checks', true);
+      $this->security_checks->run_check(null, $this->projectWinner->entry()->project_get_project_id());
+      $this->security_checks->save();
+
+      // only set minimum withdrawable date for the freelancer because
+      // we don't want to transfer trust back to the employer
+      if ($this->security_checks->is_confident())
+      {
+        $this->projectWinner->entry()->designer()->setMinWithdrawableDate(null, 0);
       }
 
       redirect('designtourney/projects/wrap-up/'.$id.'/#prize-'.$prize_rank, true);
@@ -2093,7 +2138,6 @@ class Projects extends CI_Controller {
     $this->project = $this->projectWinner->project();
 
     $this->checkDeleted();
-
 
     if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
     {

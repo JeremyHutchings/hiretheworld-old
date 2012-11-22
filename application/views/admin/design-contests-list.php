@@ -25,6 +25,9 @@
         <td>
           <a href="<?= createProjectURL($project) ?>" title="View Contest"><?= $project->_html->name ?></a><br />
           Type: <?= $project->projectType()->_html->name ?>
+          <? if ($project->admin_status & Project::$_ADMIN_STATUS['not_confident']) : ?>
+            <br />Old Moderation Flag <a href="/designtourney/projects/adminClearOldModerationFlag/<?= $project->id ?>/">[clear]</a>
+          <? endif ?>
           <?
             if ($project->status() == 'Open') {
               $health = $project->healthiness();

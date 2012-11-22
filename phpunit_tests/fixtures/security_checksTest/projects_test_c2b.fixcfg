@@ -1,0 +1,4 @@
+SELECT *
+FROM projects
+WHERE project_job_id IN (1997, 2010)
+   OR project_job_id IN (55289, 55435)

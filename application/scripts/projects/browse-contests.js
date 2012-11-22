@@ -47,7 +47,7 @@ $(function() {
     change_browse_parameters();
   });
 
-  $('#content a[href]').click(function(ev)
+  $('#content .well a[href]').click(function(ev)
   {
     ev.preventDefault();
     $('#working-modal').modal('show');

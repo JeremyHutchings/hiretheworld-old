@@ -1,0 +1,5 @@
+SELECT *
+FROM bp_iptrack
+WHERE user_id = 4704
+  AND id < 10000
+

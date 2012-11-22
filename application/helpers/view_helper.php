@@ -41,6 +41,26 @@ function view_csv_response($data, $header = false, $filename = null)
 }
 
 /**
+ * output $data into a table
+ *
+ * Works like view_csv_response, but output into table instead of a csv
+ * file.
+ *
+ * @param array
+ * @param bool
+ */
+function view_table_response($data, $header = false)
+{
+  $ci = &get_instance();
+
+  if ((!empty($data)) && is_array($data))
+  {
+    $ci->load->view('table-response', array('data' => $data, 'header' => $header));
+  }
+
+}
+
+/**
  * output $data as either print_r or var_dump
  *
  * Use print_r if $method is false

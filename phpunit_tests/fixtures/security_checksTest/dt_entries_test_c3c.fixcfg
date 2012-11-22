@@ -1,0 +1,5 @@
+SELECT *
+FROM dt_entries
+WHERE project_id IN (2010)
+  AND designer_id IN (10020, 11455, 11466, 11503)
+GROUP BY designer_id

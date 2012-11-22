@@ -1,0 +1,4 @@
+SELECT *
+FROM bp_project_time_to_confirm
+WHERE project_id >= 75000
+  AND project_id < 80000
