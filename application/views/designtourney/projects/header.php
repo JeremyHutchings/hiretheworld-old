@@ -242,7 +242,7 @@
         <tr>
           <? if( $this->auth_user->isProvider() ): ?>
             <td>
-              <?= money( $project->combinedPrizeAmounts(), true) ?>
+              <?= money( $project->combinedPrizeAmounts() - $project->tourneyCharge(), true) ?>
             </td>
           <? else: ?>
             <td style="text-align: center;">
