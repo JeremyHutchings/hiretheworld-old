@@ -82,8 +82,26 @@ class Portfolios extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function processEditSet()
+  public function saveSet()
   {
+    $this->pSet->populate($this->input);
+    $this->pSet->save();
+
+    echo '<pre>';
+
+    foreach(array_keys($this->input->post()) as $field_name)
+    {
+      if (preg_match('/item-desc_./', $field_name))
+      {
+        $id = explode('_', $field_name);
+        $id = $id[1];
+        $this->pItem->read($id);
+        $this->pItem->description = $this->input->post('item-desc_' . $id);
+        $this->pItem->save();
+      }
+    }
+
+    echo '</pre>';
   }
 
   public function hideSet($set_id)
@@ -97,4 +115,17 @@ class Portfolios extends CI_Controller {
     $this->pSet->read($set_id);
     $this->pSet->show();
   }
+
+  public function hideItem($item_id)
+  {
+    $this->pItem->read($item_id);
+    $this->pItem->hide();
+  }
+
+  public function showItem($item_id)
+  {
+    $this->pItem->read($item_id);
+    $this->pItem->show();
+  }
+
 }
