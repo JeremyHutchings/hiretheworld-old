@@ -19,7 +19,7 @@ $edit = ($owns) ? "editable" : "";
         <option value="<?= $skill->_html->name ?>" <?= ( in_array($skill->_html->name, $flat_user_skills) ) ? 'selected' : '' ?> ><?= $skill->_html->name ?></option>
       <? endforeach ?>
     </select>
-    <input type="submit" />
+    <button type="submit" class="btn btn-primary btn-small" value="Save Tags"><i class="icon-save"></i> Save Tags</button>
   </form>
 
 <? endif ?>
