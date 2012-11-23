@@ -1,0 +1,3 @@
+SELECT *
+FROM bp_ipgeo
+WHERE id IN (40, 2464, 10073, 10152)

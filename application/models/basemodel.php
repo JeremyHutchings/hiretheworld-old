@@ -214,6 +214,17 @@ class BaseModel extends CI_Model
     return false;
   }
 
+  /**
+   * unset cache element
+   *
+   * @param string
+   * @param array
+   */
+  protected function cache_reset($calling_method = null, $args = null)
+  {
+    unset($this->_custom_vars[$this->cache_key($calling_method, $args)]);
+  }
+
   /********************************************************************
    * Static cache functions are the same as normal cache functions
    * except that they cache in a static inside BaseModel instead of
@@ -223,6 +234,15 @@ class BaseModel extends CI_Model
    ********************************************************************/
   static $_scache = array();
   static $_scache_key = 'NO CURRENT CACHE KEY';
+
+  /**
+   * clear static cache
+   */
+  public function scache_destroy()
+  {
+    self::$_scache = array();
+    self::$_scache_key = 'NO CURRENT CACHE KEY';
+  }
 
   /**
    * see self::cache
@@ -277,6 +297,36 @@ class BaseModel extends CI_Model
     }
 
     return false;
+  }
+
+  /**
+   * see self::cache_reset
+   */
+  protected function scache_reset($calling_method = null, $args = null)
+  {
+    unset(self::$_scache[self::scache_key($calling_method, $args)]);
+  }
+
+  /**
+   * create a new cached object and call read on the new object
+   *
+   * See method read for parameters and return value.
+   *
+   * Note: this function can not be static because it needs $this to
+   * find out the calling context.
+   *
+   * @param mixed
+   * @return object
+   */
+  public function scache_read($id)
+  {
+    $class = get_class($this);
+    return $this->scache($class . '::' . __METHOD__, function($id) use ($class) {
+      $self = new $class;
+      $status = $self->read($id);
+
+      return ($status) ? $self : null;
+    }, func_get_args());
   }
 
   /**

@@ -101,8 +101,6 @@ class Operation
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
 
-    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
-
     // Transfer the admin fee from the project account to HTW
     if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->adminFee(), $contest->owner_id, $global_project_id, Ledger::$_TYPE['fees'], null, 'Listing fee for '.$contest->name, $invoice->id ) ) === false )
     {
@@ -195,8 +193,11 @@ class Operation
     $invoice->status = Ledger::$_STATUS['completed'];
     $invoice->save();
 
-    $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $transaction_ids);
+    // only flag for unverified funds after payment because we could
+    // have added a new credit card during the payment process
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
 
+    $confidence = $systemproject->paymentConfidenceFromLedger($global_project_id, $transaction_ids, true);
     return array('status' => true,'confidence' => $confidence);
   }
 
@@ -238,8 +239,6 @@ class Operation
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
 
-    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
-
     // Transfer the extension fee from the project account to HTW
     if( ledger::pushTransactions($transaction_ids, self::transferToHTW( $contest->extensionFee(true), $contest->owner_id, $global_project_id, Ledger::$_TYPE['options'], null, 'Extension fee for '.$contest->name, $invoice->id ) ) === false )
     {
@@ -268,7 +267,11 @@ class Operation
     $invoice->status = Ledger::$_STATUS['completed'];
     $invoice->save();
 
-    $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $transaction_ids);
+    // only flag for unverified funds after payment because we could
+    // have added a new credit card during the payment process
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
+
+    $confidence = $systemproject->paymentConfidenceFromLedger($global_project_id, $transaction_ids, true);
     return array('status' => true,'confidence' => $confidence);
   }
 
@@ -327,8 +330,6 @@ class Operation
     $invoice->amt_tax = $tax;
     $invoice->amt_htw = $amount;
 
-    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
-
     // Transfer the features tax from the project account to HTW
     if( $tax > 0 )
     {
@@ -350,7 +351,11 @@ class Operation
     $invoice->status = Ledger::$_STATUS['completed'];
     $invoice->save();
 
-    $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $transaction_ids);
+    // only flag for unverified funds after payment because we could
+    // have added a new credit card during the payment process
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
+
+    $confidence = $systemproject->paymentConfidenceFromLedger($global_project_id, $transaction_ids, true);
     return array('status' => true,'confidence' => $confidence);
   }
 
@@ -412,8 +417,6 @@ class Operation
     $invoice->amt_htw = $com;
     $invoice->amt_freelancer = $invoice->amt_total - $invoice->amt_tax - $invoice->amt_htw;
 
-    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
-
     // Transfer the commision from the project to HTW
     if( $com > 0 )
     {
@@ -451,7 +454,11 @@ class Operation
     $invoice->status = Ledger::$_STATUS['completed'];
     $invoice->save();
 
-    $confidence = $systemproject->paymentConfidenceFromLedger( $global_project_id, $transaction_ids);
+    // only flag for unverified funds after payment because we could
+    // have added a new credit card during the payment process
+    $this->flagDCUnverifiedFunds($contest, $invoice->amt_total);
+
+    $confidence = $systemproject->paymentConfidenceFromLedger($global_project_id, $transaction_ids, true);
     return array('status' => true,'confidence' => $confidence);
   }
 
@@ -467,7 +474,6 @@ class Operation
    */
   public function payDCWinner( $projectWinner, $hold_funds = true )
   {
-
     $invoice = $this->ci->load->model_temp('invoice');
     $invoice->clear();
 
@@ -506,6 +512,7 @@ class Operation
       $invoice->action =  Invoice::$_ACTION['dc_final_pending'];
       $invoice->status = Ledger::$_STATUS['pending'];
       $invoice->save();
+
       if( ledger::pushTransactions($transaction_ids, Ledger::transfer($prize, null, $global_project_id, ledger::$_TYPE['prize'], null, $designer_id, $global_project_id, Ledger::$_TYPE['prize'], null, null, 'Prize transfer for design contest '.$contest->name, $invoice->id) ) === false )
       {
         $invoice->setActionFlag('flag_fail', true);
@@ -533,6 +540,7 @@ class Operation
         $invoice->setActionFlag('flag_fail', true);
         return array('status' => false,'confidence' => false);
       }
+
       // Update the invoice
       if( $invoice->exists() )
       {

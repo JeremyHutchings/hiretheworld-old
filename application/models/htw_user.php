@@ -7,7 +7,7 @@
  * @package HTW
  * @subpackage users
  */
-class HTW_User extends BaseModel
+class HTW_User extends BaseProject
 {
   /**#@+
    * @access public
@@ -15,6 +15,8 @@ class HTW_User extends BaseModel
 
   /** @var integer users id */
   var $id;
+  /** @var integer system project id*/
+  var $spid;
   /** @var integer fb_id */
   var $fb_id;
   /** @var integer li_id */
@@ -43,6 +45,8 @@ class HTW_User extends BaseModel
   var $avatar_check_time;
   /** @var date */
   var $registration_date;
+  /** @var date */
+  var $withdrawal_date;
   /** @var integer */
   var $show_name;
   /** @var string */
@@ -232,6 +236,11 @@ class HTW_User extends BaseModel
   {
     parent::__construct();
     $this->_table = 'users';
+
+    $this->_project_type = 99; // arbitrary number
+    $this->_project_field_owner_id = '';
+    $this->_project_field_deleted = 'banned';
+    $this->_project_field_name = 'user_name';
   }
 
   /**
@@ -4934,6 +4943,97 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * add a new payment method and immediately set it to active if
+   * beanstream allows the charge
+   *
+   * Does not split $amount into two charges, and either creates a
+   * payment method, or fails.
+   *
+   * @param array
+   * @param float
+   * @return object|false|0
+   */
+  public function addPaymentMethod($params, $amount)
+  {
+    $amount = Ledger::roundExternal($amount);
+    if
+    (
+      (!$this->exists()) ||
+      (!is_array($params)) ||
+      (!is_numeric($amount)) ||
+      ($amount <= 0)
+    )
+    {
+      return false;
+    }
+
+    if(!isset($params['email']))
+      $params['email'] = $this->email_address;
+
+    if (isset($params['country_code']) && is_numeric($params['country_code']) && is_numeric($params['area_code']) && is_numeric($params['number']))
+    {
+      $params['phone'] = $params['country_code'] . '-' . $params['area_code'] . '-' . $params['number'];
+    }
+
+    // charge card
+    $ci = &get_instance();
+    $ci->load->library('beanstream');
+    $paymentmethod = $ci->load->model_temp('paymentmethod', true, true);
+
+    $orderNumber = time();
+
+    // charge with amount
+    $ci->beanstream->clear();
+    $ci->beanstream->populate($params);
+
+    // calculate fingerprint
+    $paymentmethod->identifier = $paymentmethod->extractIdentifier($ci->beanstream->cardNumber);
+    $paymentmethod->expired = $paymentmethod->calculateExpiredField($ci->beanstream->expMonth, $ci->beanstream->expYear);
+    $paymentmethod->fingerprint = $paymentmethod->fingerprint($ci->beanstream->cardNumber, $ci->beanstream->CVDNumber, $ci->beanstream->expMonth . $ci->beanstream->expYear);
+    if (!$paymentmethod->isUserUnique($this->id))
+    {
+      return 0;
+    }
+
+    $ci->beanstream->orderNumber = $this->id . 'T' . $orderNumber;
+    $ci->beanstream->amount = $amount;
+
+    $result = $ci->beanstream->chargeCard();
+    if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
+    {
+      // Since we don't verify payment methods any more, force the
+      // payment method status to 'active'.
+      $profileOk = $paymentmethod->add($this->id, $params, true);
+      if ($profileOk === false)
+      {
+        // we've already successfully charged the card, so even if the
+        // profile isn't created successfully, we still need to create
+        // a payment method record to record the charge operation
+        $paymentmethod->clear();
+        $paymentmethod->addFailed($this->id, $params);
+      }
+
+      // save avs address and postal match fields from beanstream
+      $avs_addr_match = (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
+      $avs_postal_match = (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
+
+      $paymentmethod->avs_addr_match = ($avs_addr_match) ? 1 : 0;
+      $paymentmethod->avs_postal_match = ($avs_postal_match) ? 1 : 0;
+      $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
+
+      $paymentmethod->save();
+
+      // Update the user's address
+      $this->auth_user->saveAddressFromPayment();
+
+      return $paymentmethod;
+    }
+
+    // couldn't charge the payment method
+    return false;
+  }
+
+  /**
    * add a new payment method that does a ratio verification
    *
    * Works like addPaymentMethod, except that the credit card is charged
@@ -4959,6 +5059,7 @@ class HTW_User extends BaseModel
    */
   public function addPaymentMethodRatio($params, $amount)
   {
+    $amount = Ledger::roundExternal($amount);
     if
     (
       (!$this->exists()) ||
@@ -4969,8 +5070,6 @@ class HTW_User extends BaseModel
     {
       return false;
     }
-
-    $amount = Ledger::roundExternal($amount);
 
     if(!isset($params['email']))
       $params['email'] = $this->email_address;
@@ -5019,7 +5118,6 @@ class HTW_User extends BaseModel
     $ci->beanstream->amount = $amount1;
 
     $result = $ci->beanstream->chargeCard();
-
     if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
     {
       $profileOk = $paymentmethod->add($this->id, $params);
@@ -5032,15 +5130,18 @@ class HTW_User extends BaseModel
         $paymentmethod->addFailed($this->id, $params);
       }
 
-      // avs address and postal match fields from beanstream
+      // save avs address and postal match fields from beanstream
       $avs_addr_match = (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
       $avs_postal_match = (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
+
+      $paymentmethod->avs_addr_match = ($avs_addr_match) ? 1 : 0;
+      $paymentmethod->avs_postal_match = ($avs_postal_match) ? 1 : 0;
+      $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
 
       // patch the payment method to preRatio status
       $paymentmethod->status = PaymentMethod::$_STATUSES['preRatio'];
       $paymentmethod->verification_amount = $amount;
       $paymentmethod->ratio_amt_1 = $amount1;
-      $paymentmethod->avs_id = (array_key_exists('avsId', $result)) ? $result['avsId'] : null;
 
       $paymentmethod->save();
 
@@ -5082,7 +5183,7 @@ class HTW_User extends BaseModel
       $paymentmethod->save();
     }
 
-    // Update the users address
+    // Update the user's address
     $this->auth_user->saveAddressFromPayment();
 
     // NOTE!  The second charge may NOT have succeeded.  Always check to
@@ -5202,12 +5303,203 @@ class HTW_User extends BaseModel
     return $ci->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0, 'type !='=>withdrawalmethod::$_UNKNOWN_TYPE) );
   }
 
+  /**
+   * Return the result of withdrawalMethods filtered by trusted
+   *
+   * If the user is trusted (withdrawal_date is before today), then all
+   * his registered withdrawal methods are trusted.
+   *
+   * If the user is not trusted, then optionally include payment methods
+   * with unknown trust.
+   *
+   * See withdrawalMethods for parameters and return values.  $date is
+   * passed into method canWithdraw.
+   *
+   * @param bool
+   * @param integer
+   * @param integer|string
+   */
+  public function trustedWithdrawalMethods($include_unknown_trust = false, $type = null, $date = null)
+  {
+    $self = $this;
+    return $this->cache(__METHOD__, function($include_unknown_trust = false, $type = null, $date = null) use ($self) {
+      $data = $self->withdrawalMethods($type);
+      if ($self->canWithdraw($date))
+      {
+        return $data;
+      }
+
+      $ci = &get_instance();
+      $withdrawalMethod = $ci->load->model_temp('WithdrawalMethod', true);
+
+      $methods = array();
+      foreach ($data as $method)
+      {
+        $withdrawalMethod->load($method);
+        if
+        (
+          ($include_unknown_trust && (!$withdrawalMethod->trust('n'))) ||
+          $withdrawalMethod->trust('y')
+        )
+        {
+          $methods[] = $method;
+        }
+
+      }
+
+      return $methods;
+    }, func_get_args());
+  }
+
+  /**
+   * Return the greatest trust level for this user's withdrawal methods
+   *
+   * Return values are:
+   * 'y' : trusted
+   * 'u' : unknown trust
+   * 'n' : untrusted
+   *
+   * @param integer
+   * @param integer|string
+   * @return string
+   */
+  public function withdrawalMethodTrustLevel($type = null, $date = null)
+  {
+    $self = $this;
+    return $this->cache(__METHOD__, function($type = null, $date = null) use ($self) {
+      if ($self->canWithdraw($date))
+      {
+        return 'y';
+      }
+
+      $data = $self->withdrawalMethods($type);
+
+      $ci = &get_instance();
+      $withdrawalMethod = $ci->load->model_temp('WithdrawalMethod', true);
+
+      $level = 'n';
+      foreach ($data as $method)
+      {
+        $withdrawalMethod->load($method);
+        switch ($withdrawalMethod->trust())
+        {
+          case 'y' :
+            $level = 'y';
+            break;
+          case 'u' :
+            $level = ($level != 'y') ? 'u' : $level;
+            break;
+          case 'n' :
+            // this is the default so we don't need to do anything
+            break;
+        }
+
+      }
+
+      return $level;
+    }, func_get_args());
+  }
+
+  /**
+   * set minimum withdrawable date
+   *
+   * The minimum withdrawable date is the date before which withdrawals
+   * for this user are not allowed.
+   *
+   * $date should be no later than today because it will be offset by
+   * $offset days into the future.
+   *
+   * If this user already has a withdrawable date less than $date +
+   * $offset, use that date instead.
+   *
+   * Also set the same withdrawable date to all directly related
+   * freelancers.  This implements shared trust where if we trust the
+   * current user, we also trust his freelancers to the same degree.
+   *
+   * @param integer|string
+   * @param integer
+   */
+  public function setMinWithdrawableDate($date = null, $offset = null)
+  {
+    if (!$this->exists())
+    {
+      return;
+    }
+
+    $offset = (empty($offset) && ($offset !== 0)) ? 48 : (int)$offset;
+
+    $date = (empty($date) || ($date <= 0)) ? time() : $date;
+    $date = (is_numeric($date)) ? $date : strtotime($date);
+    $date = dbtime($date + ($offset * 24 * 60 * 60));
+
+    if ((!empty($this->withdrawal_date)) && ($this->withdrawal_date < $date))
+    {
+      $date = $this->withdrawal_date;
+    }
+    else
+    {
+      $this->withdrawal_date = $date;
+      $this->save();
+    }
+
+    // apply the same date to all directly related users
+    $query = '
+      UPDATE users AS u
+      INNER JOIN
+      (
+        -- related designers
+        SELECT e.designer_id AS user_id
+        FROM dt_projects_winners AS w
+        INNER JOIN dt_entries AS e on w.entry_id = e.id AND w.confirmed IS NOT NULL
+        INNER JOIN dt_projects AS p ON w.project_id = p.id AND p.owner_id = ' . $this->id . '
+
+        UNION
+
+        -- related freelancers
+        SELECT provider_id AS user_id
+        FROM fr_assignments AS a
+        INNER JOIN fr_jobs AS j ON a.job_id = j.id AND a.reason_id = 1 AND a.end_date IS NOT NULL AND j.owner_id = ' . $this->id . '
+      ) AS t ON u.id = t.user_id AND (u.withdrawal_date IS NULL OR u.withdrawal_date > "' . $date . '")
+      SET u.withdrawal_date = "' . $date . '";
+    ';
+
+    $ci = &get_instance();
+    $ci->db->query($query);
+  }
+
+  /**
+   * is the minimum withdrawable date less than $date?
+   *
+   * If $date is null, set $date to today.
+   *
+   * @param integer|string
+   * @return bool
+   */
+  public function canWithdraw($date = null)
+  {
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    $date = (empty($date) || ($date <= 0)) ? time() : $date;
+    $date = (is_numeric($date)) ? dbtime($date) : dbtime(strtotime($date));
+
+    return ((!empty($this->withdrawal_date)) && ($this->withdrawal_date <= $date));
+  }
+
   /*
    * Returns the amount of credits that are withdrawable.
+   *
    * @return float
    */
   public function withdrawable()
   {
+    if (!$this->exists())
+    {
+      return 0;
+    }
+
     $ci = &get_instance();
 
     // users may only withdraw verified amounts
@@ -5890,9 +6182,79 @@ class HTW_User extends BaseModel
     return $this->save();
   }
 
-  /**********************************************
-   * FORM VALIDATION FUNCTIONALITY
-   **********************************************/
+  /****************************************************************
+   * BaseProject FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // entries should never be visible in browse
+    return ((!$this->private) && (!$this->banned));
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    // status is not currently used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    return $this->registration_date;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    // amount is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    // total is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    // return null so that we don't modify entries because we might want
+    // to count the number of entries this user has submitted
+    return null;
+  }
+
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;

@@ -7,16 +7,13 @@
  * @package Freelance
  * @subpackage Posting
  */
-
-// job model depends on the BaseProject model
-$ci = &get_instance();
-$ci->load->model_only('BaseProject');
-
 class Job extends BaseProject
 {
   // db attributes;
   /** @var integer fr_job id */
   public $id;
+  /** @var integer system project id*/
+  public $spid;
   /** @var int */
   public $budget_type_id;
   /** @var string */

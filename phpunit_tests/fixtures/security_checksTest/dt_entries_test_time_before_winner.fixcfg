@@ -1,0 +1,5 @@
+SELECT *
+FROM dt_entries
+WHERE designer_id=7500
+LIMIT 10
+

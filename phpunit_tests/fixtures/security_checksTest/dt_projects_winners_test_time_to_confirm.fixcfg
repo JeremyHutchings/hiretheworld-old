@@ -1,0 +1,3 @@
+SELECT *
+FROM dt_projects_winners
+WHERE project_id IN (2601)

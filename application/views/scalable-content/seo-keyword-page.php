@@ -38,7 +38,7 @@
           <div class="secure">
             <h3>Payment Security:</h3>
             <p>
-              <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20957466-an-introduction-to-escrow" alt="Escrow Payment">Escrow Payments</a> are only released when results are approved.</p>
+              <a target="_blank" href="https://help.hiretheworld.com/entries/20957466-an-introduction-to-escrow" alt="Escrow Payment">Escrow Payments</a> are only released when results are approved.</p>
             </p>
           </div>
         </div>

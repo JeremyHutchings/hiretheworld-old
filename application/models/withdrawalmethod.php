@@ -51,30 +51,43 @@ class WithdrawalMethod extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+  // for $_TYPES, 'trust' is an enumeration of 'y'es, 'n'o, and 'u'nknown
   /** @var static {array} array */
   static $_TYPES = array(
     1 => array(
-      'name'=>'PayPal (Free)', 'fee'=>0, 'type'=>1,
+      'name'        => 'PayPal (Free)',
+      'fee'         => 0,
+      'type'        => 1,
+      'trust'       => 'u',
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered Email Address:', 'validation' => 'email')
       )
     ),
     2 => array(
-      'name'=>'Payoneer (Free)', 'fee'=>0, 'type'=>2,
+      'name'        => 'Payoneer (Free)',
+      'fee'         => 0,
+      'type'        => 2,
+      'trust'       => 'y',
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered email address:', 'validation' => 'email'),
         array('field' => 'credential2', 'label' => 'Last 4 digits of your Payoneer Card:', 'validation' => 'digits', 'attributes'=>array('maxlength' => 4))
       )
     ),
     3 => array(
-      'name'=>'Western Union ($5 fee)', 'fee'=>5, 'type'=>3,
+      'name'        => 'Western Union ($5 fee)',
+      'fee'         => 5,
+      'type'        => 3,
+      'trust'       => 'n',
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered Full Name:'),
         array('field' => 'credential2', 'label' => 'Registered Country:', 'field_type'=>'dropdown', 'options'=>'countries')
       )
     ),
     4 => array(
-      'name'=>'Mailed Cheque - US Only (Free)', 'fee'=>0, 'type'=>4,
+      'name'        => 'Mailed Cheque - US Only (Free)',
+      'fee'         => 0,
+      'type'        => 4,
+      'trust'       => 'y',
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'First and Last Name:'),
         array('field' => 'credential2', 'label' => 'Street Address:'),
@@ -84,7 +97,10 @@ class WithdrawalMethod extends BaseModel
       )
     ),
     5 => array(
-      'name'=>'Email Money Transfer - Canada Only (Free)', 'fee'=>0, 'type'=>5,
+      'name'        => 'Email Money Transfer - Canada Only (Free)',
+      'fee'         => 0,
+      'type'        => 5,
+      'trust'       => 'y',
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Email Address:'),
       )
@@ -168,6 +184,26 @@ class WithdrawalMethod extends BaseModel
   }
 
   /**
+   * return the trust type of the payment method
+   *
+   * If $type == null, return values are:
+   * 'y' : trusted
+   * 'u' : unknown trust
+   * 'n' : untrusted
+   *
+   * Otherwise, return true if $type matches the trust type.
+   *
+   * @return string|boolean
+   */
+  public function trust($type = null)
+  {
+    return
+      (empty($type)) ?
+      self::$_TYPES[$this->type]['trust'] :
+      (self::$_TYPES[$this->type]['trust'] == $type);
+  }
+
+  /**
    * owner
    *
    * Returns the user who owns this payment method.
@@ -199,9 +235,9 @@ class WithdrawalMethod extends BaseModel
     return $this;
   }
 
-  /**********************************************
-   * FORM VALIDATION FUNCTIONALITY
-   **********************************************/
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;

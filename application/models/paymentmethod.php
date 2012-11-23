@@ -105,17 +105,61 @@ class PaymentMethod extends BaseModel
 
   /** @var static array */
   static $_TYPES = array(
-    0  =>array('name' => 'Error', 'code' => '', 'external' => 0),
-    1  =>array('name' => 'Master Card', 'code' => 'MC', 'external' => 0),
-    2  =>array('name' => 'Visa Card', 'code' => 'VI', 'external' => 0),
-    3  =>array('name' => 'American Express Card', 'code' => 'AM', 'external' => 0),
-    4  =>array('name' => 'Diners Club Card', 'code' => 'DI', 'external' => 0),
-    5  =>array('name' => 'Discover Card', 'code' => 'NN', 'external' => 0),
-    6  =>array('name' => 'JCB Card', 'code' => 'JB', 'external' => 0),
-    7  =>array('name' => 'Nextwave Card', 'code' => 'NW', 'external' => 0),
-    8  =>array('name' => 'Sears Card', 'code' => 'SE', 'external' => 0),
-    9  =>array('name' => 'Paypal', 'code' => 'PP', 'external' => 1),
-    10 =>array('name' => 'Unknown', 'code' => 'UN', 'external' => 1)
+    0  => array(
+            'name'      => 'Error',
+            'code'      => '',
+            'external'  => 0,
+          ),
+    1  => array(
+            'name'      => 'Master Card',
+            'code'      => 'MC',
+            'external'  => 0,
+          ),
+    2  => array(
+            'name'      => 'Visa Card',
+            'code'      => 'VI',
+            'external'  => 0,
+          ),
+    3  => array(
+            'name'      => 'American Express Card',
+            'code'      => 'AM',
+            'external'  => 0,
+          ),
+    4  => array(
+            'name'      => 'Diners Club Card',
+            'code'      => 'DI',
+            'external'  => 0,
+          ),
+    5  => array(
+            'name'      => 'Discover Card',
+            'code'      => 'NN',
+            'external'  => 0,
+          ),
+    6  => array(
+            'name'      => 'JCB Card',
+            'code'      => 'JB',
+            'external'  => 0,
+          ),
+    7  => array(
+            'name'      => 'Nextwave Card',
+            'code'      => 'NW',
+            'external'  => 0,
+          ),
+    8  => array(
+            'name'      => 'Sears Card',
+            'code'      => 'SE',
+            'external'  => 0,
+          ),
+    9  => array(
+            'name'      => 'Paypal',
+            'code'      => 'PP',
+            'external'  => 1,
+          ),
+    10 => array(
+            'name'      => 'Unknown',
+            'code'      => 'UN',
+            'external'  => 1,
+          ),
   );
 
   /** @var static array */
@@ -751,16 +795,59 @@ class PaymentMethod extends BaseModel
   }
 
   /**
+   * return AVS status
+   *
+   * Return true if AVS match is good.  use $strict to also match postal
+   * codes.
+   *
+   * @param bool
+   * @return bool
+   */
+  public function avsMatch($strict = false)
+  {
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    switch ($this->avs_id)
+    {
+      case 'A' :
+      case 'B' :
+        return ($strict) ? false : true; // postal code doesn't match
+      case 'D' :
+      case 'M' :
+      case 'X' :
+      case 'Y' :
+        return true; // both address and postal code matches
+    }
+
+    return false;
+  }
+
+  /**
    * add
    *
-   * Creates a new payment method
+   * Creates a new payment method.  If $force_active is true, also set
+   * the payment method's status to active and don't send out the
+   * unverified payment method subscription email.
    *
    * @param mixed object|int
    * @param array
+   * @param bool
    * @return boolean
    */
-  public function add($owner, $params)
+  public function add($owner, $params, $force_active = false)
   {
+    // don't allow expired credit cards and don't rely on beanstream to
+    // detect that
+    $expMonth = $params['expYear'];
+    $expYear = $params['expYear'];
+    if (empty($expMonth) || empty($expYear) || (date('ym') > "{$expYear}{$expMonth}"))
+    {
+      return false;
+    }
+
     $ci = &get_instance();
     $ci->load->library('beanstream');
     $ci->beanstream->populate($params);
@@ -790,18 +877,25 @@ class PaymentMethod extends BaseModel
 
       $this->ipValidationHelper($params);
 
-      if( $this->confidence == 1 )
+      // if we force active, don't consider the ip geolocation
+      // confidence
+      if ($force_active)
+      {
         $this->status = self::$_STATUSES['active'];
+      }
       else
-        $this->status = self::$_STATUSES['inProgress'];
+      {
+        $this->status = ($this->confidence == 1) ? self::$_STATUSES['active'] : self::$_STATUSES['inProgress'];
+
+        // create subscription for verification email after 24 hours
+        $ci->load->model(array('Subscription','SystemLog','HTW_User'));
+        $this->HTW_User->read($this->user_id);
+        $this->Subscription->add($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id, 1, true, Subscription::generateTrigger(1));
+        $this->HTW_User->logClassMessage(htw_user::$_LOG_TYPES['payment_method_unverified']);
+      }
 
       $this->save();
 
-      // create subscription for verification email after 24 hours
-      $ci->load->model(array('Subscription','SystemLog','HTW_User'));
-      $this->HTW_User->read($this->user_id);
-      $this->Subscription->add($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id, 1, true, Subscription::generateTrigger(1));
-      $this->HTW_User->logClassMessage(htw_user::$_LOG_TYPES['payment_method_unverified']);
       return true;
     }
 
@@ -912,7 +1006,7 @@ class PaymentMethod extends BaseModel
    * @param string
    * @return mixed
    */
-  public function setIpValidationIfNull($ip_addr =  null)
+  public function setIpValidationIfNull($ip_addr = null)
   {
     if (!$this->exists())
     {
@@ -951,6 +1045,42 @@ class PaymentMethod extends BaseModel
 
     return true;
   } // setIpValidationIfNull
+
+  /**
+   * calculate the confidence of this payment method from available data
+   *
+   * @param string
+   * @return float
+   */
+  public function calculateConfidence($ip_addr = null)
+  {
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    // only look up geo lat and long if not set
+    if (is_null($this->geo_lat) || is_null($this->geo_long))
+    {
+      // use the current user address (may not be available)
+      $ci = &get_instance();
+      $user = $ci->load->model_temp('htw_user', true);
+      $user->read($this->user_id);
+
+      $address = $user->address();
+      $params['city'] = $address->city;
+      $params['postalCode'] = $address->zip_code;
+      $params['countryCode'] = $address->country()->code;
+    }
+    else
+    {
+      $params = null;
+    }
+
+    $clone = clone $this;
+    $clone->ipValidationHelper($params, $ip_addr);
+    return $clone->confidence;
+  }
 
   /**
    * close
@@ -1446,10 +1576,9 @@ class PaymentMethod extends BaseModel
    * Return the stored fingerprint unless both parameters are null.
    * Return the empty string if the stored fingerprint does not exist.
    *
-   * $name is a normal string.  It will be converted to uppercase
-   * alphabetical characters only.  All parameters are strings.  $expiry
-   * is in the format MMYY.  The last 4 digits of $number are truncated
-   * so that less information is encoded inside the fingerprint.
+   * All parameters are strings.  $expiry is in the format MMYY.  The
+   * last 4 digits of $number are truncated so that less information is
+   * encoded inside the fingerprint.
    *
    * IMPORTANT!  We MUST truncate the sha1 in order to guarantee some
    * collissions to make it harder to determine if a recalculated hash
@@ -1683,9 +1812,9 @@ class PaymentMethod extends BaseModel
         ->get('payment_methods')->result();
   }
 
-  /**********************************************
-   * FORM VALIDATION FUNCTIONALITY
-   **********************************************/
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;
@@ -1777,12 +1906,4 @@ class PaymentMethod extends BaseModel
     return $valid;
   }
 
-  /**********************************************
-   * DEPRECATED FUNCTIONALITY
-   **********************************************/
-  /** Empty function @todo @deprecated */
-  public function unknown()
-  {
-
-  }
 }

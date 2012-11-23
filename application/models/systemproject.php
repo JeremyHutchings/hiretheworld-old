@@ -77,7 +77,7 @@ class SystemProject extends BaseModel
   var $_table;
 
   // classes associated with project type codes
-  // - mapping found in config[sites] in config.php
+  // - mapping found in config[sites] in config.php (below 10)
   static $_PROJECT_MODEL =
     array
     (
@@ -86,16 +86,26 @@ class SystemProject extends BaseModel
       'freelance'       => 3,
       'idea_contests'   => 4,
       'viral_contests'  => 5,
+
       'assignment'      => 101,
       'entry'           => 102,
+
+      'portfolio_sets'  => 81,
+      'portfolio_items' => 82,
+      'users'           => 99,
 
       // id --> string
       2   => 'project',
       3   => 'job',
       4   => 'project',
       5   => 'vt_contest',
+
       101 => 'assignment',
       102 => 'entry',
+
+      81  => 'portfolio_sets',
+      82  => 'portfolio_items',
+      99  => 'users',
     );
 
   // display bitfield values
@@ -171,8 +181,33 @@ class SystemProject extends BaseModel
   }
 
   /**
+   * return the system project id of a ($type, $id) pair
+   *
+   * @param string|integer
+   * @param integer
+   * @return integer
+   */
+  public static function scache_project_id($type, $id)
+  {
+    return self::scache(__METHOD__, function($type, $id) {
+      $type = SystemProject::type_id($type);
+
+      $ci = &get_instance();
+      $row = $ci->db
+        ->select('project_id')
+        ->where('project_type', $type)
+        ->where('project_job_id', $id)
+        ->get('projects')->row();
+
+      return (empty($row)) ? null : $row->project_id;
+    }, func_get_args());
+  }
+
+  /**
    * alternate version of read loads by project type and job id
    *
+   * @param string|integer
+   * @param integer
    * @return boolean
    */
   public function read_job($type, $id)
@@ -516,6 +551,21 @@ class SystemProject extends BaseModel
   }
 
   /**
+   * create a new cached baseProject type object using project_factory
+   *
+   * @param integer
+   * @return object
+   */
+  public static function scache_baseProject($id)
+  {
+    $self = new self;
+    return self::scache(__METHOD__, function($id) use ($self) {
+      $new_self = $self->scache_read($id);
+      return $new_self->project_factory();
+    }, func_get_args());
+  }
+
+  /**
    * create job filter query
    *
    * Modifies $ci->db directly; mainly adds where conditions.
@@ -758,12 +808,16 @@ class SystemProject extends BaseModel
   /**
    * Returns payment confidence based on transaction ids and project
    *
+   * If $recalculate_confidence is true, recalculate the payment
+   * confidence score instead of using the return value from
+   * savePaymentMethod.
+   *
    * @param  integer $project_id
-   * @param  integer $project_type
    * @param  array[integer] $transaction_ids
-   * @return double
+   * @param  bool
+   * @return bool
    */
-  public function paymentConfidenceFromLedger($project_id, $transaction_ids)
+  public function paymentConfidenceFromLedger($project_id, $transaction_ids, $recalculate_confidence = false)
   {
     $ci = &get_instance();
     $query = $ci->db->where_in('transaction_id', $transaction_ids)
@@ -782,6 +836,17 @@ class SystemProject extends BaseModel
         // In order to understand this bit, you need to know how the project
         // hierarchy works ( or talk to Samson, because he's awesome ).
         $paymentConfidence = $this->read($project_id)->savePaymentMethod($paymentmethod);
+
+        if ($recalculate_confidence)
+        {
+          $projectsPaymentMethod = $ci->load->model_temp('ProjectsPaymentMethod', true);
+
+          $projectsPaymentMethod->loadByIds($this->{$this->_pk}, $paymentmethod->id);
+          $projectsPaymentMethod->calculateConfidence($paymentmethod);
+
+          $paymentConfidence = $paymentmethod->calculateConfidence($paymentmethod->ip_addr) * $projectsPaymentMethod->confidence;
+        }
+
         return ($paymentConfidence > 0.80);
       }
       // If paypal then the payment is confident
@@ -789,11 +854,13 @@ class SystemProject extends BaseModel
       {
         return true;
       }
+
     }
     else
     {
       return false;
     }
+
   }
 
   /**

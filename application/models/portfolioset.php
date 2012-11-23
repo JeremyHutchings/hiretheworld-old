@@ -7,19 +7,20 @@
  * @package HTW
  * @subpackage portfolio
  */
-class PortfolioSet extends BaseModel
+class PortfolioSet extends BaseProject
 {
   var $id;
+  var $spid;
   var $user_id;
+  var $cover_item_id;
   var $title;
+  var $sort_order;
   var $description;
   var $url;
-  var $visible;
   var $featured;
   var $contest_id;
   var $last_modified;
-  var $items_order;
-  var $cover_item_id;
+  var $visible;
 
   var $_ci;
 
@@ -28,6 +29,11 @@ class PortfolioSet extends BaseModel
     parent::__construct();
     $this->_table = 'portfolio_sets';
     $this->_ci = &get_instance();
+
+    $this->_project_type = 81; // arbitrary number
+    $this->_project_field_owner_id = 'user_id';
+    $this->_project_field_status = '';
+    $this->_project_field_name = 'title';
   }
 
   public function items()
@@ -56,23 +62,15 @@ class PortfolioSet extends BaseModel
    */
   public function coverItem()
   {
-    $index = '_portfolioset_' . $this->id . '_cover_item';
-
-    if ( !isset($this->_custom_vars[$index] ) )
-    {
-      $this->$index = $this->_ci->db->where('id', $this->cover_item_id)->get('portfolio_items')->row();
-      $this->_custom_vars[$index] = true;
-    }
-
-    return $this->$index;
+    return $this->getRelatedModel('portfolioItem', 'cover_item_id');
   }
 
   public function shortDescription()
   {
-    $string = $this->description;
+    $string = $this->_html->description;
     if( strlen($string) > 140)
     {
-      $string = substr($string, 0, 140) . '...';
+      $string = preg_replace('/\s+?(\S+)?$/', '...', substr($string, 0, 140));
     }
     return $string;
   }
@@ -168,6 +166,78 @@ class PortfolioSet extends BaseModel
   {
   }
 
+  /****************************************************************
+   * BaseProject FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    return ($this->visible) ? 1 : 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    // status is not currently used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    return $this->last_modified;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    // amount is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    // total is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    // return null so that we don't modify entries because we might want
+    // to count the number of entries in this set
+    return null;
+  }
+
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     return true;

@@ -1,0 +1,31 @@
+#content.container h1
+{
+  font-size: 24px;
+  font-weight: bold;
+}
+
+#content.container p
+{
+  margin: 0 0 0.5em;
+}
+
+.security-fail
+{
+  display: block;
+  background-color: #ff4444;
+  text-align: center;
+}
+
+.security-not-run
+{
+  display: block;
+  background-color: #888888;
+  text-align: center;
+}
+
+.security-pass
+{
+  display: block;
+  background-color: #44ff44;
+  text-align: center;
+}

@@ -1,11 +1,8 @@
 <?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
-// project model depends on the BaseProject model
-$ci = &get_instance();
-$ci->load->model_only('BaseProject');
-
 class VT_Contest extends BaseProject
 {
   var $id;
+  var $spid;
   var $user_id;
   var $name;
   var $description;

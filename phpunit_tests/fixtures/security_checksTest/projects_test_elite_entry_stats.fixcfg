@@ -1,0 +1,8 @@
+SELECT p.*
+FROM projects AS p
+INNER JOIN dt_entries AS e ON p.project_job_id = e.id AND p.project_type = 102 AND e.number <= 30 AND p.project_parent_id IN (71685, 72066)
+
+UNION
+
+SELECT * FROM projects WHERE project_id IN (71685, 72066)
+

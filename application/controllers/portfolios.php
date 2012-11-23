@@ -46,6 +46,14 @@ class Portfolios extends CI_Controller {
   public function editSet($setId)
   {
     $set = $this->pSet->read($setId);
+    if (empty($set))
+    {
+      //$this->session->set_usermsg(4, 'This set doesn\'t exist.');
+      //redirect();
+      show_404();
+      return;
+    }
+
     $owner = $this->pSet->owner();
     $owns = ($this->pSet->owner()->id == $this->auth_user->id);
 
@@ -56,18 +64,44 @@ class Portfolios extends CI_Controller {
       return;
     }
 
+    $this->load->model_temp('ProjectType', true);
+
     $data['set'] = $set;
+    $data['items'] = $set->items();
+    $data['product_types'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id', 'Product Type');
 
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;
 
-    $data['assets'] = get_assets('users/portfolio');
+    $data['assets'] = get_assets('users/portfolio-edit');
     $data['page_title'] = $set->title;
     $data['page_description'] = 'Portfolio set "'. $set->title . '" by ' . $owner->displayName(false);
 
     $data['view'] = 'portfolio/edit-set';
 
     $this->load->view('includes/main', $data);
+  }
+
+  public function saveSet()
+  {
+    $this->pSet->populate($this->input);
+    $this->pSet->save();
+
+    foreach(array_keys($this->input->post()) as $field_name)
+    {
+      if (preg_match('/item-desc_./', $field_name))
+      {
+        $id = explode('_', $field_name);
+        $id = $id[1];
+        $this->pItem->read($id);
+        $this->pItem->description = $this->input->post('item-desc_' . $id);
+        $this->pItem->save();
+      }
+    }
+  }
+
+  public function processSaveTitle()
+  {
   }
 
   public function hideSet($set_id)
@@ -81,4 +115,17 @@ class Portfolios extends CI_Controller {
     $this->pSet->read($set_id);
     $this->pSet->show();
   }
+
+  public function hideItem($item_id)
+  {
+    $this->pItem->read($item_id);
+    $this->pItem->hide();
+  }
+
+  public function showItem($item_id)
+  {
+    $this->pItem->read($item_id);
+    $this->pItem->show();
+  }
+
 }

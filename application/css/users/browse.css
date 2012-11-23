@@ -132,3 +132,8 @@
     padding: 3px 50px;
 	
 }
+
+#browse .value-slider {
+  margin-bottom: 20px;
+  width: 80%;
+}

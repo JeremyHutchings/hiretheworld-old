@@ -7,33 +7,53 @@
  * @package HTW
  * @subpackage portfolio
  */
-class PortfolioItem extends BaseModel
+class PortfolioItem extends BaseProject
 {
   var $id;
+  var $spid;
   var $user_id;
   var $set_id;
+  var $title;
+  var $url;
   var $description;
+  var $image;
+  var $sort_order;
+  var $deleted;
   var $visible;
   var $file_id;
+
+  // these will be dropped after portfolio migration
+  var $category;
+  var $featured;
+  var $ddate;
+  var $allow_comments;
 
   /** constructor */
   public function __construct()
   {
     parent::__construct();
     $this->_table = 'portfolio_items';
+
+    $this->_project_type = 82; // arbitrary number
+    $this->_project_field_owner_id = 'user_id';
+    $this->_project_field_deleted = 'deleted';
+    $this->_project_field_status = '';
+    $this->_project_field_name = 'title';
   }
 
   public function parentSet()
   {
+    return $this->getRelatedModel('PortfolioSet', 'set_id');
   }
 
   public function isCover()
   {
+    return ($this->parentSet()->cover_item_id == $this->id );
   }
 
   /**
    * isEntry checks if this item originated from a contest entry
-   * 
+   *
    * @access public
    * @return void
    */
@@ -44,7 +64,7 @@ class PortfolioItem extends BaseModel
 
   /**
    * entry returns the entry object from which this item originated
-   * 
+   *
    * @access public
    * @return void
    */
@@ -124,6 +144,101 @@ class PortfolioItem extends BaseModel
   {
   }
 
+  /****************************************************************
+   * BaseProject FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // Items may have the visibility flag set, but this flag may not be
+    // used indepently.  Always join with the parent and only show if
+    // both this flag AND the parent's visiblity flag are not 0.
+    return ($this->visible && (!$this->deleted)) ? 1 : 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_featured()
+  {
+    return $this->featured;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    // status is not currently used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_parent_id()
+  {
+    $parent = $this->parentSet();
+    return (empty($parent) || (!$parent->exists())) ? '(null)' : $parent->project_get_project_id();
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    return $this->ddate;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    // amount is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    // total is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    // number of entries is always 1
+    return 1;
+  }
+
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     return true;

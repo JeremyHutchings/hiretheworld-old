@@ -11,7 +11,7 @@
 ?>
         <div class="image-wrapper">
           <img class="img-rounded" src="<?= $f ?>" />
-          <div class="image-description"><?= $item->description ?></div>
+          <? if (!empty($item->description)): ?><div class="image-description"><?= $item->_html->description ?></div><? endif ?>
         </div>
 <? } //endforeach ?>
       </div>
@@ -19,10 +19,8 @@
       <div class="span3" id="info-content">
         <div class="section" id="owner-deets">
           <? if ($owns): ?>
-            <p>This set belongs to you. You can:</p>
-            <a href="<?= createPortfolioURL($set) . 'edit' ?>" class="action cta"><i class="icon-edit"></i> edit</a>
-            <a href="" class="action cta"><i class="icon-bookmark"></i> feature</a>
-            <a href="" class="action cta"><i class="icon-eye-close"></i> hide</a>
+            <p>This set belongs to you.</p>
+            <a href="<?= createPortfolioURL($set) . 'edit' ?>" class="btn btn-primary"><i class="icon-edit"></i> Edit Set</a>
           <? else: ?>
             <a href="<?= site_url('profile/'.$owner->user_name)?>">
               <img itemprop="image" class="avatar pull-left img-rounded" src="<?= $owner->avatar(60) ?>" alt ="" />
@@ -50,13 +48,14 @@
 
         <? if(is_numeric($set->contest_id)): ?>
           <div class="section" id="contest-deets">
-          This is an entry from the contest: <a href="<?= createProjectURL($set->originContest()) ?>"><?= $set->originContest()->name ?></a>.
+            These are entries from the contest <a href="<?= createProjectURL($set->originContest()) ?>"><?= $set->originContest()->name ?></a>.
+            <? if($set->coverItem()->entry()->isWinner()): ?>The top image is a winning entry.<? endif ?>
           </div>
         <? endif ?>
 
         <div class="section" id="set-deets">
           <h2>Project Description</h2> 
-          <p><?= $set->description ?></p>
+          <p><?= $set->_html->description ?></p>
           <p id="last-modified">Last modified: <?= dateShort($set->last_modified) ?></p>
         </div>
 
