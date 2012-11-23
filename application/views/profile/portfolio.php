@@ -1,9 +1,6 @@
 <? if ($owns): ?>
-
-  <div class="create-button-wrapper">
-    <div class="cta-box">
-      <a href="<?= site_url('portfolio/newSet') ?>" class="action huge cta">Create a Set</a>
-    </div>
+  <div class="portfolio-action-btns">
+    <a href="<?= site_url('portfolio/newSet') ?>" class="btn btn-large btn-primary"><i class="icon-plus"></i> Create a Set</a>
   </div>
 <? endif ?>
 

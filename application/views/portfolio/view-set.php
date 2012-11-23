@@ -19,10 +19,8 @@
       <div class="span3" id="info-content">
         <div class="section" id="owner-deets">
           <? if ($owns): ?>
-            <p>This set belongs to you. You can:</p>
-            <a href="<?= createPortfolioURL($set) . 'edit' ?>" class="action cta"><i class="icon-edit"></i> edit</a>
-            <a href="" class="action cta"><i class="icon-bookmark"></i> feature</a>
-            <a href="" class="action cta"><i class="icon-eye-close"></i> hide</a>
+            <p>This set belongs to you.</p>
+            <a href="<?= createPortfolioURL($set) . 'edit' ?>" class="btn btn-primary"><i class="icon-edit"></i> Edit Set</a>
           <? else: ?>
             <a href="<?= site_url('profile/'.$owner->user_name)?>">
               <img itemprop="image" class="avatar pull-left img-rounded" src="<?= $owner->avatar(60) ?>" alt ="" />

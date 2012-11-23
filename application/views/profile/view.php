@@ -21,7 +21,7 @@
           </div-->
         <? //endif ?>
         <? if(!empty($portfolio) or ($owns)): ?>
-          <div class="" id="portfolio">
+          <div class="tab-pane fade" id="portfolio">
             <? $this->load->view_escaped('profile/portfolio') ?>
           </div>
         <? endif ?>
