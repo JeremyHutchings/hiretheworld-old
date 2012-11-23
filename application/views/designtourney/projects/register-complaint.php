@@ -15,7 +15,16 @@
            <form id="register-complaint-form" method="post" action="<?= site_url('designtourney/projects/saveComplaint/') ?>">
             <div class="row">
               <p class="span11">
-                I believe that entry # <input type="text" name="copied_entry" id="copied_entry" class="input-small required"> is not an original work and that it is copying # <input type="text" name="orig_entry" id="orig_entry" class="input-small"> <br />or Website <input type="text" name="original-website" id="original-website" class="span7" placeholder="direct link to the image">
+                I believe that entry # <input type="text" name="copied_entry" id="copied_entry" class="input-small required"> is not an original work and that it is
+                <br />
+                <label>
+                  <input type="radio" name="copy_type">copying another entry in the same contest
+                  <input type="text" name="orig_entry" id="orig_entry" class="span3 hide" placeholder="entry number">
+                </label>
+                <label>
+                  <input type="radio" name="copy_type">copying artwork that is located on a website
+                  <input type="text" name="orig_entry_url" id="orig_entry_url" class="span5 hide" placeholder="direct link to the image">
+                </label>
               </p>
             </div>
             <div class="row">

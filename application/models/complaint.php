@@ -14,7 +14,7 @@ class Complaint extends BaseModel
   var $reported_by;
   var $orig_entry_id;
   var $copied_entry_id;
-  var $copied_entry_url;
+  var $orig_entry_url;
   var $orig_designer_comment;
   var $accused_designer_comment;
   var $orig_comment_date;
@@ -49,6 +49,15 @@ class Complaint extends BaseModel
   public function copiedEntry()
   {
     return $this->getRelatedModel('entry', 'copied_entry_id');
+  }
+
+  /**
+  * This function returns the reporter
+  * of this complaint
+  */
+  public function reporter()
+  {
+    return $this->getRelatedModel('htw_user', 'reported_by');
   }
 
 }

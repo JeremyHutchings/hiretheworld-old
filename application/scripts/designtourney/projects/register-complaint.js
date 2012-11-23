@@ -10,4 +10,9 @@ $(function() {
     ev.preventDefault();
     $('#response-form').show();
   });
+
+  $('input[type="radio"][name="copy_type"]').click(function(ev) {
+    $('input[type="radio"][name="copy_type"]').nextAll('input').hide();
+    $(this).next('input').show();
+  });
 });

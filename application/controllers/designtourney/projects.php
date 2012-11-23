@@ -3139,20 +3139,45 @@ class Projects extends CI_Controller {
     $this->load->model('entry', 'orig_entry');
     $this->load->model('entry', 'copied_entry');
     $this->copied_entry->read( array('number'=>$this->input->post('copied_entry'), 'project_id'=>$this->project->id) );
-    $this->orig_entry->read( array('number'=>$this->input->post('orig_entry'), 'project_id'=>$this->project->id) );
-    if( !$this->copied_entry->exists() || !$this->orig_entry->exists() )
+    $orig_entry = $this->input->post('orig_entry');
+    $orig_entry_url = $this->input->post('orig_entry_url');
+    if( !empty($orig_entry) )
+      $this->orig_entry->read( array('number'=>$orig_entry, 'project_id'=>$this->project->id) );
+    if( (!empty($orig_entry) && !$this->orig_entry->exists()) || (!$this->copied_entry->exists() && empty($orig_entry_url)) )
     {
       $this->session->set_usermsg(4, 'The entry number you specified does not exist');
       redirect('designtourney/projects/registerComplaint/'.$this->project->id);
       return;
     }
     $this->load->model('complaint');
-    $this->complaint->orig_entry_id = $this->orig_entry->id;
+    if( $this->orig_entry->exists() )
+      $this->complaint->orig_entry_id = $this->orig_entry->id;
     $this->complaint->copied_entry_id = $this->copied_entry->id;
+    if( !empty($orig_entry_url) )
+      $this->complaint->orig_entry_url = $orig_entry_url;
     $this->complaint->orig_designer_comment = $this->input->post('comment');
     $this->complaint->orig_comment_date = dbtime();
     $this->complaint->reported_by = $this->auth_user->id;
     $this->complaint->save();
+
+    $this->load->helper('email');
+    $em['user'] = $this->auth_user;
+    $em['subject'] = 'Your copyright complaint has been received';
+    $em['view'] = 'emails/complaint-received';
+    $em['email_type'] = 141;
+    $this->load->view('emails/email', $em);
+    //sendEmail($em);
+
+    $em = array();
+    $em['user'] = $this->complaint->copiedEntry()->designer();
+    $em['subject'] = 'Your entry has been flagged';
+    $em['view'] = 'emails/complaint-against';
+    $em['email_type'] = 142;
+    $em['complaint'] = $this->complaint;
+    //sendEmail($em);
+    $this->load->view('emails/email', $em);
+    return;
+
     $this->session->set_usermsg(2, 'Your complaint has been logged and will be handled by HiretheWorld');
     redirect( createProjectURL($this->project) );
   }
@@ -3183,7 +3208,7 @@ class Projects extends CI_Controller {
     $this->complaint->save();
 
     $this->session->set_usermsg(2, 'Thank you for your response. HiretheWorld will review the claim and make a final decision');
-    redirect( createProjectURL($this->complaint->origEntry()->project()) );
+    redirect( createProjectURL($this->complaint->copiedEntry()->project()) );
   }
 
   /**

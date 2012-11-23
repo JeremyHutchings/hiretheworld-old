@@ -1,21 +1,3 @@
-<?
-  if( $this->auth_user->owns($complaint->origEntry()) )
-  {
-    $complainer_text = 'You';
-    $copier_text = $complaint->copiedEntry()->designer()->displayName(false).'\'s';
-    $copier_text_2 = 'your';
-    $copier_text_3 = $complaint->copiedEntry()->designer()->displayName();
-    $copier_text_4 = 'their';
-  }
-  else
-  {
-    $complainer_text = $complaint->origEntry()->designer()->displayName();
-    $copier_text = 'your';
-    $copier_text_2 = 'their';
-    $copier_text_3 = 'You';
-    $copier_text_4 = 'your';
-  }
-?>
 <div id="show-complaint">
   <div class="container">
     <div class="page-header">
@@ -26,15 +8,27 @@
         <div class="well well-white">
           <p>
             <strong>
-              <?= $complainer_text ?> indicated that <?= $copier_text ?> entry #<?= $complaint->copiedEntry()->number ?> in the "<?= $complaint->origEntry()->project()->name ?>" contest is a copy of <?= $copier_text_2 ?> entry #<?= $complaint->origEntry()->number ?>.
+              <? if( empty($complaint->orig_entry_url) ): ?>
+                Our community thinks that entry #<?= $complaint->copiedEntry()->number ?> in the "<a href="<?= createProjectUrl( $complaint->copiedEntry()->project() ) ?>"><?= $complaint->copiedEntry()->project()->name ?></a>" contest is a copy of entry #<?= $complaint->origEntry()->number ?> by <?= $complaint->origEntry()->designer()->displayName() ?>.
+              <? else: ?>
+                Our community thinks that entry #<?= $complaint->copiedEntry()->number ?> in the "<a href="<?= createProjectUrl( $complaint->copiedEntry()->project() ) ?>"><?= $complaint->copiedEntry()->project()->name ?></a>" contest is a copy of another image found at <?= auto_link($complaint->orig_entry_url) ?>.
+              <? endif ?>
             </strong>
           </p>
           <div class="row">
             <div class="thumbnail span5">
-              <img src="<?= $complaint->origEntry()->file()->thumb() ?>" />
+              <? if( empty($complaint->orig_entry_url) ): ?>
+                <img src="<?= $complaint->origEntry()->file()->thumb() ?>" />
+              <? else: ?>
+                <img src="<?= $complaint->orig_entry_url ?>" />
+              <? endif ?>
               <div class="caption">
                 <strong>
-                  Entry #<?= $complaint->origEntry()->number ?> by <?= $complainer_text ?>
+                  <? if( empty($complaint->orig_entry_url) ): ?>
+                    Entry #<?= $complaint->origEntry()->number ?> by <?= $complaint->origEntry()->designer()->displayName() ?>
+                  <? else: ?>
+                    Image found at another URL
+                  <? endif ?>
                 </strong>
               </div>
             </div>
@@ -42,7 +36,7 @@
               <img src="<?= $complaint->copiedEntry()->file()->thumb() ?>" />
               <div class="caption">
                 <strong>
-                  Entry #<?= $complaint->copiedEntry()->number ?> by <?= $copier_text_3 ?>
+                  Entry #<?= $complaint->copiedEntry()->number ?> by <?= $complaint->copiedEntry()->designer()->displayName() ?>
                 </strong>
               </div>
             </div>
@@ -50,19 +44,19 @@
           <div class="row">
             <p class="span5">
               <strong>
-                Details of Allegations by <?= $complainer_text ?>:<br />
+                Details of Allegations:<br />
                 <?= nl2br( $complaint->orig_designer_comment ) ?>
               </strong>
             </p>
             <p class="span5">
               <strong>
                 <? if( $complaint->copiedEntry()->withdrawn || $complaint->copiedEntry()->deleted ): ?>
-                  <?= $copier_text_3 ?> withdrew <?= $copier_text_4 ?> entry!
+                  <?= $complaint->copiedEntry()->designer()->displayName() ?> withdrew their entry!
                 <? elseif( !empty($complaint->accused_designer_comment) ): ?>
-                  Response to Allegations by <?= $copier_text_3 ?>:<br />
+                  Response to Allegations by <?= $complaint->copiedEntry()->designer()->displayName() ?>:<br />
                   <?= nl2br( $complaint->accused_designer_comment ) ?>
                 <? else: ?>
-                  <?= $copier_text_3 ?> has not replied yet!
+                  <?= $complaint->copiedEntry()->designer()->displayName() ?> has not replied yet!
                 <? endif ?>
               </strong>
             </p>
