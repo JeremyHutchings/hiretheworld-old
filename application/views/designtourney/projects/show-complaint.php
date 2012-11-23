@@ -20,7 +20,7 @@
               <? if( empty($complaint->orig_entry_url) ): ?>
                 <img src="<?= $complaint->origEntry()->file()->thumb() ?>" />
               <? else: ?>
-                <img src="<?= $complaint->orig_entry_url ?>" />
+                <img src="<?= $complaint->orig_entry_url ?>" style="height: 350px; height: 350px;" />
               <? endif ?>
               <div class="caption">
                 <strong>
