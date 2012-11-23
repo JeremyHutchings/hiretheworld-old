@@ -34,4 +34,12 @@
       </div>
     <? endif ?>
   <? endif ?>
+
+  <div class="span-24 prepend-top">
+    <h1>Copyright Complaints</h1>
+  </div>
+  <div class="span-24">
+    <?= view_table_response( array($flagged_entries), true ) ?>
+  </div>
+
 </div>

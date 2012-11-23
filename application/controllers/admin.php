@@ -4409,6 +4409,22 @@ class Admin extends CI_Controller {
     $data['view'] = 'admin/wrapper';
     $data['view_page'] = 'admin/securityReports';
 
+    // Get Copyright Complaint stats
+    $winners = $this->user->winningEntries();
+    $this->load->model('entry');
+    $data['flagged_entries'] = array();
+    foreach( $winners as $winner )
+    {
+      $this->entry->load($winner);
+      if( $this->entry->isFlagged() )
+      {
+        foreach( $this->entry->complaints() as $complaint )
+        {
+          $data['flagged_entries']['contest'] = $this->entry->project()->name;
+          $data['flagged_entries']['complaint_page'] = '<a href="'.site_url('designtourney/projects/showComplaint/'.$complaint->id).'">Complaint Page</a>';
+        }
+      }
+    }
     $this->load->view('includes/main', $data);
   }
 
@@ -4424,6 +4440,26 @@ class Admin extends CI_Controller {
     $this->db->set('withdrawal_date', dbtime(time() - 1))->where('id', $user_id)->update('users');
 
     redirect('REFERER');
+  }
+
+  /**
+  * mark an existing complaint as
+  * resolved.
+  */
+  public function resolveComplaint($id)
+  {
+    $this->checkAccess();
+    $this->load->model('complaint');
+    $this->complaint->read( $id );
+
+    if( !$this->complaint->exists() )
+    {
+      redirect('admin/withdrawals');
+      return;
+    }
+    $this->complaint->resolved = dbtime();
+    $this->complaint->save();
+    redirect('admin/securityReports/'.$this->complaint->copiedEntry()->designer()->id);
   }
 
 }

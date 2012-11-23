@@ -19,6 +19,7 @@ class Complaint extends BaseModel
   var $accused_designer_comment;
   var $orig_comment_date;
   var $accused_comment_date;
+  var $resolved;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */

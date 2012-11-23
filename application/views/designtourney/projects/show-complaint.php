@@ -84,6 +84,9 @@
                 your work is not original artwork please <a href="<?= site_url('designtourney/entries/delete/'.$complaint->copiedEntry()->id) ?>" id="delete-entry">withdraw the offending entry</a>. We will log the complaint internally but will not take any action. Your account will remain valid and you can continue to design. We must insist however that you only produce and upload original artwork in our design contests.
               </div>
             <? endif ?>
+            <? if( $this->auth_user->hasAdmin() ): ?>
+              <a href="<?= site_url('admin/resolveComplaint/'.$complaint->id) ?>">reslove complaint</a>
+            <? endif ?>
           </div>
        </div>
      </div>

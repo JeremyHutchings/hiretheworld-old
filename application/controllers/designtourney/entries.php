@@ -620,6 +620,20 @@ class Entries extends CI_Controller {
 
     $this->entry->save();
 
+    // If this entry was flagged for copyright,
+    // set the flag to resolved
+    if( $this->entry->isFlagged() )
+    {
+      $this->load->model('complaint');
+      foreach( $this->entry->complaints() as $complaint )
+      {
+        $this->complaint->load( $complaint );
+        $this->complaint->resolved = dbtime();
+        $this->complaint->accused_comment_date = dbtime();
+        $this->complaint->save();
+      }
+    }
+
     // Log that the entry was withdrawn or deleted
     $latest_log = systemlog::log( $this->auth_user->logGetGlobalClass(), 0, 'HTW_User', $this->auth_user->id, $log_message, json_encode(array('entry'=>$this->entry->id)), false, true );
 

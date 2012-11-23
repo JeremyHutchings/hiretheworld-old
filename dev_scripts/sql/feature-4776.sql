@@ -2,3 +2,4 @@ CREATE TABLE `complaints`(     `id` INT NOT NULL AUTO_INCREMENT ,     `orig_entr
 ALTER TABLE `complaints`     ADD COLUMN `copied_entry_url` TEXT NULL AFTER `copied_entry_id`;
 ALTER TABLE `complaints`     ADD COLUMN `reported_by` INT NOT NULL AFTER `id`;
 ALTER TABLE `complaints`     CHANGE `orig_entry_id` `orig_entry_id` INT(11) NULL ,     CHANGE `copied_entry_id` `copied_entry_id` INT(11) NOT NULL,     CHANGE `copied_entry_url` `orig_entry_url` TEXT CHARACTER SET utf8 COLLATE utf8_general_ci NULL ;
+ALTER TABLE `complaints`     ADD COLUMN `resolved` DATETIME NULL AFTER `accused_comment_date`;
