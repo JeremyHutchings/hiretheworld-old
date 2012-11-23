@@ -235,9 +235,9 @@ class WithdrawalMethod extends BaseModel
     return $this;
   }
 
-  /**********************************************
-   * FORM VALIDATION FUNCTIONALITY
-   **********************************************/
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;

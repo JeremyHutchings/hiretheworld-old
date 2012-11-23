@@ -1812,9 +1812,9 @@ class PaymentMethod extends BaseModel
         ->get('payment_methods')->result();
   }
 
-  /**********************************************
-   * FORM VALIDATION FUNCTIONALITY
-   **********************************************/
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;

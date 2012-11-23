@@ -10,9 +10,17 @@
 class PortfolioItem extends BaseModel
 {
   var $id;
+  var $spid;
   var $user_id;
   var $set_id;
+  var $title;
+  var $url;
   var $description;
+  var $ddate;
+  var $image;
+  var $featured;
+  var $sort_order;
+  var $deleted;
   var $visible;
   var $file_id;
 
@@ -21,6 +29,11 @@ class PortfolioItem extends BaseModel
   {
     parent::__construct();
     $this->_table = 'portfolio_items';
+
+    $this->_project_type = 82; // arbitrary number
+    $this->_project_field_owner_id = 'user_id';
+    $this->_project_field_deleted = 'deleted';
+    $this->_project_field_name = 'title';
   }
 
   public function parentSet()
@@ -35,7 +48,7 @@ class PortfolioItem extends BaseModel
 
   /**
    * isEntry checks if this item originated from a contest entry
-   * 
+   *
    * @access public
    * @return void
    */
@@ -46,7 +59,7 @@ class PortfolioItem extends BaseModel
 
   /**
    * entry returns the entry object from which this item originated
-   * 
+   *
    * @access public
    * @return void
    */
@@ -126,6 +139,88 @@ class PortfolioItem extends BaseModel
   {
   }
 
+  /****************************************************************
+   * BaseProject FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // entries should never be visible in browse
+    return (!$this->deleted);
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_featured()
+  {
+    return $this->featured;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    // status is not currently used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    return $this->ddate;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    // amount is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    // total is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    // number of entries is always 1
+    return 1;
+  }
+
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     return true;

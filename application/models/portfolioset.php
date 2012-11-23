@@ -10,16 +10,17 @@
 class PortfolioSet extends BaseModel
 {
   var $id;
+  var $spid;
   var $user_id;
+  var $cover_item_id;
   var $title;
+  var $sort_order;
   var $description;
   var $url;
-  var $visible;
   var $featured;
   var $contest_id;
   var $last_modified;
-  var $items_order;
-  var $cover_item_id;
+  var $visible;
 
   var $_ci;
 
@@ -28,6 +29,10 @@ class PortfolioSet extends BaseModel
     parent::__construct();
     $this->_table = 'portfolio_sets';
     $this->_ci = &get_instance();
+
+    $this->_project_type = 81; // arbitrary number
+    $this->_project_field_owner_id = 'user_id';
+    $this->_project_field_name = 'title';
   }
 
   public function items()
@@ -160,6 +165,79 @@ class PortfolioSet extends BaseModel
   {
   }
 
+  /****************************************************************
+   * BaseProject FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // entries should never be visible in browse
+    return $this->visible;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    // status is not currently used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    return $this->last_modified;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    // amount is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    // total is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    // return null so that we don't modify entries because we might want
+    // to count the number of entries in this set
+    return null;
+  }
+
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     return true;

@@ -13,7 +13,7 @@ class Job extends BaseProject
   /** @var integer fr_job id */
   public $id;
   /** @var integer system project id*/
-  var $spid;
+  public $spid;
   /** @var int */
   public $budget_type_id;
   /** @var string */

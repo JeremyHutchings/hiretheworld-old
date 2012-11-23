@@ -15,6 +15,8 @@ class HTW_User extends BaseModel
 
   /** @var integer users id */
   var $id;
+  /** @var integer system project id*/
+  var $spid;
   /** @var integer fb_id */
   var $fb_id;
   /** @var integer li_id */
@@ -234,6 +236,11 @@ class HTW_User extends BaseModel
   {
     parent::__construct();
     $this->_table = 'users';
+
+    $this->_project_type = 99; // arbitrary number
+    $this->_project_field_owner_id = '';
+    $this->_project_field_deleted = 'banned';
+    $this->_project_field_name = 'user_name';
   }
 
   /**
@@ -6175,9 +6182,79 @@ class HTW_User extends BaseModel
     return $this->save();
   }
 
-  /**********************************************
-   * FORM VALIDATION FUNCTIONALITY
-   **********************************************/
+  /****************************************************************
+   * BaseProject FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // entries should never be visible in browse
+    return ((!$this->private) && (!$this->banned));
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    // status is not currently used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    return $this->registration_date;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    // amount is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    // total is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    // return null so that we don't modify entries because we might want
+    // to count the number of entries this user has submitted
+    return null;
+  }
+
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;
