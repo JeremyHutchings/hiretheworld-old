@@ -32,11 +32,20 @@
     text-align: center;
     font-weight: bold;
     font-size: @baseFontSize * 0.9;
+    position: relative;
     img {
       border: 1px solid @grayLight;
       width: 120px;
       height: 120px;
     }
+  }
+
+  .hidden-item-overlay {
+    .overlay;
+    background: @grayLight;
+    background: fadeout(@grayLight, 20%);
+    .rounded-corners(7px);
+    p { width: 100%; position: absolute; }
   }
 
   .pitem-wrapper {

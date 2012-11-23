@@ -63,7 +63,6 @@
             <h2>Set Description</h2>
             <?= form_textarea(array('name' => 'description',
                       'id' => 'set-description',
-                      'style' => 'resize: none',
                       'value' => $set->description,
                       'rows' => '5',
                       'placeholder' => 'Describe the set')); ?>

@@ -126,10 +126,12 @@ class PortfolioItem extends BaseProject
 
   public function hide()
   {
+    $this->setVisible(false);
   }
 
   public function show()
   {
+    $this->setVisible(true);
   }
 
   // HEART/EYEBALL/SOCIAL COUNTS

@@ -7,16 +7,16 @@ function setupBinds() {
     var that = $(this);
     var id = $(this).parents('.item-info').attr('id');
     if ( $(this).children('i').hasClass('icon-eye-close') ) {
-      var url = $('#base_url').val() + 'portfolios/hideItem/' + id;
-      $.getJSON(url, function() {
-        that.removeClass('icon-eye-close').addClass('icon-eye-open');
-        that.parents('.item-info').siblings('.thumb').children('.hidden-item-overlay').show();
-      });
-    } else {
       var url = $('#base_url').val() + 'portfolios/showItem/' + id;
       $.getJSON(url, function() {
-        that.removeClass('icon-eye-close').addClass('icon-eye-open');
-        that.parents('.item-info').siblings('thumb').children('.hidden-item-overlay').hide();
+        that.children('i').removeClass('icon-eye-close').addClass('icon-eye-open');
+        that.parents('.item-info').siblings('.thumb').children('.hidden-item-overlay').hide();
+      });
+    } else {
+      var url = $('#base_url').val() + 'portfolios/hideItem/' + id;
+      $.getJSON(url, function() {
+        that.children('i').removeClass('icon-eye-open').addClass('icon-eye-close');
+        that.parents('.item-info').siblings('.thumb').children('.hidden-item-overlay').show();
       });
     }
   }}, ".show-hide-item");

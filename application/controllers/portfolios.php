@@ -84,6 +84,7 @@ class Portfolios extends CI_Controller {
 
   public function saveSet()
   {
+    $this->pSet->read($this->input->post('id'));
     $this->pSet->populate($this->input);
     $this->pSet->save();
 
@@ -98,6 +99,8 @@ class Portfolios extends CI_Controller {
         $this->pItem->save();
       }
     }
+    $this->session->set_usermsg(2, 'Set information saved.');
+    redirect(createPortfolioURL($this->pSet));
   }
 
   public function processSaveTitle()
