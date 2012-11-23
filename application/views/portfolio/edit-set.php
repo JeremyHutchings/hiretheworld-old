@@ -3,9 +3,9 @@
     <h1 class="editable"><?= $set->title ?></h1>
 
     <div id="set-action-btns">
-      <a class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
-      <? if (!$set->contest_id): ?><a class="btn btn-large"><i class="icon-trash"></i> Delete Set</a><? endif ?>
-      <a class="btn btn-large"><i class="icon-eye-open"></i> Hide Set</a>
+      <? if (!$set->contest_id): ?><a id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
+      <a id="delete-set" class="btn btn-large"><i class="icon-trash"></i> Delete Set</a><? endif ?>
+      <a id="hide-set" class="btn btn-large"><i class="icon-eye-open"></i> Hide Set</a>
     </div>
 
     <div class="row">
@@ -21,18 +21,19 @@
               <div class="pitem-wrapper row">
 
                 <div class="thumb pull-left">
+                  <div class="hidden-item-overlay<? if($item->visible): ?> hide<? endif ?>">Hidden</div>
                   <img class="img-rounded" src="<?= $item->file()->thumb() ?>" />
                   <? if ($item->isCover()): ?><div>Set Cover</div><? endif ?>
                 </div>
 
-                <div class="item-info">
+                <div class="item-info" id="<?= $item->id ?>">
 
-                  <div class="remove-hide-button" style="float: right; text-align: right;">
+                  <div class="remove-hide-button">
                     <? if (!$item->isCover()): ?>
                       <? if ($set->contest_id): ?>
-                        <i class="icon-eye-open"></i>
+                        <div class="show-hide-item"><i class="icon-eye-open"></i></div>
                       <? else: ?>
-                        <i class="icon-remove"></i>
+                        <i class="icon-remove remove-item"></i>
                       <? endif ?>
                     <? endif ?>
                   </div>

@@ -14,17 +14,19 @@ class PortfolioItem extends BaseProject
   var $user_id;
   var $set_id;
   var $title;
-  var $category;
   var $url;
   var $description;
-  var $ddate;
   var $image;
-  var $featured;
-  var $allow_comments;
   var $sort_order;
   var $deleted;
   var $visible;
   var $file_id;
+
+  // these will be dropped after portfolio migration
+  var $category;
+  var $featured;
+  var $ddate;
+  var $allow_comments;
 
   /** constructor */
   public function __construct()

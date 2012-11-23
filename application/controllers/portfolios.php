@@ -68,7 +68,7 @@ class Portfolios extends CI_Controller {
 
     $data['set'] = $set;
     $data['items'] = $set->items();
-    $data['product_types'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id', 'Product Types');
+    $data['product_types'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id', 'Product Type');
 
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;
@@ -87,8 +87,6 @@ class Portfolios extends CI_Controller {
     $this->pSet->populate($this->input);
     $this->pSet->save();
 
-    echo '<pre>';
-
     foreach(array_keys($this->input->post()) as $field_name)
     {
       if (preg_match('/item-desc_./', $field_name))
@@ -100,8 +98,10 @@ class Portfolios extends CI_Controller {
         $this->pItem->save();
       }
     }
+  }
 
-    echo '</pre>';
+  public function processSaveTitle()
+  {
   }
 
   public function hideSet($set_id)
