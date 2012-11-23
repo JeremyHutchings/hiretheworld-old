@@ -23,198 +23,197 @@
 #profile-container {
   background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
   padding: 30px;
-}
 
-.hoveredit {
-  background-color: @grayLighter;
-  cursor: pointer;
-  .border-radius(5px);
-  .transitions;
-}
-
-.placeholder { color: @htwGray; }
-
-.container {
-  background-color: white;
-  padding: 30px;
-  color: @grayBlueDark;
-  .rounded-corners;
-}
-
-//#profile-header {
-  #avatar-container {
-    float: left; width: 120px; height: 120px;
-    @media (max-width: 479px) { width: 60px; height: 60px; margin-right: 10px; }
-    @media (min-width: 480px) and (max-width: 767px) { width: 80px; height: 80px; margin-right: 10px; }
-    @media (min-width: 768px) and (max-width: 1023px) { width: 100px; height: 100px; }
-    .approval_badge {
-      position: relative; left: 100px; top: -20px;
-      @media (max-width: 479px) { left: 40px; }
-      @media (min-width: 480px) and (max-width: 979px) { left: 60px; }
-      @media (min-width: 768px) and (max-width: 1023px) { left: 80px; }
-    }
+  .hoveredit {
+    background-color: @grayLighter;
+    cursor: pointer;
+    .border-radius(5px);
+    .transitions;
   }
 
-  //#profile-details {
-    #name {
-      .field-padding;
-      @media (max-width: 479px) { font-size: @baseFontSize * 1.1; line-height: 1em; }
-      @media (min-width: 480px) and (max-width: 979px) { font-size: @baseFontSize * 1.2; line-height: 1em; }
-    }
-    //#loc-org-container {
-      form { display: inline; }
-      #city:after, #state:after { content: ','; }
-      #city, #state, #country, #company { font-weight: bold; .field-padding; }
-      #company:before { content: "@\a0"; }
-    //}
-    #about-section {
-      margin: 0.5em auto;
-      #about { .field-padding; }
-    }
-    #skills-section {
-      margin: 0.5em auto 1em auto;
-      font-size: @baseFontSize * 0.9;
-      .skill-item { .grey-pill; }
-    }
-  //}
+  .placeholder { color: @htwGray; }
 
-  #profile-feedback-infobox {
-    border: 1px solid @grayLight;
-    background: @grayLighter;
-    .rounded-corners(5px);
-    padding: 1em;
-    font-weight: bold;
-    .info-container {
-      clear: both;
-      min-height: 1em;
-      //line-height: 2em;
-      margin: 1em 0;
-      .info-label { float: left; }
-      div:last-child { text-align: right; }
-    }
+  .container {
+    background-color: white;
+    padding: 30px;
+    color: @grayBlueDark;
+    .rounded-corners;
   }
-  #last-seen { .fine-print; }
 
-  #member-since { .fine-print; text-transformation: uppercase; font-weight: bold; }
-//}
+  //#profile-header {
+    #avatar-container {
+      float: left; width: 120px; height: 120px;
+      @media (max-width: 479px) { width: 60px; height: 60px; margin-right: 10px; }
+      @media (min-width: 480px) and (max-width: 767px) { width: 80px; height: 80px; margin-right: 10px; }
+      @media (min-width: 768px) and (max-width: 1023px) { width: 100px; height: 100px; }
+      .approval_badge {
+        position: relative; left: 100px; top: -20px;
+        @media (max-width: 479px) { left: 40px; }
+        @media (min-width: 480px) and (max-width: 979px) { left: 60px; }
+        @media (min-width: 768px) and (max-width: 1023px) { left: 80px; }
+      }
+    }
 
-#profile-tab-container {
-  margin-left: -30px;
-  margin-right: -30px;
-  .nav-tabs {
-    padding-left: 30px;
-    //li {
-      h2 {
-        font-size: @baseFontSize;
-        margin: 0;
-        a { color: inherit; }
+    //#profile-details {
+      #name {
+        .field-padding;
+        @media (max-width: 479px) { font-size: @baseFontSize * 1.1; line-height: 1em; }
+        @media (min-width: 480px) and (max-width: 979px) { font-size: @baseFontSize * 1.2; line-height: 1em; }
+      }
+      //#loc-org-container {
+        form { display: inline; }
+        #city:after, #state:after { content: ','; }
+        #city, #state, #country, #company { font-weight: bold; .field-padding; }
+        #company:before { content: "@\a0"; }
+      //}
+      #about-section {
+        margin: 0.5em auto;
+        #about { .field-padding; }
+      }
+      #skills-section {
+        margin: 0.5em auto 1em auto;
+        font-size: @baseFontSize * 0.9;
+        .skill-item { .grey-pill; }
       }
     //}
-  }
-}
 
-.create-button-wrapper {
-  margin-left: 30px;
-  //.cta-box {
-    a { padding: 0.5em 1em 0.5em 0.7em; }
-    a:before { content: "+ "; }
+    #profile-feedback-infobox {
+      border: 1px solid @grayLight;
+      background: @grayLighter;
+      .rounded-corners(5px);
+      padding: 1em;
+      font-weight: bold;
+      .info-container {
+        clear: both;
+        min-height: 1em;
+        //line-height: 2em;
+        margin: 1em 0;
+        .info-label { float: left; }
+        div:last-child { text-align: right; }
+      }
+    }
+    #last-seen { .fine-print; }
+
+    #member-since { .fine-print; text-transformation: uppercase; font-weight: bold; }
+  //}
+
+  #profile-tab-container {
+    margin-left: -30px;
+    margin-right: -30px;
+    .nav-tabs {
+      padding-left: 30px;
+      //li {
+        h2 {
+          font-size: @baseFontSize;
+          margin: 0;
+          a { color: inherit; }
+        }
+      //}
+    }
+  }
+
+  .create-button-wrapper {
+    margin-left: 30px;
+    //.cta-box {
+      a { padding: 0.5em 1em 0.5em 0.7em; }
+      a:before { content: "+ "; }
+    //}
+  }
+
+  #tag-cloud {
+    margin: 0.5em auto 1em 32px;
+    font-size: @baseFontSize * 0.9;
+    .tag-item { .grey-pill; padding: 3px 8px; }
+    .tag-count { font-weight: bold; font-size: 90%; }
+    .current { background: @grayDark; }
+  }
+
+  //#boxes-container {
+    .set-wrapper {
+      float: left;
+      width: 270px;
+      height: 270px;
+      margin: 0 0 60px 30px;
+    }
+    .set {
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      float: left;
+      border: 1px solid #DCDCDC;
+      .rounded-corners(10px);
+      .box-shadows;
+      text-align: center;
+      position: relative;
+    }
+    .thumb { margin: 10px; }
+    .overlay {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      z-index: 99;
+    }
+    .set-info-overlay {
+      text-align: left;
+      background: #fff;
+      background: rgba(255,255,255,0.90);
+      .overlay;
+      .rounded-corners(7px);
+    }
+    .hidden-set-overlay {
+      background: @grayLight;
+      background: fadeout(@grayLight, 20%);
+      .overlay;
+      .rounded-corners(7px);
+      p { width: 100%; position: absolute; bottom: 0; }
+    }
+    .set-title { 
+      font-size: @baseFontSize * 1.2; line-height: 1em; margin: 20px 20px 10px 20px; .hyphenate;
+      &.is-winner { width: 207px; }
+    }
+    .set-description { 
+      margin: 10px 20px; max-height: 128px; overflow: hidden;
+    }
+    .last-modified { margin: 10px 20px; .fine-print; }
+    .edit-hide-wrapper {
+      background: @grayLighter;
+      border-top: 1px solid @grayLight;
+      font-size: @baseFontSize * 0.9;
+      font-weight: bold;
+      height: 2.5em;
+      width: 100%;
+      .bottom-rounded-corners(7px);
+      position: absolute;
+      bottom: 0;
+    }
+    .btn-margins { margin: 0.5em 1em; }
+    .edit-btn, .feature-btn { .btn-margins; float: left; cursor: pointer; }
+    .hide-btn { .btn-margins; float: right; cursor: pointer; }
+    .set-stats {
+      color: @htwBlue;
+      .set-type { float: right; margin: 6px 6px 0 0; }
+    }
+    .runner-up-ribbon {
+      background: url("/application/images/projects/runner-up.png") no-repeat;
+      width: 78px;
+      height: 77px;
+      position: absolute;
+      top: -6px;
+      right: -7px;
+      z-index: 201;
+    }
+    .winner-ribbon {
+      background: url("/application/images/projects/winner-entry.png") no-repeat;
+      width: 57px;
+      height: 91px;
+      position: absolute;
+      top: -6px;
+      right: -16px;
+      z-index: 201;
+    }
   //}
 }
-
-#tag-cloud {
-  margin: 0.5em auto 1em 32px;
-  font-size: @baseFontSize * 0.9;
-  .tag-item { .grey-pill; padding: 3px 8px; }
-  .tag-count { font-weight: bold; font-size: 90%; }
-  .current { background: @grayDark; }
-}
-
-//#boxes-container {
-  .set-wrapper {
-    float: left;
-    width: 270px;
-    height: 270px;
-    margin: 0 0 60px 30px;
-  }
-  .set {
-    width: 100%;
-    height: 100%;
-    background: #fff;
-    float: left;
-    border: 1px solid #DCDCDC;
-    .rounded-corners(10px);
-    .box-shadows;
-    text-align: center;
-    position: relative;
-  }
-  .thumb { margin: 10px; }
-  .overlay {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    z-index: 99;
-  }
-  .set-info-overlay {
-    text-align: left;
-    background: #fff;
-    background: rgba(255,255,255,0.90);
-    .overlay;
-    .rounded-corners(7px);
-  }
-  .hidden-set-overlay {
-    background: @grayLight;
-    background: fadeout(@grayLight, 20%);
-    .overlay;
-    .rounded-corners(7px);
-    p { width: 100%; position: absolute; bottom: 0; }
-  }
-  .set-title { 
-    font-size: @baseFontSize * 1.2; line-height: 1em; margin: 20px 20px 10px 20px; .hyphenate;
-    &.is-winner { width: 207px; }
-  }
-  .set-description { 
-    margin: 10px 20px; max-height: 128px; overflow: hidden;
-  }
-  .last-modified { margin: 10px 20px; .fine-print; }
-  .edit-hide-wrapper {
-    background: @grayLighter;
-    border-top: 1px solid @grayLight;
-    font-size: @baseFontSize * 0.9;
-    font-weight: bold;
-    height: 2.5em;
-    width: 100%;
-    .bottom-rounded-corners(7px);
-    position: absolute;
-    bottom: 0;
-  }
-  .btn-margins { margin: 0.5em 1em; }
-  .edit-btn, .feature-btn { .btn-margins; float: left; cursor: pointer; }
-  .edit-btn a { text-decoration: none; color: inherit; }
-  .hide-btn { .btn-margins; float: right; cursor: pointer; }
-  .set-stats {
-    color: @htwBlue;
-    .set-type { float: right; margin: 6px 6px 0 0; }
-  }
-  .runner-up-ribbon {
-    background: url("/application/images/projects/runner-up.png") no-repeat;
-    width: 78px;
-    height: 77px;
-    position: absolute;
-    top: -6px;
-    right: -7px;
-    z-index: 201;
-  }
-  .winner-ribbon {
-    background: url("/application/images/projects/winner-entry.png") no-repeat;
-    width: 57px;
-    height: 91px;
-    position: absolute;
-    top: -6px;
-    right: -16px;
-    z-index: 201;
-  }
-//}
 
 @import "../bootstrap/responsive.less";

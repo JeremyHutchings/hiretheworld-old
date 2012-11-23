@@ -48,7 +48,7 @@ $cover_is_winner = ($cover->isEntry()) ? ($cover->entry()->isWinner()) : false;
           <div class="set-description"><?= $set->shortDescription() ?></div>
           <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
           <div class="edit-hide-wrapper">
-            <div class="edit-btn"><a href="<?= createPortfolioURL($set) . 'edit' ?>"><i class="icon-edit"></i> Edit</a></div>
+            <div class="edit-btn"><i class="icon-edit"></i> Edit</div>
             <div class="feature-btn">Feature</div>
             <div class="hide-btn">
               <? if ($set->visible): ?><i class="icon-eye-close"></i> Hide
