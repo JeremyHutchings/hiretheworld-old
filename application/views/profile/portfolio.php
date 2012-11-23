@@ -2,7 +2,7 @@
 
   <div class="create-button-wrapper">
     <div class="cta-box">
-      <a href="<?= site_url('portfolio/newSet') ?>" class="action huge cta">Create a Set</a>
+      <a href="<?= site_url('portfolio/newSet') ?>" class="btn btn-large btn-primary">Create a Set</a>
     </div>
   </div>
 <? endif ?>

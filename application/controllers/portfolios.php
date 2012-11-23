@@ -82,6 +82,10 @@ class Portfolios extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function processEditSet()
+  {
+  }
+
   public function hideSet($set_id)
   {
     $this->pSet->read($set_id);

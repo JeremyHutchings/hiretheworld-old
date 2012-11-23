@@ -833,13 +833,13 @@ function get_assets($path)
       break;
     case 'users/profile':
       $assets['style_version'] = 2;
-      $assets['style_sheets'] = array('HTW/social-widgets.css', 'HTW/buttons.css', 'HTW/chosen.css', 'users/profile.less');
+      $assets['style_sheets'] = array('HTW/social-widgets.css', 'HTW/chosen.css', 'users/profile.less');
       $assets['scripts'] = array('jquery/jquery.history.js', 'jquery/chosen.jquery.js', 'jquery/jquery.masonry.min.js', 'jquery/timeago.js', 'users/profile.js');
       $assets['category'] = 'settings';
       break;
     case 'users/portfolio':
       $assets['style_version'] = 2;
-      $assets['style_sheets'] = array('HTW/social-widgets.css', 'HTW/buttons.css', 'users/portfolio.less');
+      $assets['style_sheets'] = array('HTW/social-widgets.css', 'users/portfolio.less');
       $assets['scripts'] = array('users/portfolio-view-set.js');
       $assets['category'] = 'settings';
       break;
