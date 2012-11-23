@@ -7,7 +7,7 @@
  * @package HTW
  * @subpackage portfolio
  */
-class PortfolioSet extends BaseModel
+class PortfolioSet extends BaseProject
 {
   var $id;
   var $spid;
@@ -32,6 +32,7 @@ class PortfolioSet extends BaseModel
 
     $this->_project_type = 81; // arbitrary number
     $this->_project_field_owner_id = 'user_id';
+    $this->_project_field_status = '';
     $this->_project_field_name = 'title';
   }
 

@@ -32,6 +32,11 @@ ALTER TABLE `users`
   ADD COLUMN `spid` BIGINT(20) DEFAULT NULL COMMENT 'system project id' AFTER `id`,
   ADD UNIQUE INDEX `spid`(`spid`);
 
+-- modify fields
+
+ALTER TABLE `portfolio_sets` MODIFY COLUMN `last_modified` DATETIME DEFAULT NULL;
+ALTER TABLE `portfolio_items` MODIFY COLUMN `ddate` DATETIME DEFAULT NULL;
+
 -- clear project rows
 DELETE FROM projects WHERE project_type IN (81, 82, 99);
 

@@ -7,7 +7,7 @@
  * @package HTW
  * @subpackage users
  */
-class HTW_User extends BaseModel
+class HTW_User extends BaseProject
 {
   /**#@+
    * @access public
