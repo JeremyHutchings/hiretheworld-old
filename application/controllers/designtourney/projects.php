@@ -3165,8 +3165,7 @@ class Projects extends CI_Controller {
     $em['subject'] = 'Your copyright complaint has been received';
     $em['view'] = 'emails/complaint-received';
     $em['email_type'] = 141;
-    $this->load->view('emails/email', $em);
-    //sendEmail($em);
+    sendEmail($em);
 
     $em = array();
     $em['user'] = $this->complaint->copiedEntry()->designer();
@@ -3174,9 +3173,7 @@ class Projects extends CI_Controller {
     $em['view'] = 'emails/complaint-against';
     $em['email_type'] = 142;
     $em['complaint'] = $this->complaint;
-    //sendEmail($em);
-    $this->load->view('emails/email', $em);
-    return;
+    sendEmail($em);
 
     $this->session->set_usermsg(2, 'Your complaint has been logged and will be handled by HiretheWorld');
     redirect( createProjectURL($this->project) );
