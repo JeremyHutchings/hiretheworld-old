@@ -693,8 +693,11 @@ class Entry extends BaseProject
    */
   public function project_get_visible()
   {
-    // entries should never be visible in browse
-    return 0;
+    // Entries may have the visibility flag set, but this flag may not
+    // be used indepently.  Always join with the parent and only show if
+    // all of this flag AND the parent's visiblity flag AND the parent's
+    // auth_required are not 0.
+    return ($this->deleted || $this->withdrawn || $this->old_withdrawn) ? 0 : 1;
   }
 
   /**

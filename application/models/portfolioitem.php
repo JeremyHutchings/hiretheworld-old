@@ -14,11 +14,13 @@ class PortfolioItem extends BaseModel
   var $user_id;
   var $set_id;
   var $title;
+  var $category;
   var $url;
   var $description;
   var $ddate;
   var $image;
   var $featured;
+  var $allow_comments;
   var $sort_order;
   var $deleted;
   var $visible;
@@ -150,8 +152,10 @@ class PortfolioItem extends BaseModel
    */
   public function project_get_visible()
   {
-    // entries should never be visible in browse
-    return (!$this->deleted);
+    // Items may have the visibility flag set, but this flag may not be
+    // used indepently.  Always join with the parent and only show if
+    // both this flag AND the parent's visiblity flag are not 0.
+    return ($this->visible && (!$this->deleted)) ? 1 : 0;
   }
 
   /**
@@ -173,6 +177,17 @@ class PortfolioItem extends BaseModel
   {
     // status is not currently used
     return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_parent_id()
+  {
+    $parent = $this->parentSet();
+    return (empty($parent)) ? '(null)' : $parent->project_get_project_id();
   }
 
   /**

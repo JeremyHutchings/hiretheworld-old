@@ -176,8 +176,7 @@ class PortfolioSet extends BaseModel
    */
   public function project_get_visible()
   {
-    // entries should never be visible in browse
-    return $this->visible;
+    return ($this->visible) ? 1 : 0;
   }
 
   /**
