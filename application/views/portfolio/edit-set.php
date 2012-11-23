@@ -3,9 +3,9 @@
     <h1 class="editable"><?= $set->title ?></h1>
 
     <div id="set-action-btns">
-      <a class="btn btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
-      <a class="btn"><i class="icon-trash"></i> Delete Set</a>
-      <a class="btn"><i class="icon-eye-open"></i> Hide Set</a>
+      <a class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
+      <a class="btn btn-large"><i class="icon-trash"></i> Delete Set</a>
+      <a class="btn btn-large"><i class="icon-eye-open"></i> Hide Set</a>
     </div>
 
     <div class="row">
@@ -82,7 +82,7 @@
         </div>
 
         <div class="section" id="buttons">
-          <a href="#" class="btn btn-primary"><i class="icon-save"></i> Save</a>
+          <a href="#" class="btn btn-large btn-primary"><i class="icon-save"></i> Save</a>
         </div>
 
       </div>
