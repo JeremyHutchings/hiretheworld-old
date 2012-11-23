@@ -1825,12 +1825,11 @@ class Project extends BaseProject
     $feature_tax = 0;
     $extension_tax = 0;
 
-    if( $this->published() )
-      $date = $this->start_date;
-    else
-      $date = dbtime();
+    $date = ($this->published()) ? $this->start_date : dbtime();
+
     if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
       $state = $this->owner()->address($date)->state;
+
     if( !empty( $state ) )
     {
       if( is_null($item) )
@@ -1849,6 +1848,7 @@ class Project extends BaseProject
         }
       }
     }
+
     return $tourney_tax + $feature_tax + $extension_tax;
   }
 

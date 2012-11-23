@@ -789,8 +789,6 @@ class BaseModel extends CI_Model
    * returns a model object for a given property of the current model
    * positioned on that property value
    *
-   * Return null of the value of $this->propertyName is null.
-   *
    * @param {string} $modelClass : a name of the resulting model class
    * @param {string} $propertyName : a name of this object's property containing id for the resulting model
    *
@@ -798,11 +796,6 @@ class BaseModel extends CI_Model
    */
   protected function getRelatedModel($modelClass, $propertyName)
   {
-    if (is_null($this->$propertyName))
-    {
-      return null;
-    }
-
     $className = $this->getClass();
     $ci = &get_instance();
 
