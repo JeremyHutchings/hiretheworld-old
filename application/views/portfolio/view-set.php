@@ -6,14 +6,15 @@
       <div class="span9" id="set-content">
 <?
   foreach($set->items() as $item) {
-  $item = $pItemObj->load($item); 
-  $f = $item->file()->link();
+    $item = $pItemObj->load($item); 
+    if ($item->isVisible()) {
+      $f = $item->file()->link();
 ?>
         <div class="image-wrapper">
           <img class="img-rounded" src="<?= $f ?>" />
           <? if (!empty($item->description)): ?><div class="image-description"><?= $item->_html->description ?></div><? endif ?>
         </div>
-<? } //endforeach ?>
+<? }} //endforeach ?>
       </div>
 
       <div class="span3" id="info-content">

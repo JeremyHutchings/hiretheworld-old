@@ -124,6 +124,11 @@ class PortfolioSet extends BaseProject
 
   // VISIBILITY FUNCTIONS
 
+  public function isVisible()
+  {
+    return $this->visible;
+  }
+
   public function setVisible($visible = true)
   {
     $this->visible = $visible;

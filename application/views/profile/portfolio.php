@@ -16,9 +16,9 @@
   <? foreach($portfolio as $set): ?>
     <?
 $set = $portfolioSetObj->load($set);
-if ($set->visible) {
-$cover = $portfolioItemObj->load($set->coverItem());
-$cover_is_winner = ($cover->isEntry()) ? ($cover->entry()->isWinner()) : false;
+if ($set->isVisible() or $owns) {
+  $cover = $portfolioItemObj->load($set->coverItem());
+  $cover_is_winner = ($cover->isEntry()) ? ($cover->entry()->isWinner()) : false;
     ?>
 
     <div class="set-wrapper">
@@ -38,21 +38,23 @@ $cover_is_winner = ($cover->isEntry()) ? ($cover->entry()->isWinner()) : false;
         <div class="thumb">
           <img alt="<?= $set->_html->title ?>" src="<?= $cover->file()->thumb() ?>" class="portfolio-thumb" />
         </div>
-        <div class="hidden-set-overlay<? if($set->visible): ?> hide<? endif ?>"><p>This set is hidden from public</p></div>
+        <div class="hidden-set-overlay<? if($set->isVisible()): ?> hide<? endif ?>"><p>This set is hidden from public</p></div>
         <div class="set-info-overlay hide">
         <h3 class="set-title<? if ($cover_is_winner): ?> is-winner<? endif ?>">
             <a href="<?= createPortfolioURL($set) ?>"><?= $set->_html->title ?></a></h3>
           <div class="set-description"><?= $set->shortDescription() ?></div>
           <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
-          <div class="edit-hide-wrapper">
-            <div class="edit-btn"><i class="icon-edit"></i> Edit</div>
-            <div class="feature-btn">Feature</div>
-            <div class="hide-btn">
-              <? if ($set->visible): ?><i class="icon-eye-close"></i> Hide
-              <? else: ?><i class="icon-eye-open"></i> Show
-              <? endif ?>
+          <? if ($owns): ?>
+            <div class="edit-hide-wrapper">
+              <div class="edit-btn"><i class="icon-edit"></i> Edit</div>
+              <div class="feature-btn">Feature</div>
+              <div class="hide-btn">
+                <? if ($set->isVisible()): ?><i class="icon-eye-close"></i> Hide
+                <? else: ?><i class="icon-eye-open"></i> Show
+                <? endif ?>
+              </div>
             </div>
-          </div>
+          <? endif ?>
         </div>
       </div>
 

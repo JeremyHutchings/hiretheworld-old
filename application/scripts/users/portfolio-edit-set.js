@@ -24,11 +24,8 @@ function setupBinds() {
 
 $(function() {
   setupBinds();
-  /*
-  $('#stats').children('#origin, #link').each( function() {
-    var $content = $(this).children('.tooltip-content').html();
-    $(this).qtip({
-      content: $content,
+  $('.set-cover-label').qtip({
+      content: "This image is the cover for this set. You wan't hide or delete this image.",
       style: {
         classes: 'ui-tooltip-dark ui-tooltip-tipsy'
       },
@@ -38,7 +35,5 @@ $(function() {
       },
       show: 'mouseover',
       hide: 'mouseout'
-    });
   });
-  */
 })

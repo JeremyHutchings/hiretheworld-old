@@ -34,6 +34,7 @@
   .section { 
     padding: 1em 0; border-bottom: 1px solid @grayLight; .clearfix; 
     h2 { font-size: @baseFontSize; font-weight: bold; line-height: 1em; }
+    &:last-child { border-bottom: none; }
   }
 
   .avatar { width: 60px; height: 60px; margin-right: .5em; }
@@ -50,8 +51,6 @@
   }
 
   #origin, #link { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  #set-tags { border-bottom: none; }
 
   #tag-cloud {
     font-size: @baseFontSize * 0.9;

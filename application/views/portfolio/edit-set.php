@@ -21,9 +21,9 @@
               <div class="pitem-wrapper row">
 
                 <div class="thumb pull-left">
-                  <div class="hidden-item-overlay<? if($item->visible): ?> hide<? endif ?>">Hidden</div>
+                  <div class="hidden-item-overlay<? if($item->visible): ?> hide<? endif ?>"><p>Hidden</p></div>
                   <img class="img-rounded" src="<?= $item->file()->thumb() ?>" />
-                  <? if ($item->isCover()): ?><div>Set Cover</div><? endif ?>
+                  <? if ($item->isCover()): ?><div class="set-cover-label">Set Cover</div><? endif ?>
                 </div>
 
                 <div class="item-info" id="<?= $item->id ?>">
@@ -59,6 +59,12 @@
         </div>
 
         <div class="span3" id="info-content">
+          
+          <div class="section" id="hints">
+            <? if($set->contest_id): ?>This set was generated from a contest. You cannot reorder or delete images. The images are ordered according to how the contest-holder ranked them. You also can't delete the set, but you can hide it from public view.
+            <? endif ?>
+          </div>
+
           <div class="section" id="set-description">
             <h2>Set Description</h2>
             <?= form_textarea(array('name' => 'description',
