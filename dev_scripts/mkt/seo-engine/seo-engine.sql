@@ -4223,7 +4223,7 @@ bfncp:BEGIN
       INTO
         p_id, p_url, p_geo, p_niche_id, p_ctype_id, p_c1, p_c2, p_c3, p_c4, p_c5, p_b1, p_b2, p_b3, p_b4, p_b5;
 
-      CALL dolog('backfillNewContestPages', CONCAT_WS(': ', 'at loop iteration',  v_loopIndex) + CONCAT(', Processing page #', p_id));
+      CALL dolog('backfillNewContestPages', CONCAT_WS(': ', 'at loop iteration',  v_loopIndex, 'Processing page', p_id));
 
       IF no_more_pages THEN
         CALL saveAndLog('backfillNewContestPages', 'No More Pages!');
