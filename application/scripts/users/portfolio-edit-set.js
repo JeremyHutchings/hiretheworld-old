@@ -9,11 +9,13 @@ function setupBinds() {
       var url = $('#base_url').val() + 'portfolios/showSet/' + id;
       $.getJSON(url, function() {
         that.html('<i class="icon-eye-open"></i> Hide Set');
+        $('#visibility-hint').stop().effect('highlight').html('<i class="icon-eye-open"></i> Visible to others');
       });
     } else {
       var url = $('#base_url').val() + 'portfolios/hideSet/' + id;
       $.getJSON(url, function() {
         that.html('<i class="icon-eye-close"></i> Show Set');
+        $('#visibility-hint').stop().effect('highlight').html('<i class="icon-eye-close"></i> Not visible to others');
       });
     }
   }}, "#hide-set");

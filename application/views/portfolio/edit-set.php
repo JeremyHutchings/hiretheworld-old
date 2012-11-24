@@ -5,7 +5,9 @@
     <div id="set-action-btns">
       <? if (!$set->contest_id): ?><a id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
       <a id="delete-set" class="btn btn-large"><i class="icon-trash"></i> Delete Set</a><? endif ?>
-      <? if ($set->isVisible()): ?><a id="hide-set" class="btn btn-large"><i class="icon-eye-open"></i> Hide Set</a><? endif ?>
+      <a id="hide-set" class="btn btn-large">
+        <? if ($set->isVisible()): ?><i class="icon-eye-open"></i> Hide Set<? else: ?><i class="icon-eye-close"></i> Show Set<? endif ?>
+        </a>
     </div>
 
     <div class="row">
