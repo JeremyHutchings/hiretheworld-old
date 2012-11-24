@@ -5,7 +5,7 @@
     <div id="set-action-btns">
       <? if (!$set->contest_id): ?><a id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
       <a id="delete-set" class="btn btn-large"><i class="icon-trash"></i> Delete Set</a><? endif ?>
-      <a id="hide-set" class="btn btn-large"><i class="icon-eye-open"></i> Hide Set</a>
+      <? if ($set->isVisible()): ?><a id="hide-set" class="btn btn-large"><i class="icon-eye-open"></i> Hide Set</a><? endif ?>
     </div>
 
     <div class="row">
@@ -21,9 +21,12 @@
               <div class="pitem-wrapper row">
 
                 <div class="thumb pull-left">
-                  <div class="hidden-item-overlay<? if($item->visible): ?> hide<? endif ?>"><p>Hidden</p></div>
+                  <div class="hidden-item-overlay<? if($item->isVisible()): ?> hide<? endif ?>"><p>Hidden</p></div>
                   <img class="img-rounded" src="<?= $item->file()->thumb() ?>" />
-                  <? if ($item->isCover()): ?><div class="set-cover-label">Set Cover</div><? endif ?>
+                  <? if ($item->isCover()): ?>
+                    <div class="set-cover-label">Set Cover</div>
+                    <span class="tooltip-content hide">This image is the cover for this set. You can't hide or delete this image.</span>
+                  <? endif ?>
                 </div>
 
                 <div class="item-info" id="<?= $item->id ?>">
@@ -44,12 +47,12 @@
 
                   <div class="image-description">
                     <?= form_textarea(array('name' => 'item-desc_' . $item->id,
-                              'id' => 'item-desc' . $item->id,
-                              'style' => 'resize: none',
-                              'value' => $item->description,
-                              'rows' => '3',
-                              'placeholder' => 'Describe the item (optional)',
-                              'class' => 'item-desc-box')); ?>
+                                            'id' => 'item-desc' . $item->id,
+                                            'style' => 'resize: none',
+                                            'value' => $item->description,
+                                            'rows' => '3',
+                                            'placeholder' => 'Describe the item (optional)',
+                                            'class' => 'item-desc-box')); ?>
                   </div>
                 </div>
               </div>
@@ -61,17 +64,24 @@
         <div class="span3" id="info-content">
           
           <div class="section" id="hints">
-            <? if($set->contest_id): ?>This set was generated from a contest. You cannot reorder or delete images. The images are ordered according to how the contest-holder ranked them. You also can't delete the set, but you can hide it from public view.
+            <? if($set->contest_id): ?>
+              <div id="contest-hint"><i class="icon-trophy"></i> Generated from contest</div>
+              <span class="tooltip-content hide">Since this set was generated from a completed contest, you can't reorder or delete images. The images are ordered according to how the contest-holder ranked them. You also can't delete the set, but you can hide it from public view.</span>
+            <? endif ?>
+            <? if($set->isVisible()): ?>
+              <div id="visibility-hint"><i class="icon-eye-open"></i> Visible to others</div>
+            <? else: ?>
+              <div id="visibility-hint"><i class="icon-eye-close"></i> Not visible to others</div>
             <? endif ?>
           </div>
 
           <div class="section" id="set-description">
             <h2>Set Description</h2>
             <?= form_textarea(array('name' => 'description',
-                      'id' => 'set-description',
-                      'value' => $set->description,
-                      'rows' => '5',
-                      'placeholder' => 'Describe the set')); ?>
+                                    'id' => 'set-description',
+                                    'value' => $set->description,
+                                    'rows' => '5',
+                                    'placeholder' => 'Describe the set')); ?>
           </div>
 
           <div class="section" id="industry-tags">

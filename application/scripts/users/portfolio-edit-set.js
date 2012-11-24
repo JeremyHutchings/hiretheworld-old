@@ -1,8 +1,23 @@
 
 function setupBinds() {
   var d = $(document);
-
-  // hide
+  // hide set
+  d.on({click: function() {
+    var that = $(this);
+    var id = $('input[name="id"]').val();
+    if ( $(this).children('i').hasClass('icon-eye-close') ) {
+      var url = $('#base_url').val() + 'portfolios/showSet/' + id;
+      $.getJSON(url, function() {
+        that.html('<i class="icon-eye-open"></i> Hide Set');
+      });
+    } else {
+      var url = $('#base_url').val() + 'portfolios/hideSet/' + id;
+      $.getJSON(url, function() {
+        that.html('<i class="icon-eye-close"></i> Show Set');
+      });
+    }
+  }}, "#hide-set");
+  // hide item
   d.on({click: function() {
     var that = $(this);
     var id = $(this).parents('.item-info').attr('id');
@@ -24,16 +39,19 @@ function setupBinds() {
 
 $(function() {
   setupBinds();
-  $('.set-cover-label').qtip({
-      content: "This image is the cover for this set. You wan't hide or delete this image.",
-      style: {
-        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
-      },
-      position: {
-        my: 'left center',
-        at: 'right center'
-      },
-      show: 'mouseover',
-      hide: 'mouseout'
+  $('.set-cover-label, #contest-hint').each( function() {
+    var $content = $(this).siblings('span.tooltip-content');
+    $(this).qtip({
+        content: $content,
+        style: {
+          classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+        },
+        position: {
+          my: 'top center',
+          at: 'bottom center'
+        },
+        show: 'mouseover',
+        hide: 'mouseout'
+      });
   });
 })
