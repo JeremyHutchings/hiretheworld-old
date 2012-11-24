@@ -395,7 +395,8 @@ class Tasks extends CI_Controller {
   private function createContestMetadata()
   {
     $this->db->query('DROP TABLE IF EXISTS contest_metadata');
-    $this->db->query('CREATE TEMPORARY TABLE contest_metadata (
+    // $this->db->query('CREATE TEMPORARY TABLE contest_metadata (
+    $this->db->query('CREATE TABLE contest_metadata (
                         `id` INT(11) NOT NULL AUTO_INCREMENT,
                         `contest_id` INT(11) NOT NULL,
                         `geographic` VARCHAR(255) DEFAULT NULL,
@@ -491,8 +492,8 @@ class Tasks extends CI_Controller {
 
     $page_data = array();
 
-    //create every combination of the metadata for seo pages; geographic + niche + type OR geographic + type OR niche + type
-    //Multiple contests can belong to the same combination
+    // create every combination of the metadata for seo pages; geographic + niche + type OR geographic + type OR niche + type
+    // Multiple contests can belong to the same combination
     foreach ($contests as $contest) {
       if(!empty($contest->geographic) && !empty($contest->contest_type_id))
       {
@@ -606,20 +607,22 @@ class Tasks extends CI_Controller {
     echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
 
     foreach ($pages as $page) {
-      echo 'Processing page #'.str_pad($i, 10, ' ', STR_PAD_LEFT).', Mem: '.str_pad(byte_format(memory_get_usage(), 3), 20, ' ', STR_PAD_LEFT).', GC Cycles Collected: '.gc_collect_cycles()."\n";
+      echo 'Processing page #'.str_pad($page->id, 10, ' ', STR_PAD_LEFT).', Mem: '.str_pad(byte_format(memory_get_usage(), 3), 20, ' ', STR_PAD_LEFT).', GC Cycles Collected: '.gc_collect_cycles()."\n";
+      echo '$page: ';
+      print_r($page);
       flush();
       $page = $this->db->where('id', $page->id)->get('seo_contest')->row();
 
       //create a table of all the contests and a weighting on how desirable the contest is for this page, the higher the weight, the more desirable the contest
       echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
       $this->db->query('DROP TABLE IF EXISTS tmp_contest_weights');
-      $this->db->query('CREATE TEMPORARY TABLE tmp_contest_weights (
+      // $this->db->query('CREATE TEMPORARY TABLE tmp_contest_weights (
+      $this->db->query('CREATE TABLE tmp_contest_weights (
         `contest_id` INT(11) NOT NULL,
         `desireability` FLOAT DEFAULT NULL,
         PRIMARY KEY (`contest_id`)
-      )ENGINE=MEMORY');
+      ) ENGINE=MEMORY');
       echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
-
       //Initial weights are 1/the number of times a contest appears in the seo_contest table, frequently appearing contests are less desirable
       $this->db->query('INSERT INTO tmp_contest_weights (contest_id, desireability)
       SELECT contest, 1/COUNT(*) AS weight FROM
@@ -672,6 +675,9 @@ class Tasks extends CI_Controller {
         unset($location);
       }
 
+      echo '$geographic: ';
+      print_r($geographic);
+
       //contests with matching geographic data and niche data are the most desirable so they get the largest weighting multiplier
       if(!empty($page->geographic) && !empty($geographic) && !empty($page->niche_id))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.15*desireability WHERE contest_id IN
@@ -702,13 +708,18 @@ class Tasks extends CI_Controller {
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.025*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE contest_type_id = '.$page->contest_type_id.')');
 
+
       //select the 5 more desirable contests
-      $most_desirable = $this->db->select('contest_id')->order_by('desireability', 'DESC')->limit(5)->get('tmp_contest_weights')->result();
+      $most_desirable = $this->db->order_by('desireability DESC, contest_id DESC')->limit(5)->get('tmp_contest_weights')->result();
+      echo '$most_desirable: ';
+      print_r($most_desirable);
 
       //assign the most desirable contests to b1-b5
       foreach ($most_desirable as $index => $contest) {
         $this->db->where('id', $page->id)->update('seo_contest', array('b'.($index+1) => $contest->contest_id));
       }
+
+exit();
       unset($most_desirable);
       echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
 
