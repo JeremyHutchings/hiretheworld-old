@@ -46,7 +46,7 @@ if ($set->isVisible() or $owns) {
           <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
           <? if ($owns): ?>
             <div class="edit-hide-wrapper">
-              <div class="edit-btn"><i class="icon-edit"></i> Edit</div>
+              <div class="edit-btn"><a href="<?= createPortfolioURL($set) . 'edit' ?>"><i class="icon-edit"></i> Edit</a></div>
               <div class="feature-btn">Feature</div>
               <div class="hide-btn">
                 <? if ($set->isVisible()): ?><i class="icon-eye-close"></i> Hide

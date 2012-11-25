@@ -105,6 +105,9 @@ class Portfolios extends CI_Controller {
 
   public function processSaveTitle()
   {
+    $this->pSet->read($this->input->post('id'));
+    $this->pSet->populate($this->input);
+    $this->pSet->save();
   }
 
   public function hideSet($set_id)

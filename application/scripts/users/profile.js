@@ -62,9 +62,8 @@ function saveField(ev) {
     }
 
     form.ajaxSubmit(function(data) {
-      orig_field.empty().append(new_val).removeClass('placeholder');
+      orig_field.empty().append(new_val).removeClass('placeholder').stop().effect('highlight');
       showPlaceholders();
-      // TODO: funky success feedback states
     });
   }
   cancelField(ev);

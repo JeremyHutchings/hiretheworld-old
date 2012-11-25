@@ -1,6 +1,10 @@
 <div id="portfolio-container">
   <div class="container">
-    <h1 class="editable"><?= $set->title ?></h1>
+    <h1 class="editable" id="title"><?= $set->_html->title ?></h1>
+    <form id="title-form" action="<?= site_url('portfolios/processSaveTitle') ?>" method="post" class="autosave hide">
+      <?= form_hidden('id', $set->id) ?>
+      <?= form_input(array('name' => 'title', 'value' => $set->_html->title, 'placeholder' => 'Set title', 'class' => 'required input-large')) ?>
+    </form>
 
     <div id="set-action-btns">
       <? if (!$set->contest_id): ?><a id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>

@@ -1,6 +1,59 @@
 
+function transformIntoField() {
+  $(this).hide()
+    .next('form').show()
+    .children().first().focus().select();
+}
+function saveField(ev) {
+  var form;
+  if ($(ev.target).is('form'))
+    form = $(ev.target);
+  else
+    form = $(ev.target).parents('form');
+  var field = $('input[name="title"]');
+  var new_val = $.trim(field.val());
+  var placeholder_text = field.attr('placeholder_html') || field.attr('placeholder');
+  var orig_field = $('h1#title');
+  var orig_val = $.trim(orig_field.text());
+
+  // only save if the value has changed
+
+  // if new val is blank on a required field, we don't do anything
+  // if new val is blank and it was blank to begin with, we don't do anything
+  if ( new_val == '' && ( field.is('.required') || orig_val == placeholder_text) ) {
+  } else if ( new_val != orig_val ) { // if new val has been changed
+    form.ajaxSubmit(function(data) {
+      orig_field.empty().append(new_val).removeClass('placeholder').stop().effect('highlight');
+    });
+  }
+  cancelField(ev);
+  return false; // return false to prevent normal browser submit
+}
+function cancelField(ev) {
+  var form;
+  if ($(ev.target).is('form'))
+    form = $(ev.target);
+  else
+    form = $(ev.target).parents('form');
+  form.hide().siblings('.editable').show();
+}
+
 function setupBinds() {
   var d = $(document);
+  // edit title
+  d.on({mouseenter: function() {
+    $(this).addClass('hoveredit');
+  }, mouseleave: function() {
+    $(this).removeClass('hoveredit');
+  }, click: transformIntoField
+  }, ".editable");
+  // escape cancels the field
+  $('form').submit(function(ev) {
+    ev.preventDefault();
+    saveField(ev);
+  })
+  // save on blur
+  $('form.autosave').focusout(saveField);
   // hide set
   d.on({click: function() {
     var that = $(this);
