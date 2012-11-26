@@ -910,7 +910,7 @@ class Projects extends CI_Controller {
         $this->load->model('project', 'projectObject', true);
         $data['projectObject'] = $this->projectObject;
 
-        $data['view'] = 'projects/view';
+        $data['view'] = 'projects/view-v2';
 
         $data['canonical'] = current_page();
         $data['rel_next'] = true;

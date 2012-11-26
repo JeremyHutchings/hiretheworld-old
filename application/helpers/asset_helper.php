@@ -156,6 +156,7 @@ function get_assets($path)
       $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/progressbar.css', 'HTW/comments.css', 'scalable-content/skills-lists.css', 'HTW/pagination.css', 'HTW/rating.css', 'HTW/slider.css', 'designtourney/stats.css', 'designtourney/entries.css', 'designtourney/rate.css', 'designtourney/comments.css', 'HTW/did-you-know.css',  'designtourney/mkt.css', 'designtourney/mkt_banner.css' , 'designtourney/header.css', 'designtourney/contest-brief.css'));
       $assets['scripts'] = array_merge($xmppJS, array('jquery/modal.js', 'jquery/reverseorder.js', 'jquery/rating.js', 'jquery/dragsort.js', 'HTW/expander.js', 'designtourney/projects/view.js', 'designtourney/projects/entries.js', 'designtourney/projects/comments.js', 'designtourney/projects/contest-brief.js', 'jquery/timeago.js'));
       $assets['category'] = 'projects';
+      $assets['style_version'] = 2;
       break;
     case 'projects/addOns':
       $assets['style_sheets'] = array('designtourney/progressbar.css', 'forms/new_credit_card.css', 'designtourney/add-ons.css', 'HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'designtourney/stats.css', 'designtourney/comments.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'HTW/slider.css');

@@ -246,3 +246,47 @@ a.locked
   font-size: 12px;
   line-height: 1.2;
 }
+
+#page-title h1 {
+  font-size: 30px;
+  color: #fff;
+}
+#start-of-content {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg') repeat;
+}
+#page-header {
+  font-size: 13px;
+}
+#page-header .label {
+  padding: 5px;
+  font-size: 12px;
+}
+#page-header .toolbar {
+  margin-left: -50px;
+  width: 925px;
+  margin-top: 20px;
+}
+#page-header .first {
+  margin-left: -22px;
+}
+#page-header .action-link {
+  font-weight: bold;
+  font-size: 10px;
+}
+#page-header .info-block {
+  padding-right: 35px;
+  border-right: 1px solid white;
+}
+#page-header .clear {
+  clear: both;
+}
+#page-header .large {
+  font-weight: bold;
+  font-size: 18px;
+}
+#page-header .space-right {
+  margin-right: 20px;
+}
+#page-header .uiIcontText {
+  display: none;
+}

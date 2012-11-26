@@ -1,0 +1,49 @@
+<div id="content" class="container">
+  <? // TITLE ?>
+  <div class="row">
+    <div class="span12">
+      <div id="page-title">
+        <? if ($page == 'designer'): ?>
+          <h1 itemprop="name"><?= $user_name."'s entries for ".$project->_html->name ?></h1>
+        <? else: ?>
+          <h1 itemprop="name"><?= $project->_html->name ?></h1>
+        <? endif ?>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="span12">
+      <div class="well well-white">
+        <div class="row">
+          <div class="span11">
+            <? $this->load->view('projects/header-v2') ?>
+
+            <? if ( !isset($content_file) )
+               {
+                 $this->load->view('projects/entriesList');
+               }
+               else {
+                 $this->load->view($content_file);
+               }
+            ?>
+
+
+            <? if( $page == 'entries' || $page == 'view' ): ?>
+              <div class="pagination right append-bottom prepend-top"><?= $this->pagination->create_links() ?></div>
+            <? endif ?>
+
+            <? if( $page != 'download' && $page != 'add' && $page != 'designer' && $page != 'addons'): ?>
+              <?= $this->load->view('projects/discussion') ?>
+            <? endif ?>
+
+            <? if( $page == 'designer'): ?>
+              <?= $this->load->view('projects/des_discussion') ?>
+            <? endif ?>
+
+            <?= $this->load->view('projects/mkt') ?>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
