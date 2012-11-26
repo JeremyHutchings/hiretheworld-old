@@ -27,6 +27,8 @@ class Portfolios extends CI_Controller {
    */
   public function viewSet($setId)
   {
+    $this->load->helper('form');
+
     $data['set'] = $this->pSet->read($setId);
     $data['owner'] = $this->pSet->owner();
     $data['owns'] = ($this->pSet->owner()->id == $this->auth_user->id);
