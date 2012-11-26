@@ -839,8 +839,8 @@ function get_assets($path)
       break;
     case 'users/portfolio':
       $assets['style_version'] = 2;
-      $assets['style_sheets'] = array('HTW/social-widgets.css', 'users/portfolio.less');
-      $assets['scripts'] = array('users/portfolio-view-set.js');
+      $assets['style_sheets'] = array('HTW/social-widgets.css', 'HTW/comments.css', 'users/portfolio.less');
+      $assets['scripts'] = array_merge($xmppJS, array('users/portfolio-view-set.js'));
       $assets['category'] = 'settings';
       break;
     case 'users/portfolio-edit':

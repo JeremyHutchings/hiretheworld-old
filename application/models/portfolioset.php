@@ -187,6 +187,37 @@ class PortfolioSet extends BaseProject
   {
   }
 
+  /**
+   * Return all undeleted comments for this project.
+   *
+   * @return array : stdClass (comments)
+   */
+  public function comments($deleted = 0)
+  {
+    $index = '_comments_' . $this->id;
+    if (!isset($this->_custom_vars[$index]))
+    {
+      $project_id = $this->project_get_project_id();
+
+      $ci = &get_instance();
+      $ci->db
+        ->from('comments')
+        ->where('project_id', $project_id)
+        ->where('freelancer_id', null)
+        ->where('feedback', 0)
+        ->order_by('date', 'desc');
+
+      if (empty($deleted))
+      {
+        $ci->db->where('deleted', 0);
+      }
+
+      $this->_custom_vars[$index] = $ci->db->get()->result();
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
   /****************************************************************
    * BaseProject FUNCTIONALITY
    ****************************************************************/

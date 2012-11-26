@@ -159,29 +159,36 @@ div.fakefile {
 /*Styles for Contest Holder, Admin, and current user highlight */
 .contest .comment .employer .comment-header a.author,
 .contest .comment .admin .comment-header a.author,
-.contest .comment .owner .comment-header a.author
+.contest .comment .owner .comment-header a.author,
+.comments-v2 .comment .employer .comment-header a.author,
+.comments-v2 .comment .admin .comment-header a.author,
+.comments-v2 .comment .owner .comment-header a.author
 {
   border: 2px solid;
   padding: 2px 5px;
 }
 
-.contest .comment .admin .comment-header a.author
+.contest .comment .admin .comment-header a.author,
+.comments-v2 .comment .admin .comment-header a.author
 {
   border-color: #F5C82C;
 }
 
-.contest .comment .employer .comment-header a.author
+.contest .comment .employer .comment-header a.author,
+.comments-v2 .comment .employer .comment-header a.author
 {
   border-color: #E7569E;
 }
 
-.contest .comment .owner .comment-header a.author
+.contest .comment .owner .comment-header a.author,
+.comments-v2 .comment .owner .comment-header a.author
 {
   border-color: #72BE8D;
   color: #72BE8D;
 }
 
 .contest .comment .contractor .comment-header a.author,
+.comments-v2 .comment .contractor .comment-header a.author
 {
   color: inherit;
 }
@@ -189,7 +196,10 @@ div.fakefile {
 /*Styles for Contest Holder, Admin, and current user label */
 .contest .comment .employer .comment-header span,
 .contest .comment .admin .comment-header span,
-.contest .comment .owner .comment-header span
+.contest .comment .owner .comment-header span,
+.comments-v2 .comment .employer .comment-header span,
+.comments-v2 .comment .admin .comment-header span,
+.comments-v2 .comment .owner .comment-header span
 {
   border: 2px solid;
   font-weight: bold;
@@ -197,21 +207,24 @@ div.fakefile {
   padding: 2px 5px;
 }
 
-.contest .comment .employer .comment-header span
+.contest .comment .employer .comment-header span,
+.comments-v2 .comment .employer .comment-header span
 {
   background-color: #E7569E;
   border-color: #E7569E;
   color: #fff;
 }
 
-.contest .comment .admin .comment-header span
+.contest .comment .admin .comment-header span,
+.comments-v2 .comment .admin .comment-header span
 {
   background-color: #F5C82C;
   border-color: #F5C82C;
   color: #FFFFFF;
 }
 
-.contest .comment .owner .comment-header span
+.contest .comment .owner .comment-header span,
+.comments-v2 .comment .owner .comment-header span
 {
   background-color: #72BE8D;
   border-color: #72BE8D;
@@ -242,7 +255,8 @@ div.fakefile {
 }
 
 /* Speech bubble arrow */
-.contest .comment .box:before
+.contest .comment .box:before,
+.comments-v2 .comment .box:before
 {
   content: '';
   position: absolute;
@@ -254,7 +268,8 @@ div.fakefile {
   left: -18px;
   top: 5px;
 }
-.contest .comment .box:after
+.contest .comment .box:after,
+.comments-v2 .comment .box:after
 {
   content: '';
   position: absolute;
@@ -379,6 +394,12 @@ div.fakefile {
   height: 80px;
   padding: 0 22px 0 0;
   margin-bottom: 3px;
+}
+
+/* portfolio set overrides */
+#portfolio-container .comments
+{
+  padding: 0px;
 }
 
 /*
@@ -545,3 +566,30 @@ div.fakefile {
   clear: both;
 }
 */
+
+/* support for version 2 pages */
+.comments-v2 .btn-submit-xmpp.btn
+{
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.comments-v2 .comment.append-bottom
+{
+  margin-bottom: 1.5em;
+}
+
+.comments-v2 .comment .owner .comment-header .icon-remove
+{
+  padding: 0px 4px 0px 0px;
+}
+
+.comments-v2 .comment-avatar a
+{
+  float: right;
+}
+
+.comments-v2 .box
+{
+  margin: 0px 0px 1.5em 0px;
+}
