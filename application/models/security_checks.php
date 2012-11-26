@@ -439,7 +439,7 @@ class security_checks extends BaseModel
   /**
    * return true if we are confident that this entry is not fraudulent
    *
-   * $threshold is set to 0.70 which should pass about 90% of new users.
+   * $threshold is set to 0.76 which should pass about 90% of new users.
    * If $threshold >= 1, interpret the number as a percentile such that
    * the current record has to be better than the percentile to pass.
    * The recommended number for percentile mode is 10 to 16.
@@ -454,7 +454,7 @@ class security_checks extends BaseModel
    */
   public function is_confident($threshold = null, $refresh = false)
   {
-    $threshold = (empty($threshold)) ? 0.70 : $threshold;
+    $threshold = (empty($threshold)) ? 0.76 : $threshold;
     $confidence = ($refresh || (empty($this->confidence))) ? $this->confidence() : $this->confidence;
 
     // use hard-coded threshold

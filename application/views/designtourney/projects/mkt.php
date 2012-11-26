@@ -6,7 +6,7 @@
     $projectId = $this->project->id;
     $button_label = $project->projectType()->_html->name;
     $mkt_count = $this->project->countExampleProjects($projectTypeId) - 1;
-    if($mkt_count==0)
+    if ($mkt_count == 0)
     {
       $mkt_count = $this->project->countExampleProjects();
       $rand = rand(0, $mkt_count-2);
@@ -18,7 +18,9 @@
       $rand = rand(0, $mkt_count-2);
       $mkt_designs = $this->project->exampleProjects($projectTypeId, 1, $rand, $projectId);
     }
-    if($mkt_designs){
+
+    if (count($mkt_designs))
+    {
       $contest = $this->project->load($mkt_designs[0]);
       $entries = $project->getUniqueEntries(4);
       if(count($entries)<4)
@@ -28,6 +30,7 @@
           array_push($filter, $value->id);
         $entries = array_merge($entries, $project->getMoreEntries($filter, 4-count($entries)));
       }
+
       $example_contest_link = createProjectURL($project);
       $entry = $entryObject->load($entries[0]);
       $example_contest_winner = $entry->file()->thumb();
@@ -37,9 +40,9 @@
       $example_contest_runner_1 = $entry->file()->thumb();
       $entry = $entryObject->load($entries[3]);
       $example_contest_runner_2 = $entry->file()->thumb();
-      }
+    }
   ?>
-  <? if ($mkt_count): ?>
+  <? if (count($mkt_designs)): ?>
     <div id="other-logos" class="span-24 append-bottom">
       <h2 class="append-bottom">
         Example <?= $projectTypeName ?> Design Contests

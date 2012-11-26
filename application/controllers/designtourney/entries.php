@@ -413,7 +413,7 @@ class Entries extends CI_Controller {
     $data['score'][0]['16th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.16), 3);
     $data['score'][0]['25th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.25), 3);
     $data['score'][0]['50th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.50), 3);
-    $data['score'][0]['status'] = $this->security_checks->is_confident(0.70, true) ? '<span class="security-pass">pass</span>' : '<span class="security-fail">fail</span>';
+    $data['score'][0]['status'] = $this->security_checks->is_confident(null, true) ? '<span class="security-pass">pass</span>' : '<span class="security-fail">fail</span>';
 
     $data['entry'] = $this->entry;
     $data['project'] = $this->project;

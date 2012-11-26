@@ -16,6 +16,8 @@
         </div>
       </div>
     <? endif ?>
+    <? // the following condition is forced to 1 because we're not sure if we want to show comments or not after a contest closes ?>
+    <? if (1 || $this->auth_user->loggedIn() || (!$project->ended())): ?>
       <div class="span-24 contest">
         <? if( $this->auth_user->loggedIn() ): ?>
           <div id="discussion_rules" class="span-20">
@@ -36,6 +38,7 @@
           </div>
         </div>
       </div>
+    <? endif ?>
   </div>
 </div>
 <? endif ?>

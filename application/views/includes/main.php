@@ -138,9 +138,9 @@
         }
       }
 
-      if( empty($exclude_header) )
+      if (empty($exclude_header))
       {
-      // stack of notification messages
+        // stack of notification messages
         $notification_messages = array();
 
         if (isset($global_message))
@@ -184,6 +184,7 @@
             echo json_encode($fallr, JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP);
           echo "</div>";
         }
+
       }
     ?>
 
