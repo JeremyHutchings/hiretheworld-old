@@ -1,0 +1,271 @@
+#pricing {
+
+  .chalkboard {
+    background: url("https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg") repeat scroll 0 0 transparent;
+    .hero-unit {
+      p { font-weight: bold; }
+      background-color: transparent;
+      color: white;
+      text-align: center;
+      vertical-align:center;
+      padding: 50px 0 0;
+      @media (max-width: 480px) {
+        h2 { font-size: @baseFontSize * 1.5; }
+        p { font-size: @baseFontSize * 0.9; }
+      }
+    }
+  }
+
+  .guarantee {
+    top: 20px;
+    bottom: 10px;
+    right: 0%;
+  }
+
+  #pricing-guide {
+    .table
+    {
+      border: 1px solid #ececec;
+      border-radius: 12px;
+      display: table;
+    }
+
+    .tcolumn {
+      border-width: 0px 1px 1px 0;
+      border-style: solid;
+      border-color: #ececec;
+      width: 25%;
+      display: table-cell;
+      text-align: center;
+      vertical-align: top;
+      padding: 10px 20px 10px 20px;
+      z-index: 1;
+
+      p {
+        margin-bottom: 0px;
+        display: inline-block;;
+      }
+
+      &.no-padding-bottom {
+        padding-bottom: 5px;
+        vertical-align: middle;
+      }
+
+      &.first {
+        text-align: left;
+        color: #2f383f;
+      }
+
+      &.last {
+        border-right: 0px;
+      }
+
+      &.elite {
+        font-weight: bold;
+        color: black;
+      }
+
+      &.larger {
+        font-size: 1.3em;
+      }
+
+      &.pro {
+        background-color: #39AEF1;
+        color: white;
+        font-weight: bold;
+        .icon-ok-sign { color: white; }
+      }
+
+      .icon-ok-sign {
+        vertical-align: bottom;
+        display: inline-block;
+        font-size: 200%;
+        color: #39AEF1;
+      }
+
+      .icon-question-sign {
+        display: inline-block;
+        font-size: 130%;
+        color: #939393;
+        margin-left: 5px;
+      }
+    }
+
+    .trow {
+      display: table-row;
+
+      &.upgrade {
+        display: none;
+      }
+    }
+
+    .trow.last .tcolumn,
+    .tcolumn.no-bottom-border {
+      border-bottom: 0px;
+    }
+
+    .title {
+      h2 {
+        font-size: 3em; /* 48pt, 48/12 = 4em */
+        color: #2f383f;
+        font-weight: 900;
+        line-height: 30px;
+      }
+      p {
+        color: #939393;
+        font-weight: bold;
+      }
+
+      .tcolumn.pro {
+        h2 { color: white; }
+        p { color: white; }
+      }
+    }
+
+    .tcell {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .upgrade-float {
+      position: absolute;
+      top: -65px;
+      left: 30px;
+      width: 200px;
+      text-align: center;
+
+      .down-pointer {
+        position: relative;
+        left: 30px;
+        top: -12px;
+      }
+    }
+
+    .upgrade-dropdown {
+      font-weight: bold;
+      line-height: 30px;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+
+    .price {
+      background: #ececec;
+      color: #687681;
+
+      p {
+        font-size: 3em; /* 60pt, 60/12 = 5em */
+        font-weight: 900;
+        line-height: 60px;
+      }
+
+      a.btn {
+        padding: 10px;
+        margin-top: 10px;
+        width: 140px;
+      }
+    }
+
+    /* To preserve bottom left corner */
+    .price.last {
+        border-bottom-right-radius: 12px;
+      }
+  }
+
+  .top-writing {
+    padding-left: 60px;
+    color: white;
+    font-weight: normal;
+    position: relative;
+    margin-bottom: 5px;
+
+    .down-pointer {
+      position: absolute;
+      top: 35px;
+      left: 125px;
+    }
+  }
+
+  select[name="contest_type"] {
+    margin-top: 10px;
+  }
+
+  p.small {
+    font-size: @baseFontSize * 0.7;
+    margin-bottom: 0;
+    line-height: 12px;
+  }
+
+  .vcenter {
+    vertical-align: middle !important;
+  }
+
+  .down-pointer {
+    background: url('/application/images/arrow-down-2.png') no-repeat;
+    width: 70px;
+    height: 70px;
+  }
+
+  .popular-badge {
+    background: url('/application/images/pricing/popular.png') no-repeat;
+    width: 70px;
+    height: 70px;
+    position: absolute;
+    top: -23px;
+    left: -23px;
+  }
+
+  .budget-badge {
+    background: url('/application/images/pricing/budget-badge.png') no-repeat;
+    margin-left: auto;
+    margin-right: auto;
+    width: 46px;
+    height: 27px;
+    padding-bottom: 5px;
+  }
+
+  .pro-badge {
+    background: url('/application/images/pricing/pro-badge.png') no-repeat;
+    margin-left: auto;
+    margin-right: auto;
+    width: 46px;
+    height: 27px;
+    padding-bottom: 5px;
+  }
+
+  .elite-badge {
+    background: url('/application/images/pricing/elite-badge.png') no-repeat;
+    margin-left: auto;
+    margin-right: auto;
+    width: 46px;
+    height: 27px;
+    padding-bottom: 5px;
+  }
+
+
+  .checkbox {
+    background: url('/application/images/icon/add-on-check.png') no-repeat;
+    width: 31px;
+    height: 23px;
+  }
+
+  .phone-number
+  {
+    font-weight: bold;
+    color: @white;
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/phone.png') no-repeat;
+    padding-left: 35px;
+    height: 45px;
+    padding-top: 5px;
+    text-align: center;
+
+    small
+    {
+      color: @htwGray;
+      font-size: @baseFontSize;
+    }
+  }
+}
+@import "../bootstrap/responsive.less";
