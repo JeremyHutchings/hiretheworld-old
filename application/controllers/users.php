@@ -3245,9 +3245,9 @@ class Users extends CI_Controller {
   // Called when a user disagrees to the expectations page.
   function disagreeToTerms($jobid = null)
   {
-    if ($this->auth_user->mustSee('expectations','confirm'))
+    if ($this->auth_user->mustSee('expectations', 'confirm'))
     {
-      $this->auth_user->recordSystemMessageAction('expectations','close');
+      $this->auth_user->recordSystemMessageAction('expectations', 'close');
       // If there's a jobid set, send them to the job page, otherwise, the dashboard.
       if (!empty($jobid))
       {
@@ -3370,11 +3370,11 @@ class Users extends CI_Controller {
       switch($button)
       {
         case 4:
-          $this->auth_user->recordSystemMessageAction('expectations','confirm');
+          $this->auth_user->recordSystemMessageAction('expectations', 'confirm');
           $ret = array('success' => true);
           break;
         case 5:
-          $this->auth_user->recordSystemMessageAction('expectations','close');
+          $this->auth_user->recordSystemMessageAction('expectations', 'close');
           $ret = array('success' => true);
           break;
       }

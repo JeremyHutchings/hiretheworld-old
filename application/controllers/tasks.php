@@ -2188,13 +2188,13 @@ class Tasks extends CI_Controller {
       // This indicates that the HiretheWorld Authentication plugin is loaded
       $HTWMechanism = '<mechanism>X-HIRETHEWORLD-SESSION</mechanism>';
 
-      if(mb_strpos($buf, $startOfResponse) === FALSE)
+      if(mb_strpos($buf, $startOfResponse) === false)
         throw new Exception("Openfire not sending start of stream");
 
-      if(mb_strpos($buf, $serverString) === FALSE)
+      if(mb_strpos($buf, $serverString) === false)
         throw new Exception("Openfire not configured for the chat.Hiretheworld.com domain");
 
-      if(mb_strpos($buf, $HTWMechanism) === FALSE)
+      if(mb_strpos($buf, $HTWMechanism) === false)
         throw new Exception("Openfire not sending X-HIRETHEWORLD-SESSION SASL mechanism");
 
       print "Openfire is running normally";
