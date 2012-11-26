@@ -34,7 +34,7 @@
             </div>
             <div class="row">
               <div class="span offset5">
-                <button type="submit" class="btn btn-xlarge btn-primary pull-right">Submit Complaint</button>
+                <button type="submit" class="btn btn-xlarge btn-primary pull-right">Submit Report</button>
               </div>
             </div>
             <input type="hidden" name="project_id" value="<?= $project_id ?>" />
