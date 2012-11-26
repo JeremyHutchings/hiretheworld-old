@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS htw.portfolio_comments, htw.portfolio_sections, htw.portfolio_skills;
+DROP TABLE IF EXISTS htw.portfolio_comments, htw.portfolio_sections, htw.portfolio_skills, htw.portfolio_items;
 RENAME TABLE htw.portfolio_item TO htw.portfolio_items;
 
 ALTER TABLE htw.portfolio_sets 

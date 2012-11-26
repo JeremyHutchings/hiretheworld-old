@@ -1291,10 +1291,10 @@ class Users extends CI_Controller {
       foreach ($contests as $contest)
       {
         $contest = $this->contest->load($contest);
-
         if ($dt_user->numberOfEntries($contest, true, false) > 0)
         {
           $entries = $dt_user->entries($contest, true, false);
+          
 
           $this->pSet->clear();
 
@@ -1302,7 +1302,7 @@ class Users extends CI_Controller {
           $this->pSet->user_id = $dt_user->id;
           $this->pSet->contest_id = $contest->id;
           $this->pSet->save();
-          $cover_item_id = NULL;
+          $cover_item_id = null;
 
           $sort_order = 1;
           foreach($entries as $e)

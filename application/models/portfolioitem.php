@@ -122,7 +122,7 @@ class PortfolioItem extends BaseProject
 
   public function isVisible()
   {
-    return $this->visible;
+    return ($this->visible && (!$this->deleted)) ? 1 : 0;
   }
 
   public function setVisible($visible = true)

@@ -72,13 +72,15 @@
         </div>
 
         <div class="section" id="stats">
-          <div id="origin">
-            <a href="<?= $set->url ?>">
-              <i class="icon-globe"></i>
-              <?= $set->url ?>
-            </a>
-            <span class="tooltip-content hide">This website has more info</span>
-          </div>
+          <? if (!empty($set->url)): ?>
+            <div id="origin">
+              <a href="<?= $set->url ?>">
+                <i class="icon-globe"></i>
+                <?= $set->url ?>
+              </a>
+              <span class="tooltip-content hide">This website has more info</span>
+            </div>
+          <? endif ?>
 
           <div id="views">
             <span class="tooltip-content hide"></span>
