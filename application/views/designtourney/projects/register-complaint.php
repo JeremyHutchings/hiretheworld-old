@@ -9,7 +9,7 @@
         <div class="well well-white">
           <p>
              <h3>Important:</h3>
-             Please remember, that we take copyright infringements very seriously. Any false or frivolous complaints could get your account banned from HiretheWorld. If you're not sure about this, make sure to read our <a href="#">Guide to copyright infringement</a>.
+             Please remember, accusing a designer of copying a design is a serious matter. Any false or unwarranted complaints could get your account banned from HiretheWorld. If you're not sure about this, make sure to read our <a href="http://help.hiretheworld.com/entries/21309029-how-to-report-a-copied-design-copyright-infringement-policy">Guide to copyright infringement</a>.
            </p>
            <hr />
            <form id="register-complaint-form" method="post" action="<?= site_url('designtourney/projects/saveComplaint/') ?>">
