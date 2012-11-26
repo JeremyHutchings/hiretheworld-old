@@ -99,7 +99,7 @@ class PortfolioSet extends BaseProject
    */
   public function originContest()
   {
-    $contest = NULL;
+    $contest = null;
 
     if (is_numeric($this->contest_id))
     {

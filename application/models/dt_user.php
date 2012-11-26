@@ -84,8 +84,10 @@ class DT_User extends HTW_User {
     $ci = &get_instance();
     $query = $ci->db->select('dt_entries.*')->from('dt_entries')
       ->join('dt_projects', 'dt_projects.id=dt_entries.project_id')
+      ->join('projects', 'dt_projects.spid=projects.project_id')
       ->where('dt_entries.designer_id', $this->id)
       ->where('dt_projects.deleted', 0)
+      ->where('projects.project_visible', 1)
       ->order_by('dt_entries.rating', 'desc');
 
     if ($contest)
@@ -115,7 +117,10 @@ class DT_User extends HTW_User {
   {
     $ci = &get_instance();
 
-    $index = '_entries_'.$this->id.'_contest_'.$contest->id;
+    $index = '_entries_'.$this->id;
+    if (isset($contest)) $index .= '_contest_'.$contest->id;
+    if (isset($includePrivate)) $index .= '_private_'.$includePrivate;
+    if (isset($includeWithdrawn)) $index .= '_withdrawn_'.$includePrivate;
     if( !isset($this->_custom_vars[$index]) )
     {
       $query = $this->buildQuery($contest, $includePrivate, $includeWithdrawn);
@@ -135,6 +140,9 @@ class DT_User extends HTW_User {
     $ci = &get_instance();
 
     $index = '_number_of_entries_'.$this->id;
+    if (isset($contest)) $index .= '_contest_'.$contest->id;
+    if (isset($includePrivate)) $index .= '_private_'.$includePrivate;
+    if (isset($includeWithdrawn)) $index .= '_withdrawn_'.$includePrivate;
     if( !isset($this->_custom_vars[$index]) )
     {
       $query = $this->buildQuery($contest, $includePrivate, $includeWithdrawn);
