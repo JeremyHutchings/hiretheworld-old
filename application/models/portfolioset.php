@@ -53,7 +53,7 @@ class PortfolioSet extends BaseProject
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
-      $this->$index = $this->_ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->order_by('portfolio_items.sort_order', 'asc')->get('portfolio_sets')->result();
+      $this->$index = $this->_ci->db->where('set_id = '.$this->id)->where('deleted', 0)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->order_by('portfolio_items.sort_order', 'asc')->get('portfolio_sets')->result();
       $this->_custom_vars[$index] = true;
     }
 

@@ -90,10 +90,24 @@ function setupBinds() {
       });
     }
   }}, ".show-hide-item");
+  // show sortable handle
+  d.on({mouseenter: function() {
+    $(this).children('.handle').show();
+  }, mouseleave: function() {
+    $(this).children('.handle').hide();
+  }}, ".pitem-wrapper");
 }
 
 $(function() {
   setupBinds();
+  // sortable
+  $('#sets-container').sortable({
+    cursor: "move",
+    handle: ".handle",
+    change: function() {
+    }
+  });
+  // qtips
   $('.set-cover-label, #contest-hint').each( function() {
     var $content = $(this).siblings('span.tooltip-content');
     $(this).qtip({

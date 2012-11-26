@@ -26,6 +26,13 @@
               <? $item = $pItemObj->load($item); ?>
               <div class="pitem-wrapper row">
 
+                <? if (!$set->isContest()): ?>
+                  <div class="handle hide">
+                    <i class="icon-arrow-up"></i>
+                    <i class="icon-arrow-down"></i>
+                  </div>
+                <? endif ?>
+
                 <div class="thumb pull-left">
                   <div class="hidden-item-overlay<? if($item->isVisible()): ?> hide<? endif ?>"><p>Hidden</p></div>
                   <img class="img-rounded" src="<?= $item->file()->thumb() ?>" />
@@ -37,12 +44,11 @@
 
                 <div class="item-info" id="<?= $item->id ?>">
 
-                  <div class="remove-hide-button">
+                  <div class="remove-hide-btns">
                     <? if (!$item->isCover()): ?>
-                      <? if ($set->isContest()): ?>
-                        <div class="show-hide-item"><i class="icon-eye-open"></i></div>
-                      <? else: ?>
-                        <i class="icon-remove remove-item"></i>
+                      <span class="show-hide-item"><i class="icon-eye-open"></i></span>
+                      <? if (!$set->isContest()): ?>
+                        <span class="remove-item"><i class="icon-remove remove-item"></i></span>
                       <? endif ?>
                     <? endif ?>
                   </div>
