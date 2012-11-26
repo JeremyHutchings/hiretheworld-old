@@ -274,7 +274,7 @@ a.locked
   font-size: 10px;
 }
 #page-header .info-block {
-  padding-right: 35px;
+  padding-right: 30px;
   border-right: 1px solid white;
 }
 #page-header .clear {
@@ -289,4 +289,11 @@ a.locked
 }
 #page-header .uiIcontText {
   display: none;
+}
+#page-header .no-border {
+  border-right: none;
+}
+#page-header .dj-social-icons {
+  margin-top: -3px;
+  margin-left: 5px;
 }

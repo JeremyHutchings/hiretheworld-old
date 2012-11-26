@@ -190,25 +190,17 @@
           <? endif ?>
         </div>
         <div class="span info-block">
-          <?
-            if( !$project->has('see') and !$project->has('nda') )
-            {
-              // Individual entry page
-              if( !empty($page) and $page == 'entries' )
-              {
-                $data['assets']['share_ref'] = 'single-entry';
-                $data['assets']['share_link'] = share_url( $entry );
-                $this->session->set_userdata('social_ref', 'single-entry');
-              }
-              else
-              {
-                $data['assets']['share_ref'] = 'contest-gallery';
-                $data['assets']['share_link'] = share_url( $project );
-                $this->session->set_userdata('social_ref', 'contest-gallery');
-              }
-              $this->load->view('includes/social-widgets/social-widget-entries-page', $data);
-            }
-          ?>
+          <span class="large">Share</span>
+          <img src="<?= site_url('application/images/design-jury-social-icons.png') ?>" class="dj-social-icons" />
+          <i class="icon-sort-down pull-right"></i>
+          <br />
+          Share with your friends
+        </div>
+        <div class="span info-block no-border">
+          <span class="large">Settings</span>
+          <i class="icon-sort-down pull-right"></i>
+          <br />
+          Privacy - More
         </div>
       <? endif ?>
     </div>
