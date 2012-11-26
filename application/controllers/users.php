@@ -1246,8 +1246,8 @@ class Users extends CI_Controller {
       {
         if ( is_numeric($p->id) )
         {
-          // reset pSet id so it creates rather than updates
-          $this->pSet->id = NULL;
+          $this->pSet->clear();
+          $this->pItem->clear();
 
           $p = $this->p->load($p);
           $this->pItem->load($p);
@@ -1259,11 +1259,11 @@ class Users extends CI_Controller {
           $this->pSet->featured = $p->featured;
           $this->pSet->last_modified = $p->ddate;
           $this->pSet->visible = 1;
-
           $this->pSet->save();
 
           $this->pItem->file_id = $p->file()->id;
           $this->pItem->set_id = $this->pSet->id;
+          $this->pItem->visible = 1;
           $this->pItem->save();
         }
       }
@@ -1296,8 +1296,7 @@ class Users extends CI_Controller {
         {
           $entries = $dt_user->entries($contest, true, false);
 
-          // reset pSet id so it creates rather than updates
-          $this->pSet->id = NULL;
+          $this->pSet->clear();
 
           // save some pSet fields first so it generates an ID
           $this->pSet->user_id = $dt_user->id;
@@ -1311,7 +1310,7 @@ class Users extends CI_Controller {
             $e = $this->entry->load($e);
 
             // save each entry as a portfolio item
-            $this->pItem->id = NULL;
+            $this->pItem->clear();
 
             $this->pItem->user_id = $dt_user->id;
             $this->pItem->file_id = $e->file()->id;

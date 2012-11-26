@@ -7,7 +7,7 @@
     </form>
 
     <div id="set-action-btns">
-      <? if (!$set->contest_id): ?><a id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
+      <? if (!$set->isContest()): ?><a id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
       <a id="delete-set" class="btn btn-large"><i class="icon-trash"></i> Delete Set</a><? endif ?>
       <a id="hide-set" class="btn btn-large">
         <? if ($set->isVisible()): ?><i class="icon-eye-open"></i> Hide Set<? else: ?><i class="icon-eye-close"></i> Show Set<? endif ?>
@@ -39,7 +39,7 @@
 
                   <div class="remove-hide-button">
                     <? if (!$item->isCover()): ?>
-                      <? if ($set->contest_id): ?>
+                      <? if ($set->isContest()): ?>
                         <div class="show-hide-item"><i class="icon-eye-open"></i></div>
                       <? else: ?>
                         <i class="icon-remove remove-item"></i>
@@ -70,7 +70,7 @@
         <div class="span3" id="info-content">
           
           <div class="section" id="hints">
-            <? if($set->contest_id): ?>
+            <? if($set->isContest()): ?>
               <div id="contest-hint"><i class="icon-trophy"></i> Generated from contest</div>
               <span class="tooltip-content hide">Since this set was generated from a completed contest, you can't reorder or delete images. The images are ordered according to how the contest-holder ranked them. You also can't delete the set, but you can hide it from public view.</span>
             <? endif ?>

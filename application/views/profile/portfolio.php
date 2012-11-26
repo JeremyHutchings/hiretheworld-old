@@ -61,7 +61,7 @@ if ($set->isVisible() or $owns) {
       <div class="set-stats">
 
         <div class="set-type">
-          <? if ($set->contest_id): ?>
+          <? if ($set->isContest()): ?>
             <i class="icon-trophy"></i><span class="hide">This set was automatically generated from a contest</span>
           <? else: ?>
             <i class="icon-asterisk"></i><span class="hide">This set is user-created</span>

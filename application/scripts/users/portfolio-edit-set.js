@@ -48,7 +48,7 @@ function setupBinds() {
   }, click: transformIntoField
   }, ".editable");
   // escape cancels the field
-  $('form').submit(function(ev) {
+  $('#title-form').submit(function(ev) {
     ev.preventDefault();
     saveField(ev);
   })

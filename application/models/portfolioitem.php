@@ -41,6 +41,12 @@ class PortfolioItem extends BaseProject
     $this->_project_field_name = 'title';
   }
 
+  public function delete()
+  {
+    $this->deleted = 1;
+    $this->save();
+  }
+
   public function parentSet()
   {
     return $this->getRelatedModel('PortfolioSet', 'set_id');

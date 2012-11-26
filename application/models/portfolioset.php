@@ -21,6 +21,7 @@ class PortfolioSet extends BaseProject
   var $contest_id;
   var $last_modified;
   var $visible;
+  var $deleted;
 
   var $_ci;
 
@@ -34,6 +35,16 @@ class PortfolioSet extends BaseProject
     $this->_project_field_owner_id = 'user_id';
     $this->_project_field_status = '';
     $this->_project_field_name = 'title';
+  }
+
+  public function delete()
+  {
+    $this->deleted = 1;
+    $this->save();
+    foreach($this->items() as $item)
+    {
+      $item->delete();
+    }
   }
 
   public function items()
@@ -73,6 +84,11 @@ class PortfolioSet extends BaseProject
       $string = preg_replace('/\s+?(\S+)?$/', '...', substr($string, 0, 140));
     }
     return $string;
+  }
+
+  public function isContest()
+  {
+    return (is_numeric($this->contest_id));
   }
 
   /**
