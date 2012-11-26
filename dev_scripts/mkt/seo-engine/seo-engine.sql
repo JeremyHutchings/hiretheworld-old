@@ -4360,10 +4360,10 @@ bfncp:BEGIN
       -- TODO: pretty sure you could do this in one query, rather than using 5 subqueries.
       update seo_contest set
         b1 = (select `contest_id` from `tmp_contest_weights` order by `desireability` desc, `contest_id` desc limit 1 offset 0),
-        b2 = (select `contest_id` from `tmp_contest_weights` order by `desireability` desc, `contest_id` limit 1 offset 1),
-        b3 = (select `contest_id` from `tmp_contest_weights` order by `desireability` desc, `contest_id` limit 1 offset 2),
-        b4 = (select `contest_id` from `tmp_contest_weights` order by `desireability` desc, `contest_id` limit 1 offset 3),
-        b5 = (select `contest_id` from `tmp_contest_weights` order by `desireability` desc, `contest_id` limit 1 offset 4)
+        b2 = (select `contest_id` from `tmp_contest_weights` order by `desireability` desc, `contest_id` desc limit 1 offset 1),
+        b3 = (select `contest_id` from `tmp_contest_weights` order by `desireability` desc, `contest_id` desc limit 1 offset 2),
+        b4 = (select `contest_id` from `tmp_contest_weights` order by `desireability` desc, `contest_id` desc limit 1 offset 3),
+        b5 = (select `contest_id` from `tmp_contest_weights` order by `desireability` desc, `contest_id` desc limit 1 offset 4)
       where id = p_id;
 
       CALL dolog('backfillNewContestPages', 'Just after  Assign the most desirable contests to b1-b5');

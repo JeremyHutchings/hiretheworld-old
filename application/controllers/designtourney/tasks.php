@@ -675,8 +675,8 @@ class Tasks extends CI_Controller {
         unset($location);
       }
 
-      echo '$geographic: ';
-      print_r($geographic);
+      // echo '$geographic: ';
+      // print_r($geographic);
 
       //contests with matching geographic data and niche data are the most desirable so they get the largest weighting multiplier
       if(!empty($page->geographic) && !empty($geographic) && !empty($page->niche_id))
@@ -713,13 +713,13 @@ class Tasks extends CI_Controller {
       $most_desirable = $this->db->order_by('desireability DESC, contest_id DESC')->limit(5)->get('tmp_contest_weights')->result();
       echo '$most_desirable: ';
       print_r($most_desirable);
+      exit;
 
       //assign the most desirable contests to b1-b5
       foreach ($most_desirable as $index => $contest) {
         $this->db->where('id', $page->id)->update('seo_contest', array('b'.($index+1) => $contest->contest_id));
       }
 
-exit();
       unset($most_desirable);
       echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
 
