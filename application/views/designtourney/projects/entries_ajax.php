@@ -158,7 +158,7 @@
         <? foreach ( $entries as $entry ): $c++;?>
           <? $entry = $entryObject->load($entry) ?>
           <? // FOR BLIND CONTESTS, ONLY SHOW THE IMAGE TO THE CONTEST OWNER AND THE ENTRY OWNER ?>
-          <? if( !$project->has('ps') || $this->auth_user->owns( $entry ) || $this->auth_user->owns($project) ): ?>
+          <? if( (!$project->has('ps')) || $project->ended() || $this->auth_user->owns( $entry ) || $this->auth_user->owns($project) ): ?>
 
             <? $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : ''; ?>
             <? $runner_up_class = ( $order == 'mkt' && !$entry->isWinner() && $c < 5 && $project->winnersSelected() && $page_number == 1) ? 'runner-up' : ''; ?>
