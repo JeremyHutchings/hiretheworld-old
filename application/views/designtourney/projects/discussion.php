@@ -16,14 +16,15 @@
         </div>
       </div>
     <? endif ?>
+    <? // the following condition is forced to 1 because we're not sure if we want to show comments or not after a contest closes ?>
+    <? if (1 || $this->auth_user->loggedIn() || (!$project->ended())): ?>
       <div class="span-24 contest">
         <? if( $this->auth_user->loggedIn() ): ?>
           <div id="discussion_rules" class="span-20">
             <? if( $this->auth_user->owns($project) ): ?>
               <p>This is a public discussion with all of the designers in your contest. If you would like to speak privately with a designer, or about a specific design, click on an entry to find a private chat box.</p>
             <? else: ?>
-              <p>This discussion is to communicate professionally and positively with the contest owner and other designers. Any disputes or complaints should be sent to HiretheWorld staff through <a href="http://hiretheworld.zendesk.com/anonymous_requests/new"
-              title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com.</p>
+              <p>This discussion is to communicate professionally and positively with the contest owner and other designers.<br /> If you wish to report a copied design, <a href="<?= site_url('designtourney/projects/registerComplaint/'.$project->id) ?>">click here</a>. <br />For all other issues, please utilize our <a href="http://help.hiretheworld.com" target="_blank">Help Center</a>.</p>
             <? endif ?>
           </div>
           <?= $this->load->view('comments/form', array(
@@ -37,6 +38,7 @@
           </div>
         </div>
       </div>
+    <? endif ?>
   </div>
 </div>
 <? endif ?>
