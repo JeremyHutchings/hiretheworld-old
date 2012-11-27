@@ -154,7 +154,7 @@
         }
         if (count($notification_messages) > 0)
         {
-          echo "<div id=\"global-message\" class=\"hidden\">";
+          echo "<div id=\"global-message\" class=\"hidden hide\">";
 
           // process message stack
           foreach ($notification_messages as $msg)
