@@ -203,7 +203,7 @@
                 <div class = "trow upgrade">
                   <div class = "tcolumn first">
                     <p>Extend Contest</p>
-                    <i class="icon-question-sign"></i>
+                    <i class="icon-question-sign" title="Need more time? You can extend the length of your contest from 7 days to 12 days."></i>
                   </div>
                   <div class = "tcolumn">
                     <p>$39</p>
