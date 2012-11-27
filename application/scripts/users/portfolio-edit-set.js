@@ -37,7 +37,8 @@ function cancelField(ev) {
     form = $(ev.target).parents('form');
   form.hide().siblings('.editable').show();
 }
-
+function showItem() {
+}
 function setupBinds() {
   var d = $(document);
   // edit title
@@ -76,7 +77,7 @@ function setupBinds() {
   d.on({click: function(e) {
     e.preventDefault();
     var that = $(this);
-    var id = $(this).parents('.pitem-wrapper').attr('id').split('_'); // this should come in the format "items_{id}"
+    var id = $(this).parents('.item-wrapper').attr('id').split('_'); // the value of id should come in the format "items_{id}"
     id = id[1];
     if ( $(this).children('i').hasClass('icon-eye-close') ) {
       var url = $('#base_url').val() + 'portfolios/showItem/' + id;
@@ -97,37 +98,42 @@ function setupBinds() {
     $(this).children('.handle').show();
   }, mouseleave: function() {
     $(this).children('.handle').hide();
-  }}, ".pitem-wrapper");
+  }}, ".item-wrapper");
 }
 
 $(function() {
   setupBinds();
-  // sortable
-  $('#sets-container').sortable({
+  // make items sortable
+  $('#items-container').sortable({
     cursor: "move",
     handle: ".handle",
-    update: function() {
-      var data = $('#sets-container').sortable('serialize');
+    update: function(event, ui) {
+      var data = $('#items-container').sortable('serialize');
       var url = $('#base_url').val() + 'portfolios/processItemsOrder';
-      $.post(url, data, function() {
-        // check cover item status
+      $.post(url, data, function(event) {
+        var new_cover = $('div.item-wrapper:first');
+        $('.item-wrapper').children('.thumb').removeClass('set-cover');
+        $('.item-wrapper').find('.remove-hide-btns').show();
+        new_cover.children('.thumb').addClass('set-cover');
+        new_cover.find('.hidden-item-overlay').hide();
+        new_cover.find('.remove-hide-btns').hide();
       });
     }
   });
   // qtips
-  $('.set-cover-label, #contest-hint').each( function() {
-    var content = $(this).siblings('span.tooltip-content');
+  $('.set-cover, #contest-hint').each( function() {
+    var content = $(this).next('span.tooltip-content');
     $(this).qtip({
-        content: content,
-        style: {
-          classes: 'ui-tooltip-dark ui-tooltip-tipsy'
-        },
-        position: {
-          my: 'top center',
-          at: 'bottom center'
-        },
-        show: 'mouseover',
-        hide: 'mouseout'
-      });
+      content: content,
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'top center',
+        at: 'bottom center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
   });
 })

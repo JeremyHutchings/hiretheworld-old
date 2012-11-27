@@ -21,7 +21,7 @@
     margin: 2em 0;
   }
 
-  #sets-container {
+  #items-container {
     .inset-shadows;
     .rounded-corners;
     border: 1px solid @grayLight;
@@ -33,6 +33,7 @@
     font-weight: bold;
     font-size: @baseFontSize * 0.9;
     position: relative;
+    width: 120px;
     img {
       background: white;
       border: 1px solid @grayLight;
@@ -41,16 +42,21 @@
       height: 120px;
     }
   }
+  .set-cover:after {
+    content: "Set Cover";
+  }
 
   .hidden-item-overlay {
     .overlay;
+    height: 120px;
     background: @grayLight;
     background: fadeout(@grayLight, 20%);
+    border: 1px solid @grayLight;
     .rounded-corners(7px);
     p { width: 100%; position: absolute; top: 55px; }
   }
 
-  .pitem-wrapper {
+  .item-wrapper {
     position: relative;
     background: @grayLighter;
     border: 1px solid @grayLight;
@@ -71,10 +77,8 @@
     width: 15px;
     border: 1px solid @grayLight;
     .box-shadows;
-    z-index: 20;
+    z-index: 100;
   }
-
-  .item-desc-box { width: 612px; }
 
   .remove-hide-btns { 
     float: right; text-align: right; 
