@@ -217,7 +217,7 @@ function receiveMessageHandler(message)
     commentBody.html(commentBody.text());
 
     // Since there may be multiple comments divs, find the freelancer_id and system_project_id inputs then based on the common structure of the comments html, find the comments div
-    var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').siblings('input[name="system_project_id"][value="'+project_id+'"]').parents('form.message-box').siblings('.comments');
+    var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').siblings('input[name="system_project_id"][value="'+project_id+'"]').parents('form.message-box').parents('.row').siblings('.comments');
     if(comments.length != 0)
     {
       // The display order can change for contests
