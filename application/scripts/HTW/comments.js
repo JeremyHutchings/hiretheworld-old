@@ -706,7 +706,7 @@ $(function()
     }
     var commentID = regex_matches[1];
 
-    var form = $(this).parents('.comments').siblings('form.message-box');
+    var form = $(this).parents('.comments').siblings('.row').find('form.message-box');
     XMPPDeleteComment(getRoomID(form), commentID);
   });
 
