@@ -354,4 +354,30 @@ class Home extends CI_Controller {
     sendEmail($data, false);
   }
 
+  function pricing()
+  {
+    $data['view'] = 'home/pricing';
+    $data['current'] = 'pricing';
+    $data['assets'] = get_assets('home/pricing');
+    $data['page_title'] ='Design Contest Pricing';
+    $data['page_description'] = '';
+
+    $options = array(
+      'logo' => 'Logo',
+      'website' => 'Website',
+      'brochure' => 'Brochure',
+      'business-card' => 'Business Card',
+      'packaging' => 'Packaging Design',
+      'book-cover' => 'Book Cover',
+      'twitter' => 'Twitter',
+      'button-icon' => 'Buttons & Icons',
+      'banner' => 'Banners',
+      'clothing' => 'Clothing',
+      'custom' => 'Custom' 
+      );
+    $data['contest_dropdown'] = form_dropdown('contest_type', $options, 'Logo');
+
+    $this->load->view('includes/main', $data); 
+  }
+
 }

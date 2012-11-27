@@ -771,6 +771,11 @@ function get_assets($path)
       $assets['category'] = 'how-it-works';
       $assets['feedback_widget'] = true;
       break;
+    case 'home/pricing':
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('htw-forms.less', 'home/pricing.less');
+      $assets['scripts'] = array('home/pricing.js');
+      break;
     case 'home/careers':
       $assets['style_sheets'] = array('home/careers.css');
       $assets['category'] = 'home';
