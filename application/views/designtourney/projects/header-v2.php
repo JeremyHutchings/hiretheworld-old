@@ -122,7 +122,7 @@
         <? endif?>
       </strong>
     </div>
-    <div class="span label label-<?= $health_color ?>">
+    <div class="span label health label-<?= $health_color ?>" title="<?= $health_title ?>">
       <?= $health_text ?>
     </div>
   </div>
@@ -184,7 +184,7 @@
           <i class="icon-sort-down pull-right"></i>
           <br />
           <? if( $hon_unlocked ): ?>
-            <a href="#" id="ask-dj-link" class="action-link">Ask the Design Jury</a>
+            <a href="#" id="ask-dj-link" class="action-link">ASK THE DESIGN JURY</a>
           <? else: ?>
             Need <?= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD - $project->numberOfEntries(null, array('dt_entries.deleted'=>0, 'dt_entries.withdrawn'=> 0)) ?> more entries
           <? endif ?>

@@ -13,9 +13,9 @@
   </div>
   <div class="row">
     <div class="span12">
-      <div class="well well-white">
+      <div class="well well-small">
         <div class="row">
-          <div class="span11">
+          <div class="span-full">
             <? $this->load->view('projects/header-v2') ?>
 
             <? if ( !isset($content_file) )
@@ -29,7 +29,7 @@
 
 
             <? if( $page == 'entries' || $page == 'view' ): ?>
-              <div class="pagination right append-bottom prepend-top"><?= $this->pagination->create_links() ?></div>
+              <div class="pagination pull-right append-bottom prepend-top"><?= $this->pagination->create_links() ?></div>
             <? endif ?>
 
             <? if( $page != 'download' && $page != 'add' && $page != 'designer' && $page != 'addons'): ?>

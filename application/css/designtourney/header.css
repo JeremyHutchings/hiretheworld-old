@@ -262,12 +262,9 @@ a.locked
   font-size: 12px;
 }
 #page-header .toolbar {
-  margin-left: -50px;
+  margin-left: -10px;
   width: 925px;
   margin-top: 20px;
-}
-#page-header .first {
-  margin-left: -22px;
 }
 #page-header .action-link {
   font-weight: bold;
@@ -276,6 +273,7 @@ a.locked
 #page-header .info-block {
   padding-right: 30px;
   border-right: 1px solid white;
+  cursor: pointer;
 }
 #page-header .clear {
   clear: both;
@@ -296,4 +294,13 @@ a.locked
 #page-header .dj-social-icons {
   margin-top: -3px;
   margin-left: 5px;
+}
+#page-header .label.health {
+  cursor: pointer;
+}
+.well.well-small {
+  background: #fff;
+}
+.span-full {
+  width: 920px;
 }

@@ -1,13 +1,13 @@
 <div id="brief" class="span-24 last append-bottom ">
   <!-- BRIEF BUTTON -->
-  <ul id="tabs" class="buttons dark-grey light-grey expander">
+  <!-- <ul id="tabs" class="expander">
     <li class="first last" id="brief-button">
       <a href="#">Show Brief</a>
     </li>
-  </ul>
+  </ul> -->
 
   <!-- OTHER TAB BUTTONS -->
-  <ul id="tabs" class="buttons dark-grey light-grey">
+<!--   <ul id="tabs" class="">
     <? if( $this->auth_user->owns($project) && !$project->ended() && $page != 'designer' ): ?>
     <li class="first <?= ($page == 'view') ? 'current' : '' ?>">
       <a href="<?= createProjectURL($project) ?>" >View Entries</a>
@@ -27,7 +27,7 @@
         <a href="<?= createProjectURL($project) ?>" >View All Entries</a>
       </li>
     <? endif ?>
-</ul>
+  </ul> -->
   <!--
   <div id="brief-button" class="span-5 frame light-grey expander">
     <a href="#" class="action align-right current dark-grey">Show Brief</a>
@@ -39,38 +39,33 @@
       <? if( $project->ended() ): ?>
         <div id="wrap-button" class="span-6">
           <? if( $this->project->winnersSelected() ): ?>
-            <a class="action <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+            <a class="btn <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
           <? else: ?>
-            <a class="action <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Complete Wrap Up</a>
+            <a class="btn <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Complete Wrap Up</a>
           <? endif ?>
         </div>
       <? endif ?>
       <? if ($project->winnersSelected() && $this->auth_user->hasAdmin() && isset($entry) && $entry->isWinner()): ?>
         <div id="security-button" class="span-6">
-          <a class="action" href="<?= site_url('designtourney/entries/securityReport/' . $entry->id) ?>">Security Report</a>
+          <a class="btn" href="<?= site_url('designtourney/entries/securityReport/' . $entry->id) ?>">Security Report</a>
         </div>
       <? elseif( !$project->winnersSelected() ): ?>
-        <div id="upgrade-button" class="span-6">
-          <a class="action <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrades &amp; Add-ons</a>
-        </div>
-
         <? if ($this->auth_user->hasAdmin()): ?>
           <div id="extend-button" class="span-5">
-            <a class="action" href="<?= site_url('designtourney/projects/extend/' . $project->id) ?>">Extend Contest</a>
+            <a class="btn" href="<?= site_url('designtourney/projects/extend/' . $project->id) ?>">Extend Contest</a>
           </div>
         <? endif ?>
-
       <? endif ?>
 
     <? else: ?>
       <? // CONTEST WINNER ?>
       <? if( $project->ended() and $this->auth_user->mustCompleteWrapUp($project) ): ?>
         <div id="wrap-button" class="span-6">
-          <a class="action <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+          <a class="btn btn-primary <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
         </div>
       <? elseif( !$project->ended() ): ?>
         <div id="entry-button" class="span-5">
-         <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="action <?= ($page == 'add') ? 'current no-click' : '' ?>">Submit an Entry</a>
+         <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="btn btn-success <?= ($page == 'add') ? 'current no-click' : '' ?>">Submit an Entry</a>
         </div>
       <? endif ?>
       <? if ($project->winnersSelected() && $this->auth_user->hasAdmin() && isset($entry) && $entry->isWinner()): ?>
