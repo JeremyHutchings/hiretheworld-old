@@ -28,14 +28,13 @@ class PortfolioItem extends BaseProject
   var $ddate;
   var $allow_comments;
 
-  var $_table;
-
   /** constructor */
   public function __construct()
   {
     parent::__construct();
     $this->_table = 'portfolio_items';
 
+    // super class variables
     $this->_project_type = 82; // arbitrary number
     $this->_project_field_owner_id = 'user_id';
     $this->_project_field_deleted = 'deleted';
@@ -62,11 +61,23 @@ class PortfolioItem extends BaseProject
     $this->save();
   }
 
+  /**
+   * parentSet returns the set object containing this item
+   * 
+   * @access public
+   * @return void
+   */
   public function parentSet()
   {
     return $this->getRelatedModel('PortfolioSet', 'set_id');
   }
 
+  /**
+   * isCover checks whether this item is a cover item
+   * 
+   * @access public
+   * @return void
+   */
   public function isCover()
   {
     return ($this->parentSet()->cover_item_id == $this->id );
@@ -84,7 +95,8 @@ class PortfolioItem extends BaseProject
   }
 
   /**
-   * entry returns the entry object from which this item originated
+   * entry returns the entry object from which this item originated, or null 
+   * if the item was custom uploaded.
    *
    * @access public
    * @return void
@@ -157,16 +169,6 @@ class PortfolioItem extends BaseProject
   }
 
   // HEART/EYEBALL/SOCIAL COUNTS
-
-  // MOVING FUNCTIONS
-
-  public function moveBefore()
-  {
-  }
-
-  public function moveAfter()
-  {
-  }
 
   /****************************************************************
    * BaseProject FUNCTIONALITY

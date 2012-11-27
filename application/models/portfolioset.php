@@ -76,6 +76,16 @@ class PortfolioSet extends BaseProject
     return $this->getRelatedModel('portfolioItem', 'cover_item_id');
   }
 
+  public function setCoverItem($cover_item)
+  {
+    if (is_numeric($cover_item))
+    {
+      $this->cover_item_id = $cover_item;
+      $this->coverItem()->show(); // force items to be visible
+    }
+    $this->save();
+  }
+
   public function shortDescription()
   {
     $string = $this->_html->description;

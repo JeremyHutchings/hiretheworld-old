@@ -148,7 +148,7 @@ class Portfolios extends CI_Controller {
     PortfolioItem::changeItemsOrder($items_order);
 
     // update cover item
-    //$this->pSet->read($this->input->post('id'));
-    //$this->pSet->setCoverItem($items[0]);
+    $this->pItem->read($items[0]);
+    $this->pItem->parentSet()->setCoverItem($items[0]);
   }
 }
