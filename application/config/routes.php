@@ -71,6 +71,7 @@ $route['users/register'] = 'users/signUp';
 
 $route['my-contests'] = "users/myContests";
 $route['contact-us'] = "home/contactUs";
+$route['pricing'] = "home/pricing";
 $route['users/login/process'] = "users/processLogin";
 $route['notification/(:num)'] = "notifications/read/$1";
 
