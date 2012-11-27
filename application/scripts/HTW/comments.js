@@ -491,7 +491,6 @@ function fileTooLarge(filename, filesize)
 {
   alert("The file "+filename+" is larger than 20mb and wasn't uploaded.");
 }
-
 $(function()
 {
   // Join the chat rooms on page load
@@ -536,7 +535,7 @@ $(function()
       if( AJAXInProgress ) return;
       AJAXInProgress = true;
 
-      $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50}});
+      $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50 }});
 
       // inject template into textarea so that the template will get
       // sent too
@@ -551,7 +550,7 @@ $(function()
           $.modal.close();
           AJAXInProgress = false;
 
-          if(data.success == true && data.commentID)
+          if ((data.success == true) && data.commentID)
           {
             // Tell Openfire that we did an AJAX comment submit so it can forward to message to everyone else
             XMPPSendCommentNotification(getRoomID(form), data.commentID, data.files);
@@ -564,7 +563,7 @@ $(function()
           if (forceCommentAjaxReload || (!connected))
           {
             // small delay to let XMPPSendCommentNotification finish
-            $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50}});
+            $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50 }});
             setTimeout(function() {
               window.location.reload();
             }, 100);
@@ -597,7 +596,7 @@ $(function()
 
       // The AJAX loader will be closed by receiveMessageHandler after
       // we get a confirmation from the xmpp server
-      $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50}});
+      $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50 }});
       $(form.find('input[name="attachment[]"]')).each(function(index, element)
       {
         if($(element).val() != "")
@@ -624,7 +623,9 @@ $(function()
         // msgInFlight is from xmpp.js
         formInFlight.data('msgInFlight', msgInFlight);
       }
+
     }
+
   });
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -697,6 +698,7 @@ $(function()
   $('.comment a.icon-delete').live('click',function(ev)
   {
     ev.preventDefault();
+
     var comment = $(ev.target).parents('.comment');
     // ID is comment_#
     var regex_matches = /comment_(\d+)/.exec(comment.attr('id'));
@@ -706,8 +708,26 @@ $(function()
     }
     var commentID = regex_matches[1];
 
-    var form = $(this).parents('.comments').siblings('.row').find('form.message-box');
-    XMPPDeleteComment(getRoomID(form), commentID);
+    if (connected)
+    {
+      var form = $(this).parents('.comments').siblings('.row').find('form.message-box');
+      XMPPDeleteComment(getRoomID(form), commentID);
+    }
+    else
+    {
+      // fall back to ajax mode if not connected
+      var comment_container = $(this).closest('.comment');
+      $.post($('#base_url').val() + 'ajax/deleteComment/' + commentID + '/', null, function(data) {
+        if ((data.success == true) && data.commentID)
+        {
+          // remove comment container
+          comment_container.remove();
+        }
+
+      }, 'json');
+
+    }
+
   });
 
 });

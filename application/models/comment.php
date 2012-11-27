@@ -101,6 +101,23 @@ class Comment extends BaseModel
   }
 
   /**
+   * return a system project object or null
+   *
+   * @return object|null
+   */
+  public function getSystemProject()
+  {
+    if ((!$this->exists()) || empty($this->project_id))
+    {
+      return null;
+    }
+
+    $systemProject = $this->load->model_temp('SystemProject', true);
+    $systemProject->read($this->project_id);
+    return ($systemProject->exists()) ? $systemProject : null;
+  }
+
+  /**
    * returns an array (of objects by default) of comments with specified conditions in a specified order of dates
    *
    * @param array $conditions
@@ -523,11 +540,15 @@ class Comment extends BaseModel
 
   /**
    * deletes the object
+   *
+   * Returns the result of save()
+   *
+   * @return bool
    */
   public function delete()
   {
     $this->deleted = 1;
-    $this->save();
+    return $this->save();
   }
 
   /**
