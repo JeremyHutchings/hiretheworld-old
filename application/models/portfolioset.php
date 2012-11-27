@@ -53,7 +53,7 @@ class PortfolioSet extends BaseProject
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
-      $this->$index = $this->_ci->db->where('set_id = '.$this->id)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->order_by('portfolio_items.sort_order', 'asc')->get('portfolio_sets')->result();
+      $this->$index = $this->_ci->db->where('set_id = '.$this->id)->where('deleted', 0)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->order_by('portfolio_items.sort_order', 'asc')->get('portfolio_sets')->result();
       $this->_custom_vars[$index] = true;
     }
 
@@ -74,6 +74,16 @@ class PortfolioSet extends BaseProject
   public function coverItem()
   {
     return $this->getRelatedModel('portfolioItem', 'cover_item_id');
+  }
+
+  public function setCoverItem($cover_item)
+  {
+    if (is_numeric($cover_item))
+    {
+      $this->cover_item_id = $cover_item;
+      $this->coverItem()->show(); // force items to be visible
+    }
+    $this->save();
   }
 
   public function shortDescription()
@@ -124,16 +134,6 @@ class PortfolioSet extends BaseProject
   {
   }
 
-  /**
-   * isWinner checks whether this set came from a winning contest
-   *
-   * @access public
-   * @return void
-   */
-  public function isWinner()
-  {
-  }
-
   public function setLastModified()
   {
   }
@@ -178,14 +178,6 @@ class PortfolioSet extends BaseProject
   // HEART/EYEBALL/SOCIAL COUNTS
 
   // MOVING FUNCTIONS
-
-  public function moveBefore()
-  {
-  }
-
-  public function moveAfter()
-  {
-  }
 
   /**
    * Return all undeleted comments for this project.

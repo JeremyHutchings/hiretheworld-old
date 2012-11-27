@@ -51,6 +51,7 @@
   }
 
   .pitem-wrapper {
+    position: relative;
     background: @grayLighter;
     border: 1px solid @grayLight;
     .rounded-corners(6px);
@@ -59,9 +60,26 @@
     padding: 1.5em 2em;
   }
 
+  .handle {
+    float: left;
+    position: absolute;
+    left: 75px;
+    top: 55px;
+    background: white;
+    .rounded-corners;
+    padding: 10px;
+    width: 15px;
+    border: 1px solid @grayLight;
+    .box-shadows;
+    z-index: 20;
+  }
+
   .item-desc-box { width: 612px; }
 
-  .remove-hide-button { float: right; text-align: right; cursor: pointer; }
+  .remove-hide-btns { 
+    float: right; text-align: right; 
+    a {text-decoration: none; color: inherit; }
+  }
 
   .section { 
     padding: 1em 0; border-bottom: 1px solid @grayLight; .clearfix; 

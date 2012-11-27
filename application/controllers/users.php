@@ -1244,7 +1244,7 @@ class Users extends CI_Controller {
 
       foreach($portfolio as $p)
       {
-        if ( is_numeric($p->id) )
+        if ( is_numeric($p->id) and ($p->deleted == 0) )
         {
           $this->pSet->clear();
           $this->pItem->clear();
@@ -1294,7 +1294,6 @@ class Users extends CI_Controller {
         if ($dt_user->numberOfEntries($contest, true, false) > 0)
         {
           $entries = $dt_user->entries($contest, true, false);
-          
 
           $this->pSet->clear();
 

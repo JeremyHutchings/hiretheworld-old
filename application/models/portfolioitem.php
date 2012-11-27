@@ -34,11 +34,25 @@ class PortfolioItem extends BaseProject
     parent::__construct();
     $this->_table = 'portfolio_items';
 
+    // super class variables
     $this->_project_type = 82; // arbitrary number
     $this->_project_field_owner_id = 'user_id';
     $this->_project_field_deleted = 'deleted';
     $this->_project_field_status = '';
     $this->_project_field_name = 'title';
+  }
+
+  /**
+   * changeItemsOrder does a bulk update on the items' sort_order field
+   * 
+   * @param array $items an array of item IDs in the desired order
+   * @access public
+   * @return void
+   */
+  public static function changeItemsOrder($items = array())
+  {
+    $ci = &get_instance();
+    $ci->db->update_batch('portfolio_items', $items, 'id');
   }
 
   public function delete()
@@ -47,11 +61,23 @@ class PortfolioItem extends BaseProject
     $this->save();
   }
 
+  /**
+   * parentSet returns the set object containing this item
+   * 
+   * @access public
+   * @return void
+   */
   public function parentSet()
   {
     return $this->getRelatedModel('PortfolioSet', 'set_id');
   }
 
+  /**
+   * isCover checks whether this item is a cover item
+   * 
+   * @access public
+   * @return void
+   */
   public function isCover()
   {
     return ($this->parentSet()->cover_item_id == $this->id );
@@ -69,7 +95,8 @@ class PortfolioItem extends BaseProject
   }
 
   /**
-   * entry returns the entry object from which this item originated
+   * entry returns the entry object from which this item originated, or null 
+   * if the item was custom uploaded.
    *
    * @access public
    * @return void
@@ -122,7 +149,7 @@ class PortfolioItem extends BaseProject
 
   public function isVisible()
   {
-    return ($this->visible && (!$this->deleted)) ? 1 : 0;
+    return $this->visible;
   }
 
   public function setVisible($visible = true)
@@ -142,16 +169,6 @@ class PortfolioItem extends BaseProject
   }
 
   // HEART/EYEBALL/SOCIAL COUNTS
-
-  // MOVING FUNCTIONS
-
-  public function moveBefore()
-  {
-  }
-
-  public function moveAfter()
-  {
-  }
 
   /****************************************************************
    * BaseProject FUNCTIONALITY

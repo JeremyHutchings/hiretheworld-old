@@ -1,12 +1,12 @@
-<? if ($this->auth_user->withdrawalMethodTrustLevel() != 'n'): ?>
+<? if ($this->auth_user->withdrawalMethodTrustLevel() != 'n' || $this->auth_user->hasAdmin()): ?>
   <div class="span-3 prepend-15 last">
-    <? if ($this->auth_user->withdrawable() > 0): ?>
+    <? if ( $this->auth_user->withdrawable() > 0 ): ?>
       <a href="#" class="action multi-click" id="withdraw-link">Withdraw</a>
     <? else: ?>
       <a href="#" class="action disabled" id="withdraw-link-disabled">Withdraw</a>
     <? endif ?>
   </div>
-<? else: ?>
+<? elseif( $this->auth_user->withdrawable() > 0): ?>
   <div class="span-14 prepend-4 prepend-top last">
     <p>
       In order to keep our community secure we are required to hold your first withdrawal request

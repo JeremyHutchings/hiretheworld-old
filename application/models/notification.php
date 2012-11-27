@@ -1096,6 +1096,16 @@ class Notification extends BaseModel
       'parent' => '',
       'email' => 'emails/designer-level-change',
       'label' => 'designer level changed'
+    ),
+    '141' => array(
+      'parent' => '',
+      'email' => 'emails/complaint-received',
+      'label' => 'designer submits a complaint for copyright'
+    ),
+    '142' => array(
+      'parent' => '',
+      'email' => 'emails/complaint-against',
+      'label' => 'someone submitted copyright complaint against designer'
     )
   );
 

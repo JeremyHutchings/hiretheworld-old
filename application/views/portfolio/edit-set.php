@@ -24,7 +24,14 @@
 
             <? foreach ($items as $item): ?>
               <? $item = $pItemObj->load($item); ?>
-              <div class="pitem-wrapper row">
+              <div class="pitem-wrapper row" id="item_<?= $item->id ?>">
+
+                <? if (!$set->isContest()): ?>
+                  <div class="handle hide">
+                    <i class="icon-arrow-up"></i>
+                    <i class="icon-arrow-down"></i>
+                  </div>
+                <? endif ?>
 
                 <div class="thumb pull-left">
                   <div class="hidden-item-overlay<? if($item->isVisible()): ?> hide<? endif ?>"><p>Hidden</p></div>
@@ -35,14 +42,13 @@
                   <? endif ?>
                 </div>
 
-                <div class="item-info" id="<?= $item->id ?>">
+                <div class="item-info">
 
-                  <div class="remove-hide-button">
+                  <div class="remove-hide-btns">
                     <? if (!$item->isCover()): ?>
-                      <? if ($set->isContest()): ?>
-                        <div class="show-hide-item"><i class="icon-eye-open"></i></div>
-                      <? else: ?>
-                        <i class="icon-remove remove-item"></i>
+                      <a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a>
+                      <? if (!$set->isContest()): ?>
+                        <a href="#" class="remove-item"><i class="icon-remove remove-item"></i></a>
                       <? endif ?>
                     <? endif ?>
                   </div>

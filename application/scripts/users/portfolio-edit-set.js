@@ -73,9 +73,11 @@ function setupBinds() {
     }
   }}, "#hide-set");
   // hide item
-  d.on({click: function() {
+  d.on({click: function(e) {
+    e.preventDefault();
     var that = $(this);
-    var id = $(this).parents('.item-info').attr('id');
+    var id = $(this).parents('.pitem-wrapper').attr('id').split('_'); // this should come in the format "items_{id}"
+    id = id[1];
     if ( $(this).children('i').hasClass('icon-eye-close') ) {
       var url = $('#base_url').val() + 'portfolios/showItem/' + id;
       $.getJSON(url, function() {
@@ -90,14 +92,33 @@ function setupBinds() {
       });
     }
   }}, ".show-hide-item");
+  // show sortable handle
+  d.on({mouseenter: function() {
+    $(this).children('.handle').show();
+  }, mouseleave: function() {
+    $(this).children('.handle').hide();
+  }}, ".pitem-wrapper");
 }
 
 $(function() {
   setupBinds();
+  // sortable
+  $('#sets-container').sortable({
+    cursor: "move",
+    handle: ".handle",
+    update: function() {
+      var data = $('#sets-container').sortable('serialize');
+      var url = $('#base_url').val() + 'portfolios/processItemsOrder';
+      $.post(url, data, function() {
+        // check cover item status
+      });
+    }
+  });
+  // qtips
   $('.set-cover-label, #contest-hint').each( function() {
-    var $content = $(this).siblings('span.tooltip-content');
+    var content = $(this).siblings('span.tooltip-content');
     $(this).qtip({
-        content: $content,
+        content: content,
         style: {
           classes: 'ui-tooltip-dark ui-tooltip-tipsy'
         },

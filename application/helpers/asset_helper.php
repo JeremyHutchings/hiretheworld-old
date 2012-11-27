@@ -201,6 +201,16 @@ function get_assets($path)
       $assets['style_sheets'] = array('htw-forms.less', 'designtourney/start-design-contest.less', 'HTW/chosen.css', 'HTW/slider.css');
       $assets['scripts'] = array('designtourney/projects/start-new-contest.js', 'jquery/chosen.jquery.js', 'jquery/jquery.filedrop.js', 'HTW/ip-auto-fill.js');
       break;
+    case 'projects/registerComplaint':
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('htw-forms.less', 'designtourney/register-complaint.less');
+      $assets['scripts'] = array('designtourney/projects/register-complaint.js');
+      break;
+    case 'projects/showComplaint':
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('htw-forms.less', 'designtourney/register-complaint.less');
+      $assets['scripts'] = array('designtourney/projects/register-complaint.js');
+      break;
     }
   }
   elseif ($site == 4) // Idea-contests
