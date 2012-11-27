@@ -73,9 +73,10 @@ function setupBinds() {
     }
   }}, "#hide-set");
   // hide item
-  d.on({click: function() {
+  d.on({click: function(e) {
+    e.preventDefault();
     var that = $(this);
-    var id = $(this).parents('.item-info').attr('id');
+    var id = $(this).parents('.pitem-wrapper').attr('id');
     if ( $(this).children('i').hasClass('icon-eye-close') ) {
       var url = $('#base_url').val() + 'portfolios/showItem/' + id;
       $.getJSON(url, function() {
@@ -105,13 +106,18 @@ $(function() {
     cursor: "move",
     handle: ".handle",
     change: function() {
+      var items = $('#sets-container').sortable('toArray');
+      $.getJSON(url, function() {
+        that.children('i').removeClass('icon-eye-close').addClass('icon-eye-open');
+        that.parents('.item-info').siblings('.thumb').children('.hidden-item-overlay').hide();
+      });
     }
   });
   // qtips
   $('.set-cover-label, #contest-hint').each( function() {
-    var $content = $(this).siblings('span.tooltip-content');
+    var content = $(this).siblings('span.tooltip-content');
     $(this).qtip({
-        content: $content,
+        content: content,
         style: {
           classes: 'ui-tooltip-dark ui-tooltip-tipsy'
         },

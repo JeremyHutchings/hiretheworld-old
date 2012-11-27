@@ -24,7 +24,7 @@
 
             <? foreach ($items as $item): ?>
               <? $item = $pItemObj->load($item); ?>
-              <div class="pitem-wrapper row">
+              <div class="pitem-wrapper row" id="<?= $item->id ?>">
 
                 <? if (!$set->isContest()): ?>
                   <div class="handle hide">
@@ -42,13 +42,13 @@
                   <? endif ?>
                 </div>
 
-                <div class="item-info" id="<?= $item->id ?>">
+                <div class="item-info">
 
                   <div class="remove-hide-btns">
                     <? if (!$item->isCover()): ?>
-                      <span class="show-hide-item"><i class="icon-eye-open"></i></span>
+                      <a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a>
                       <? if (!$set->isContest()): ?>
-                        <span class="remove-item"><i class="icon-remove remove-item"></i></span>
+                        <a href="#" class="remove-item"><i class="icon-remove remove-item"></i></a>
                       <? endif ?>
                     <? endif ?>
                   </div>
