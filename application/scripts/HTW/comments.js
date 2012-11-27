@@ -150,7 +150,7 @@ function receiveMessageHandler(message)
     if(user == $('input#username').val())
     {
       classes.push("owner");
-      if($('.contest .comments').length == 0)
+      if (($('.contest .comments').length == 0) && ($('.comments-v2 .comments').length == 0))
       {
         displayName = 'You';
       }
@@ -181,31 +181,33 @@ function receiveMessageHandler(message)
 
     // Generate the HTML for the comment div
     var commentDiv =
-      '<div class="comment new-comment append-bottom" id="comment_' + commentID +'">' +
-        '<div class="comment-avatar">' +
+      '<div class="row comment new-comment append-bottom" id="comment_' + commentID +'">' +
+        '<div class="span1 comment-avatar">' +
           '<a rel="author" href="' + base_url + 'profile/' + user + '/">' +
             '<img src="' + base_url + 'ajax/avatar/' + user + '/" alt="Avatar of ' + displayName + '">' +
           '</a>' +
         '</div>' +
-        '<div class="last box ' + classes.join(' ') + '">' +
-          '<div class="comment-header">' +
-            '<a class="author" rel="author" href="' + base_url + 'profile/' + user + '/">' + displayName + '</a>' +
-            '<span>' + user_highlight_text + '</span>' +
-            '<p class="comment-time">' +
-              time +
-            '</p>';
-    if($('input#auth-is-admin').val() == '1' || user == $('input#username').val())
-    {
+        '<div class="span8">' +
+          '<div class="last box ' + classes.join(' ') + '">' +
+            '<div class="comment-header">' +
+              '<a class="author" rel="author" href="' + base_url + 'profile/' + user + '/">' + displayName + '</a>' +
+              '<span>' + user_highlight_text + '</span>' +
+              '<p class="comment-time">' +
+                time +
+              '</p>';
+      if($('input#auth-is-admin').val() == '1' || user == $('input#username').val())
+      {
+        commentDiv +=
+              '<div class="span-2 pull-right right last">' +
+                '<a class="icon-delete" href="#" title="delete"><div class="icon-remove"></div>Delete</a>' +
+              '</div>';
+      }
       commentDiv +=
-            '<div class="span-2 right last">' +
-              '<a class="icon-delete" href="#" title="delete">Delete</a>' +
-            '</div>';
-    }
-    commentDiv +=
+            '</div>' +
+            '<hr>' +
+            '<div class="body"></div>' +
+            files.join('<hr class="space spacer"/>') +
           '</div>' +
-          '<hr>' +
-          '<div class="body"></div>' +
-          files.join('<hr class="space spacer"/>') +
         '</div>' +
       '</div>';
 

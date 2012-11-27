@@ -119,6 +119,7 @@
     </div>
 
     <div class="row comments-v2">
+      <input type="hidden" id="current_sorter" value="desc"/>
       <div class="span9">
         <? if( $this->auth_user->loggedIn() ): ?>
           <?= $this->load->view('comments/form', array(

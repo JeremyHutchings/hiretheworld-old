@@ -41,6 +41,7 @@ class Portfolios extends CI_Controller {
     $this->comment->project_id = $this->pSet->project_get_project_id();
     $data['commentObject'] = $this->comment;
     $data['comments'] = $this->pSet->comments($this->auth_user->isAdministrator());
+    $data['IncludeSessionID'] = true;
 
     $data['assets'] = get_assets('users/portfolio');
     $data['page_title'] = $this->pSet->title;
