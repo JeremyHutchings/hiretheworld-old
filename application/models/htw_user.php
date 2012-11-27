@@ -5984,6 +5984,25 @@ class HTW_User extends BaseProject
     $ci->db->delete('projects_watchers', array('system_project_id'=>$project_id, 'user_id'=>$this->id));
   }
 
+  /**
+  * this function returns all winning
+  * entries for this user
+  */
+  public function winningEntries()
+  {
+    return $this->db->select('dt_entries.*')->where('is_winner', 1)->where('designer_id', $this->id)->get('dt_entries')->result();
+  }
+
+  /**
+  * returns true if this user
+  * has a complaint against at least
+  * one of their winning entries
+  */
+  public function hasComplaints()
+  {
+    return $this->db->join('complaints', 'complaints.copied_entry_id = dt_entries.id')->where('dt_entries.designer_id', $this->id)->where('dt_entries.is_winner', 1)->where('complaints.resolved is null', null)->count_all_results('dt_entries') > 0;
+  }
+
   /********************************************************************
    * ACTIVITY LOGGING, BROWSE UPDATE COUNTER, BLOG & FORUM INTEGRATION
    ********************************************************************/

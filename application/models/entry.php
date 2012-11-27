@@ -670,6 +670,25 @@ class Entry extends BaseProject
   }
 
   /**
+  * this function returns all
+  * complaints for this entry
+  */
+  public function complaints()
+  {
+    return $this->db->select('complaints.*')->join('dt_entries', 'dt_entries.id = complaints.copied_entry_id')->where('resolved is null', null)->where('dt_entries.id', $this->id)->get('complaints')->result();
+  }
+
+  /**
+  * returns true if there is at least one
+  * unresolved complaint against this
+  * entry
+  */
+  public function isFlagged()
+  {
+    return $this->db->where('copied_entry_id', $this->id)->where('resolved is null', null)->count_all_results('complaints') > 0;
+  }
+
+  /**
    * This function returns a random entry from the projects that are
    * elibigle for marketing
    */
