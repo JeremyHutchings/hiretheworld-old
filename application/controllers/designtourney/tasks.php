@@ -465,6 +465,15 @@ class Tasks extends CI_Controller {
  {
     $this->createContestMetadata();
 
+    header( 'Content-type: text/html; charset=utf-8' );
+    echo '<pre>';
+    echo str_pad(' ', 1024)."\n"; // Extra stuff to fill buffer
+    echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
+    echo 'Memory Limit:'.ini_get('memory_limit')."\n";
+    ini_set('output_buffering', 0);
+    ini_set('zlib.output_compression', 0);
+    ini_set('default_charset', 'uft-8');
+
     //select any contests in contest metadata that are not on a seo_contest page
     $contests = $this->db->query('SELECT contest_id, niche_id, niche_url, contest_type_id, type_url, geographic FROM contest_metadata
       JOIN mkt_metadata_niches ON niche_id = mkt_metadata_niches.id
@@ -527,6 +536,8 @@ class Tasks extends CI_Controller {
     //for all the above combinations, if a page exists with that combination, add the contest to it, otherwise create a new entry in the seo_contest table
     foreach ($page_data as $url => $page)
     {
+      print_r($page);
+
       $existing_page = $this->db->where('url_fragment', $url)->get('seo_contest')->row();
 
       //if the page already exists
@@ -711,9 +722,8 @@ class Tasks extends CI_Controller {
 
       //select the 5 more desirable contests
       $most_desirable = $this->db->order_by('desireability DESC, contest_id DESC')->limit(5)->get('tmp_contest_weights')->result();
-      echo '$most_desirable: ';
-      print_r($most_desirable);
-      exit;
+      // echo '$most_desirable: ';
+      // print_r($most_desirable);
 
       //assign the most desirable contests to b1-b5
       foreach ($most_desirable as $index => $contest) {
