@@ -24,7 +24,7 @@
 
             <? foreach ($items as $item): ?>
               <? $item = $pItemObj->load($item); ?>
-              <div class="pitem-wrapper row" id="<?= $item->id ?>">
+              <div class="pitem-wrapper row" id="item_<?= $item->id ?>">
 
                 <? if (!$set->isContest()): ?>
                   <div class="handle hide">

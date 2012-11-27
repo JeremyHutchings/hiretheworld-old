@@ -28,6 +28,8 @@ class PortfolioItem extends BaseProject
   var $ddate;
   var $allow_comments;
 
+  var $_table;
+
   /** constructor */
   public function __construct()
   {
@@ -39,6 +41,19 @@ class PortfolioItem extends BaseProject
     $this->_project_field_deleted = 'deleted';
     $this->_project_field_status = '';
     $this->_project_field_name = 'title';
+  }
+
+  /**
+   * changeItemsOrder does a bulk update on the items' sort_order field
+   * 
+   * @param array $items an array of item IDs in the desired order
+   * @access public
+   * @return void
+   */
+  public static function changeItemsOrder($items = array())
+  {
+    $ci = &get_instance();
+    $ci->db->update_batch('portfolio_items', $items, 'id');
   }
 
   public function delete()

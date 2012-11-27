@@ -124,16 +124,6 @@ class PortfolioSet extends BaseProject
   {
   }
 
-  /**
-   * isWinner checks whether this set came from a winning contest
-   *
-   * @access public
-   * @return void
-   */
-  public function isWinner()
-  {
-  }
-
   public function setLastModified()
   {
   }
@@ -178,14 +168,6 @@ class PortfolioSet extends BaseProject
   // HEART/EYEBALL/SOCIAL COUNTS
 
   // MOVING FUNCTIONS
-
-  public function moveBefore()
-  {
-  }
-
-  public function moveAfter()
-  {
-  }
 
   /****************************************************************
    * BaseProject FUNCTIONALITY

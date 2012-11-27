@@ -136,4 +136,15 @@ class Portfolios extends CI_Controller {
     $this->pItem->show();
   }
 
+  public function processItemsOrder()
+  {
+    $items = $this->input->post('item');
+    $items_order = array();
+    $index = 1;
+    foreach($items as $item)
+    {
+      $items_order[] = array('id' => $item, 'sort_order' => $index++);
+    }
+    PortfolioItem::changeItemsOrder($items_order);
+  }
 }

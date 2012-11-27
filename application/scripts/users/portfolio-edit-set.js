@@ -76,7 +76,8 @@ function setupBinds() {
   d.on({click: function(e) {
     e.preventDefault();
     var that = $(this);
-    var id = $(this).parents('.pitem-wrapper').attr('id');
+    var id = $(this).parents('.pitem-wrapper').attr('id').split('_'); // this should come in the format "items_{id}"
+    id = id[1];
     if ( $(this).children('i').hasClass('icon-eye-close') ) {
       var url = $('#base_url').val() + 'portfolios/showItem/' + id;
       $.getJSON(url, function() {
@@ -105,12 +106,10 @@ $(function() {
   $('#sets-container').sortable({
     cursor: "move",
     handle: ".handle",
-    change: function() {
-      var items = $('#sets-container').sortable('toArray');
-      $.getJSON(url, function() {
-        that.children('i').removeClass('icon-eye-close').addClass('icon-eye-open');
-        that.parents('.item-info').siblings('.thumb').children('.hidden-item-overlay').hide();
-      });
+    update: function() {
+      var data = $('#sets-container').sortable('serialize');
+      var url = $('#base_url').val() + 'portfolios/processItemsOrder';
+      $.post(url, data);
     }
   });
   // qtips
