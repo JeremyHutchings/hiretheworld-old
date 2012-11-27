@@ -35,6 +35,10 @@
                 Earliest withdrawal date is <?= $user->withdrawal_date ?>
               <? endif ?>
             <? endif ?>
+            <? if( $user->hasComplaints() ): ?>
+              <br />
+              This user has complaints
+            <? endif ?>
           </td>
           <td><?= $withdrawal->method()->_html->credentials() ?></td>
           <td><?= money($withdrawal->amount) ?></td>
