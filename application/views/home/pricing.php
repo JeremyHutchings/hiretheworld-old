@@ -286,19 +286,6 @@
           </div>
         </div>
       </div>
-      <!-- Contact Us -->
-        <div class="row tips" id="contact-us">
-          <p class="span2 offset3 handwriting slanted arrow-right-on-bb visible-desktop">
-            Got questions?
-          <p class="phone-number span3">
-            1 888 771 9675
-            <br />
-            <small>9am to 5pm PST</small>
-          </p>
-          <p class="span2 handwriting arrow-left-on-bb visible-desktop">
-            Need help?<br>We're friendly!
-          </p>
-        </div>
     </div>
   </div>
 </div>
