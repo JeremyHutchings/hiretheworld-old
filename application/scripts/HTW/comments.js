@@ -129,28 +129,28 @@ function receiveMessageHandler(message)
     var classes = new Array();
     var user_highlight_text = "";
 
-    if($(message).find('employer').length > 0)
+    if (($('.contest').length > 0) && ($(message).find('employer').length > 0))
     {
       classes.push("employer");
       user_highlight_text = "CONTEST HOLDER";
     }
 
-    if($(message).find('freelancer').length > 0)
+    if ($(message).find('freelancer').length > 0)
     {
       classes.push("contractor");
     }
 
-    if($(message).find('admin').length > 0)
+    if ($(message).find('admin').length > 0)
     {
       classes.push("admin");
       displayName = displayName+' (Administrator)';
       user_highlight_text = "ADMIN";
     }
 
-    if(user == $('input#username').val())
+    if (user == $('input#username').val())
     {
       classes.push("owner");
-      if (($('.contest .comments').length == 0) && ($('.comments-v2 .comments').length == 0))
+      if (($('.comments-translate-you').length == 0))
       {
         displayName = 'You';
       }

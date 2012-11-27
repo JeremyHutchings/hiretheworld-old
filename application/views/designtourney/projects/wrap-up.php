@@ -369,7 +369,7 @@
                     'freelancer_id' => $projectWinner->entry()->designer_id
                   )); ?>
                   <div class="comments">
-                    <div class="comment-thread">
+                    <div class="comment-thread comments-translate-you">
                       <? $comments = $commentObject->entry($projectWinner->entry(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator()); ?>
                       <?= $this->load->view('comments/list', array('comments' => $comments)) ?>
                     </div>

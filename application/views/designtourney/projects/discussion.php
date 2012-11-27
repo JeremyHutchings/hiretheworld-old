@@ -33,7 +33,7 @@
           )); ?>
         <? endif ?>
         <div class="comments">
-          <div class="comment-thread">
+          <div class="comment-thread comments-translate-you">
             <?= $this->load->view('comments/list'); ?>
           </div>
         </div>
