@@ -5,7 +5,7 @@
     </div>
     <div class="span-18 last">
       <div class="span-15 prepend-2 last prepend-top">
-        To verify your payment method, your card will be charged two amounts totalling $10 plus applicable taxes. This amount acts as a deposit toward your first project and speeds up the approval process. Click <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification">here</a> to learn more about verification.
+        To verify your payment method, your card will be charged two amounts totalling $10 plus applicable taxes. This amount acts as a deposit toward your first project and speeds up the approval process. Click <a href="https://help.hiretheworld.com/entries/21134383-payment-method-verification">here</a> to learn more about verification.
       </div>
       <div class="span-18 last prepend-top">
         <div class="span-8 align-right header-lg">

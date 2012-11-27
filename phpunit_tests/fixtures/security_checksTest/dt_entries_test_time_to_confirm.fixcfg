@@ -1,0 +1,3 @@
+SELECT *
+FROM dt_entries
+WHERE id IN (65581)

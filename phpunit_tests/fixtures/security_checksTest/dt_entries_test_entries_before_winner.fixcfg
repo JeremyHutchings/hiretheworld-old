@@ -1,0 +1,5 @@
+SELECT e.*
+FROM dt_entries AS e
+WHERE e.designer_id = 88
+  AND e.date > "2011-01-01"
+LIMIT 10

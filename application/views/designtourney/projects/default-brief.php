@@ -37,17 +37,19 @@
     <? // CONTEST OWNER ?>
     <? if( $this->auth_user->owns($project) ): ?>
       <? if( $project->ended() ): ?>
-        <? if( $this->project->winnersSelected() ): ?>
-          <div id="wrap-button" class="span-6">
+        <div id="wrap-button" class="span-6">
+          <? if( $this->project->winnersSelected() ): ?>
             <a class="action <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
-          </div>
-        <? else: ?>
-          <div id="wrap-button" class="span-6">
+          <? else: ?>
             <a class="action <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Complete Wrap Up</a>
-          </div>
-        <? endif ?>
+          <? endif ?>
+        </div>
       <? endif ?>
-      <? if( !$project->winnersSelected() ): ?>
+      <? if ($project->winnersSelected() && $this->auth_user->hasAdmin() && isset($entry) && $entry->isWinner()): ?>
+        <div id="security-button" class="span-6">
+          <a class="action" href="<?= site_url('designtourney/entries/securityReport/' . $entry->id) ?>">Security Report</a>
+        </div>
+      <? elseif( !$project->winnersSelected() ): ?>
         <div id="upgrade-button" class="span-6">
           <a class="action <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrades &amp; Add-ons</a>
         </div>
@@ -69,6 +71,11 @@
       <? elseif( !$project->ended() ): ?>
         <div id="entry-button" class="span-5">
          <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="action <?= ($page == 'add') ? 'current no-click' : '' ?>">Submit an Entry</a>
+        </div>
+      <? endif ?>
+      <? if ($project->winnersSelected() && $this->auth_user->hasAdmin() && isset($entry) && $entry->isWinner()): ?>
+        <div id="security-button" class="span-6">
+          <a class="action" href="<?= site_url('designtourney/entries/securityReport/' . $entry->id) ?>">Security Report</a>
         </div>
       <? endif ?>
       <? if( !$this->auth_user->loggedIn() ): ?>

@@ -1,0 +1,3 @@
+SELECT *
+FROM countries
+WHERE code IN ('CA', 'US', 'GB')

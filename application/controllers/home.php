@@ -218,7 +218,7 @@ class Home extends CI_Controller {
     $data['page_title'] ='Contact Us';
     $data['page_description'] = 'Contact us through our community or our helpdesk';
 
-    $interested = preg_split('/,\s*/', 'Logo Design, Web Design, T-shirt Design, Icon Design, Business Cards, Stationery Design, Print and Packaging, Banner Ads, App Design, Other');
+    $interested = preg_split('/,\s*/', 'Question, Idea, Problem, Praise');
     $interested = array_combine($interested, $interested);
     $data['interested'] = prepare_for_dropdown($interested, null, null, null, null);
 
@@ -251,16 +251,40 @@ class Home extends CI_Controller {
       return;
     }
 
+    if( !empty($_FILES) && !empty($_FILES['attachment']['name']) )
+    {
+      $folder = md5( uniqid() );
+      mkdir('./application/tmp/'.$folder);
+      $config = array(
+        'upload_path'   => './application/tmp/'.$folder.'/',
+        'max_size'      => '5120',
+        'encrypt_name'  => false,
+        'allowed_types' => '*'
+      );
+
+      $this->load->library('upload');
+      $this->upload->initialize($config);
+
+      // Try to upload the file
+      if( !$this->upload->do_upload('attachment') )
+      {
+        $this->session->set_usermsg(4, 'Unable to upload your file. Please try again');
+        redirect('contact-us');
+        return;
+      }
+      $file_data = $this->upload->data();
+    }
     $this->load->helper('email');
     $user = new stdClass();
     $user->email_address = 'support@hiretheworld.com';
     $data['user'] = $user;
-    $data['subject'] = $this->input->post('question');
+    $data['subject'] = $this->input->post('question').' : '.$this->input->post('subject');
+    $data['category'] = $this->input->post('question');
     $data['message'] = $this->input->post('question_details');
+    $data['attachment'] = $file_data['full_path'];
     $data['name'] = $this->input->post('full_name');
     $data['user_name'] = $this->input->post('user_name');
     $data['email'] = $this->input->post('email_address');
-    $data['phone'] = $this->input->post('phone');
     $data['from'] = $this->input->post('email_address');
     $data['reply_to'] = $this->input->post('email_address');
     $data['view'] = 'emails/contact-us';
@@ -268,6 +292,7 @@ class Home extends CI_Controller {
     $data['email_type'] = 95;
 
     sendEmail($data, false);
+    unlink($file_data['full_path']);
     $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
 
     // Clear the data on success

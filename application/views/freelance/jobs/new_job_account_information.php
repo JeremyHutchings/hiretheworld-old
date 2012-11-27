@@ -18,7 +18,7 @@
           <div class="span-13 append-bottom checkbox">
             <div class="span-9 first left">
                 <?= form_label('I understand my payment method will be charged <span class="bold total">' . money( $total ) . '</span>', 'agree') ?>
-                <?= zenhelp(false, 'Learn more about <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification">verification</a>') ?>
+                <?= zenhelp(false, 'Learn more about <a href="https://help.hiretheworld.com/entries/21134383-payment-method-verification">verification</a>') ?>
             </div>
             <div class="span-1 last">
                 <?= form_checkbox('agree', '', false, 'class="required valign-bottom noqtip" id="agree" tabindex="16"') ?>

@@ -104,6 +104,12 @@ class Regenerate_BP extends CI_Controller
     {
       $userdata = unserialize($session->user_data);
 
+      // exclude admin logged in as
+      if (!empty($userdata['admin_id']))
+      {
+        continue;
+      }
+
       $user_id = (int)$userdata['auth_user_id'];
       $modified = dbtime($session->last_activity);
       $ip_address = ip2long($session->ip_address);
@@ -238,6 +244,119 @@ class Regenerate_BP extends CI_Controller
         $this->db->where('id', $result->id)->update('bp_iptrack', array('ipgeo_id' => $ipgeo_id));
       }
 
+    }
+
+  }
+
+  /**
+   * create summary stats for elite designers
+   *
+   * Only needs to be run about once per day since these numbers should
+   * not change much.
+   *
+   */
+  public function process_elite($verification = null)
+  {
+    // Elite designers are currently defined as meeting at least one of:
+    // - has won at least 4 times
+    // - has won at least $1000
+    // - has at least 30 entries rated >= 4
+    $this->createTable('bp_elite_freelancers', '
+    SELECT user_id, MIN(level) AS level
+    FROM
+    (
+      SELECT user_id, 1 AS level
+      FROM bp_earned
+      WHERE dt_count >= 4
+
+      UNION ALL
+
+      SELECT user_id, 2 AS level
+      FROM bp_earned
+      WHERE dt_amount >= 1000
+
+      UNION ALL
+
+      SELECT user_id, 3 AS level
+      FROM bp_ch_summary
+      WHERE g4_count >= 30
+    ) as t
+    GROUP BY t.user_id;
+    ', 'PRIMARY KEY (user_id)', null, 'bp_earned, bp_ch_summary');
+
+    // list of contests won by elite designers
+    $this->createTable('bp_elite_contests', '
+      SELECT DISTINCT p.project_id
+      FROM dt_entries AS e
+      INNER JOIN bp_elite_freelancers AS f on e.designer_id = f.user_id
+      INNER JOIN projects AS p ON e.project_id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
+      WHERE is_winner = 1;
+    ', 'PRIMARY KEY (project_id)');
+
+    // raw entry data for elite users
+    $this->createTable('bp_elite_entries', '
+      SELECT t1.user_id, t1.project_id, t1.count, t1.count / t2.count AS ratio
+      FROM
+      (
+        SELECT p.project_id, f.user_id, COUNT(*) AS count
+        FROM dt_entries AS e
+        INNER JOIN bp_elite_freelancers AS f ON e.designer_id = f.user_id
+        INNER JOIN projects AS p ON e.project_id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
+        GROUP BY p.project_id, f.user_id
+      ) AS t1
+      INNER JOIN
+      (
+        SELECT p.project_id, COUNT(*) AS count
+        FROM dt_entries AS e
+        INNER JOIN projects AS p ON e.project_id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
+        GROUP BY p.project_id
+      ) AS t2 ON t1.project_id = t2.project_id;
+    ', 'PRIMARY KEY (project_id, user_id)');
+
+
+    // how many entries does it take elite designers to win a contest
+    // for the contests they compete in?
+    $this->createTable('bp_elite_contest_summary', '
+      SELECT * FROM
+      (
+        SELECT
+          e.project_id,
+          COUNT(user_id) AS freelancer_count,
+          SUM(count) as entry_count,
+          SUM(ratio) AS ratio,
+          1 AS elite_winner
+
+        FROM bp_elite_entries AS e
+        INNER JOIN bp_elite_contests AS c on e.project_id = c.project_id
+        GROUP BY e.project_id
+
+        UNION
+
+        SELECT
+          e.project_id,
+          COUNT(user_id) AS freelancer_count,
+          SUM(count) as entry_count,
+          SUM(ratio) AS ratio,
+          0 AS elite_winner
+
+        FROM bp_elite_entries AS e
+        INNER JOIN projects AS p ON e.project_id = p.project_id AND p.project_deleted = 0 AND p.project_fraud = 0
+        LEFT JOIN bp_elite_contests AS c on e.project_id = c.project_id
+        WHERE c.project_id IS NULL
+        GROUP BY e.project_id
+      ) AS t
+      ORDER by t.project_id;
+    ', 'PRIMARY KEY (project_id)');
+
+    // use the following query to find the overall ratio of entries for
+    // contests where elite designers win:
+    // SELECT SUM(entry_count) / SUM(entry_count / ratio) FROM bp_elite_contest_summary WHERE elite_winner = 1
+
+    // bulk rename temporary tables into real tables
+    if (!$this->bulkRename())
+    {
+      // show grant
+      $this->showGrant();
     }
 
   }
@@ -2620,6 +2739,23 @@ class Regenerate_BP extends CI_Controller
         GROUP BY s.skill_id
       ) AS c ON f.skill_id = c.skill_id
     ', 'PRIMARY KEY (skill_id)');
+
+    // dwell stats per user
+    $this->createTable('bp_geo_dwell', '
+      SELECT
+        t.user_id,
+        MIN(t.time_begin) AS time_begin,
+        MAX(t.modified) AS modified,
+        TIMESTAMPDIFF(SECOND, MIN(t.time_begin), MAX(t.modified)) AS seconds,
+        COUNT(DISTINCT t.ip_address) AS ip_count,
+        TIMESTAMPDIFF(SECOND, MIN(t.time_begin), MAX(t.modified)) / COUNT(DISTINCT t.ip_address) AS seconds_per_ip,
+        COUNT(DISTINCT i.geo_id) AS geo_count,
+        TIMESTAMPDIFF(SECOND, MIN(t.time_begin), MAX(t.modified)) / COUNT(DISTINCT i.geo_id) AS seconds_per_geo
+
+      FROM bp_iptrack AS t
+      INNER JOIN bp_ipgeo AS i ON t.ipgeo_id = i.id AND i.geo_id IS NOT NULL
+      GROUP BY t.user_id;
+    ', 'PRIMARY KEY (user_id)', null, 'bp_iptrack, bp_ipgeo');
   }
 
   /**
@@ -2693,6 +2829,84 @@ class Regenerate_BP extends CI_Controller
       FROM bp_project_time_to_entry
       GROUP BY project_id, user_id;
     ', 'KEY (project_id)');
+
+    $this->createTable('bp_project_entries_to_winner', '
+      SELECT
+        pc.project_id,
+        pe.project_id AS entry_id,
+        t1.designer_id,
+        SUM(IF(t1.designer_id = e.designer_id, 1, 0)) AS winner_entry_count,
+        SUM(IF(t1.designer_id = e.designer_id, 1, 0)) / COUNT(*) AS percent_winner_entry_count,
+        SUM(IF(e.deleted = 0 or e.withdrawn = 0 or e.old_withdrawn = 0, 1, 0)) AS exclude_deleted,
+        SUM(IF(e.deleted = 0 or e.withdrawn = 0 or e.old_withdrawn = 0, 1, 0)) / t1.entry_count AS percent_exclude_deleted,
+        COUNT(*) AS include_deleted,
+        COUNT(*) / t1.entry_count AS percent_include_deleted,
+        t1.entry_count,
+        t1.winner_count,
+        p.start_date AS project_date,
+        e.date AS entry_date,
+        TIMESTAMPDIFF(SECOND, p.start_date, e.date) AS time_to_winner,
+        TIMESTAMPDIFF(SECOND, p.start_date, e.date) / (p.length * 24 * 60 * 60) AS percent_time_to_winner
+
+      FROM
+      (
+        SELECT
+          ts.*,
+          te.designer_id
+
+        FROM
+        (
+          SELECT
+            project_id,
+            MIN(IF(is_winner = 1, id, NULL)) AS entry_id,
+            count(*) AS entry_count,
+            SUM(is_winner) AS winner_count
+
+          FROM dt_entries
+          GROUP BY project_id
+        ) AS ts
+        INNER JOIN dt_entries AS te ON ts.entry_id = te.id
+      ) AS t1
+
+      INNER JOIN dt_entries AS e ON t1.project_id = e.project_id AND t1.entry_id >= e.id
+      INNER JOIN dt_projects AS p ON t1.project_id = p.id AND p.deleted = 0
+      INNER JOIN projects AS pc ON t1.project_id = pc.project_job_id AND pc.project_type = 2 AND pc.project_fraud = 0
+      INNER JOIN projects AS pe ON t1.entry_id = pe.project_job_id AND pe.project_type = 102 AND pe.project_fraud = 0
+
+      GROUP BY e.project_id;
+    ', 'KEY (project_id)');
+
+    $this->createTable('bp_project_time_to_confirm', '
+      SELECT
+        pc.project_id AS project_id,
+        pe.project_id AS entry_id,
+        project_end_date,
+        IF(project_end_diff <= 0, NULL, project_end_diff) AS project_end_diff,
+        entry_date,
+        IF(entry_diff <= 0, NULL, entry_diff) AS entry_diff,
+        confirmed
+
+      FROM
+      (
+        SELECT
+          w.id,
+          w.project_id,
+          w.entry_id,
+          TIMESTAMPADD(DAY, p.length, p.start_date) AS project_end_date,
+          TIMESTAMPDIFF(SECOND, TIMESTAMPADD(DAY, p.length, p.start_date), w.confirmed) AS project_end_diff,
+          e.date AS entry_date,
+          TIMESTAMPDIFF(SECOND, e.date, w.confirmed) AS entry_diff,
+          w.confirmed
+
+        FROM dt_projects_winners AS w
+        INNER JOIN dt_projects AS p ON w.project_id = p.id
+        INNER JOIN dt_entries AS e ON w.entry_id = e.id
+        WHERE w.confirmed IS NOT NULL AND w.prize_rank = 1
+        GROUP BY project_id
+      ) AS t
+      INNER JOIN projects AS pc ON t.project_id = pc.project_job_id AND pc.project_type = 2
+      INNER JOIN projects AS pe ON t.entry_id = pe.project_job_id AND pe.project_type = 102
+    ', 'KEY (project_id), KEY (project_end_diff), KEY (entry_diff)');
 
     $this->createTable('bp_dt_healthy', '
       SELECT
@@ -2795,6 +3009,10 @@ class Regenerate_BP extends CI_Controller
    * this class.  All bp_* tables should be constructed as tmp_bp_*
    * tables until the rename phase.
    *
+   * Un-rename table names if they exactly matches something in the list
+   * of $excludes.  $excludes must only contain alpha-numeric characters
+   * (i.e. don't need to be escaped).
+   *
    * If $options is not null, insert that AFTER the CREATE TABLE part of
    * the statement.  This should normally be used to specify the primary
    * key of the table.  For example, "PRIMARY KEY (user_id)".
@@ -2808,17 +3026,32 @@ class Regenerate_BP extends CI_Controller
    * @param string
    * @param string
    * @param string
+   * @param array
    * @return boolean
    */
-  protected function createTable($name, $sql, $options = null, $engine = null)
+  protected function createTable($name, $sql, $options = null, $engine = null, $excludes = null)
   {
     $name = trim($name);
     $sql = trim($sql);
     $options = trim($options);
     $engine = (empty($engine)) ? 'MyISAM' : trim($engine);
+    $exclude = (empty($exclude)) ? array() : $exclude;
 
     $sql = preg_replace('/([^;])\s*$/', '$1;', $sql);
-    $sql = preg_replace('/(\s)(bp_\w)/', '$1tmp_$2', $sql);
+    $sql = preg_replace('/([\W])(bp_\w)/', '$1tmp_$2', $sql);
+
+    if (!empty($excludes))
+    {
+      $excludes = (is_string($excludes)) ? preg_split('/,\s/', $excludes, null, PREG_SPLIT_NO_EMPTY) : $excludes;
+
+      // generate a preg_replace expression for exclude because we want
+      // to make sure that a space precedes the string
+      foreach ($excludes as $exclude)
+      {
+        $sql = preg_replace('/([\W])tmp_(' . $exclude . ')([\W])/', '$1$2$3', $sql);
+      }
+
+    }
 
     // drop table needs to be run separately from create table because
     // query() can only run one command at a time

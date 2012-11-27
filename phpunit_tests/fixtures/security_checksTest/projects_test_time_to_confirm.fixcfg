@@ -1,0 +1,6 @@
+SELECT *
+FROM projects
+WHERE (project_id >= 75000 AND project_id < 80000 AND project_global_status > 1 AND project_type = 2)
+   OR project_job_id IN (2601)
+   OR project_job_id IN (65581)
+

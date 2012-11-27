@@ -145,6 +145,37 @@ class ip_validation
   }
 
   /**
+   * set ipgeo lat, long
+   *
+   * Used to get distance information from a direct call to geocode.  If
+   * either $lat or $long are null, set both ipgeo_lat and ipgeo_long to
+   * null.
+   *
+   * $lat and $long are in degrees.
+   *
+   * @param float
+   * @param float
+   */
+  public function set_ipgeo($lat = null, $long = null)
+  {
+    if (is_null($lat) || is_null($long))
+    {
+      $this->ipgeo_lat = null;
+      $this->ipgeo_long = null;
+    }
+
+    $lat = ($lat > 90) ? 90 : $lat;
+    $lat = ($lat <= -90) ? -90 : $lat;
+
+    $long = (($long < -360) || ($long > 360)) ? ($long % 360) : $long;
+    $long = ($long > 180) ? ($long - 360) : $long;
+    $long = ($long < -180) ? ($long + 360) : $long;
+
+    $this->ipgeo_lat = $lat;
+    $this->ipgeo_long = $long;
+  }
+
+  /**
    * get ip geolocated data object
    *
    * city, region, country, lat, long is from ip geolocation data (from

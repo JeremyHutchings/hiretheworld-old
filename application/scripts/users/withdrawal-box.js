@@ -2,7 +2,8 @@ $(function()
 {
   $('select[name="type"]').change(function(ev)
   {
-    if( $(this).val() == 'Unknown' ) {
+    if( $(this).val() == 'Unknown' )
+    {
       $('select[name="method_id"]').after('<input type="text" name="note" />').remove();
       $('#fee').html('<input type="text" name="fee" />');
       $('input[name="fee"]', '#fee').change( function(ev) {
@@ -15,7 +16,17 @@ $(function()
       });
 
     }
-    else {
+    else
+    {
+      if ($('option:selected', this).text().match(/^PayPal/))
+      {
+        $('#withdrawal-held-warning').show();
+      }
+      else
+      {
+        $('#withdrawal-held-warning').hide();
+      }
+
       var drop_down = $('select[name="method_id"]').html('<option value="">Select One ...</option>');
       var url = $('#base_url').val()+'ajax/recipients/'+$(this).val()+'/';
       $.getJSON(url,function(data,status)
@@ -31,6 +42,7 @@ $(function()
       notsuck($('input[name="sub_amount"]'));
     }
   });
+
   $('select[name="method_id"]').live('change', function(ev) {
     url = $('#base_url').val()+'ajax/withdrawalFee/'+$(this).val()+'/';
     $('div#fee').text('--');

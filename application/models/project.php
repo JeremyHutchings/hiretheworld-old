@@ -66,6 +66,8 @@ class Project extends BaseProject
   /** @var integer */
   var $status;
   /** @var integer */
+  var $admin_status;
+  /** @var integer */
   var $promo_code_id;
   /** @var integer */
   var $mkt_material_checked;
@@ -107,6 +109,11 @@ class Project extends BaseProject
   static $_TOURNEY_PERCENT = 0.2;
   /** @var static array */
   static $_STATUS = array('Draft'=>1, 'Open'=>2, 'Wrap Up'=>3, 'Complete'=>4, 'Refund'=>5, 'Moderation'=>6);
+  /** @var static array */
+  static $_ADMIN_STATUS = array(
+    'new_contest'   => 1,
+    'not_confident' => 2,
+  );
   /** @var static array */
   static $_QUESTION_TYPES = array('text'=>1, 'slider'=>2, 'radio'=>3);
   /** @var static array */
@@ -1267,7 +1274,15 @@ class Project extends BaseProject
       $ci->db->limit($limit);
     $ci->db->select('dt_entries.*, users.user_name as designer');
     $ci->db->where('dt_entries.project_id = '.$this->id);
-    return $ci->db->join('dt_entries_votes', 'dt_entries_votes.entry_id=dt_entries.id', 'left')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->group_by('dt_entries.id')->get('dt_entries')->result();
+    $ci->db->where('users.banned', 0);
+    $ci->db
+      ->join('dt_entries_votes', 'dt_entries_votes.entry_id=dt_entries.id', 'left')
+      ->join('users', 'users.id=dt_entries.designer_id')
+      ->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')
+      ->group_by('dt_entries.id')
+      ->from('dt_entries');
+
+    return $ci->db->get()->result();
   }
 
   public function hot_or_not_entries($check_user = null, $page = false, $limit = null, $entry_rating = 0)

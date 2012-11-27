@@ -1,0 +1,4 @@
+SELECT *
+FROM bp_project_entries_to_winner
+WHERE project_id IN (1695, 1700)
+

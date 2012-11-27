@@ -126,7 +126,12 @@ function get_assets($path)
       break;
     case 'entries/view':
       $assets['style_sheets'] = array('designtourney/progressbar.css', 'HTW/comments.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/rating.css', 'HTW/thumbnailScroller.css', 'designtourney/stats.css', 'designtourney/comments.css', 'HTW/did-you-know.css', 'designtourney/mkt.css', 'designtourney/entry.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'HTW/slider.css', 'HTW/mini-profiles.css');
-      $assets['scripts'] = array_merge($xmppJS, array('jquery/reverseorder.js', 'jquery/form.js', 'jquery/modal.js', 'jquery/imagecenter.js',  'HTW/expander.js', 'jquery/rating.js', 'designtourney/projects/view.js', 'designtourney/entries/view.js', 'designtourney/projects/comments.js', 'jquery/timeago.js', 'designtourney/projects/contest-brief.js', 'jquery/jquery-ui-1.8.13.custom.min.js', 'jquery/jquery.thumbnailScroller.js'));
+      $assets['scripts'] = array_merge($xmppJS, array('jquery/reverseorder.js', 'jquery/form.js', 'jquery/modal.js', 'jquery/imagecenter.js', 'HTW/expander.js', 'jquery/rating.js', 'designtourney/projects/view.js', 'designtourney/entries/view.js', 'designtourney/projects/comments.js', 'jquery/timeago.js', 'designtourney/projects/contest-brief.js', 'jquery/jquery-ui-1.8.13.custom.min.js', 'jquery/jquery.thumbnailScroller.js'));
+      $assets['category'] = 'projects';
+      break;
+    case 'entries/security':
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/rating.css', 'designtourney/stats.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'designtourney/security.css');
+      $assets['scripts'] = array('jquery/form.js', 'jquery/modal.js', 'jquery/imagecenter.js', 'HTW/expander.js', 'jquery/rating.js', 'designtourney/projects/contest-brief.js');
       $assets['category'] = 'projects';
       break;
     case 'entries/codeofconduct':
@@ -195,6 +200,16 @@ function get_assets($path)
       $assets['style_version'] = 2;
       $assets['style_sheets'] = array('htw-forms.less', 'designtourney/start-design-contest.less', 'HTW/chosen.css', 'HTW/slider.css');
       $assets['scripts'] = array('designtourney/projects/start-new-contest.js', 'jquery/chosen.jquery.js', 'jquery/jquery.filedrop.js', 'HTW/ip-auto-fill.js');
+      break;
+    case 'projects/registerComplaint':
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('htw-forms.less', 'designtourney/register-complaint.less');
+      $assets['scripts'] = array('designtourney/projects/register-complaint.js');
+      break;
+    case 'projects/showComplaint':
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('htw-forms.less', 'designtourney/register-complaint.less');
+      $assets['scripts'] = array('designtourney/projects/register-complaint.js');
       break;
     }
   }
@@ -649,6 +664,9 @@ function get_assets($path)
     case 'admin/users':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'admin/users.js');
+      break;
+    case 'admin/securityReports':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css', 'admin/securityReports.css');
       break;
     case 'admin/campaigns':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'admin/admin-header.css');

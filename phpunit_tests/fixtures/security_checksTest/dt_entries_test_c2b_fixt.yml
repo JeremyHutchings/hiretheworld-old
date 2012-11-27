@@ -1,0 +1,50 @@
+- id: 55289
+  project_id: 1997
+  designer_id: 7549
+  number: 1
+  description: 
+  extension: .png
+  rating: 1
+  deleted: 0
+  withdrawn: 1
+  old_withdrawn: 0
+  private: 1
+  total_vote: 0
+  featured: 0
+  position: 1
+  date: |
+    2012-08-17 19:35:13
+  disclaimer: 
+  winner_rank: 9
+  is_winner: 0
+  friends_rate_total: 0
+  friends_rate_num: 0
+  designers_rate_total: 0
+  designers_rate_num: 0
+  public_rate_total: 0
+  public_rate_num: 0
+- id: 55435
+  project_id: 2010
+  designer_id: 10792
+  number: 1
+  description: I hope you like my first portofolio design
+  extension: .png
+  rating: 2
+  deleted: 0
+  withdrawn: 0
+  old_withdrawn: 0
+  private: 0
+  total_vote: 0
+  featured: 0
+  position: 10
+  date: |
+    2012-08-20 05:16:36
+  disclaimer: 
+  winner_rank: 10
+  is_winner: 0
+  friends_rate_total: 0
+  friends_rate_num: 0
+  designers_rate_total: 0
+  designers_rate_num: 0
+  public_rate_total: 31
+  public_rate_num: 11
