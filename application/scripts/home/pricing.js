@@ -15,6 +15,7 @@ function updatePricing()
 $(function()
 {
 	updatePricing();
+	$('.icon-question-sign').tooltip({placement: 'right'});
 	clickFunction = function(ev)
 	{
 		if($(".trow.upgrade:visible").size() > 0)

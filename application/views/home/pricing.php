@@ -96,7 +96,7 @@
                 <div class = "trow upgrade">
                   <div class = "tcolumn first">
                     <p>Money-Back Guarantee</p>
-                    <i class="icon-question-sign"></i>
+                    <i class="icon-question-sign" title="We’re lucky, our customers are so happy that we get to offer a money-back guarantee that we never have to use. (terms and conditions apply)"></i>
                   </div>
                   <div class = "tcolumn no-padding-bottom">
                     <i class="icon-ok-sign"></i>
@@ -111,7 +111,7 @@
                 <div class = "trow upgrade">
                   <div class = "tcolumn first">
                     <p>Legal Ownership</p>
-                    <i class="icon-question-sign"></i>
+                    <i class="icon-question-sign" title="Did you know many traditional graphic design firms don’t grant you legal ownership over your designs? At HiretheWorld we get what you pay for and in this case it’s 100% control over your artwork."></i>
                   </div>
                   <div class = "tcolumn no-padding-bottom">
                     <i class="icon-ok-sign"></i>
@@ -126,7 +126,7 @@
                 <div class = "trow upgrade">
                   <div class = "tcolumn first">
                     <p>Design Jury</p>
-                    <i class="icon-question-sign"></i>
+                    <i class="icon-question-sign" title="Need help making your decision? Want your friends and colleagues to weigh in on which design entries they like best? Design jury is an easy way for you to run a “hot or not” style survey of your designs so that you can get multiple opinions before picking the final product."></i>
                   </div>
                   <div class = "tcolumn no-padding-bottom">
                     <i class="icon-ok-sign"></i>
@@ -143,7 +143,7 @@
                 <div class = "trow upgrade">
                   <div class = "tcolumn first">
                     <p>Highlighted Contest</p>
-                    <i class="icon-question-sign"></i>
+                    <i class="icon-question-sign" title="Need to stand out? This option highlights your contest to our design community. (20% more entries on average)"></i>
                   </div>
                   <div class = "tcolumn">
                     <p>$19</p>
@@ -158,7 +158,7 @@
                 <div class = "trow upgrade">
                   <div class = "tcolumn first">
                     <p>Featured Contest</p>
-                    <i class="icon-question-sign"></i>
+                    <i class="icon-question-sign" title="Want to be on top? Featured contests appear at the top of all contest lists sent to our design community. (30% more entries on average)"></i>
                   </div>
                   <div class = "tcolumn">
                     <p>$29</p>
@@ -173,7 +173,7 @@
                 <div class = "trow upgrade">
                   <div class = "tcolumn first">
                     <p>Twitter</p>
-                    <i class="icon-question-sign"></i>
+                    <i class="icon-question-sign" title="Want a louder voice? Select this option to put a promotional message out on HiretheWorld’s main twitter feed. (followed by our design community)"></i>
                   </div>
                   <div class = "tcolumn">
                     <p>$15</p>
@@ -188,7 +188,7 @@
                 <div class = "trow upgrade">
                   <div class = "tcolumn first">
                     <p>Elite Email</p>
-                    <i class="icon-question-sign"></i>
+                    <i class="icon-question-sign" title="Want quality over quantity? This option will send a private email to our top performing designers requesting them to specifically work on your contest. (50% more elite designers per contest on average)"></i>
                   </div>
                   <div class = "tcolumn">
                     <p>$99</p>
@@ -219,7 +219,7 @@
                 <div class = "trow upgrade">
                   <div class = "tcolumn first">
                     <p>Make Contest Private</p>
-                    <i class="icon-question-sign"></i>
+                    <i class="icon-question-sign" title="Need to keep things quiet? Private contests are not used in HiretheWorld’s marketing material and are kept out of search engines such as Google or Bing. Every designer in the contest must sign a nondisclosure agreement prior to viewing your project details."></i>
                   </div>
                   <div class = "tcolumn">
                     <p>$49</p>
@@ -234,7 +234,7 @@
                 <div class = "trow upgrade">
                   <div class = "tcolumn first">
                     <p>Make Contest Blind</p>
-                    <i class="icon-question-sign"></i>
+                    <i class="icon-question-sign" title="Blind contests hide design entries from other designers during the length of the contest. This can work to give you more original designs."></i>
                   </div>
                   <div class = "tcolumn">
                     <p>$49</p>
@@ -249,7 +249,7 @@
                 <div class = "trow upgrade">
                   <div class = "tcolumn first">
                     <p>Add Bonus Prizes</p>
-                    <i class="icon-question-sign"></i>
+                    <i class="icon-question-sign" title="Not everyone can win a contest... but you can reward the runner ups! Buy bonus prizes to encourage more designers to participate in your contest and to reward individual designers for all of their hard work. (Note: Bonus prizes do not allow you to own artwork, you need to “Add Winners” to own the rights to individual designs)"></i>
                   </div>
                   <div class = "tcolumn">
                     <p>Optional</p>
