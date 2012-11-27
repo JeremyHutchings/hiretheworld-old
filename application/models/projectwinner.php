@@ -212,7 +212,7 @@ class ProjectWinner extends BaseModel
   {
     $budgetType = $this->project()->budgetType();
     $min_prize = $budgetType['prize_multiplier'] * $this->project()->minimumPrize();
-    return ( $this->prize_rank == 1 || $this->project()->prize($this->prize_rank)->amount < $min_prize);
+    return ( $this->prize_rank == 1 || $this->project()->prize($this->prize_rank)->amount > $min_prize);
   }
 
   /****************************************************************
