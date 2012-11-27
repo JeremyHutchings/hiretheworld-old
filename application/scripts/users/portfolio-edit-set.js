@@ -109,7 +109,9 @@ $(function() {
     update: function() {
       var data = $('#sets-container').sortable('serialize');
       var url = $('#base_url').val() + 'portfolios/processItemsOrder';
-      $.post(url, data);
+      $.post(url, data, function() {
+        // check cover item status
+      });
     }
   });
   // qtips
