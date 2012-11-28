@@ -95,6 +95,15 @@ function setupBinds() {
   }, click: transformIntoField
   }, ".editable");
 
+  // read more, read less
+  d.on({click: function() {
+    if ($(this).hasClass("closed")) {
+      $(this).removeClass("closed").addClass("open").height('auto');
+    } else {
+      $(this).removeClass("open").addClass("closed").removeAttr('style');
+    }
+  }}, ".collapsible");
+
   // set up chosen for skills
   $('#skills').chosen({add_new_options: true, required: true, default_text: ''});
 

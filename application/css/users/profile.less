@@ -59,7 +59,15 @@
       //}
       #about-section {
         margin: 0.5em auto;
-        #about { .field-padding; }
+        #about-wrapper { height: 4.5em; }
+        #about { 
+          .field-padding;
+          height: 100%;
+          overflow: hidden;
+          font-size: @baseFontSize;
+          color: @grayBlueDark;
+          text-align: left;
+        }
       }
       #skills-section {
         margin: 0.5em auto 1em auto;
@@ -197,6 +205,19 @@
       z-index: 201;
     }
   //}
+}
+
+.collapsible {
+  .fine-print;
+  text-align: right;
+  margin-bottom: 2em;
+  //.transitions;
+  &.closed:after {
+    content: "Read More";
+  }
+  &.open:after {
+    content: "Read Less";
+  }
 }
 
 @import "../bootstrap/responsive.less";
