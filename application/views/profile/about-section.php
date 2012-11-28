@@ -5,11 +5,11 @@ $edit = ($owns)? "editable" : "";
 <? if( $owns or !$empty_about ): ?>
   <div class="sub-section" id="about-section">
 
-  <div class="collapsible closed" id="about-wrapper">
-    <div class="<?= $edit ?>" id="about">
-      <?= nl2br($user->_html->about) ?>
-    </div>
-  </div>
+    <? if( !$owns ): ?><div class="collapsible closed" id="about-wrapper"><? endif ?>
+      <div class="<?= $edit ?>" id="about">
+        <?= nl2br($user->_html->about) ?>
+      </div>
+    <? if (!$owns): ?></div><? endif ?>
 
     <? if ($owns): ?>
       <form id="about-form" action="<?= site_url('users/processAbout') ?>" method="post" class="autosave" style="display:none;">
