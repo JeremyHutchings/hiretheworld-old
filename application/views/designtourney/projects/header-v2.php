@@ -244,20 +244,22 @@
         <div class="span offset2 pull-up">
           <a href="#" id="add-prize-link"><strong>Add Prize</strong></a>
         </div>
-        <div class="span pull-right upgrade-totals">
+        <div class="span pull-right upgrade-totals hide">
           <div class="row">
             <div class="span">
               <strong>Total Upgrade Prize</strong>
             </div>
           </div>
+          <span class="hide" id="tax-rate"><?= $project->taxRate() ?></span>
+          <span class="hide" id="commision-rate"><?= project::$_TOURNEY_PERCENT ?></span>
           <div class="row">
             <div class="span upgrade-price">
-                <p>$620.20</p>
+                <p class="total-amount">$0.00</p>
               <div class="row">
-                <small class="span">Subtotal: $600</small>
+                <small class="span subtotal-amount">Subtotal: $0.00</small>
               </div>
               <div class="row">
-                <small class="span">Tax: $12.13</small>
+                <small class="span tax-amount hide">Tax: $0.00</small>
               </div>
             </div>
           </div>

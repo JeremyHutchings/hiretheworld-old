@@ -380,13 +380,16 @@ $(function()
     var last_prize = $('.prize-row').last();
     var new_prize = last_prize.clone();
     $('.remove-prize-link', new_prize).remove();
-    $('input', new_prize).after('<a href="#" class="remove-prize-link">remove</a>');
+    $('input', new_prize).addClass('new-prize-input').after('<a href="#" class="remove-prize-link">remove</a>');
     last_prize.after(new_prize);
+
+    updateTotals( 'prizes' );
   });
 
   $('.remove-prize-link').live('click', function(ev) {
     ev.preventDefault();
     $(this).closest('.prize-row').remove();
+    updateTotals( 'prizes' );
   })
 
   // Event handler for showing additional prizes
@@ -431,3 +434,34 @@ $(function()
     });
   }
 });
+
+function updateTotals( type )
+{
+  var tax_rate = parseFloat( $('#tax-rate').text() );
+  var commision_rate = parseFloat( $('#commision-rate').text() );
+  var subtotal = 0;
+  var tax = 0;
+  var total = 0;
+
+  if( type == 'prizes' ) {
+    var tab_pane = $('#add-winner');
+    $('.new-prize-input').each(function(index, element) {
+      subtotal += parseFloat( $(element).val() );
+    });
+
+    $('.subtotal-amount', tab_pane).text('Subtotal: $'+subtotal);
+    if( tax_rate > 0 ) {
+      tax = tax_rate * subtotal * commision_rate;
+      $('.tax-amount', tab_pane).text('Tax: $'+tax).show();
+    }
+    else
+      $('.tax-amount', tab_pane).hide();
+    total = subtotal + tax;
+    $('.total-amount', tab_pane).text('$'+total);
+    if( total > 0 )
+      $('.upgrade-totals', tab_pane).show();
+    else
+      $('.upgrade-totals', tab_pane).hide();
+  }
+
+}
