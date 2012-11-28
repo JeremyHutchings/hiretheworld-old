@@ -1,5 +1,6 @@
 <div class="comments">
   <span class="show-comments-days">Show comments for the last <?= form_input('days', $days, 'id="days"') ?> days:</span>
+  <span class="show-comments-keywords">filtered by keywords <?= form_input('keywords', $keywords, 'id="keywords"') ?>:</span>
 <?
   $ci = &get_instance();
 
@@ -42,7 +43,7 @@
    *
    * @param object|array
    */
-  $show_comment = function($comment) use ($comment_obj, &$show_comment, &$get_user, &$get_base_project) {
+  $show_comment = function($comment) use ($keywords, $comment_obj, &$show_comment, &$get_user, &$get_base_project) {
     // array adapter
     if (is_array($comment))
     {
@@ -58,6 +59,19 @@
     $project = $get_base_project($comment->project_id);
 
     $delete_str = ($comment->deleted) ? 'undelete' : 'delete';
+
+    $body = $comment->body;
+    $keywords = preg_split('/\s+/', $keywords, null, PREG_SPLIT_NO_EMPTY);
+    foreach ($keywords as $keyword)
+    {
+      if (preg_match('/^[^!-]/', $keyword))
+      {
+        $body = str_replace($keyword, "{{{ {$keyword} }}}", $body);
+      }
+
+    }
+    $body = str_replace('{{{ ', '<span class="keyword-highlight">', $body);
+    $body = str_replace(' }}}', '</span>', $body);
 
     // render comment block
     echo '<div class="comment-block ' . (($comment->deleted) ? 'deleted' : '') . '">';
@@ -96,7 +110,7 @@
     echo '<span class="comment-id">comment id: ' . $comment->id . '</span>';
     echo '</div><!-- comment-block-header -->';
     echo '<hr>';
-    echo '<span class="comment-body">' . nl2br($comment->body) . '</span>';
+    echo '<span class="comment-body">' . nl2br($body) . '</span>';
     echo '</div><!-- comment-block -->';
   };
 

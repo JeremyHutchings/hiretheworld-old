@@ -77,17 +77,20 @@ class Tasks extends CI_Controller {
         }
         else
         {
-          $this->project->status = project::$_STATUS['Complete'];
+          $this->project->complete();
           $processed_objects++;
         }
       }
+
       //Only log completion once per project
       if ($this->project->status == project::$_STATUS['Complete'])
       {
         $this->project->logClassMessage(Project::$_LOG_TYPES['contest_complete']);
       }
+
       $this->project->save();
     }
+
     sendCronEmail(__FUNCTION__, $processed_objects);
   }
 
