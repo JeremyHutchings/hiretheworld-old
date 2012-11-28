@@ -1,6 +1,6 @@
 <?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
- * the project loves model
+ * the project view model
  *
  *
  * @package Application
@@ -79,29 +79,76 @@ class Project_View extends BaseModel
   }
 
   /**
-   * Returns number of unique likes for a project
-   * @param  integer|array $project_id [description]
+   * return all views from a user
+   *
+   * $user is a string because it could also be a session id.  Return an
+   * array of (project_id => date) where date is the latest date the
+   * value changed.
+   *
+   * @param  string
+   * @return array
    */
-  public static function projectViews($project_id)
+  public static function statusByProject($user)
   {
     $ci = &get_instance();
 
-    if( empty($project_id) )
-      return false;
-
-    if( !is_array($project_id) )
-      $project_id = array($project_id);
-
-    $project_ids = implode(',', sanitize_integer_array($project_id));
+    $ci->load->helper('session');
+    $user = sanitize_rating_user($user);
 
     return $ci->db->query("
+      SELECT p.project_id, p.date
+      FROM projects_views AS p
+      WHERE user = '{$user}';
+    ")->result();
+  }
+
+  /**
+   * Returns number of unique likes for a project
+   *
+   * If an integer is passed in, return an integer.  If an array of
+   * projects ids is passed in, return an associative array of project
+   * ids and their counts.
+   *
+   * @param  integer|array $project_id [description]
+   * @return integer|array
+   */
+  public static function countByProject($project_id)
+  {
+    if (empty($project_id))
+    {
+      return false;
+    }
+
+    $project_ids = sanitize_integer_array($project_id);
+    $project_id_list = implode(',', $project_ids);
+
+    $ci = &get_instance();
+    $data = $ci->db->query("
       SELECT
         COUNT(*) AS cnt,
         project_id
       FROM projects_views
-      WHERE project_id IN ({$project_ids})
+      WHERE project_id IN ({$project_id_list})
       GROUP BY project_id;
     ")->result();
+
+    if (is_array($project_id))
+    {
+      $data = extract_array_from_array($data, 'project_id', 'cnt');
+
+      $ret = array();
+      foreach ($project_ids as $project_id)
+      {
+        $ret[$project_id] = (isset($data[$project_id])) ? $data[$project_id] : 0;
+      }
+
+      return $ret;
+    }
+    else
+    {
+      return (count($data)) ? $data[0]->cnt : 0;
+    }
+
   }
 
 }

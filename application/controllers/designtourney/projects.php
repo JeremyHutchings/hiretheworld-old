@@ -2370,13 +2370,7 @@ class Projects extends CI_Controller {
       $user = $this->get_rating_user();
       Project_View::addView($project_id, $user);
 
-      $views =  Project_View::projectViews($project_id);
-
-      if( count($views) > 0 )
-        $data['num_views'] = $views[0]->cnt;
-      else
-        $data['num_views'] = 0;
-
+      $data['num_views'] = Project_View::countByProject($project_id);
       $data['success'] = true;
     }
     else
@@ -2409,17 +2403,9 @@ class Projects extends CI_Controller {
       $this->project_love->value = $unlike ? -1 : 1;
       $this->project_love->date = dbtime();
 
-
-
       $result = $this->project_love->save();
 
-      $loves =  Project_Love::projectLoves($project_id);
-
-      if( count($loves) > 0 )
-        $data['num_loves'] = $loves[0]->cnt;
-      else
-        $data['num_loves'] = 0;
-
+      $data['num_loves'] = Project_Love::countByProject($project_id);
       $data['success'] = $result;
       $data['unlove'] = $unlike && $result ? 0 : 1;
       $data['project_id'] = $project_id;
@@ -2511,31 +2497,15 @@ class Projects extends CI_Controller {
     $user = $this->get_rating_user();
 
     $loves = Project_Love::getLove($project_ids, $user);
-    $project_love_counts = Project_Love::projectLoves($project_ids);
-    $project_view_counts = Project_View::projectViews($project_ids);
-
-    $project_loves = array();
-    $project_views = array();
     $user_loves = array();
-
     foreach($loves as $love)
     {
       $user_loves[$love->project_id] = $love->value;
     }
 
-    foreach($project_love_counts as $love)
-    {
-      $project_loves[$love->project_id] = $love->cnt;
-    }
-
-    foreach($project_view_counts as $view)
-    {
-      $project_views[$view->project_id] = $view->cnt;
-    }
-
     $data['user_loves'] = $user_loves;
-    $data['project_loves'] = $project_loves;
-    $data['project_views'] = $project_views;
+    $data['project_loves'] = Project_Love::countByProject($project_ids);
+    $data['project_views'] = Project_View::countByProject($project_ids);
 
     $data['rel_next'] = true;
     $data['rel_prev'] = true;

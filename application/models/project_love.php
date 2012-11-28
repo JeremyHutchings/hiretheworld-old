@@ -8,14 +8,7 @@
  *
  *
  * The projects_loves table keeps track of "likes" a person makes on a project_id
- * project_id currently points to the project id in the system projects table, we
- * can modify this to add a type so anything can be "liked" (e.g. individual entries )
- *
- *  - Samson suggested that we can add a new column "entry_id" if we ever want to
- *    implement the like system for individual entries.
- *
- *  - All the queries would have to check for "where project_id IS NULL" because
- *    every row belongs to a project or an entry. not both.
+ * project_id currently points to the project id in the system projects table.
  *
  * We are allowing a single like per person per project. However, the check is done
  * on the client/view side rather than the backend. For every click on the like button
@@ -71,9 +64,13 @@ class Project_Love extends BaseModel
   /**
    * getLove  ( :D )
    *
-   * Returns Latest Like by the user for a project
-   * @param  int $project_id
-   * @param  string $user
+   * Returns Latest Like by the user for a project.
+   *
+   * $user is a string because it could also be a session id.
+   *
+   * @param  int | array
+   * @param  string
+   * @return array | false
    */
   public static function getLove($project_id, $user)
   {
@@ -104,7 +101,17 @@ class Project_Love extends BaseModel
     ")->result();
   }
 
-  public static function userLoves($user)
+  /**
+   * return all loves from a user (does not return un-loved)
+   *
+   * $user is a string because it could also be a session id.  Return an
+   * array of (project_id => date) where date is the latest date the
+   * value changed.
+   *
+   * @param  string
+   * @return array
+   */
+  public static function statusByProject($user)
   {
     $ci = &get_instance();
 
@@ -112,7 +119,7 @@ class Project_Love extends BaseModel
     $user = sanitize_rating_user($user);
 
     return $ci->db->query("
-      SELECT p.*
+      SELECT p.project_id, p.date
       FROM projects_loves AS p
       INNER JOIN
       (
@@ -120,27 +127,32 @@ class Project_Love extends BaseModel
         FROM projects_loves
         WHERE user = '{$user}'
         GROUP BY project_id
-      ) AS t ON p.id = t.id;
+      ) AS t ON p.id = t.id AND p.value = 1;
     ")->result();
   }
 
   /**
    * Returns number of unique likes for a project
+   *
+   * If an integer is passed in, return an integer.  If an array of
+   * projects ids is passed in, return an associative array of project
+   * ids and their counts.
+   *
    * @param  integer|array $project_id [description]
+   * @return integer|array
    */
-  public static function projectLoves($project_id)
+  public static function countByProject($project_id)
   {
-    $ci = &get_instance();
-
-    if( empty($project_id) )
+    if (empty($project_id))
+    {
       return false;
+    }
 
-    if( !is_array($project_id) )
-      $project_id = array($project_id);
+    $project_ids = sanitize_integer_array($project_id);
+    $project_id_list = implode(',', $project_ids);
 
-    $project_ids = implode(',', sanitize_integer_array($project_id));
-
-    return $ci->db->query("
+    $ci = &get_instance();
+    $data = $ci->db->query("
       SELECT
         COUNT(*) AS cnt,
         project_id
@@ -149,12 +161,30 @@ class Project_Love extends BaseModel
       (
         SELECT MAX(id) AS id
         FROM projects_loves
-        WHERE project_id IN ({$project_ids})
+        WHERE project_id IN ({$project_id_list})
         GROUP BY user, project_id
       ) AS t ON p.id = t.id
       WHERE value = 1
       GROUP BY project_id;
     ")->result();
+
+    if (is_array($project_id))
+    {
+      $data = extract_array_from_array($data, 'project_id', 'cnt');
+
+      $ret = array();
+      foreach ($project_ids as $project_id)
+      {
+        $ret[$project_id] = (isset($data[$project_id])) ? $data[$project_id] : 0;
+      }
+
+      return $ret;
+    }
+    else
+    {
+      return (count($data)) ? $data[0]->cnt : 0;
+    }
+
   }
 
 }

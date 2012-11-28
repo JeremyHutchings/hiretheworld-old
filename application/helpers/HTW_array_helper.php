@@ -115,6 +115,40 @@
   }
 
   /**
+   * create a key => value array by extracting fields from $data
+   *
+   * Works like a simplified version of prepare_for_dropdown.
+   *
+   * @param array $data
+   * @param string $key_field
+   * @param string $value_field
+   * @return array
+   */
+  function extract_array_from_array($data, $key_field, $value_field)
+  {
+    $ret = array();
+
+    if (is_array($data) || is_object($data))
+    {
+      foreach ($data as $val)
+      {
+        if (is_object($val) && property_exists($val, $key_field) && property_exists($val, $value_field))
+        {
+          $ret[$val->$key_field] = $val->$value_field;
+        }
+        elseif (is_array($val) && array_key_exists($key_field, $val) && array_key_exists($value_field, $val))
+        {
+          $ret[$val[$key_field]] = $val[$value_field];
+        }
+
+      }
+
+    }
+
+    return $ret;
+  }
+
+  /**
    * check to see if a property exists and that it is the correct type
    *
    * Return the property $name from object $data.  Return $default if
@@ -247,8 +281,16 @@
 
   function sanitize_integer_array($arr)
   {
-    return
-      array_map(function($v) {
-        return (int)$v;
-      }, $arr);
+    if (is_array($arr))
+    {
+      return
+        array_map(function($v) {
+          return (int)$v;
+        }, $arr);
+    }
+    else
+    {
+      return array((int)$arr);
+    }
+
   }
