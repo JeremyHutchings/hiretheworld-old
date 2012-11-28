@@ -8,7 +8,8 @@ ADD url VARCHAR(256),
 ADD featured TINYINT, 
 ADD contest_id INT(11), 
 ADD last_modified DATE,
-ADD visible TINYINT;
+ADD visible TINYINT,
+ADD deleted TINYINT;
 
 ALTER TABLE htw.portfolio_items 
 DROP category, DROP allow_comments, 

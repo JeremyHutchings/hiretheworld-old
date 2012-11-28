@@ -99,6 +99,14 @@ function setupBinds() {
   }, mouseleave: function() {
     $(this).children('.handle').hide();
   }}, ".item-wrapper");
+  // delete set
+  d.on({click: function() {
+    if (confirmDelete()) {
+      var id = $('input[name="id"]').val();
+      window.location.href = $('#base_url').val() + 'portfolios/deleteSet/' + id;
+    }
+  }}, "#delete-set");
+  // delete item
 }
 
 $(function() {
