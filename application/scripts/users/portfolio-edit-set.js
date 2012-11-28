@@ -37,7 +37,17 @@ function cancelField(ev) {
     form = $(ev.target).parents('form');
   form.hide().siblings('.editable').show();
 }
-function showItem() {
+function refreshItems() {
+  var data = $('#items-container').sortable('refresh').sortable('serialize');
+  var url = $('#base_url').val() + 'portfolios/processItemsOrder';
+  $.post(url, data, function() {
+    var new_cover = $('div.item-wrapper:first');
+    $('.item-wrapper').children('.thumb').removeClass('set-cover');
+    $('.item-wrapper').find('.delete-hide-btns').show();
+    new_cover.children('.thumb').addClass('set-cover');
+    new_cover.find('.hidden-item-overlay').hide();
+    new_cover.find('.delete-hide-btns').hide();
+  });
 }
 function setupBinds() {
   var d = $(document);
@@ -107,6 +117,21 @@ function setupBinds() {
     }
   }}, "#delete-set");
   // delete item
+  d.on({click: function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (confirmDelete()) {
+      var wrapper = $(this).parents('.item-wrapper');
+      var id = wrapper.attr('id').split('_'); // the value of id should come in the format "items_{id}"
+      id = id[1];
+      var url = $('#base_url').val() + 'portfolios/deleteItem/' + id;
+      $.getJSON(url, function() {
+        wrapper.remove();
+        refreshItems();
+      });
+    }
+  }}, ".delete-item");
+
 }
 
 $(function() {
@@ -115,18 +140,7 @@ $(function() {
   $('#items-container').sortable({
     cursor: "move",
     handle: ".handle",
-    update: function(event, ui) {
-      var data = $('#items-container').sortable('serialize');
-      var url = $('#base_url').val() + 'portfolios/processItemsOrder';
-      $.post(url, data, function(event) {
-        var new_cover = $('div.item-wrapper:first');
-        $('.item-wrapper').children('.thumb').removeClass('set-cover');
-        $('.item-wrapper').find('.remove-hide-btns').show();
-        new_cover.children('.thumb').addClass('set-cover');
-        new_cover.find('.hidden-item-overlay').hide();
-        new_cover.find('.remove-hide-btns').hide();
-      });
-    }
+    update: refreshItems
   });
   // qtips
   $('.set-cover, #contest-hint').each( function() {

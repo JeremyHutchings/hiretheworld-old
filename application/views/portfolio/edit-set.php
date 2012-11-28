@@ -43,9 +43,9 @@
 
                 <div class="item-info">
 
-                  <div class="remove-hide-btns<? if ($item->isCover()): ?> hide<? endif ?>">
+                  <div class="delete-hide-btns<? if ($item->isCover()): ?> hide<? endif ?>">
                     <a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a>
-                    <? if (!$set->isContest()): ?><a href="#" class="remove-item"><i class="icon-remove remove-item"></i></a><? endif ?>
+                    <? if (!$set->isContest()): ?><a href="#" class="delete-item"><i class="icon-remove delete-item"></i></a><? endif ?>
                   </div>
 
                   <div class="product-type">

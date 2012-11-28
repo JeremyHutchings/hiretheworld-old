@@ -159,4 +159,10 @@ class Portfolios extends CI_Controller {
     $this->session->set_usermsg(2, 'Set successfully deleted.');
     redirect(site_url('profile/' . $this->pSet->owner()->user_name));
   }
+
+  public function deleteItem($item_id)
+  {
+    $this->pItem->read($item_id);
+    $this->pItem->delete();
+  }
 }
