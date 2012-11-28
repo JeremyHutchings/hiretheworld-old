@@ -132,6 +132,75 @@ function setupBinds() {
     }
   }}, ".delete-item");
 
+  // File Drag and Drop with regular upload fallback
+  if( !( $.browser.msie ) ) {
+    $('#upload-file-box').filedrop({
+      fallback_id : 'upload_button',
+      url: '/designtourney/projects/uploadFile',
+      paramname : 'file',
+      refresh: 100,
+      data: {
+        project_id : $('input[name="project_id"][type="hidden"]').val()
+      },
+      drop : function() {
+        $('#progress-modal').modal('show');
+      },
+      uploadStarted: function(index, file, len) {
+        $('.status', '#progress-modal').data('orig-text',$('.status', '#progress-modal').text()).text('Uploading '+file.name);
+      },
+      progressUpdated: function(index, file, progress) {
+        $('.bar', '#progress-modal').css('width', progress+'%');
+      },
+      uploadFinished: function(index, file, response, time) {
+        setTimeout(
+          function() {
+            $('#progress-modal').modal('hide');
+            $('.bar', '#progress-modal').css('width', '0');
+            $('.status', '#progress-modal').text( $('.status', '#progress-modal').data('orig-text'));
+          }, 1000);
+        if( response.success === true ) {
+          $('#file-list').append('<p><a href="'+response.file.link+'" target="_blank">'+response.file.name+'</a> [ <a href="/files/delete/'+response.file.id+'/" class="delete-file">delete</a> ]');
+        }
+      },
+      maxfiles: 10,
+      maxfilesize: 50
+    });
+  // If we're using IE < 9
+  } else {
+    $('#upload_button').show();
+    $('#file-open-link').hide();
+    $('#upload_button').live('click', function(ev){
+      var file_field = $(this);
+      setTimeout(function() {
+        if( file_field.val() !== '' ) {
+          $('#working-modal').modal('show');
+          $('#step-two-form').ajaxSubmit({
+            dataType: 'json',
+            success: function(data) {
+              if( data.success === true ){
+                $('#file-list').append('<p><a href="'+data.file.link+'" target="_blank">'+data.file.name+'</a> [ <a href="/files/delete/'+data.file.id+'/" class="delete-file">delete</a> ]');
+                $('#working-modal').modal('hide');
+              }
+              else
+              {
+                $('#working-modal').modal('hide');
+              }
+            },
+            error: function(err) {
+              $('#working-modal').modal('hide');
+
+            }
+          });
+        }
+      }, 0 );
+    });
+  }
+
+  // Manually select from a folder
+  $('#upload-file-box').on('click', '#file-open-link', function(ev) {
+    ev.preventDefault();
+    $('#upload_button').click();
+  });
 }
 
 $(function() {

@@ -856,7 +856,7 @@ function get_assets($path)
     case 'users/portfolio-edit':
       $assets['style_version'] = 2;
       $assets['style_sheets'] = array('users/portfolio-edit.less');
-      $assets['scripts'] = array('users/portfolio-edit-set.js');
+      $assets['scripts'] = array('jquery/jquery.filedrop.js', 'users/portfolio-edit-set.js');
       $assets['category'] = 'settings';
       break;
     case 'users/setRole':

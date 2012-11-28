@@ -25,6 +25,7 @@
     .inset-shadows;
     .rounded-corners;
     border: 1px solid @grayLight;
+    margin-bottom: 2em;
   }
 
   .thumb {
@@ -89,6 +90,21 @@
     padding: 1em 0; border-bottom: 1px solid @grayLight; .clearfix; 
     h2 { font-size: @baseFontSize; font-weight: bold; line-height: 1em; }
     &:last-child { border: none; }
+  }
+
+  #upload-file-box {
+    min-height: 100px;
+    border: 2px dashed @htwGray;
+    padding: 15px;
+    background-color: @grayLighter;
+    .rounded-corners(6px);
+    color: @grayBlueDark;
+    margin: 1em;
+    #file-open-link {
+      font-weight: bold;
+      text-decoration: none;
+      i { color: @htwGray; }
+    }
   }
 
   #hints { .fine-print; }

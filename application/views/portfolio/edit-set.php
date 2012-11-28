@@ -1,13 +1,15 @@
 <div id="portfolio-container">
   <div class="container">
+
     <h1 class="editable" id="title"><?= $set->_html->title ?></h1>
+
     <form id="title-form" action="<?= site_url('portfolios/processSaveTitle') ?>" method="post" class="autosave hide">
       <?= form_hidden('id', $set->id) ?>
       <?= form_input(array('name' => 'title', 'value' => $set->_html->title, 'placeholder' => 'Set title', 'class' => 'required input-large')) ?>
     </form>
 
     <div id="set-action-btns">
-      <? if (!$set->isContest()): ?><a id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
+      <? if (!$set->isContest()): ?><a href="#upload-file-box" id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
       <a id="delete-set" class="btn btn-large"><i class="icon-trash"></i> Delete Set</a><? endif ?>
       <a id="hide-set" class="btn btn-large">
         <? if ($set->isVisible()): ?><i class="icon-eye-open"></i> Hide Set<? else: ?><i class="icon-eye-close"></i> Show Set<? endif ?>
@@ -15,7 +17,7 @@
     </div>
 
     <div class="row">
-      
+
       <form id="set-form" action="<?= site_url('portfolios/saveSet') ?>" method="post">
         <?= form_hidden('id', $set->id) ?>
         <div class="span9" id="set-content">
@@ -64,12 +66,20 @@
                 </div>
               </div>
             <? endforeach ?>
+
+
+            <? if (!$set->isContest()): ?>
+              <div id="upload-file-box" class="">
+                <p class="text-center"><a href="#" id="file-open-link"><i class="icon-upload-alt icon-large"></i> Click here to Upload a File</a>
+                <input type="file" id="upload_button" class="hide" name="file" multiple="true" />
+              </div>
+            <? endif ?>
           </div>
 
         </div>
 
         <div class="span3" id="info-content">
-          
+
           <div class="section" id="hints">
             <? if($set->isContest()): ?>
               <div id="contest-hint"><i class="icon-trophy"></i> Generated from contest</div>
