@@ -269,14 +269,10 @@ a.locked
 #page-header .action-link {
   font-weight: bold;
   font-size: 10px;
+  color: #687681;
 }
-#page-header .info-block {
-  padding-right: 30px;
-  border-right: 1px solid white;
-  cursor: pointer;
-}
-#page-header .clear {
-  clear: both;
+#page-header .action-link .action-word {
+  color: #39AEF1;
 }
 #page-header .large {
   font-weight: bold;
@@ -304,3 +300,33 @@ a.locked
 .span-full {
   width: 920px;
 }
+
+#page-header .nav > li > a {
+  border-color: #fff;
+  border-bottom: none;
+  background-color: #ECECEC;
+  height: 40px;
+  margin-left: -4px;
+  margin-top: -2px;
+  border-width: 2px;
+}
+#page-header ul.nav {
+  margin-left: -6px;
+  width: 936px;
+  background-color: #ECECEC;
+}
+#page-header ul.nav > li > a {
+  padding-right: 35px;
+}
+
+#page-header .nav > li > a:hover {
+  background-color: #fff;
+}
+
+#page-header .nav > li.first > a {
+  border-left: none;
+}
+#page-header .nav > li.last > a {
+  border-right: none;
+}
+

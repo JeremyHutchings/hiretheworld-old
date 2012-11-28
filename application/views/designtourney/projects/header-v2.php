@@ -136,75 +136,87 @@
 
 
   <? // STATUS BAR AND ACTIONS ?>
-  <div id="status-bar"  class="frame toolbar grey span">
-    <div class="row">
+  <!-- <div id="status-bar" class="frame toolbar grey span"> -->
+    <ul class="nav nav-tabs space-above">
       <? if( $this->auth_user->owns($project) ): ?>
-        <div class="span info-block">
-          <?
-            $budgetType = (object) $project->budgetType();
-          ?>
-          <? if( $budgetType->code == 'Pro' ): ?>
-            <img class="pro" src="<?= site_url('application/images/elite-badge.png') ?>" alt="Elite Project">
-          <? elseif( $budgetType->code == 'Standard'): ?>
-            <img class="pro" src="<?= site_url('application/images/pro-badge.png') ?>" alt="Professional Project">
-          <? else: ?>
-            <img class="pro" src="<?= site_url('application/images/budget-badge.png') ?>" alt="Budget Project">
-          <? endif ?>
-          <i class="icon-sort-down pull-right"></i>
-          <br class="clear" />
-          <a href="#" id="add-winner-link" class="action-link">ADD WINNER</a>
-        </div>
-        <div class="span info-block">
-          <? if( $project->ended() ): ?>
-            <span class="large"><?= dateShort($project->end_date()) ?></span>
+        <li class="first">
+          <a href="#" id="add-winner-link" class="action-link">
+            <?
+              $budgetType = (object) $project->budgetType();
+            ?>
+            <? if( $budgetType->code == 'Pro' ): ?>
+              <img class="pro" src="<?= site_url('application/images/elite-badge.png') ?>" alt="Elite Project">
+            <? elseif( $budgetType->code == 'Standard'): ?>
+              <img class="pro" src="<?= site_url('application/images/pro-badge.png') ?>" alt="Professional Project">
+            <? else: ?>
+              <img class="pro" src="<?= site_url('application/images/budget-badge.png') ?>" alt="Budget Project">
+            <? endif ?>
             <i class="icon-sort-down pull-right"></i>
-            <br class="clear" />
-            <Ended</span>
-          <? else: ?>
-            <span class="large"><?= $project->remainingTime('short') ?></span>
+            <br class="clearFix" />
+            <span class="action-word">ADD WINNER</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" id="add-time-link" class="action-link">
+            <? if( $project->ended() ): ?>
+              <span class="large"><?= dateShort($project->end_date()) ?></span>
+              <i class="icon-sort-down pull-right"></i>
+              <br class="clearFix" />
+              <Ended</span>
+            <? else: ?>
+              <span class="large"><?= $project->remainingTime('short') ?></span>
+              <i class="icon-sort-down pull-right"></i>
+              <br class="clearFix" />
+              <span class="space-right">Remaining</span>
+            <? endif ?>
+            <? if( $project->extended ): ?>
+              <span class="text-info">EXTENDED</span>
+            <? else: ?>
+              <span class="action-word">ADD TIME</span>
+            <? endif ?>
+          </a>
+        </li>
+        <li>
+          <a href="#" id="add-prizes-link" class="action-link">
+            <span class="large"><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> Entries</span>
             <i class="icon-sort-down pull-right"></i>
-            <br class="clear" />
-            <span class="space-right">Remaining</span>
-          <? endif ?>
-          <? if( $project->extended ): ?>
-            <span class="text-info">EXTENDED</span>
-          <? else: ?>
-            <a href="#" id="add-time-link" class="action-link">ADD TIME</a>
-          <? endif ?>
-        </div>
-        <div class="span info-block">
-          <span class="large"><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> Entries</span>
-          <i class="icon-sort-down pull-right"></i>
-          <br class="clear" />
-          <a href="#" id="add-prizes-link" class="action-link">GET MORE ENTRIES</a>
-        </div>
-        <div class="span info-block">
-          <? $hon_unlocked = $project->isHoNUnlocked() ?>
-          <span class="large">Design Jury</span>
-          <i class="icon-sort-down pull-right"></i>
-          <br />
-          <? if( $hon_unlocked ): ?>
-            <a href="#" id="ask-dj-link" class="action-link">ASK THE DESIGN JURY</a>
-          <? else: ?>
-            Need <?= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD - $project->numberOfEntries(null, array('dt_entries.deleted'=>0, 'dt_entries.withdrawn'=> 0)) ?> more entries
-          <? endif ?>
-        </div>
-        <div class="span info-block">
-          <span class="large">Share</span>
-          <img src="<?= site_url('application/images/design-jury-social-icons.png') ?>" class="dj-social-icons" />
-          <i class="icon-sort-down pull-right"></i>
-          <br />
-          Share with your friends
-        </div>
-        <div class="span info-block no-border">
-          <span class="large">Settings</span>
-          <i class="icon-sort-down pull-right"></i>
-          <br />
-          Privacy - More
-        </div>
+            <br class="clearFix" />
+            <span class="action-word">GET MORE ENTRIES</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" id="ask-dj-link" class="action-link">
+            <? $hon_unlocked = $project->isHoNUnlocked() ?>
+            <span class="large">Design Jury</span>
+            <i class="icon-sort-down pull-right"></i>
+            <br />
+            <? if( $hon_unlocked ): ?>
+             <span class="action-word">ASK THE DESIGN JURY</spam>
+            <? else: ?>
+              Need <?= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD - $project->numberOfEntries(null, array('dt_entries.deleted'=>0, 'dt_entries.withdrawn'=> 0)) ?> more entries
+            <? endif ?>
+          </a>
+        </li>
+        <li>
+          <a href="#" id="social-sharing-link" class="action-link">
+            <span class="large">Share</span>
+            <img src="<?= site_url('application/images/design-jury-social-icons.png') ?>" class="dj-social-icons" />
+            <i class="icon-sort-down pull-right"></i>
+            <br />
+            <span class="action-word">SHARE WITH YOUR FRIENDS</span>
+          </a>
+        </li>
+        <li class="last">
+          <a href="#" id="change-settings-link" class="action-link">
+            <span class="large">Settings</span>
+            <i class="icon-sort-down pull-right"></i>
+            <br />
+            <span class="action-word">PRIVACY - MORE</span>
+          </a>
+        </li>
       <? endif ?>
-    </div>
-  </div>
+    </ul>
+  <!-- </div> -->
   <? endif ?>
 
   <? $this->load->view('projects/default-brief'); ?>
