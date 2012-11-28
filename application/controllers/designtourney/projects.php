@@ -2113,6 +2113,11 @@ class Projects extends CI_Controller {
         $this->projectWinner->entry()->designer()->setMinWithdrawableDate(null, 0);
       }
 
+      // change the status of the project to complete
+      // - this is done in designtourney/tasks/processComplete (not sure
+      //   why)
+      //$this->project->complete();
+
       redirect('designtourney/projects/wrap-up/'.$id.'/#prize-'.$prize_rank, true);
       return;
     }
