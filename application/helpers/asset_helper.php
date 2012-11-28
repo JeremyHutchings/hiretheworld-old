@@ -153,7 +153,7 @@ function get_assets($path)
       $assets['scripts'] = array('designtourney/projects/nda.js');
       break;
     case 'projects/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/progressbar.css', 'HTW/comments.css', 'scalable-content/skills-lists.css', 'HTW/pagination.css', 'HTW/rating.css', 'HTW/slider.css', 'designtourney/stats.css', 'designtourney/entries.css', 'designtourney/rate.css', 'designtourney/comments.css', 'HTW/did-you-know.css',  'designtourney/mkt.css', 'designtourney/mkt_banner.css' , 'designtourney/header.css', 'designtourney/contest-brief.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('htw-forms.less','designtourney/progressbar.css', 'HTW/comments.css', 'scalable-content/skills-lists.css', 'HTW/pagination.css', 'HTW/rating.css', 'HTW/slider.css', 'designtourney/stats.css', 'designtourney/entries.css', 'designtourney/rate.css', 'designtourney/comments.css', 'HTW/did-you-know.css',  'designtourney/mkt.css', 'designtourney/mkt_banner.css' , 'designtourney/header.css', 'designtourney/contest-brief.css'));
       $assets['scripts'] = array_merge($xmppJS, array('jquery/modal.js', 'jquery/reverseorder.js', 'jquery/rating.js', 'jquery/dragsort.js', 'HTW/expander.js', 'designtourney/projects/view.js', 'designtourney/projects/entries.js', 'designtourney/projects/comments.js', 'designtourney/projects/contest-brief.js', 'jquery/timeago.js'));
       $assets['category'] = 'projects';
       $assets['style_version'] = 2;
@@ -199,7 +199,7 @@ function get_assets($path)
       break;
     case 'projects/startNewContest':
       $assets['style_version'] = 2;
-      $assets['style_sheets'] = array('htw-forms.less', 'designtourney/start-design-contest.less', 'HTW/chosen.css', 'HTW/slider.css');
+      $assets['style_sheets'] = array( 'designtourney/start-design-contest.less', 'HTW/chosen.css', 'HTW/slider.css');
       $assets['scripts'] = array('designtourney/projects/start-new-contest.js', 'jquery/chosen.jquery.js', 'jquery/jquery.filedrop.js', 'HTW/ip-auto-fill.js');
       break;
     case 'projects/registerComplaint':

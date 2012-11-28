@@ -77,6 +77,7 @@ $(function()
      }
   });
 
+
   $('a.delete-comment').click(function(ev)
   {
      if( !confirm('Are you sure you want to permanently delete this comment?') )
@@ -168,8 +169,12 @@ $(function()
   });
 
   $('.label.health').tooltip({placement: 'right'});
+
   $('#page-header .action-link').click(function(ev) {
     ev.preventDefault();
+    $('.action-link').each(function(index, element) {
+      $(element).parent('li').removeClass('active');
+    });
   });
 
   $('a#vote').click(function(ev) {

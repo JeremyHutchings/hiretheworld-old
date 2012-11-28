@@ -139,8 +139,8 @@
   <!-- <div id="status-bar" class="frame toolbar grey span"> -->
     <ul class="nav nav-tabs space-above">
       <? if( $this->auth_user->owns($project) ): ?>
-        <li class="first">
-          <a href="#" id="add-winner-link" class="action-link">
+        <li class="first active">
+          <a href="#add-winner" id="add-winner-link" data-toggle="tab" class="action-link">
             <?
               $budgetType = (object) $project->budgetType();
             ?>
@@ -157,7 +157,7 @@
           </a>
         </li>
         <li>
-          <a href="#" id="add-time-link" class="action-link">
+          <a href="#extend" id="add-time-link" data-toggle="tab" class="action-link">
             <? if( $project->ended() ): ?>
               <span class="large"><?= dateShort($project->end_date()) ?></span>
               <i class="icon-sort-down pull-right"></i>
@@ -177,7 +177,7 @@
           </a>
         </li>
         <li>
-          <a href="#" id="add-prizes-link" class="action-link">
+          <a href="#get-more-entries" id="add-prizes-link" data-toggle="tab" class="action-link">
             <span class="large"><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> Entries</span>
             <i class="icon-sort-down pull-right"></i>
             <br class="clearFix" />
@@ -185,7 +185,7 @@
           </a>
         </li>
         <li>
-          <a href="#" id="ask-dj-link" class="action-link">
+          <a href="#ask-dj" id="ask-dj-link" data-toggle="tab" class="action-link">
             <? $hon_unlocked = $project->isHoNUnlocked() ?>
             <span class="large">Design Jury</span>
             <i class="icon-sort-down pull-right"></i>
@@ -198,7 +198,7 @@
           </a>
         </li>
         <li>
-          <a href="#" id="social-sharing-link" class="action-link">
+          <a href="#share" id="social-sharing-link" data-toggle="tab" class="action-link">
             <span class="large">Share</span>
             <img src="<?= site_url('application/images/design-jury-social-icons.png') ?>" class="dj-social-icons" />
             <i class="icon-sort-down pull-right"></i>
@@ -207,7 +207,7 @@
           </a>
         </li>
         <li class="last">
-          <a href="#" id="change-settings-link" class="action-link">
+          <a href="#settings" id="change-settings-link" data-toggle="tab" class="action-link">
             <span class="large">Settings</span>
             <i class="icon-sort-down pull-right"></i>
             <br />
@@ -217,6 +217,82 @@
       <? endif ?>
     </ul>
   <!-- </div> -->
+  <div class="tab-content">
+    <div class="tab-pane fade active in" id="add-winner">
+      <div class="row">
+        <div class="offset2 span">
+          <h5 class="text-center">
+            Every additional winner you award a prize to allows you to own an additional <?= $project->projectType()->name ?>
+          </h5>
+        </div>
+      </div>
+      <?
+        $budgetType = (object) $project->budgetType();
+        $min_prize = $project->projectType()->minimum_price * $budgetType->prize_multiplier;
+      ?>
+      <? foreach( $project->prizes() as $key => $prize ): ?>
+          <div class="row">
+            <div class="span offset2 text-right">
+              <label class="upgrade-label"><?= ordinal($key+1) ?> prize</label>
+            </div>
+            <input type="text" disabled="disabled" value="<?= $prize->amount ?>" class="span1" />
+          </div>
+      <? endforeach ?>
+      <div class="row">
+        <div class="span offset2 pull-up">
+          <a href="#" id="add-prize-link"><strong>Add Prize</strong></a>
+        </div>
+        <div class="span pull-right upgrade-totals">
+          <div class="row">
+            <div class="span">
+              <strong>Total Upgrade Prize</strong>
+            </div>
+          </div>
+          <div class="row">
+            <div class="span upgrade-price">
+                <p>$620.20</p>
+              <div class="row">
+                <small class="span">Subtotal: $600</small>
+              </div>
+              <div class="row">
+                <small class="span">Tax: $12.13</small>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+              <? if( $project->owner()->hasverifiedPaymentMethod() ): ?>
+                <div class="span">
+                  <a href="<?= site_url('designtourney/projects/pay/'.$project->id.'/credit card/features') ?>" class="btn btn-primary btn-large">Upgrade</a>
+                </div>
+                <div class="span">
+                  <small class="text-right">Use card on file:<br /> ****<?= $project->owner()->primaryPaymentMethod()->identifier ?><a href="<?= site_url('financials/payments') ?>">&nbsp;&nbsp;change</a></small>
+                </div>
+              <? else: ?>
+                <a href="#" id="pay-with-paypal" class="btn btn-primary btn-large">Pay with PayPal</a>
+                <small><a href="<?= site_url('financials/payments') ?>">Add a credit card</a></small>
+              <? endif ?>
+            </div>
+          </div>
+        </div>
+      </div>
+      <hr />
+    </div>
+    <div class="tab-pane fade" id="extend">
+      Extend
+    </div>
+    <div class="tab-pane fade" id="get-more-entries">
+      Get more entries
+    </div>
+    <div class="tab-pane fade" id="ask-dj">
+      Ask design jury
+    </div>
+    <div class="tab-pane fade" id="share">
+      share with buddies
+    </div>
+    <div class="tab-pane fade" id="settings">
+      change settings
+    </div>
+  </div>
   <? endif ?>
 
   <? $this->load->view('projects/default-brief'); ?>

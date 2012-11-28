@@ -319,7 +319,8 @@ a.locked
   padding-right: 35px;
 }
 
-#page-header .nav > li > a:hover {
+#page-header .nav > li > a:hover,
+#page-header .nav > li.active > a {
   background-color: #fff;
 }
 
@@ -329,4 +330,22 @@ a.locked
 #page-header .nav > li.last > a {
   border-right: none;
 }
-
+#page-header .upgrade-label {
+  margin-top: 10px;
+  margin-right: 10px;
+}
+#page-header .tab-pane .pull-up {
+  margin-top: -5px;
+}
+#page-header .tab-pane .upgrade-totals {
+  margin-right: 50px;
+  color: #2F383F;
+}
+#page-header .tab-pane .upgrade-price {
+  font-size: 35px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+#page-header .tab-pane .upgrade-price small {
+  font-size: 12px;
+}
