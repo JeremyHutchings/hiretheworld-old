@@ -760,9 +760,31 @@ class Tasks extends CI_Controller {
   /* removes all backfilled contests from seo contest pages and rebackfills to get a better distribution, best to do this locally */
   public function backfillAllContestPages($verification =  null)
   {
-    $this->db->update('seo_contest', array('b1' => NULL, 'b2' => NULL, 'b3' => NULL, 'b4' => NULL, 'b5' => NULL));
-    $this->backfillNewContestPages($verification);
+    // $this->db->update('seo_contest', array('b1' => NULL, 'b2' => NULL, 'b3' => NULL, 'b4' => NULL, 'b5' => NULL));
+    // $this->backfillNewContestPages($verification);
+    $this->db->query("call backfillAllContestPages();");
   }
 
+  /**
+   *
+   * Revvs's the Design Contest SEO Engine, adding new pages to the system.
+   *
+   * @param  integer  $verification    Sekret code
+   * @param  boolean  $complete_update Do you want to completely re-process & re-distribute, or just add new pages?
+   *
+   */
+  public function revDesignContestsSEOEngine($verification =  null, $complete_update = false)
+  {
+    $this->addNewContestPages($verification);
+    print_r($complete_update); echo "\n";
+
+    if ($complete_update) {
+      echo 'update: complete';
+      $this->db->query("call backfillAllContestPages();");
+    } else {
+      echo 'update: new pages only';
+      $this->db->query("call backfillNewContestPages();");
+    }
+  }
 }
 ?>
