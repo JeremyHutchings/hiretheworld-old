@@ -10,13 +10,18 @@ function voteUp (element) {
 $(document).ready(function() {
   var project_id = $('input[name="project_id"]').val();
   var page = parseInt($('input#page_number').val());
-  var filter = $('#show').val();
   var designer_id = $('input[name="designer_id"]');
   var token = String((new Date()).getTime()).replace(/\D/gi,'');
   var rating = $('input[name="owner_is_rating"]').val();
   var is_rating;
   var base_url = $('#base_url').val();
-
+  var order = $('#entries-order').length ? $('#entries-order').text() : 'rating';
+  var filter = 'all';
+  if( order == 'unrated' )
+  {
+    filter = 'unrated';
+    order = 'number';
+  }
   if( rating )
   {
     url = base_url+'designtourney/projects/entries_ajax/'+project_id+'/'+filter+'/NULL/';
@@ -28,30 +33,17 @@ $(document).ready(function() {
     is_rating = 'no';
   }
 
-  if ( $('select[name="ordering"]').length )
+  $('.pagination a').live('click', function(ev)
   {
-    $('select[name="ordering"]').live('change', function(ev)
+    ev.preventDefault();
+    var url = $(this).attr('href');
+    if( filter == 'unrated' )
     {
-      var url_split = $('#current_url').val().split('%2F');
-      var page = url_split[url_split.length - 2];
-
-      var digits = /\d+/;
-      if(digits.test(page) && url_split[url_split.length - 3] == 'all')
-      {
-        window.location.href = decodeURIComponent($('#current_url').val()).slice(0, -(page.length+1)) + '1/' + '?order=' + $('select[name="ordering"]').val();
-      }
-      else
-      {
-        window.location.href = decodeURIComponent($('#current_url').val()) + '?order=' + $('select[name="ordering"]').val();
-      }
-    });
-
-    $('.pagination a').live('click', function(ev)
-    {
-      ev.preventDefault();
-      window.location.href = $(this).attr('href') + '?order=' + $('select[name="ordering"]').val();
-    });
-  }
+      url = url.replace('all', 'unrated');
+      order = 'unrated';
+    }
+    window.location.href = url + '?order=' + order;
+  });
 
   $('a[href="#"]','div.bd').live('click', function(ev) {
     ev.preventDefault();
@@ -63,7 +55,6 @@ $(document).ready(function() {
   }
   url += '?'+token;
 
-  var order = $('select[name="ordering"]').length ? $('select[name="ordering"]').val() : 'rating';
   $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
   $.get(url+'&rating='+is_rating+'&order='+order,function(data)
   {

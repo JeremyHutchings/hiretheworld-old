@@ -6,9 +6,10 @@
     )
   ): ?>
   <div class="row">
+    <span class="hide" id="entries-order"><?= $order ?></span>
     <div class="span11 space-above">
       <a href="<?= createProjectUrl($project) ?>?order=rating" class="nav-link <?= $order == 'rating'? 'active' : '' ?>">Highest Rated</a>
-      <a href="<?= createProjectUrl($project) ?>?order=unrated" class="nav-link <?= $order == 'unrated'? 'active' : '' ?>">Unrated</a>
+      <a href="<?= createProjectUrl($project) ?>?order=unrated" class="nav-link <?= $order == 'unrated' || $order == 'number'? 'active' : '' ?>">Unrated</a>
       <a href="<?= createProjectUrl($project) ?>?order=newest" class="nav-link <?= $order == 'newest'? 'active' : '' ?>">Recently Added</a>
       <? if( $project->isHoNUnlocked() ): ?>
         <a href="<?= createProjectUrl($project) ?>?order=dj" class="nav-link <?= $order == 'dj'? 'active' : '' ?>">Design Jury Rating</a>

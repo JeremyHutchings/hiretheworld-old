@@ -769,6 +769,8 @@ class Projects extends CI_Controller {
 
   public function view($id, $filter='all', $page_number=1, $rating=false)
   {
+    if( $this->input->get('order') == 'unrated' )
+      $filter = 'unrated';
     $this->load->model_only('entry');
     $this->project->read( $id );
 
