@@ -1258,13 +1258,10 @@ class Users extends CI_Controller {
           $this->pSet->url = $p->url;
           $this->pSet->featured = $p->featured;
           $this->pSet->last_modified = $p->ddate;
-          $this->pSet->visible = 1;
-          $this->pSet->deleted = 0;
           $this->pSet->save();
 
           $this->pItem->file_id = $p->file()->id;
           $this->pItem->set_id = $this->pSet->id;
-          $this->pItem->visible = 1;
           $this->pItem->save();
         }
       }

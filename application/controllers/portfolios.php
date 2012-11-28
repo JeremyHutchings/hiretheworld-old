@@ -171,5 +171,49 @@ class Portfolios extends CI_Controller {
   {
     $this->pItem->read($item_id);
     $this->pItem->delete();
+
+    $data['success'] = true;
+    $data['id'] = $this->pItem->id;
+
+    view_json_response($data);
+  }
+
+  public function uploadFile()
+  {
+    $data['success'] = false;
+    if( !empty( $_FILES ) )
+    {
+      $this->pSet->read( $this->input->post('set_id') );
+
+      $this->load->model('file');
+      foreach($_FILES as $key => $val)
+      {
+        $this->pItem->clear();
+        $this->pItem->set_id = $this->pSet->id;
+        $this->pItem->user_id = $this->pSet->owner()->id;
+        $this->pItem->save();
+
+        $ret = $this->file->upload($key, $this->pItem, 'pf');
+        if( !$ret['success'] )
+        {
+          $errors = $ret['message'];
+          $this->pItem->delete();
+        }
+        else
+        {
+          $this->file->createThumb();
+          $this->pItem->file_id = $ret['id'];
+          $this->pItem->sort_order = $this->pSet->getNextNumber();
+          $this->pItem->save();
+
+          $data['file'] = $ret['file'];
+          $data['success'] = true;
+        }
+
+        // we only expect one file to be in the foreach - ever
+        break;
+      }
+    }
+    view_json_response($data);
   }
 }

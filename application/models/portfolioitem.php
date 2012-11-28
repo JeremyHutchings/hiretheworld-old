@@ -16,13 +16,13 @@ class PortfolioItem extends BaseProject
   var $title;
   var $url;
   var $description;
-  var $image;
   var $sort_order;
   var $deleted;
   var $visible;
   var $file_id;
 
   // these will be dropped after portfolio migration
+  var $image;
   var $category;
   var $featured;
   var $ddate;

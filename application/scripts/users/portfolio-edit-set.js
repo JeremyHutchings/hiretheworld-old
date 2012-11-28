@@ -136,11 +136,11 @@ function setupBinds() {
   if( !( $.browser.msie ) ) {
     $('#upload-file-box').filedrop({
       fallback_id : 'upload_button',
-      url: '/designtourney/projects/uploadFile',
+      url: '/portfolios/uploadFile',
       paramname : 'file',
       refresh: 100,
       data: {
-        project_id : $('input[name="project_id"][type="hidden"]').val()
+        set_id : $('input[name="id"][type="hidden"]').val()
       },
       drop : function() {
         $('#progress-modal').modal('show');
@@ -159,7 +159,8 @@ function setupBinds() {
             $('.status', '#progress-modal').text( $('.status', '#progress-modal').data('orig-text'));
           }, 1000);
         if( response.success === true ) {
-          $('#file-list').append('<p><a href="'+response.file.link+'" target="_blank">'+response.file.name+'</a> [ <a href="/files/delete/'+response.file.id+'/" class="delete-file">delete</a> ]');
+          // TODO add item-wrapper and refresh sortable
+          alert(response.file.link);
         }
       },
       maxfiles: 10,
@@ -178,7 +179,7 @@ function setupBinds() {
             dataType: 'json',
             success: function(data) {
               if( data.success === true ){
-                $('#file-list').append('<p><a href="'+data.file.link+'" target="_blank">'+data.file.name+'</a> [ <a href="/files/delete/'+data.file.id+'/" class="delete-file">delete</a> ]');
+                // TODO add item-wrapper and refresh sortable
                 $('#working-modal').modal('hide');
               }
               else
@@ -188,7 +189,6 @@ function setupBinds() {
             },
             error: function(err) {
               $('#working-modal').modal('hide');
-
             }
           });
         }
@@ -209,6 +209,7 @@ $(function() {
   $('#items-container').sortable({
     cursor: "move",
     handle: ".handle",
+    items: ".item-wrapper",
     update: refreshItems
   });
   // qtips

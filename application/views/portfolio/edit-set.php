@@ -69,6 +69,14 @@
 
 
             <? if (!$set->isContest()): ?>
+              <div class="modal hide" id="progress-modal">
+                <div class="modal-body">
+                  <p class="bold status">Preparing to upload your file!</p>
+                  <div class="progress progress-striped">
+                    <div class="bar"></div>
+                  </div>
+                </div>
+              </div>
               <div id="upload-file-box" class="">
                 <p class="text-center"><a href="#" id="file-open-link"><i class="icon-upload-alt icon-large"></i> Click here to Upload a File</a>
                 <input type="file" id="upload_button" class="hide" name="file" multiple="true" />

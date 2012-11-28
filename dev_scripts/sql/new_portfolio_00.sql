@@ -3,15 +3,15 @@ RENAME TABLE htw.portfolio_item TO htw.portfolio_items;
 
 ALTER TABLE htw.portfolio_sets 
 DROP privacy_level_id, 
-ADD description MEDIUMTEXT, 
-ADD url VARCHAR(256), 
-ADD featured TINYINT, 
-ADD contest_id INT(11), 
-ADD last_modified DATE,
-ADD visible TINYINT,
-ADD deleted TINYINT;
+ADD description MEDIUMTEXT NULL DEFAULT NULL, 
+ADD url VARCHAR(256) NULL DEFAULT NULL, 
+ADD featured TINYINT DEFAULT 0, 
+ADD contest_id INT(11) NULL DEFAULT NULL, 
+ADD last_modified DATE NOT NULL,
+ADD visible TINYINT DEFAULT 1,
+ADD deleted TINYINT DEFAULT 0;
 
 ALTER TABLE htw.portfolio_items 
 DROP category, DROP allow_comments, 
-ADD visible TINYINT,
+ADD visible TINYINT DEFAULT 1,
 ADD file_id INT(11) NULL DEFAULT NULL;
