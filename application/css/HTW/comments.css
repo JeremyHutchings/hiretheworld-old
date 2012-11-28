@@ -317,8 +317,12 @@ div.fakefile {
 
 .contest .message-box textarea
 {
-  max-width: 700px;
-  width: 700px;
+  max-width: 820px;
+  width: 820px;
+}
+
+.contest .action {
+  margin-right: 60px;
 }
 
 .contest .spacer {
