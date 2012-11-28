@@ -281,7 +281,8 @@ class Home extends CI_Controller {
     $data['subject'] = $this->input->post('question').' : '.$this->input->post('subject');
     $data['category'] = $this->input->post('question');
     $data['message'] = $this->input->post('question_details');
-    $data['attachment'] = $file_data['full_path'];
+    if( !empty($file_data) )
+      $data['attachment'] = $file_data['full_path'];
     $data['name'] = $this->input->post('full_name');
     $data['user_name'] = $this->input->post('user_name');
     $data['email'] = $this->input->post('email_address');
@@ -290,9 +291,9 @@ class Home extends CI_Controller {
     $data['view'] = 'emails/contact-us';
     $data['exclude_footer'] = true;
     $data['email_type'] = 95;
-
     sendEmail($data, false);
-    unlink($file_data['full_path']);
+    if( !empty($file_data) )
+      unlink($file_data['full_path']);
     $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
 
     // Clear the data on success
