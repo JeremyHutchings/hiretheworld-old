@@ -95,7 +95,7 @@
           'user_highlight_text' => $highlight_text,
           'authorName' => $authorText,
           'comment' => $comment,
-          '$fileObj' => $fileObj,
+          'fileObj' => $fileObj,
           'body' => $body,
           'canDelete' => $canDelete,
           'isNew' => (isset($last_comments) && in_array($comment->id, $last_comments)),

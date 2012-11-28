@@ -101,7 +101,7 @@
                         (!$projectWinner->rating()->ratedBy($this->auth_user))
                       ):
                     ?>
-                      <p>Please fill out the feedback from below to transfer the prize into your account</p>
+                      <p>Please fill out the feedback form below to transfer the prize into your account</p>
                     <? else: ?>
                       <p>The prize has been transferred to your account.</p>
                     <? endif ?>
@@ -369,7 +369,7 @@
                     'freelancer_id' => $projectWinner->entry()->designer_id
                   )); ?>
                   <div class="comments">
-                    <div class="comment-thread">
+                    <div class="comment-thread comments-translate-you">
                       <? $comments = $commentObject->entry($projectWinner->entry(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator()); ?>
                       <?= $this->load->view('comments/list', array('comments' => $comments)) ?>
                     </div>

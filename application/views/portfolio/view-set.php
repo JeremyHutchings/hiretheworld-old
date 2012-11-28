@@ -6,7 +6,7 @@
       <div class="span9" id="set-content">
 <?
   foreach($set->items() as $item) {
-    $item = $pItemObj->load($item); 
+    $item = $pItemObj->load($item);
     if ($item->isVisible()) {
       $f = $item->file()->link();
 ?>
@@ -55,7 +55,7 @@
         <? endif ?>
 
         <div class="section" id="set-deets">
-          <h2>Project Description</h2> 
+          <h2>Project Description</h2>
           <p><?= $set->_html->description ?></p>
           <p id="last-modified">Last modified: <?= dateShort($set->last_modified) ?></p>
         </div>
@@ -117,5 +117,24 @@
 
       </div>
     </div>
+
+    <div class="row comments-v2">
+      <input type="hidden" id="current_sorter" value="desc"/>
+      <div class="span9">
+        <? if( $this->auth_user->loggedIn() ): ?>
+          <?= $this->load->view('comments/form', array(
+            'assets' => $assets,
+            'system_project_id' => $commentObject->project_id,
+            'employer_id' => $owner->id
+          )); ?>
+        <? endif ?>
+        <div class="comments">
+          <div class="comment-thread comments-translate-you">
+            <?= $this->load->view('comments/list'); ?>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 </div>

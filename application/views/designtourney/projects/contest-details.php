@@ -36,7 +36,7 @@
                 <img class="satisfaction-guarantee-ribbon" src="/application/images/100percent-satisfaction-guarantee-ribbon.png" />
               </th>
               <th>
-                <div class="budget-type">Budget</div class="budget-type">
+                <div class="budget-type">Budget</div>
                 <div class="budget-level-top">
                   <? $budget = $project->budgetType( 'budget' ); ?>
                   <div class="price"><?= money( $project->minimumPrize() * $budget->prize_multiplier + $budget->fee, true ) ?></div>
@@ -45,7 +45,7 @@
                 </div>
               </th>
               <th class="popular">
-                <div class="budget-type">Standard</div class="budget-type">
+                <div class="budget-type">Standard</div>
                 <div class="budget-level-top">
                   <? $standard = $project->budgetType( 'standard' ); ?>
                   <div class="price"><?=  money( $project->minimumPrize() * $project->budgetType( 'standard' )->prize_multiplier + $standard->fee, true )  ?></div>
@@ -55,7 +55,7 @@
                 </div>
               </th>
               <th>
-                <div class="budget-type">Pro</div class="budget-type">
+                <div class="budget-type">Pro</div>
                 <div class="budget-level-top">
                   <? $pro = $project->budgetType( 'pro' ); ?>
                   <div class="price"><?=  money( $project->minimumPrize() * $project->budgetType( 'pro' )->prize_multiplier + $pro->fee, true )  ?></div>

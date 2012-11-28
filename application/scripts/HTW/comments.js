@@ -129,28 +129,28 @@ function receiveMessageHandler(message)
     var classes = new Array();
     var user_highlight_text = "";
 
-    if($(message).find('employer').length > 0)
+    if (($('.contest').length > 0) && ($(message).find('employer').length > 0))
     {
       classes.push("employer");
       user_highlight_text = "CONTEST HOLDER";
     }
 
-    if($(message).find('freelancer').length > 0)
+    if ($(message).find('freelancer').length > 0)
     {
       classes.push("contractor");
     }
 
-    if($(message).find('admin').length > 0)
+    if ($(message).find('admin').length > 0)
     {
       classes.push("admin");
       displayName = displayName+' (Administrator)';
       user_highlight_text = "ADMIN";
     }
 
-    if(user == $('input#username').val())
+    if (user == $('input#username').val())
     {
       classes.push("owner");
-      if($('.contest .comments').length == 0)
+      if (($('.comments-translate-you').length == 0))
       {
         displayName = 'You';
       }
@@ -181,31 +181,33 @@ function receiveMessageHandler(message)
 
     // Generate the HTML for the comment div
     var commentDiv =
-      '<div class="comment new-comment append-bottom" id="comment_' + commentID +'">' +
-        '<div class="comment-avatar">' +
+      '<div class="row comment new-comment append-bottom" id="comment_' + commentID +'">' +
+        '<div class="span1 comment-avatar">' +
           '<a rel="author" href="' + base_url + 'profile/' + user + '/">' +
             '<img src="' + base_url + 'ajax/avatar/' + user + '/" alt="Avatar of ' + displayName + '">' +
           '</a>' +
         '</div>' +
-        '<div class="last box ' + classes.join(' ') + '">' +
-          '<div class="comment-header">' +
-            '<a class="author" rel="author" href="' + base_url + 'profile/' + user + '/">' + displayName + '</a>' +
-            '<span>' + user_highlight_text + '</span>' +
-            '<p class="comment-time">' +
-              time +
-            '</p>';
-    if($('input#auth-is-admin').val() == '1' || user == $('input#username').val())
-    {
+        '<div class="span8">' +
+          '<div class="last box ' + classes.join(' ') + '">' +
+            '<div class="comment-header">' +
+              '<a class="author" rel="author" href="' + base_url + 'profile/' + user + '/">' + displayName + '</a>' +
+              '<span>' + user_highlight_text + '</span>' +
+              '<p class="comment-time">' +
+                time +
+              '</p>';
+      if($('input#auth-is-admin').val() == '1' || user == $('input#username').val())
+      {
+        commentDiv +=
+              '<div class="span-2 pull-right right last">' +
+                '<a class="icon-delete" href="#" title="delete"><div class="icon-remove"></div>Delete</a>' +
+              '</div>';
+      }
       commentDiv +=
-            '<div class="span-2 right last">' +
-              '<a class="icon-delete" href="#" title="delete">Delete</a>' +
-            '</div>';
-    }
-    commentDiv +=
+            '</div>' +
+            '<hr>' +
+            '<div class="body"></div>' +
+            files.join('<hr class="space spacer"/>') +
           '</div>' +
-          '<hr>' +
-          '<div class="body"></div>' +
-          files.join('<hr class="space spacer"/>') +
         '</div>' +
       '</div>';
 
@@ -217,7 +219,7 @@ function receiveMessageHandler(message)
     commentBody.html(commentBody.text());
 
     // Since there may be multiple comments divs, find the freelancer_id and system_project_id inputs then based on the common structure of the comments html, find the comments div
-    var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').siblings('input[name="system_project_id"][value="'+project_id+'"]').parents('form.message-box').siblings('.comments');
+    var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').siblings('input[name="system_project_id"][value="'+project_id+'"]').parents('form.message-box').parents('.row').siblings('.comments');
     if(comments.length != 0)
     {
       // The display order can change for contests
@@ -489,7 +491,6 @@ function fileTooLarge(filename, filesize)
 {
   alert("The file "+filename+" is larger than 20mb and wasn't uploaded.");
 }
-
 $(function()
 {
   // Join the chat rooms on page load
@@ -534,7 +535,7 @@ $(function()
       if( AJAXInProgress ) return;
       AJAXInProgress = true;
 
-      $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50}});
+      $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50 }});
 
       // inject template into textarea so that the template will get
       // sent too
@@ -549,7 +550,7 @@ $(function()
           $.modal.close();
           AJAXInProgress = false;
 
-          if(data.success == true && data.commentID)
+          if ((data.success == true) && data.commentID)
           {
             // Tell Openfire that we did an AJAX comment submit so it can forward to message to everyone else
             XMPPSendCommentNotification(getRoomID(form), data.commentID, data.files);
@@ -562,7 +563,7 @@ $(function()
           if (forceCommentAjaxReload || (!connected))
           {
             // small delay to let XMPPSendCommentNotification finish
-            $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50}});
+            $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50 }});
             setTimeout(function() {
               window.location.reload();
             }, 100);
@@ -595,7 +596,7 @@ $(function()
 
       // The AJAX loader will be closed by receiveMessageHandler after
       // we get a confirmation from the xmpp server
-      $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50}});
+      $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50 }});
       $(form.find('input[name="attachment[]"]')).each(function(index, element)
       {
         if($(element).val() != "")
@@ -622,7 +623,9 @@ $(function()
         // msgInFlight is from xmpp.js
         formInFlight.data('msgInFlight', msgInFlight);
       }
+
     }
+
   });
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -695,6 +698,7 @@ $(function()
   $('.comment a.icon-delete').live('click',function(ev)
   {
     ev.preventDefault();
+
     var comment = $(ev.target).parents('.comment');
     // ID is comment_#
     var regex_matches = /comment_(\d+)/.exec(comment.attr('id'));
@@ -704,8 +708,26 @@ $(function()
     }
     var commentID = regex_matches[1];
 
-    var form = $(this).parents('.comments').siblings('form.message-box');
-    XMPPDeleteComment(getRoomID(form), commentID);
+    if (connected)
+    {
+      var form = $(this).parents('.comments').siblings('.row').find('form.message-box');
+      XMPPDeleteComment(getRoomID(form), commentID);
+    }
+    else
+    {
+      // fall back to ajax mode if not connected
+      var comment_container = $(this).closest('.comment');
+      $.post($('#base_url').val() + 'ajax/deleteComment/' + commentID + '/', null, function(data) {
+        if ((data.success == true) && data.commentID)
+        {
+          // remove comment container
+          comment_container.remove();
+        }
+
+      }, 'json');
+
+    }
+
   });
 
 });

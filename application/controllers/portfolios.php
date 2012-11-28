@@ -29,12 +29,19 @@ class Portfolios extends CI_Controller {
   {
     $this->load->helper('form');
 
+    $this->load->model('comment', 'comment', true);
+
     $data['set'] = $this->pSet->read($setId);
     $data['owner'] = $this->pSet->owner();
     $data['owns'] = ($this->pSet->owner()->id == $this->auth_user->id);
 
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;
+
+    $this->comment->project_id = $this->pSet->project_get_project_id();
+    $data['commentObject'] = $this->comment;
+    $data['comments'] = $this->pSet->comments($this->auth_user->isAdministrator());
+    $data['IncludeSessionID'] = true;
 
     $data['assets'] = get_assets('users/portfolio');
     $data['page_title'] = $this->pSet->title;

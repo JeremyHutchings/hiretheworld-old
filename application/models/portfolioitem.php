@@ -44,7 +44,7 @@ class PortfolioItem extends BaseProject
 
   /**
    * changeItemsOrder does a bulk update on the items' sort_order field
-   * 
+   *
    * @param array $items an array of item IDs in the desired order
    * @access public
    * @return void
@@ -70,7 +70,7 @@ class PortfolioItem extends BaseProject
 
   /**
    * parentSet returns the set object containing this item
-   * 
+   *
    * @access public
    * @return void
    */
@@ -81,7 +81,7 @@ class PortfolioItem extends BaseProject
 
   /**
    * isCover checks whether this item is a cover item
-   * 
+   *
    * @access public
    * @return void
    */
@@ -98,11 +98,12 @@ class PortfolioItem extends BaseProject
    */
   public function isEntry()
   {
-    return ($this->file()->type()->code == 'dce');
+    $file = $this->file();
+    return ($file->exists()) ? ($this->file()->type()->code == 'dce') : false;
   }
 
   /**
-   * entry returns the entry object from which this item originated, or null 
+   * entry returns the entry object from which this item originated, or null
    * if the item was custom uploaded.
    *
    * @access public

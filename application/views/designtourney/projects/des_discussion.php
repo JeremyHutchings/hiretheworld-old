@@ -28,7 +28,7 @@
             'freelancer_id' => $user_id
           )); ?>
         <div class="span-24 comments">
-          <div class="comment-thread">
+          <div class="comment-thread comments-translate-you">
             <?= $this->load->view('comments/list') ?>
           </div>
         </div>
