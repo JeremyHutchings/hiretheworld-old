@@ -11,7 +11,7 @@
         <?= format($comment->date) ?>
       </p>
       <? if(($this->auth_user->isAdministrator() || ($this->auth_user->owns($comment) && $canDelete)) && !$comment->deleted): ?>
-        <div class="span-2 right last">
+        <div class="pull-right last">
           <a class="icon-delete" href="#" title="delete">Delete</a>
         </div>
       <? endif ?>

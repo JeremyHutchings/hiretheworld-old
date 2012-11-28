@@ -270,7 +270,7 @@ div.fakefile {
 .contest .comment .box
 {
   display: inline-block;
-  width: 830px;
+  width: 750px;
 }
 
 .comment .comment-avatar
@@ -317,10 +317,13 @@ div.fakefile {
 
 .contest .message-box textarea
 {
-  max-width: 900px;
-  width: 900px;
+  max-width: 700px;
+  width: 700px;
 }
 
+.contest .spacer {
+  display: none;
+}
 .contest.wrapup .message-box textarea,
 #wrap-up-page .message-box textarea
 {
