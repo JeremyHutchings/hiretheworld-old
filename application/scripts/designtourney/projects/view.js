@@ -375,6 +375,20 @@ $(function()
     $(this).select();
   });
 
+  $('#add-prize-link').click(function(ev) {
+    ev.preventDefault();
+    var last_prize = $('.prize-row').last();
+    var new_prize = last_prize.clone();
+    $('.remove-prize-link', new_prize).remove();
+    $('input', new_prize).after('<a href="#" class="remove-prize-link">remove</a>');
+    last_prize.after(new_prize);
+  });
+
+  $('.remove-prize-link').live('click', function(ev) {
+    ev.preventDefault();
+    $(this).closest('.prize-row').remove();
+  })
+
   // Event handler for showing additional prizes
   if( $('#more-prizes').length ) {
     $('#more-prizes').qtip({

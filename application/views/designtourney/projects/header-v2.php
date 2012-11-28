@@ -228,15 +228,17 @@
       </div>
       <?
         $budgetType = (object) $project->budgetType();
-        $min_prize = $project->projectType()->minimum_price * $budgetType->prize_multiplier;
+        $min_prize = round($project->projectType()->minimum_price * $budgetType->prize_multiplier);
       ?>
       <? foreach( $project->prizes() as $key => $prize ): ?>
-          <div class="row">
+        <? if( $prize->amount >= $min_prize ): ?>
+          <div class="row prize-row">
             <div class="span offset2 text-right">
               <label class="upgrade-label"><?= ordinal($key+1) ?> prize</label>
             </div>
             <input type="text" disabled="disabled" value="<?= $prize->amount ?>" class="span1" />
           </div>
+        <? endif ?>
       <? endforeach ?>
       <div class="row">
         <div class="span offset2 pull-up">
