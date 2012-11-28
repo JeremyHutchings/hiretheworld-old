@@ -1259,6 +1259,7 @@ class Users extends CI_Controller {
           $this->pSet->featured = $p->featured;
           $this->pSet->last_modified = $p->ddate;
           $this->pSet->visible = 1;
+          $this->pSet->deleted = 0;
           $this->pSet->save();
 
           $this->pItem->file_id = $p->file()->id;
@@ -1316,6 +1317,7 @@ class Users extends CI_Controller {
             $this->pItem->set_id = $this->pSet->id;
             $this->pItem->description = $e->description;
             $this->pItem->visible = '1';
+            $this->pItem->deleted = 0;
             $this->pItem->sort_order = $sort_order++;
             $this->pItem->save();
 
@@ -1327,6 +1329,7 @@ class Users extends CI_Controller {
           $this->pSet->description = $contest->public_description;
           $this->pSet->url = createProjectURL($contest);
           $this->pSet->visible = '1';
+          $this->pSet->deleted = 0;
 
           $last_modified = add_date($contest->length(), 'days', strtotime($contest->start_date));
           $this->pSet->last_modified = dbtime($last_modified);

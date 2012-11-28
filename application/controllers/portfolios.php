@@ -158,4 +158,18 @@ class Portfolios extends CI_Controller {
     $this->pItem->read($items[0]);
     $this->pItem->parentSet()->setCoverItem($items[0]);
   }
+
+  public function deleteSet($set_id)
+  {
+    $this->pSet->read($set_id);
+    $this->pSet->delete();
+    $this->session->set_usermsg(2, 'Set successfully deleted.');
+    redirect(site_url('profile/' . $this->pSet->owner()->user_name));
+  }
+
+  public function deleteItem($item_id)
+  {
+    $this->pItem->read($item_id);
+    $this->pItem->delete();
+  }
 }

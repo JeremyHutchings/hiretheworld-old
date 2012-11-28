@@ -20,11 +20,11 @@
         <?= form_hidden('id', $set->id) ?>
         <div class="span9" id="set-content">
 
-          <div id="sets-container">
+          <div id="items-container">
 
             <? foreach ($items as $item): ?>
               <? $item = $pItemObj->load($item); ?>
-              <div class="pitem-wrapper row" id="item_<?= $item->id ?>">
+              <div class="item-wrapper row" id="item_<?= $item->id ?>">
 
                 <? if (!$set->isContest()): ?>
                   <div class="handle hide">
@@ -33,24 +33,19 @@
                   </div>
                 <? endif ?>
 
-                <div class="thumb pull-left">
+                <div class="thumb pull-left<? if ($item->isCover()): ?> set-cover<? endif ?>">
                   <div class="hidden-item-overlay<? if($item->isVisible()): ?> hide<? endif ?>"><p>Hidden</p></div>
                   <img class="img-rounded" src="<?= $item->file()->thumb() ?>" />
-                  <? if ($item->isCover()): ?>
-                    <div class="set-cover-label">Set Cover</div>
-                    <span class="tooltip-content hide">This image is the cover for this set. You can't hide or delete this image.</span>
-                  <? endif ?>
                 </div>
+                <? if ($item->isCover()): ?>
+                  <span class="tooltip-content hide">This image is the cover for this set. You can't hide or delete this image.</span>
+                <? endif ?>
 
                 <div class="item-info">
 
-                  <div class="remove-hide-btns">
-                    <? if (!$item->isCover()): ?>
-                      <a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a>
-                      <? if (!$set->isContest()): ?>
-                        <a href="#" class="remove-item"><i class="icon-remove remove-item"></i></a>
-                      <? endif ?>
-                    <? endif ?>
+                  <div class="delete-hide-btns<? if ($item->isCover()): ?> hide<? endif ?>">
+                    <a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a>
+                    <? if (!$set->isContest()): ?><a href="#" class="delete-item"><i class="icon-remove delete-item"></i></a><? endif ?>
                   </div>
 
                   <div class="product-type">
@@ -64,7 +59,7 @@
                                             'value' => $item->description,
                                             'rows' => '3',
                                             'placeholder' => 'Describe the item (optional)',
-                                            'class' => 'item-desc-box')); ?>
+                                            'class' => 'item-desc-box span6')); ?>
                   </div>
                 </div>
               </div>

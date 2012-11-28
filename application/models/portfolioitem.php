@@ -57,8 +57,15 @@ class PortfolioItem extends BaseProject
 
   public function delete()
   {
-    $this->deleted = 1;
-    $this->save();
+    if (!$this->isEntry())
+    {
+      $this->deleted = 1;
+      $this->save();
+    }
+    else
+    {
+      header('HTTP/1.0 500 Can\'t delete an entry');
+    }
   }
 
   /**
@@ -155,8 +162,15 @@ class PortfolioItem extends BaseProject
 
   public function setVisible($visible = true)
   {
-    $this->visible = $visible;
-    $this->save();
+    if ($this->isCover() && !$visible)
+    {
+      header('HTTP/1.0 500 Can\'t hide a cover item');
+    }
+    else
+    {
+      $this->visible = $visible;
+      $this->save();
+    }
   }
 
   public function hide()

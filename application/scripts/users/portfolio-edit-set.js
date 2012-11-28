@@ -37,7 +37,18 @@ function cancelField(ev) {
     form = $(ev.target).parents('form');
   form.hide().siblings('.editable').show();
 }
-
+function refreshItems() {
+  var data = $('#items-container').sortable('refresh').sortable('serialize');
+  var url = $('#base_url').val() + 'portfolios/processItemsOrder';
+  $.post(url, data, function() {
+    var new_cover = $('div.item-wrapper:first');
+    $('.item-wrapper').children('.thumb').removeClass('set-cover');
+    $('.item-wrapper').find('.delete-hide-btns').show();
+    new_cover.children('.thumb').addClass('set-cover');
+    new_cover.find('.hidden-item-overlay').hide();
+    new_cover.find('.delete-hide-btns').hide();
+  });
+}
 function setupBinds() {
   var d = $(document);
   // edit title
@@ -76,7 +87,7 @@ function setupBinds() {
   d.on({click: function(e) {
     e.preventDefault();
     var that = $(this);
-    var id = $(this).parents('.pitem-wrapper').attr('id').split('_'); // this should come in the format "items_{id}"
+    var id = $(this).parents('.item-wrapper').attr('id').split('_'); // the value of id should come in the format "items_{id}"
     id = id[1];
     if ( $(this).children('i').hasClass('icon-eye-close') ) {
       var url = $('#base_url').val() + 'portfolios/showItem/' + id;
@@ -97,37 +108,54 @@ function setupBinds() {
     $(this).children('.handle').show();
   }, mouseleave: function() {
     $(this).children('.handle').hide();
-  }}, ".pitem-wrapper");
+  }}, ".item-wrapper");
+  // delete set
+  d.on({click: function() {
+    if (confirmDelete()) {
+      var id = $('input[name="id"]').val();
+      window.location.href = $('#base_url').val() + 'portfolios/deleteSet/' + id;
+    }
+  }}, "#delete-set");
+  // delete item
+  d.on({click: function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (confirmDelete()) {
+      var wrapper = $(this).parents('.item-wrapper');
+      var id = wrapper.attr('id').split('_'); // the value of id should come in the format "items_{id}"
+      id = id[1];
+      var url = $('#base_url').val() + 'portfolios/deleteItem/' + id;
+      $.getJSON(url, function() {
+        wrapper.remove();
+        refreshItems();
+      });
+    }
+  }}, ".delete-item");
+
 }
 
 $(function() {
   setupBinds();
-  // sortable
-  $('#sets-container').sortable({
+  // make items sortable
+  $('#items-container').sortable({
     cursor: "move",
     handle: ".handle",
-    update: function() {
-      var data = $('#sets-container').sortable('serialize');
-      var url = $('#base_url').val() + 'portfolios/processItemsOrder';
-      $.post(url, data, function() {
-        // check cover item status
-      });
-    }
+    update: refreshItems
   });
   // qtips
-  $('.set-cover-label, #contest-hint').each( function() {
-    var content = $(this).siblings('span.tooltip-content');
+  $('.set-cover, #contest-hint').each( function() {
+    var content = $(this).next('span.tooltip-content');
     $(this).qtip({
-        content: content,
-        style: {
-          classes: 'ui-tooltip-dark ui-tooltip-tipsy'
-        },
-        position: {
-          my: 'top center',
-          at: 'bottom center'
-        },
-        show: 'mouseover',
-        hide: 'mouseout'
-      });
+      content: content,
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'top center',
+        at: 'bottom center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
   });
 })

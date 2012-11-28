@@ -2399,7 +2399,7 @@ class HTW_User extends BaseProject
 
     if( !isset($this->_custom_vars['_portfolio']) )
     {
-      $this->_portfolio = $ci->db->where('user_id = '.$this->id)->order_by('last_modified', 'desc')->get('portfolio_sets')->result();
+      $this->_portfolio = $ci->db->where('user_id = '.$this->id)->where('deleted', 0)->order_by('last_modified', 'desc')->get('portfolio_sets')->result();
       $this->_custom_vars['_portfolio'] = true;
     }
     return $this->_portfolio;
