@@ -991,7 +991,7 @@ class Admin extends CI_Controller {
     if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
 
     // Sorting order
-    $data['sort_by'] = 'id';
+    $data['sort_by'] = 'end_date';
     $data['sort_order'] = 'DESC';
     $sortBy = self::prepareSortOrder($filter, $data);
 
