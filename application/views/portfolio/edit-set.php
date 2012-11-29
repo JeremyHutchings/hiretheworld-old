@@ -56,7 +56,7 @@
 
                   <div class="image-description">
                     <?= form_textarea(array('name' => 'item-desc_' . $item->id,
-                                            'id' => 'item-desc' . $item->id,
+                                            'id' => 'item-desc_' . $item->id,
                                             'style' => 'resize: none',
                                             'value' => $item->description,
                                             'rows' => '3',

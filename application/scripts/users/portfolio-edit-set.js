@@ -51,6 +51,11 @@ function refreshItems() {
 }
 function setupBinds() {
   var d = $(document);
+  // scroll to upload
+  d.on({click: function(e) {
+    e.preventDefault();
+    $('html,body').animate({scrollTop: $('#upload-file-box').offset().top - 50}, 'fast');
+  }}, "#upload");
   // edit title
   d.on({mouseenter: function() {
     $(this).addClass('hoveredit');
@@ -168,8 +173,8 @@ function setupBinds() {
           $('.handle:last').clone().prependTo(item_wrapper);
           $('.hidden-item-overlay:last').clone().prependTo(item_wrapper.children('.thumb'));
           $('.delete-hide-btns:last').clone().appendTo(item_wrapper.find('.item-info'));
-          $('.product-type:last').clone().appendTo(item_wrapper.find('.item-info'));
-          $('.image-description:last').clone().appendTo(item_wrapper.find('.item-info'));
+          $('.product-type:last').clone().children('select').attr('name', 'item-prod-type_' + response.item.id).appendTo(item_wrapper.find('.item-info'));
+          $('.image-description:last').clone().children('textarea').attr('name', 'item-desc_' + response.item.id).attr('id', 'item-desc_' + response.item.id).appendTo(item_wrapper.find('.item-info'));
 
           item_wrapper.insertBefore('#progress-modal');
 
