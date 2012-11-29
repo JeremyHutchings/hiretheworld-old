@@ -149,6 +149,43 @@
   }
 
   /**
+   * Build a property array that has an element for every key in
+   * $key_list.  If the key does not exist in $data, assign the value
+   * in $not_exist_value.  $data is an array of objects such as what is
+   * returned by $ci->db->result().  $data gets passed into function
+   * extract_array_from_array.
+   *
+   * If $key_list is an array, return an array, else return a scalar.
+   *
+   * @param mixed|array
+   * @param array
+   * @param string
+   * @param string
+   * @param mixed
+   * @return mixed|array
+   */
+  function build_property_array_from_array($key_list, $data, $key_field, $value_field, $not_exist_value = false)
+  {
+    if (is_array($key_list))
+    {
+      $data = extract_array_from_array($data, $key_field, $value_field);
+
+      $ret = array();
+      foreach ($key_list as $key)
+      {
+        $ret[$key] = (isset($data[$key])) ? $data[$key] : $not_exist_value;
+      }
+
+      return $ret;
+    }
+    else
+    {
+      return (count($data)) ? $data[0]->$value_field : $not_exist_value;
+    }
+
+  }
+
+  /**
    * check to see if a property exists and that it is the correct type
    *
    * Return the property $name from object $data.  Return $default if

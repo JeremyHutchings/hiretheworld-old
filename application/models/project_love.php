@@ -114,23 +114,8 @@ class Project_Love extends BaseModel
       ) AS t ON p.id = t.id AND p.value = 1;
     ")->result();
 
-    if (is_array($project_id))
-    {
-      $data = extract_array_from_array($data, 'project_id', 'date');
-
-      $ret = array();
-      foreach ($project_ids as $project_id)
-      {
-        $ret[$project_id] = (isset($data[$project_id])) ? $data[$project_id] : false;
-      }
-
-      return $ret;
-    }
-    else
-    {
-      return (count($data)) ? $data[0]->date : false;
-    }
-
+    $project_ids = is_array($project_id) ? $project_ids : (int)$project_id;
+    return build_property_array_from_array($project_ids, $data, 'project_id', 'date');
   }
 
   /**
@@ -199,23 +184,8 @@ class Project_Love extends BaseModel
       GROUP BY project_id;
     ")->result();
 
-    if (is_array($project_id))
-    {
-      $data = extract_array_from_array($data, 'project_id', 'cnt');
-
-      $ret = array();
-      foreach ($project_ids as $project_id)
-      {
-        $ret[$project_id] = (isset($data[$project_id])) ? $data[$project_id] : 0;
-      }
-
-      return $ret;
-    }
-    else
-    {
-      return (count($data)) ? $data[0]->cnt : 0;
-    }
-
+    $project_ids = is_array($project_id) ? $project_ids : (int)$project_id;
+    return build_property_array_from_array($project_ids, $data, 'project_id', 'cnt');
   }
 
 }
