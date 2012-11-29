@@ -201,16 +201,16 @@ function setupBinds() {
                 // copied from above
 
                 // draw item-wrapper, add it to the box and refresh sortable
-                var item_wrapper = '<div class="item-wrapper row" id="item_' + response.item.id + '">';
-                item_wrapper += '<div class="thumb pull-left"><img class="img-rounded" src="' + response.file.link + '" /></div>';
+                var item_wrapper = '<div class="item-wrapper row" id="item_' + data.item.id + '">';
+                item_wrapper += '<div class="thumb pull-left"><img class="img-rounded" src="' + data.file.link + '" /></div>';
                 item_wrapper += '<div class="item-info"></div></div>';
                 item_wrapper = $(item_wrapper);
                 // just clone the other ones so they're all the saaaaaame
                 $('.handle:last').clone().prependTo(item_wrapper);
                 $('.hidden-item-overlay:last').clone().prependTo(item_wrapper.children('.thumb'));
                 $('.delete-hide-btns:last').clone().appendTo(item_wrapper.find('.item-info'));
-                $('.product-type:last').clone().appendTo(item_wrapper.find('.item-info'));
-                $('.image-description:last').clone().appendTo(item_wrapper.find('.item-info'));
+                $('.product-type:last').clone().children('select').attr('name', 'item-prod-type_' + data.item.id).appendTo(item_wrapper.find('.item-info'));
+                $('.image-description:last').clone().children('textarea').attr('name', 'item-desc_' + data.item.id).attr('id', 'item-desc_' + data.item.id).appendTo(item_wrapper.find('.item-info'));
 
                 item_wrapper.insertBefore('#progress-modal');
 
