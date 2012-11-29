@@ -238,7 +238,7 @@
                 <div class="span offset2 text-right">
                   <label class="upgrade-label"><?= ordinal($key+1) ?> prize</label>
                 </div>
-                <input type="text" disabled="disabled" value="<?= $prize->amount ?>" class="span1" />
+                <input type="text" disabled="disabled" value="<?= $prize->amount ?>" class="span1 prize-input" />
               </div>
             <? endif ?>
           <? endforeach ?>

@@ -1016,7 +1016,6 @@ class Projects extends CI_Controller {
       $balance_credit = Ledger::userBalance($this->auth_user->id);
       if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
 
-
       $budgetType = $this->project->budgetType();
       $data['features'] = $this->input->post('features');
       $data['extend'] = $this->input->post('extend');

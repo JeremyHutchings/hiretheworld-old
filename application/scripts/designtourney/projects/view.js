@@ -380,7 +380,7 @@ $(function()
     var last_prize = $('.prize-row').last();
     var new_prize = last_prize.clone();
     $('.remove-prize-link', new_prize).remove();
-    $('input', new_prize).addClass('new-prize-input').after('<a href="#" class="remove-prize-link">remove</a>');
+    $('input', new_prize).after('<a href="#" class="remove-prize-link">remove</a>');
     last_prize.after(new_prize);
 
     updateTotals( 'prizes' );
@@ -437,31 +437,40 @@ $(function()
 
 function updateTotals( type )
 {
-  var tax_rate = parseFloat( $('#tax-rate').text() );
-  var commision_rate = parseFloat( $('#commision-rate').text() );
-  var subtotal = 0;
-  var tax = 0;
-  var total = 0;
+  var calc_url = $('#base_url').val() + 'designtourney/projects/calculateAddonsPrice/' + $('input[name="project_id"]').val() + '/';
 
   if( type == 'prizes' ) {
+    var prizes = new Array();
     var tab_pane = $('#add-winner');
-    $('.new-prize-input').each(function(index, element) {
-      subtotal += parseFloat( $(element).val() );
+    $('.prize-input').each(function(index, element) {
+      prizes.push( $(element).val() );
     });
 
-    $('.subtotal-amount', tab_pane).text('Subtotal: $'+subtotal);
-    if( tax_rate > 0 ) {
-      tax = tax_rate * subtotal * commision_rate;
-      $('.tax-amount', tab_pane).text('Tax: $'+tax).show();
-    }
-    else
-      $('.tax-amount', tab_pane).hide();
-    total = subtotal + tax;
-    $('.total-amount', tab_pane).text('$'+total);
-    if( total > 0 )
-      $('.upgrade-totals', tab_pane).show();
-    else
-      $('.upgrade-totals', tab_pane).hide();
+    $.ajax({
+      type: 'POST',
+      url: calc_url,
+      data: { prize: prizes },
+      dataType: 'json',
+      success: function( data ) {
+        updateDisplay( tab_pane, data );
+      }
+    });
+  }
+}
+
+function updateDisplay( tab_pane, data ) {
+  if( data.tax > 0 ) {
+    $('.subtotal-amount', tab_pane).text('Subtotal: $'+data.amount).show();
+    $('.tax-amount', tab_pane).text('Tax: $'+data.tax).show();
+  }
+  else {
+    $('.subtotal-amount', tab_pane).hide();
+    $('.tax-amount', tab_pane).hide();
   }
 
+  $('.total-amount', tab_pane).text('$'+data.total);
+  if( data.total > 0 )
+    $('.upgrade-totals', tab_pane).show();
+  else
+    $('.upgrade-totals', tab_pane).hide();
 }
