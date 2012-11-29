@@ -16,12 +16,17 @@ function addView(b, a) {
   }
   $.ajax({url:window.examples.base_url + "designtourney/projects/registerView/" + d, dataType:"json", type:"post", success:function(d) {
     if(d.success) {
+      if (!b.hasClass('viewed'))
+      {
+        b.addClass('viewed');
+      }
+
       b.find(".count").html(d.num_views);
       if(a == true) {
         window.location = b.attr("href")
       }
     }
-  }})
+  }});
 }
 function expandDesign(b) {
   if(!window.examples.animating) {
@@ -119,6 +124,7 @@ function setupQTips() {
   $(".loves").qtip({content:"Show some love", style:{classes:"ui-tooltip-htw-red ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
   $(".loves.loved").qtip({content:"Loved", style:{classes:"ui-tooltip-htw-red ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
   $(".views").qtip({content:"Number of views", style:{classes:"ui-tooltip-htw-yellow ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
+  $(".views.viewed").qtip({content:"Viewed", style:{classes:"ui-tooltip-htw-yellow ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
   $(".comments").qtip({content:"Number of comments", style:{classes:"ui-tooltip-htw-yellow ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}})
 }
 function loadSlide(b) {
@@ -178,6 +184,7 @@ function design_click(b, a) {
             $("#expanded .project-stats .short").show();
             $("#expanded .project-stats .extended").hide();
             g.html($("#expanded .project-stats").html())
+            setupQTips();
           }})
         };
         e.src = j
@@ -185,7 +192,7 @@ function design_click(b, a) {
     }})
   }
 }
-function add_love(b) {
+function addLove(b) {
   var a = $(b);
   $.ajax({url:a.attr("href"), dataType:"json", success:function(b) {
     if(b.success) {
@@ -197,8 +204,10 @@ function add_love(b) {
       b.unlove ? a.addClass("loved") : a.removeClass("loved");
       a.attr("href", window.examples.base_url + "designtourney/projects/love/" + b.project_id + "/" + b.unlove + "/")
     }
-    replaceDummyButtons()
-  }})
+
+    replaceDummyButtons();
+    setupQTips();
+  }});
 }
 function setupMasonry() {
   $("#designs").masonry({itemSelector:".design-wrapper", columnWidth:5, isAnimated:false})
@@ -237,7 +246,7 @@ function setupBinds() {
   }}, ".design");
   b.on({click:function(a) {
     a.preventDefault();
-    add_love(this)
+    addLove(this)
   }}, ".love-btn");
   b.on({click:function() {
     var a = $(this).parent(), b = $(this).siblings(".item-val").html(), b = window.examples.filters.indexOf(b);
