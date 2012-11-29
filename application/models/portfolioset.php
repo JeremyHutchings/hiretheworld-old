@@ -75,7 +75,8 @@ class PortfolioSet extends BaseProject
    */
   public function getNextNumber()
   {
-    return $this->_ci->db->select('MAX(sort_order)')->from('portfolio_items')->where('set_id', $this->id)->get()->result();
+    $num = $this->_ci->db->select('MAX(sort_order)')->from('portfolio_items')->where('set_id', $this->id)->get()->result();
+    return ++$num;
   }
 
   public function owner()

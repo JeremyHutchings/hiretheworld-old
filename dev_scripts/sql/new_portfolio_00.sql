@@ -13,5 +13,6 @@ ADD deleted TINYINT DEFAULT 0;
 
 ALTER TABLE htw.portfolio_items 
 DROP category, DROP allow_comments, 
+CHANGE sort_order sort_order INT(11) NOT NULL DEFAULT 1,
 ADD visible TINYINT DEFAULT 1,
 ADD file_id INT(11) NULL DEFAULT NULL;

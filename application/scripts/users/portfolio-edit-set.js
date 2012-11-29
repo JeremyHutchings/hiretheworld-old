@@ -159,10 +159,17 @@ function setupBinds() {
             $('.status', '#progress-modal').text( $('.status', '#progress-modal').data('orig-text'));
           }, 1000);
         if( response.success === true ) {
-          // TODO add item-wrapper and refresh sortable
+          // draw item-wrapper, add it to the box and refresh sortable
           var item_wrapper = '<div class="item-wrapper row" id="item_' + response.item.id + '">';
-          item_wrapper += '<div class="handle hide"><i class="icon-arrow-up"></i><i class="icon-arrow-down"></i></div>';
-          item_wrapper += '</div>';
+          item_wrapper += '<div class="thumb pull-left"><img class="img-rounded" src="' + response.file.link + '" /></div>';
+          item_wrapper += '<div class="item-info"></div></div>';
+          item_wrapper = $(item_wrapper);
+          // just clone the other ones so they're all the saaaaaame
+          $('.handle:last').clone().prependTo(item_wrapper);
+          $('.hidden-item-overlay:last').clone().prependTo(item_wrapper.children('.thumb'));
+          $('.delete-hide-btns:last').clone().appendTo(item_wrapper.find('.item-info'));
+          $('.product-type:last').clone().appendTo(item_wrapper.find('.item-info'));
+          $('.image-description:last').clone().appendTo(item_wrapper.find('.item-info'));
 
           item_wrapper.insertBefore('#progress-modal');
 
@@ -185,7 +192,25 @@ function setupBinds() {
             dataType: 'json',
             success: function(data) {
               if( data.success === true ){
-                // TODO add item-wrapper and refresh sortable
+
+                // copied from above
+
+                // draw item-wrapper, add it to the box and refresh sortable
+                var item_wrapper = '<div class="item-wrapper row" id="item_' + response.item.id + '">';
+                item_wrapper += '<div class="thumb pull-left"><img class="img-rounded" src="' + response.file.link + '" /></div>';
+                item_wrapper += '<div class="item-info"></div></div>';
+                item_wrapper = $(item_wrapper);
+                // just clone the other ones so they're all the saaaaaame
+                $('.handle:last').clone().prependTo(item_wrapper);
+                $('.hidden-item-overlay:last').clone().prependTo(item_wrapper.children('.thumb'));
+                $('.delete-hide-btns:last').clone().appendTo(item_wrapper.find('.item-info'));
+                $('.product-type:last').clone().appendTo(item_wrapper.find('.item-info'));
+                $('.image-description:last').clone().appendTo(item_wrapper.find('.item-info'));
+
+                item_wrapper.insertBefore('#progress-modal');
+
+                $('#items-container').sortable('refresh');
+
                 $('#working-modal').modal('hide');
               }
               else
