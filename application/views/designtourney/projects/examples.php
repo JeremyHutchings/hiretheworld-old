@@ -54,6 +54,7 @@
       $love_count = isset($project_loves[$project_global_id]) ? $project_loves[$project_global_id] : 0;
       $view_count = isset($project_views[$project_global_id]) ? $project_views[$project_global_id] : 0;
       $loved = (isset($user_loves[$project_global_id]) && (!empty($user_loves[$project_global_id])));
+      $viewed = (isset($user_views[$project_global_id]) && (!empty($user_views[$project_global_id])));
     ?>
     <? if( $show_cta && !$seen_cta) : ?>
       <? $seen_cta = true ?>
@@ -95,7 +96,7 @@
           <span class="extended hidden"><a class="title-view" href="#"><?= $project_type ?> design contest: <?= $numEntries ?> custom designs / <?= $project->designersCount() ?> designers / <?= $project->length ?> days - Only <?= money($cost, true) ?></a></span>
         </div>
         <div class="left clearfix views-loves">
-          <a class="views" href="<?= createProjectURL($project) ?>">
+          <a class="views <?= $viewed ? 'viewed' : '' ?>" href="<?= createProjectURL($project) ?>">
             <?= form_hidden('project_global_id', $project_global_id) ?>
             <span class="count"><?= $view_count ?></span>
           </a>

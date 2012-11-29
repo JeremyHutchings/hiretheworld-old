@@ -2497,6 +2497,7 @@ class Projects extends CI_Controller {
     $user = $this->get_rating_user();
 
     $data['user_loves'] = Project_Love::statusByProject($user, $project_ids);
+    $data['user_views'] = Project_View::statusByProject($user, $project_ids);
     $data['project_loves'] = Project_Love::countByProject($project_ids);
     $data['project_views'] = Project_View::countByProject($project_ids);
 

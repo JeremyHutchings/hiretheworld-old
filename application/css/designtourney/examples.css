@@ -218,6 +218,7 @@ body
   padding-left: 28px;
 }
 
+.project-stats .viewed,
 .project-stats .views:hover
 {
   background: url('/application/images/icon/view_24x18_hover.png') no-repeat left;

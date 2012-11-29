@@ -89,6 +89,48 @@ class Project_View extends BaseModel
   }
 
   /**
+   * Returns the view date for a project
+   *
+   * Returns the view date for a project.  If $project_id is an integer,
+   * then return the view date, or false if not viewed.  If $project_id
+   * is an array, return an array of format (project_id => date|false).
+   *
+   * $user is a string because it could also be a session id.
+   *
+   * @param  string
+   * @param  integer|array
+   * @return (date|false) | array
+   */
+  public static function statusByProject($user, $project_id)
+  {
+    return self::scache(__METHOD__, function($user, $project_id) {
+      if (empty($project_id))
+      {
+        return self::statusForUser($user);
+      }
+
+      $ci = &get_instance();
+      $ci->load->helper('session');
+
+      $user = sanitize_rating_user($user);
+
+      $project_ids = sanitize_integer_array($project_id);
+      $project_id_list = implode(',', $project_ids);
+
+      $data = $ci->db->query("
+        SELECT p.project_id, p.date
+        FROM projects_views AS p
+        WHERE
+          user = '{$user}' AND
+          project_id IN ({$project_id_list});
+      ")->result();
+
+      $project_ids = is_array($project_id) ? $project_ids : (int)$project_id;
+      return build_property_array_from_array($project_ids, $data, 'project_id', 'date');
+    }, func_get_args());
+  }
+
+  /**
    * return all views from a user
    *
    * $user is a string because it could also be a session id.  Return an

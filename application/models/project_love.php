@@ -77,7 +77,7 @@ class Project_Love extends BaseModel
    * Returns latest like by the user for a project.  If $project_id is
    * an integer, then return the date of the latest like, or false if
    * not liked.  If $project_id is an array, return an array of format
-   * (project_id, date|false).
+   * (project_id => date|false).
    *
    * $user is a string because it could also be a session id.
    *
