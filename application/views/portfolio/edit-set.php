@@ -5,7 +5,7 @@
 
     <form id="title-form" action="<?= site_url('portfolios/processSaveTitle') ?>" method="post" class="autosave hide">
       <?= form_hidden('id', $set->id) ?>
-      <?= form_input(array('name' => 'title', 'value' => $set->_html->title, 'placeholder' => 'Set title', 'class' => 'required input-large')) ?>
+      <?= form_input(array('name' => 'title', 'value' => $set->_html->title, 'placeholder' => 'Set title', 'class' => 'required input-xxlarge span12')) ?>
     </form>
 
     <div id="set-action-btns">
