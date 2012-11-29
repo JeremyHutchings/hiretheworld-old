@@ -379,7 +379,11 @@ $(function()
     ev.preventDefault();
     var last_prize = $('.prize-row').last();
     var new_prize = last_prize.clone();
+    var new_prize_label = $('.prize-row').length + 1;
+    new_prize_label = ordinal( new_prize_label );
+
     $('.remove-prize-link', new_prize).remove();
+    $('.upgrade-label', new_prize).text( new_prize_label + ' prize');
     $('input', new_prize).after('<a href="#" class="remove-prize-link">remove</a>');
     last_prize.after(new_prize);
 
@@ -433,6 +437,13 @@ $(function()
       }
     });
   }
+
+  $('.upgrade-button').click(function(ev) {
+    ev.preventDefault();
+    if( $('#upgrade-form').length ) {
+      $('#upgrade-form').submit();
+    }
+  });
 });
 
 function updateTotals( type )
@@ -453,6 +464,7 @@ function updateTotals( type )
       dataType: 'json',
       success: function( data ) {
         updateDisplay( tab_pane, data );
+        updateForm( data );
       }
     });
   }
@@ -473,4 +485,15 @@ function updateDisplay( tab_pane, data ) {
     $('.upgrade-totals', tab_pane).show();
   else
     $('.upgrade-totals', tab_pane).hide();
+}
+
+function updateForm( data ) {
+  var pmid = $.trim( $('#pmid').text() );
+  $('#upgrade-form').remove();
+  if( pmid !== '' ) {
+    var upgrade_form = $('<form id="upgrade-form" method="post" action="/designtourney/projects/pay/' + $('input[name="project_id"]').val() + '/credit card/features"></form>');
+    upgrade_form.append( $('<input type="hidden" name="payment_method_id" />').val(pmid) );
+    upgrade_form.append( $('<input type="hidden" name="addOns" />').val(data.custom) );
+    $('html, body').append(upgrade_form);
+  }
 }

@@ -333,6 +333,7 @@ a.locked
 #page-header .upgrade-label {
   margin-top: 10px;
   margin-right: 10px;
+  width: 80px;
 }
 #page-header .tab-pane .pull-up {
   margin-top: -5px;

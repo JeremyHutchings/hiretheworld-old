@@ -266,7 +266,7 @@
               <div class="row">
                   <? if( $project->owner()->hasverifiedPaymentMethod() ): ?>
                     <div class="span">
-                      <a href="<?= site_url('designtourney/projects/pay/'.$project->id.'/credit card/features') ?>" class="btn btn-primary btn-large">Upgrade</a>
+                      <a href="<?= site_url('designtourney/projects/pay/'.$project->id.'/credit card/features') ?>" class="btn btn-primary btn-large upgrade-button">Upgrade</a>
                     </div>
                     <div class="span">
                       <small class="text-right">Use card on file:<br /> ****<?= $project->owner()->primaryPaymentMethod()->identifier ?><a href="<?= site_url('financials/payments') ?>">&nbsp;&nbsp;change</a></small>

@@ -1441,7 +1441,6 @@ class Projects extends CI_Controller {
             $addOns = $this->paypal_lib->ipn_data['custom'];
           $addOns = json_decode($addOns, true);
 
-
           foreach( $addOns as $key => $collection )
           {
             if( $key == 'features' )
