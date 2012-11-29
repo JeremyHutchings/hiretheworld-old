@@ -60,12 +60,12 @@ class Project_View extends BaseModel
     // because this is an update ignore, it will keep the record
     // associated with $to (this is usually the earlier date)
     $ci->db->query("
-      UPDATE IGNORE projects_views SET `user` = '" . $to . "'
-      WHERE `user` = '" . $from . "'
+      UPDATE IGNORE projects_views SET `user` = '{$to}'
+      WHERE `user` = '{$from}'
       ");
 
     // If we have any rows with the old user attached to, there has been a duplicate
-    $ci->db->query("DELETE FROM projects_views WHERE `user` = '" . $from . "'");
+    $ci->db->query("DELETE FROM projects_views WHERE `user` = '{$from}'");
   }
 
   /**
@@ -82,9 +82,10 @@ class Project_View extends BaseModel
 
     // because this is an insert ignore, it will keep the earlier date
     // if the same (project_id, user) pair is inserted again
+    $time = dbtime();
     $ci->db->query("
-      INSERT IGNORE INTO projects_views (`project_id`,`user`,`date`)
-      VALUES ('" . $project_id . "', '" . $user . "', '" . dbtime() . "')
+      INSERT IGNORE INTO projects_views (`project_id`, `user`, `date`)
+      VALUES ('{$project_id}', '{$user}', '{$time}')
     ");
   }
 
