@@ -398,6 +398,10 @@ $(function()
     updateTotals( 'features' );
   });
 
+  $('select[name="bonus-prizes"]', '#get-more-entries').change(function(ev) {
+    updateTotals('bonus-prizes');
+  });
+
   $('.remove-prize-link').live('click', function(ev) {
     ev.preventDefault();
     $(this).closest('.prize-row').remove();
@@ -459,6 +463,28 @@ function updateTotals( type )
       type: 'POST',
       url: calc_url,
       data: { features: features },
+      dataType: 'json',
+      success: function( data ) {
+        updateDisplay( tab_pane, data );
+        updateForm( data );
+      }
+    });
+  }
+  else if( type == 'bonus-prizes' ) {
+    var tab_pane = $('#get-more-entries');
+    var prizes = new Array();
+    var num_bonus_prizes = $('select[name="bonus-prizes"]', '#get-more-entries').val();
+    $('.prize-input').each(function(index, element) {
+      prizes.push( $(element).val() );
+    });
+    for( var i = 0; i < num_bonus_prizes; i++ ) {
+      prizes.push(50);
+    }
+
+    $.ajax({
+      type: 'POST',
+      url: calc_url,
+      data: { prize: prizes },
       dataType: 'json',
       success: function( data ) {
         updateDisplay( tab_pane, data );
