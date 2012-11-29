@@ -1421,7 +1421,6 @@ class Assignments extends CI_Controller
         $application = $this->assignment->application();
 
         $this->payments_data($data, $this->assignment);
-
         $paid = $data['ledger']->to_date->raw;
         $paid = ($paid < 0) ? 0 : $paid; // clamp to 0
 
@@ -1435,7 +1434,7 @@ class Assignments extends CI_Controller
         $unapproved = ($unapproved < 0) ? 0 : $unapproved; // clamp to 0
 
         $unpaid = (is_null($data['fixed_bid'])) ? 0 : $data['fixed_bid']->raw;
-        $unpaid -= ($paid + $pending + $inescrow + $unapproved);
+        $unpaid -= ($paid + $pending + $inescrow);
 
         $warn = (($unpaid < 0) && ($unapproved > 0) && $this->assignment->job()->isFixed()) ? -1 * $unpaid : 0;
         $unpaid = ($unpaid < 0) ? 0 : $unpaid; // clamp to 0
