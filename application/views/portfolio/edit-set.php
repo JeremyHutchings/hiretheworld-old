@@ -79,7 +79,7 @@
               </div>
               <div id="upload-file-box" class="">
                 <p class="text-center"><a href="#" id="file-open-link"><i class="icon-upload-alt icon-large"></i> Click here to Upload a File</a>
-                <input type="file" id="upload_button" class="hide" name="file" multiple="true" />
+                <input type="file" id="upload_button" class="hide" name="file" />
               </div>
             <? endif ?>
           </div>
@@ -121,6 +121,7 @@
 
           <div class="section" id="buttons">
             <button type="submit" class="btn btn-large btn-primary" value="Save"><i class="icon-save"></i> Save</button>
+            <a href="<?= createPortfolioURL($set) ?>" class="btn btn-large btn-success">View <i class="icon-arrow-right"></i></a>
           </div>
 
         </div>

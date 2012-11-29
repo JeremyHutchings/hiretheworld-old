@@ -160,7 +160,13 @@ function setupBinds() {
           }, 1000);
         if( response.success === true ) {
           // TODO add item-wrapper and refresh sortable
-          alert(response.file.link);
+          var item_wrapper = '<div class="item-wrapper row" id="item_' + response.item.id + '">';
+          item_wrapper += '<div class="handle hide"><i class="icon-arrow-up"></i><i class="icon-arrow-down"></i></div>';
+          item_wrapper += '</div>';
+
+          item_wrapper.insertBefore('#progress-modal');
+
+          $('#items-container').sortable('refresh');
         }
       },
       maxfiles: 10,

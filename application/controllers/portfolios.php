@@ -202,7 +202,7 @@ class Portfolios extends CI_Controller {
         else
         {
           $this->file->createThumb();
-          $this->pItem->file_id = $ret['id'];
+          $this->pItem->file_id = $ret['file']['id'];
           $this->pItem->sort_order = $this->pSet->getNextNumber();
           $this->pItem->save();
 
