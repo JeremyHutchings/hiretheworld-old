@@ -2368,7 +2368,7 @@ class Projects extends CI_Controller {
     if( !empty($project) && $project->exists() )
     {
       $user = $this->get_rating_user();
-      Project_View::addView($project_id, $user);
+      Project_View::add($project_id, $user);
 
       $data['num_views'] = Project_View::countByProject($project_id);
       $data['success'] = true;
@@ -2496,14 +2496,7 @@ class Projects extends CI_Controller {
 
     $user = $this->get_rating_user();
 
-    $loves = Project_Love::getLove($project_ids, $user);
-    $user_loves = array();
-    foreach($loves as $love)
-    {
-      $user_loves[$love->project_id] = $love->value;
-    }
-
-    $data['user_loves'] = $user_loves;
+    $data['user_loves'] = Project_Love::statusByProject($user, $project_ids);
     $data['project_loves'] = Project_Love::countByProject($project_ids);
     $data['project_views'] = Project_View::countByProject($project_ids);
 

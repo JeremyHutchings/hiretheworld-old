@@ -42,6 +42,12 @@ class Project_View extends BaseModel
    * Because we want unique project/user pairs we first *try* to update the rows
    * then delete all the ones that have not been updated ( meaning there is a
    * duplicate record for the new project/user pair )
+   *
+   * Usually, $from is a session id string, and $to is an id from the
+   * users table.
+   *
+   * @param string
+   * @param string
    */
   public static function convert($from, $to)
   {
@@ -51,6 +57,8 @@ class Project_View extends BaseModel
     $to = sanitize_rating_user($to);
     $from = sanitize_rating_user($from);
 
+    // because this is an update ignore, it will keep the record
+    // associated with $to (this is usually the earlier date)
     $ci->db->query("
       UPDATE IGNORE projects_views SET `user` = '" . $to . "'
       WHERE `user` = '" . $from . "'
@@ -65,13 +73,15 @@ class Project_View extends BaseModel
    * @param [type] $project_id [description]
    * @param [type] $user       [description]
    */
-  public static function addView($project_id, $user)
+  public static function add($project_id, $user)
   {
     $ci = &get_instance();
 
     $ci->load->helper('session');
     $user = sanitize_rating_user($user);
 
+    // because this is an insert ignore, it will keep the earlier date
+    // if the same (project_id, user) pair is inserted again
     $ci->db->query("
       INSERT IGNORE INTO projects_views (`project_id`,`user`,`date`)
       VALUES ('" . $project_id . "', '" . $user . "', '" . dbtime() . "')
@@ -88,7 +98,7 @@ class Project_View extends BaseModel
    * @param  string
    * @return array
    */
-  public static function statusByProject($user)
+  public static function statusForUser($user)
   {
     $ci = &get_instance();
 

@@ -47,6 +47,16 @@ class Project_Love extends BaseModel
 
   /**
    * Converts all votes from a user to a new user
+   *
+   * Make sure that votes balance after conversion and that the newest
+   * vote is reflected even after conversion.
+   *
+   * Usually, $from is a session id string, and $to is an id from the
+   * users table.  $project_id is the id to update.
+   *
+   * @param string
+   * @param string
+   * @param integer
    */
   public static function convert($from, $to, $project_id = null)
   {
@@ -64,30 +74,34 @@ class Project_Love extends BaseModel
   /**
    * getLove  ( :D )
    *
-   * Returns Latest Like by the user for a project.
+   * Returns latest like by the user for a project.  If $project_id is
+   * an integer, then return the date of the latest like, or false if
+   * not liked.  If $project_id is an array, return an array of format
+   * (project_id, date|false).
    *
    * $user is a string because it could also be a session id.
    *
-   * @param  int | array
    * @param  string
-   * @return array | false
+   * @param  integer|array
+   * @return (date|false) | array
    */
-  public static function getLove($project_id, $user)
+  public static function statusByProject($user, $project_id)
   {
+    if (empty($project_id))
+    {
+      return self::statusForUser($user);
+    }
+
     $ci = &get_instance();
-
-    if( empty($project_id) )
-      return false;
-
-    if( !is_array($project_id) )
-      $project_id = array($project_id);
-
     $ci->load->helper('session');
-    $user = sanitize_rating_user($user);
-    $project_ids = implode(',', sanitize_integer_array($project_id));
 
-    return $ci->db->query("
-      SELECT p.*
+    $user = sanitize_rating_user($user);
+
+    $project_ids = sanitize_integer_array($project_id);
+    $project_id_list = implode(',', $project_ids);
+
+    $data = $ci->db->query("
+      SELECT p.project_id, p.date
       FROM projects_loves AS p
       INNER JOIN
       (
@@ -95,10 +109,28 @@ class Project_Love extends BaseModel
         FROM projects_loves
         WHERE
           user = '{$user}' AND
-          project_id IN ({$project_ids})
+          project_id IN ({$project_id_list})
         GROUP BY project_id
-      ) AS t ON p.id = t.id;
+      ) AS t ON p.id = t.id AND p.value = 1;
     ")->result();
+
+    if (is_array($project_id))
+    {
+      $data = extract_array_from_array($data, 'project_id', 'date');
+
+      $ret = array();
+      foreach ($project_ids as $project_id)
+      {
+        $ret[$project_id] = (isset($data[$project_id])) ? $data[$project_id] : false;
+      }
+
+      return $ret;
+    }
+    else
+    {
+      return (count($data)) ? $data[0]->date : false;
+    }
+
   }
 
   /**
@@ -111,7 +143,7 @@ class Project_Love extends BaseModel
    * @param  string
    * @return array
    */
-  public static function statusByProject($user)
+  public static function statusForUser($user)
   {
     $ci = &get_instance();
 
@@ -163,8 +195,7 @@ class Project_Love extends BaseModel
         FROM projects_loves
         WHERE project_id IN ({$project_id_list})
         GROUP BY user, project_id
-      ) AS t ON p.id = t.id
-      WHERE value = 1
+      ) AS t ON p.id = t.id AND p.value = 1
       GROUP BY project_id;
     ")->result();
 
