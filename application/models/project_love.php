@@ -87,35 +87,37 @@ class Project_Love extends BaseModel
    */
   public static function statusByProject($user, $project_id)
   {
-    if (empty($project_id))
-    {
-      return self::statusForUser($user);
-    }
+    return self::scache(__METHOD__, function($user, $project_id) {
+      if (empty($project_id))
+      {
+        return self::statusForUser($user);
+      }
 
-    $ci = &get_instance();
-    $ci->load->helper('session');
+      $ci = &get_instance();
+      $ci->load->helper('session');
 
-    $user = sanitize_rating_user($user);
+      $user = sanitize_rating_user($user);
 
-    $project_ids = sanitize_integer_array($project_id);
-    $project_id_list = implode(',', $project_ids);
+      $project_ids = sanitize_integer_array($project_id);
+      $project_id_list = implode(',', $project_ids);
 
-    $data = $ci->db->query("
-      SELECT p.project_id, p.date
-      FROM projects_loves AS p
-      INNER JOIN
-      (
-        SELECT MAX(id) AS id
-        FROM projects_loves
-        WHERE
-          user = '{$user}' AND
-          project_id IN ({$project_id_list})
-        GROUP BY project_id
-      ) AS t ON p.id = t.id AND p.value = 1;
-    ")->result();
+      $data = $ci->db->query("
+        SELECT p.project_id, p.date
+        FROM projects_loves AS p
+        INNER JOIN
+        (
+          SELECT MAX(id) AS id
+          FROM projects_loves
+          WHERE
+            user = '{$user}' AND
+            project_id IN ({$project_id_list})
+          GROUP BY project_id
+        ) AS t ON p.id = t.id AND p.value = 1;
+      ")->result();
 
-    $project_ids = is_array($project_id) ? $project_ids : (int)$project_id;
-    return build_property_array_from_array($project_ids, $data, 'project_id', 'date');
+      $project_ids = is_array($project_id) ? $project_ids : (int)$project_id;
+      return build_property_array_from_array($project_ids, $data, 'project_id', 'date');
+    }, func_get_args());
   }
 
   /**
@@ -130,22 +132,24 @@ class Project_Love extends BaseModel
    */
   public static function statusForUser($user)
   {
-    $ci = &get_instance();
+    return self::scache(__METHOD__, function($user) {
+      $ci = &get_instance();
 
-    $ci->load->helper('session');
-    $user = sanitize_rating_user($user);
+      $ci->load->helper('session');
+      $user = sanitize_rating_user($user);
 
-    return $ci->db->query("
-      SELECT p.project_id, p.date
-      FROM projects_loves AS p
-      INNER JOIN
-      (
-        SELECT MAX(id) AS id
-        FROM projects_loves
-        WHERE user = '{$user}'
-        GROUP BY project_id
-      ) AS t ON p.id = t.id AND p.value = 1;
-    ")->result();
+      return $ci->db->query("
+        SELECT p.project_id, p.date
+        FROM projects_loves AS p
+        INNER JOIN
+        (
+          SELECT MAX(id) AS id
+          FROM projects_loves
+          WHERE user = '{$user}'
+          GROUP BY project_id
+        ) AS t ON p.id = t.id AND p.value = 1;
+      ")->result();
+    }, func_get_args());
   }
 
   /**
@@ -160,32 +164,34 @@ class Project_Love extends BaseModel
    */
   public static function countByProject($project_id)
   {
-    if (empty($project_id))
-    {
-      return false;
-    }
+    return self::scache(__METHOD__, function($project_id) {
+      if (empty($project_id))
+      {
+        return false;
+      }
 
-    $project_ids = sanitize_integer_array($project_id);
-    $project_id_list = implode(',', $project_ids);
+      $project_ids = sanitize_integer_array($project_id);
+      $project_id_list = implode(',', $project_ids);
 
-    $ci = &get_instance();
-    $data = $ci->db->query("
-      SELECT
-        COUNT(*) AS cnt,
-        project_id
-      FROM projects_loves AS p
-      INNER JOIN
-      (
-        SELECT MAX(id) AS id
-        FROM projects_loves
-        WHERE project_id IN ({$project_id_list})
-        GROUP BY user, project_id
-      ) AS t ON p.id = t.id AND p.value = 1
-      GROUP BY project_id;
-    ")->result();
+      $ci = &get_instance();
+      $data = $ci->db->query("
+        SELECT
+          COUNT(*) AS cnt,
+          project_id
+        FROM projects_loves AS p
+        INNER JOIN
+        (
+          SELECT MAX(id) AS id
+          FROM projects_loves
+          WHERE project_id IN ({$project_id_list})
+          GROUP BY user, project_id
+        ) AS t ON p.id = t.id AND p.value = 1
+        GROUP BY project_id;
+      ")->result();
 
-    $project_ids = is_array($project_id) ? $project_ids : (int)$project_id;
-    return build_property_array_from_array($project_ids, $data, 'project_id', 'cnt');
+      $project_ids = is_array($project_id) ? $project_ids : (int)$project_id;
+      return build_property_array_from_array($project_ids, $data, 'project_id', 'cnt');
+    }, func_get_args());
   }
 
 }

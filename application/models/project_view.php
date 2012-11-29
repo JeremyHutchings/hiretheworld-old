@@ -100,16 +100,18 @@ class Project_View extends BaseModel
    */
   public static function statusForUser($user)
   {
-    $ci = &get_instance();
+    return self::scache(__METHOD__, function($user) {
+      $ci = &get_instance();
 
-    $ci->load->helper('session');
-    $user = sanitize_rating_user($user);
+      $ci->load->helper('session');
+      $user = sanitize_rating_user($user);
 
-    return $ci->db->query("
-      SELECT p.project_id, p.date
-      FROM projects_views AS p
-      WHERE user = '{$user}';
-    ")->result();
+      return $ci->db->query("
+        SELECT p.project_id, p.date
+        FROM projects_views AS p
+        WHERE user = '{$user}';
+      ")->result();
+    }, func_get_args());
   }
 
   /**
@@ -124,26 +126,28 @@ class Project_View extends BaseModel
    */
   public static function countByProject($project_id)
   {
-    if (empty($project_id))
-    {
-      return false;
-    }
+    return self::scache(__METHOD__, function($project_id) {
+      if (empty($project_id))
+      {
+        return false;
+      }
 
-    $project_ids = sanitize_integer_array($project_id);
-    $project_id_list = implode(',', $project_ids);
+      $project_ids = sanitize_integer_array($project_id);
+      $project_id_list = implode(',', $project_ids);
 
-    $ci = &get_instance();
-    $data = $ci->db->query("
-      SELECT
-        COUNT(*) AS cnt,
-        project_id
-      FROM projects_views
-      WHERE project_id IN ({$project_id_list})
-      GROUP BY project_id;
-    ")->result();
+      $ci = &get_instance();
+      $data = $ci->db->query("
+        SELECT
+          COUNT(*) AS cnt,
+          project_id
+        FROM projects_views
+        WHERE project_id IN ({$project_id_list})
+        GROUP BY project_id;
+      ")->result();
 
-    $project_ids = is_array($project_id) ? $project_ids : (int)$project_id;
-    return build_property_array_from_array($project_ids, $data, 'project_id', 'cnt');
+      $project_ids = is_array($project_id) ? $project_ids : (int)$project_id;
+      return build_property_array_from_array($project_ids, $data, 'project_id', 'cnt');
+    }, func_get_args());
   }
 
 }
