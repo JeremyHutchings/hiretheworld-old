@@ -39,7 +39,7 @@ function cancelField(ev) {
 }
 function refreshItems() {
   var data = $('#items-container').sortable('refresh').sortable('serialize');
-  var url = $('#base_url').val() + 'portfolios/processItemsOrder';
+  var url = '/portfolios/processItemsOrder';
   $.post(url, data, function() {
     var new_cover = $('div.item-wrapper:first');
     $('.item-wrapper').children('.thumb').removeClass('set-cover');
@@ -75,13 +75,13 @@ function setupBinds() {
     var that = $(this);
     var id = $('input[name="id"]').val();
     if ( $(this).children('i').hasClass('icon-eye-close') ) {
-      var url = $('#base_url').val() + 'portfolios/showSet/' + id;
+      var url = '/portfolios/showSet/' + id;
       $.getJSON(url, function() {
         that.html('<i class="icon-eye-open"></i> Hide Set');
         $('#visibility-hint').stop().effect('highlight').html('<i class="icon-eye-open"></i> Visible to others');
       });
     } else {
-      var url = $('#base_url').val() + 'portfolios/hideSet/' + id;
+      var url = '/portfolios/hideSet/' + id;
       $.getJSON(url, function() {
         that.html('<i class="icon-eye-close"></i> Show Set');
         $('#visibility-hint').stop().effect('highlight').html('<i class="icon-eye-close"></i> Not visible to others');
@@ -95,13 +95,13 @@ function setupBinds() {
     var id = $(this).parents('.item-wrapper').attr('id').split('_'); // the value of id should come in the format "items_{id}"
     id = id[1];
     if ( $(this).children('i').hasClass('icon-eye-close') ) {
-      var url = $('#base_url').val() + 'portfolios/showItem/' + id;
+      var url = '/portfolios/showItem/' + id;
       $.getJSON(url, function() {
         that.children('i').removeClass('icon-eye-close').addClass('icon-eye-open');
         that.parents('.item-info').siblings('.thumb').children('.hidden-item-overlay').hide();
       });
     } else {
-      var url = $('#base_url').val() + 'portfolios/hideItem/' + id;
+      var url = '/portfolios/hideItem/' + id;
       $.getJSON(url, function() {
         that.children('i').removeClass('icon-eye-open').addClass('icon-eye-close');
         that.parents('.item-info').siblings('.thumb').children('.hidden-item-overlay').show();
@@ -118,7 +118,7 @@ function setupBinds() {
   d.on({click: function() {
     if (confirmDelete()) {
       var id = $('input[name="id"]').val();
-      window.location.href = $('#base_url').val() + 'portfolios/deleteSet/' + id;
+      window.location.href = '/portfolios/deleteSet/' + id;
     }
   }}, "#delete-set");
   // delete item
@@ -129,7 +129,7 @@ function setupBinds() {
       var wrapper = $(this).parents('.item-wrapper');
       var id = wrapper.attr('id').split('_'); // the value of id should come in the format "items_{id}"
       id = id[1];
-      var url = $('#base_url').val() + 'portfolios/deleteItem/' + id;
+      var url = '/portfolios/deleteItem/' + id;
       $.getJSON(url, function() {
         wrapper.remove();
         refreshItems();
@@ -145,7 +145,7 @@ function setupBinds() {
       paramname : 'file',
       refresh: 100,
       data: {
-        set_id : $('input[name="id"][type="hidden"]').val()
+        id : $('input[name="id"][type="hidden"]').val()
       },
       drop : function() {
         $('#progress-modal').modal('show');
@@ -188,16 +188,15 @@ function setupBinds() {
   } else {
     $('#upload_button').show();
     $('#file-open-link').hide();
-    $('#upload_button').live('click', function(ev){
+    $('#upload_button').live('change', function(ev) {
       var file_field = $(this);
       setTimeout(function() {
-        if( file_field.val() !== '' ) {
+        if ( file_field.val() !== '' ) {
           $('#working-modal').modal('show');
-          $('#step-two-form').ajaxSubmit({
+          $('#set-form').ajaxSubmit({
             dataType: 'json',
             success: function(data) {
-              if( data.success === true ){
-
+              if ( data.success === true ) {
                 // copied from above
 
                 // draw item-wrapper, add it to the box and refresh sortable
@@ -220,11 +219,14 @@ function setupBinds() {
               }
               else
               {
+                alert('An error occurred!');
                 $('#working-modal').modal('hide');
               }
             },
             error: function(err) {
+              alert('An error occurred!');
               $('#working-modal').modal('hide');
+
             }
           });
         }

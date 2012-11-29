@@ -93,6 +93,11 @@ class Portfolios extends CI_Controller {
 
   public function saveSet()
   {
+    if( !empty( $_FILES ) ) 
+    {
+      $this->uploadFile();
+      return;
+    }
     $this->pSet->read($this->input->post('id'));
     $this->pSet->populate($this->input);
     $this->pSet->save();
@@ -183,7 +188,7 @@ class Portfolios extends CI_Controller {
     $data['success'] = false;
     if( !empty( $_FILES ) )
     {
-      $this->pSet->read( $this->input->post('set_id') );
+      $this->pSet->read( $this->input->post('id') );
 
       $this->load->model('file');
       foreach($_FILES as $key => $val)
@@ -196,8 +201,9 @@ class Portfolios extends CI_Controller {
         $ret = $this->file->upload($key, $this->pItem, 'pf');
         if( !$ret['success'] )
         {
-          $errors = $ret['message'];
           $this->pItem->delete();
+          $errors = $ret['message'];
+          $data['error'] = $ret['message'];
         }
         else
         {
