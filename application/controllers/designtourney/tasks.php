@@ -539,7 +539,7 @@ class Tasks extends CI_Controller {
     //for all the above combinations, if a page exists with that combination, add the contest to it, otherwise create a new entry in the seo_contest table
     foreach ($page_data as $url => $page)
     {
-      print_r($page);
+      // print_r($page);
 
       $existing_page = $this->db->where('url_fragment', $url)->get('seo_contest')->row();
 
@@ -622,8 +622,8 @@ class Tasks extends CI_Controller {
 
     foreach ($pages as $page) {
       echo 'Processing page #'.str_pad($page->id, 10, ' ', STR_PAD_LEFT).', Mem: '.str_pad(byte_format(memory_get_usage(), 3), 20, ' ', STR_PAD_LEFT).', GC Cycles Collected: '.gc_collect_cycles()."\n";
-      echo '$page: ';
-      print_r($page);
+      // echo '$page: ';
+      // print_r($page);
       flush();
       $page = $this->db->where('id', $page->id)->get('seo_contest')->row();
 
