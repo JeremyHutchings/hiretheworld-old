@@ -394,53 +394,15 @@ $(function()
     updateTotals( 'extension' );
   });
 
+  $('.feature-checkbox', '#get-more-entries').change(function(ev) {
+    updateTotals( 'features' );
+  });
+
   $('.remove-prize-link').live('click', function(ev) {
     ev.preventDefault();
     $(this).closest('.prize-row').remove();
     updateTotals( 'prizes' );
   });
-
-  // Event handler for showing additional prizes
-  if( $('#more-prizes').length ) {
-    $('#more-prizes').qtip({
-      content: $('#more-prizes-content').html(),
-      style : {
-        classes : 'more-prize'
-      },
-      hide: {
-        delay: 500,
-        fixed: true
-      }
-    });
-  }
-
-  // Event handler for showing upgrad prizes
-  if( $('#add-prize').length ) {
-    $('#add-prize').qtip({
-      content: $('#add-prize-content').html(),
-      style : {
-        classes : 'more-prize'
-      },
-      hide : {
-        delay: 500,
-        fixed: true
-      }
-    });
-  }
-
-  // Event handler for contest extension
-  if( $('#contest-extension').length ) {
-    $('#contest-extension').qtip({
-      content: $('#contest-extension-content').html(),
-      style : {
-        classes : 'more-prize'
-      },
-      hide : {
-        delay: 500,
-        fixed: true
-      }
-    });
-  }
 
   $('.upgrade-button').click(function(ev) {
     ev.preventDefault();
@@ -479,6 +441,24 @@ function updateTotals( type )
       type: 'POST',
       url: calc_url,
       data: { extend: 1 },
+      dataType: 'json',
+      success: function( data ) {
+        updateDisplay( tab_pane, data );
+        updateForm( data );
+      }
+    });
+  }
+  else if( type == 'features' ) {
+    var tab_pane = $('#get-more-entries');
+    var features = new Array();
+    $('.feature-checkbox:checked:not(:disabled)', tab_pane).each(function(index, element) {
+      features.push( $(element).val() );
+    });
+
+    $.ajax({
+      type: 'POST',
+      url: calc_url,
+      data: { features: features },
       dataType: 'json',
       success: function( data ) {
         updateDisplay( tab_pane, data );
