@@ -45,6 +45,7 @@ class PortfolioSet extends BaseProject
       $this->save();
       foreach($this->items() as $item)
       {
+        $item = $this->pItem->load($item);
         $item->delete();
       }
     }

@@ -91,14 +91,51 @@ class Portfolios extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function newSet()
+  {
+    $this->load->model_temp('ProjectType', true);
+
+    $set = $this->pSet;
+    $set->title = 'New Set';
+    $set->user_id = $this->auth_user->id;
+    $owner = $this->auth_user;
+
+    $data['set'] = $set;
+    $data['items'] = '';
+    $data['product_types'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id', 'Product Type');
+
+    $data['pItemObj'] = $this->pItem;
+    $data['entryObj'] = $this->entry;
+
+    $data['assets'] = get_assets('users/portfolio-edit');
+    $data['page_title'] = $set->title;
+    $data['page_description'] = 'Portfolio set "'. $set->title . '" by ' . $owner->displayName(false);
+
+    $data['view'] = 'portfolio/edit-set';
+
+    $this->load->view('includes/main', $data);
+  }
+
   public function saveSet()
   {
-    if( !empty( $_FILES ) ) 
+    $this->pSet->read($this->input->post('id'));
+    $owner = $this->pSet->owner();
+    $owns = ($this->pSet->owner()->id == $this->auth_user->id);
+
+    if (!$this->auth_user->loggedIn() || !$owns )
     {
-      $this->uploadFile();
+      $this->session->set_usermsg(4, 'Please log in to make changes to this set.');
+      redirect(createPortfolioURL($this->pSet));
       return;
     }
-    $this->pSet->read($this->input->post('id'));
+
+    if ( !empty( $_FILES ) ) 
+    {
+      $this->uploadFile();
+      // this should only be called via ajax in the IE fallback, so we can return without saving the other fields
+      return;
+    }
+
     $this->pSet->populate($this->input);
     $this->pSet->save();
 

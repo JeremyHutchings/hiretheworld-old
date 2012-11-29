@@ -24,48 +24,50 @@
 
           <div id="items-container">
 
-            <? foreach ($items as $item): ?>
-              <? $item = $pItemObj->load($item); ?>
-              <div class="item-wrapper row" id="item_<?= $item->id ?>">
+            <? if (!empty($items)): ?>
+              <? foreach ($items as $item): ?>
+                <? $item = $pItemObj->load($item); ?>
+                <div class="item-wrapper row" id="item_<?= $item->id ?>">
 
-                <? if (!$set->isContest()): ?>
-                  <div class="handle hide">
-                    <i class="icon-arrow-up"></i>
-                    <i class="icon-arrow-down"></i>
+                  <? if (!$set->isContest()): ?>
+                    <div class="handle hide">
+                      <i class="icon-arrow-up"></i>
+                      <i class="icon-arrow-down"></i>
+                    </div>
+                  <? endif ?>
+
+                  <div class="thumb pull-left<? if ($item->isCover()): ?> set-cover<? endif ?>">
+                    <div class="hidden-item-overlay<? if($item->isVisible()): ?> hide<? endif ?>"><p>Hidden</p></div>
+                    <img class="img-rounded" src="<?= $item->file()->thumb() ?>" />
                   </div>
-                <? endif ?>
+                  <? if ($item->isCover()): ?>
+                    <span class="tooltip-content hide">This image is the cover for this set. You can't hide or delete this image.</span>
+                  <? endif ?>
 
-                <div class="thumb pull-left<? if ($item->isCover()): ?> set-cover<? endif ?>">
-                  <div class="hidden-item-overlay<? if($item->isVisible()): ?> hide<? endif ?>"><p>Hidden</p></div>
-                  <img class="img-rounded" src="<?= $item->file()->thumb() ?>" />
+                  <div class="item-info">
+
+                    <div class="delete-hide-btns<? if ($item->isCover()): ?> hide<? endif ?>">
+                      <a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a>
+                      <? if (!$set->isContest()): ?><a href="#" class="delete-item"><i class="icon-remove delete-item"></i></a><? endif ?>
+                    </div>
+
+                    <div class="product-type">
+                      <?= form_dropdown('item-prod-type_'.$item->id, $product_types) ?>
+                    </div>
+
+                    <div class="image-description">
+                      <?= form_textarea(array('name' => 'item-desc_' . $item->id,
+                                              'id' => 'item-desc_' . $item->id,
+                                              'style' => 'resize: none',
+                                              'value' => $item->description,
+                                              'rows' => '3',
+                                              'placeholder' => 'Describe the item (optional)',
+                                              'class' => 'item-desc-box span6')); ?>
+                    </div>
+                  </div>
                 </div>
-                <? if ($item->isCover()): ?>
-                  <span class="tooltip-content hide">This image is the cover for this set. You can't hide or delete this image.</span>
-                <? endif ?>
-
-                <div class="item-info">
-
-                  <div class="delete-hide-btns<? if ($item->isCover()): ?> hide<? endif ?>">
-                    <a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a>
-                    <? if (!$set->isContest()): ?><a href="#" class="delete-item"><i class="icon-remove delete-item"></i></a><? endif ?>
-                  </div>
-
-                  <div class="product-type">
-                    <?= form_dropdown('item-prod-type_'.$item->id, $product_types) ?>
-                  </div>
-
-                  <div class="image-description">
-                    <?= form_textarea(array('name' => 'item-desc_' . $item->id,
-                                            'id' => 'item-desc_' . $item->id,
-                                            'style' => 'resize: none',
-                                            'value' => $item->description,
-                                            'rows' => '3',
-                                            'placeholder' => 'Describe the item (optional)',
-                                            'class' => 'item-desc-box span6')); ?>
-                  </div>
-                </div>
-              </div>
-            <? endforeach ?>
+              <? endforeach ?>
+            <? endif ?>
 
 
             <? if (!$set->isContest()): ?>
