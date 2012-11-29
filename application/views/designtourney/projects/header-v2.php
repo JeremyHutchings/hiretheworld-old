@@ -330,7 +330,102 @@
           <hr />
         </div>
         <div class="tab-pane fade" id="get-more-entries">
-          Get more entries
+          <div class="row">
+            <div class="offset2 span">
+              <h5 class="text-center">
+                Upgrade your contest to get even more entries
+              </h5>
+            </div>
+          </div>
+          <div class="row">
+            <div class="span offset2 space-above">
+              <label class="checkbox">
+                <input type="checkbox" name="highlight" value="<?= $project->feature('hl', true)->id ?>" <?= $project->has('hl') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Highlight ( <?= $project->has('hl') ? 'Highlighted' : '$19' ?> )</strong>
+              </label>
+              Need to stand out? This option highlights your contest to our community.<br />
+              (20% more entries on average)
+            </div>
+            <div class="span offset2 space-above">
+              <label class="checkbox">
+                <input type="checkbox" name="feature" value="<?= $project->feature('f', true)->id ?>" <?= $project->has('f') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Feature ( <?= $project->has('f') ? 'Featured' : '$29' ?> )</strong>
+              </label>
+              Want to be on top? Featured contests appear at the top of all contest lists<br />
+              (30% more entries on average)
+            </div>
+            <div class="span offset2 space-above">
+              <label class="checkbox">
+                <input type="checkbox" name="email-designers" value="<?= $project->feature('ptd', true)->id ?>" <?= $project->has('ptd') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Email Elite Designers ( <?= $project->has('ptd') ? 'Email Sent' : '$99' ?> )</strong>
+              </label>
+              Want quality over quantity? This option will send a private email to our top<br />
+              performing designers requesting them to specifically work on your contest.<br />
+              (50% more elite designers per contest on average)
+            </div>
+            <div class="span offset2 space-above">
+              <label class="checkbox">
+                <input type="checkbox" name="twitter-announcement" value="<?= $project->feature('tp', true)->id ?>" <?= $project->has('tp') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Twitter Announcement ( <?= $project->has('tp') ? 'Tweeted' : '$15' ?> )</strong>
+              </label>
+              Want a louder voice? Select this option to put a promotional message out on<br />
+              HiretheWorld's main twitter feed. (followed by our design community)
+            </div>
+            <div class="span offset2 space-above">
+              <?
+              $num_of_bonus_prizes = 0;
+                foreach( $project->prizes() as $prize )
+                {
+                  if( $prize->amount < $min_prize )
+                    $num_of_bonus_prizes++;
+                }
+              ?>
+              <label>
+                <strong>Bonus Prizes</strong>
+              </label>
+              Not everyone can win a contest, but you can reward the runner ups! Buy bonus<br /> prizes to
+              encourage more designers to participate in your contest and to reward <br />individual designers
+              for all their hard work. (Note: Bonus prizes do not allow you<br />to own artwork, you need to
+              "Add Winners" to own the rights to individual designs)
+              <label class="space-above">
+                Number of Bonus Prizes&nbsp;
+                <select name="bonus-prizes" class="span1">
+                  <? for( $i = 0; $i <= 10; $i++ ): ?>
+                    <option value="<?= $i ?>" <?= ( $i > 0 && $i <= $num_of_bonus_prizes )? 'disabled="disabled"' : '' ?>><?= $i ?><?= ( $i > 0 && $i <= $num_of_bonus_prizes )? '( already added )' : '' ?></option>
+                  <? endfor ?>
+                </select> ( $50 each )
+              </label>
+            </div>
+
+            <div class="span pull-right upgrade-totals hide">
+              <div class="row">
+                <div class="span">
+                  <strong>Total Upgrade Price</strong>
+                </div>
+              </div>
+              <div class="row">
+                <div class="span upgrade-price">
+                    <p class="total-amount">$0.00</p>
+                  <div class="row">
+                    <small class="span subtotal-amount">Subtotal: $0.00</small>
+                  </div>
+                  <div class="row">
+                    <small class="span tax-amount hide">Tax: $0.00</small>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <? if( $project->owner()->hasverifiedPaymentMethod() ): ?>
+                  <div class="span">
+                    <a href="<?= site_url('designtourney/projects/pay/'.$project->id.'/credit card/features') ?>" class="btn btn-primary btn-large upgrade-button">Upgrade</a>
+                  </div>
+                  <div class="span">
+                    <small class="text-right">Use card on file:<br /> ****<?= $project->owner()->primaryPaymentMethod()->identifier ?><a href="<?= site_url('financials/payments') ?>">&nbsp;&nbsp;change</a></small>
+                  </div>
+                <? else: ?>
+                  <a href="#" id="pay-with-paypal" class="btn btn-primary btn-large">Pay with PayPal</a>
+                  <small><a href="<?= site_url('financials/payments') ?>">Add a credit card</a></small>
+                <? endif ?>
+              </div>
+            </div>
+          </div>
+          <hr />
         </div>
         <div class="tab-pane fade" id="ask-dj">
           Ask design jury

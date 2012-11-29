@@ -537,4 +537,23 @@ class Scripts extends CI_Controller {
     }
   }
 
+  public function adjustFeatures()
+  {
+    $budget_types = array(10, 11, 12);
+    $project_types = array(1,7,9,11,13,15,17,18,33,34,35);
+
+    foreach( $project_types as $type )
+    {
+      foreach( $budget_types as $btype )
+      {
+        if( $btype == 12)
+          $feature_type_id = 1;
+        else
+          $feature_type_id = 2;
+        $this->db->insert('contest_budget_types_features_project_types', array('budget_type_id'=>$btype, 'feature_id'=>'16', 'project_type_id'=>$type, 'feature_type_id'=>$feature_type_id, 'can_edit'=>1, 'default'=>1));
+        $this->db->insert('contest_budget_types_features_project_types', array('budget_type_id'=>$btype, 'feature_id'=>'17', 'project_type_id'=>$type, 'feature_type_id'=>$feature_type_id, 'can_edit'=>1, 'default'=>1));
+      }
+    }
+  }
+
 }
