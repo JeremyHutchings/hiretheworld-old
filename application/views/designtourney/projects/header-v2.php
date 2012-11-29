@@ -217,6 +217,9 @@
     <!-- </div> -->
     <? if( $this->auth_user->owns($project) ): ?>
       <div class="tab-content">
+        <span class="hide" id="tax-rate"><?= $project->taxRate() ?></span>
+        <span class="hide" id="commision-rate"><?= project::$_TOURNEY_PERCENT ?></span>
+        <span class="hide" id="pmid"><?= $this->auth_user->primaryPaymentMethod()->id ?></span>
         <div class="tab-pane fade active in" id="add-winner">
           <div class="row">
             <div class="offset2 span">
@@ -249,8 +252,6 @@
                   <strong>Total Upgrade Prize</strong>
                 </div>
               </div>
-              <span class="hide" id="tax-rate"><?= $project->taxRate() ?></span>
-              <span class="hide" id="commision-rate"><?= project::$_TOURNEY_PERCENT ?></span>
               <div class="row">
                 <div class="span upgrade-price">
                     <p class="total-amount">$0.00</p>
