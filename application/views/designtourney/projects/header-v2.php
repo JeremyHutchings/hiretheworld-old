@@ -137,7 +137,7 @@
     <!-- <div id="status-bar" class="frame toolbar grey span"> -->
       <ul class="nav nav-tabs space-above">
         <? if( $this->auth_user->owns($project) ): ?>
-          <li class="first active">
+          <li class="first">
             <a href="#add-winner" id="add-winner-link" data-toggle="tab" class="action-link">
               <?
                 $budgetType = (object) $project->budgetType();
@@ -220,7 +220,7 @@
         <span class="hide" id="tax-rate"><?= $project->taxRate() ?></span>
         <span class="hide" id="commision-rate"><?= project::$_TOURNEY_PERCENT ?></span>
         <span class="hide" id="pmid"><?= $this->auth_user->primaryPaymentMethod()->id ?></span>
-        <div class="tab-pane fade active in" id="add-winner">
+        <div class="tab-pane fade" id="add-winner">
           <div class="row">
             <div class="offset2 span">
               <h5 class="text-center">
@@ -249,7 +249,7 @@
             <div class="span pull-right upgrade-totals hide">
               <div class="row">
                 <div class="span">
-                  <strong>Total Upgrade Prize</strong>
+                  <strong>Total Upgrade Price</strong>
                 </div>
               </div>
               <div class="row">
@@ -264,25 +264,70 @@
                 </div>
               </div>
               <div class="row">
-                  <? if( $project->owner()->hasverifiedPaymentMethod() ): ?>
-                    <div class="span">
-                      <a href="<?= site_url('designtourney/projects/pay/'.$project->id.'/credit card/features') ?>" class="btn btn-primary btn-large upgrade-button">Upgrade</a>
-                    </div>
-                    <div class="span">
-                      <small class="text-right">Use card on file:<br /> ****<?= $project->owner()->primaryPaymentMethod()->identifier ?><a href="<?= site_url('financials/payments') ?>">&nbsp;&nbsp;change</a></small>
-                    </div>
-                  <? else: ?>
-                    <a href="#" id="pay-with-paypal" class="btn btn-primary btn-large">Pay with PayPal</a>
-                    <small><a href="<?= site_url('financials/payments') ?>">Add a credit card</a></small>
-                  <? endif ?>
-                </div>
+                <? if( $project->owner()->hasverifiedPaymentMethod() ): ?>
+                  <div class="span">
+                    <a href="<?= site_url('designtourney/projects/pay/'.$project->id.'/credit card/features') ?>" class="btn btn-primary btn-large upgrade-button">Upgrade</a>
+                  </div>
+                  <div class="span">
+                    <small class="text-right">Use card on file:<br /> ****<?= $project->owner()->primaryPaymentMethod()->identifier ?><a href="<?= site_url('financials/payments') ?>">&nbsp;&nbsp;change</a></small>
+                  </div>
+                <? else: ?>
+                  <a href="#" id="pay-with-paypal" class="btn btn-primary btn-large">Pay with PayPal</a>
+                  <small><a href="<?= site_url('financials/payments') ?>">Add a credit card</a></small>
+                <? endif ?>
               </div>
             </div>
           </div>
           <hr />
         </div>
         <div class="tab-pane fade" id="extend">
-          Extend
+          <div class="row">
+            <div class="offset2 span">
+              <h5 class="text-center">
+                Add more time to get more designs
+              </h5>
+            </div>
+          </div>
+          <div class="row">
+            <div class="span offset2 space-above">
+              <label class="checkbox">
+                <input type="checkbox" name="extend" <?= $project->extended ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Add 5 Days ( <?= $project->extended ? 'Extended' : money( project::$_EXTENSION_FEE ) ?> )</strong>
+              </label>
+              Note: Only one 5-day extension is allowed per contest.
+            </div>
+            <div class="span pull-right upgrade-totals hide">
+              <div class="row">
+                <div class="span">
+                  <strong>Total Upgrade Price</strong>
+                </div>
+              </div>
+              <div class="row">
+                <div class="span upgrade-price">
+                    <p class="total-amount">$0.00</p>
+                  <div class="row">
+                    <small class="span subtotal-amount">Subtotal: $0.00</small>
+                  </div>
+                  <div class="row">
+                    <small class="span tax-amount hide">Tax: $0.00</small>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <? if( $project->owner()->hasverifiedPaymentMethod() ): ?>
+                  <div class="span">
+                    <a href="<?= site_url('designtourney/projects/pay/'.$project->id.'/credit card/features') ?>" class="btn btn-primary btn-large upgrade-button">Upgrade</a>
+                  </div>
+                  <div class="span">
+                    <small class="text-right">Use card on file:<br /> ****<?= $project->owner()->primaryPaymentMethod()->identifier ?><a href="<?= site_url('financials/payments') ?>">&nbsp;&nbsp;change</a></small>
+                  </div>
+                <? else: ?>
+                  <a href="#" id="pay-with-paypal" class="btn btn-primary btn-large">Pay with PayPal</a>
+                  <small><a href="<?= site_url('financials/payments') ?>">Add a credit card</a></small>
+                <? endif ?>
+              </div>
+            </div>
+          </div>
+          <hr />
         </div>
         <div class="tab-pane fade" id="get-more-entries">
           Get more entries

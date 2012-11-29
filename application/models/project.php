@@ -100,7 +100,7 @@ class Project extends BaseProject
   /** @var static integer */
   static $_EXTENSION_LENGTH = 5;
   /** @var static integer */
-  static $_EXTENSION_FEE = 35;
+  static $_EXTENSION_FEE = 39;
   /** @var static integer */
   static $_PER_PAGE = 15;
   /** @var static integer */

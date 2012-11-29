@@ -390,11 +390,15 @@ $(function()
     updateTotals( 'prizes' );
   });
 
+  $('input[name="extend"]', '#extend').change(function(ev) {
+    updateTotals( 'extension' );
+  });
+
   $('.remove-prize-link').live('click', function(ev) {
     ev.preventDefault();
     $(this).closest('.prize-row').remove();
     updateTotals( 'prizes' );
-  })
+  });
 
   // Event handler for showing additional prizes
   if( $('#more-prizes').length ) {
@@ -461,6 +465,20 @@ function updateTotals( type )
       type: 'POST',
       url: calc_url,
       data: { prize: prizes },
+      dataType: 'json',
+      success: function( data ) {
+        updateDisplay( tab_pane, data );
+        updateForm( data );
+      }
+    });
+  }
+  else if( type == 'extension' ) {
+    var tab_pane = $('#extend');
+
+    $.ajax({
+      type: 'POST',
+      url: calc_url,
+      data: { extend: 1 },
       dataType: 'json',
       success: function( data ) {
         updateDisplay( tab_pane, data );
