@@ -193,7 +193,7 @@ class Project_View extends BaseModel
       ")->result();
 
       $project_ids = is_array($project_id) ? $project_ids : (int)$project_id;
-      return build_property_array_from_array($project_ids, $data, 'project_id', 'cnt');
+      return build_property_array_from_array($project_ids, $data, 'project_id', 'cnt', 0);
     }, func_get_args());
   }
 
