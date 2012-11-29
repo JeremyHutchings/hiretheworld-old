@@ -125,7 +125,7 @@ BEGIN
     KEY `idx_geo` (`geographic`),
     KEY `idx_niche` (`niche_id`),
     KEY `idx_niche_contest_type` (`niche_id`,`contest_type_id`)
-  ) ENGINE = MEMORY;
+  );
   -- CALL dolog('createContestMetadata', 'Created TABLE contest_metadata');
 
   -- CALL dolog('createContestMetadata', 'Starting inserts');
@@ -4408,7 +4408,7 @@ BEGIN
   update `seo_contest` set `b1` = NULL, `b2` = NULL, `b3` = NULL, `b4` = NULL, `b5` = NULL;
   -- CALL dolog('backfillAllContestPages', 'Just after  resetting b1 - b5');
   -- CALL dolog('backfillAllContestPages', 'Just before calling backfillNewContestPages');
-  CALL backfillNewContestPages(@returnCode);
+  CALL backfillNewContestPages();
   -- CALL dolog('backfillAllContestPages', 'Just after  calling backfillNewContestPages');
 
   -- Clean up

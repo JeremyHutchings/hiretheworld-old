@@ -81,6 +81,6 @@ MAILTO=""
 17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/fourthContestReminder/
 
 # SEO Engine Updates
-* 23 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/revDesignContestsSEOEngine/
-* 9 * * sat wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/revDesignContestsSEOEngine/true/
+0 23 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/revDesignContestsSEOEngine/
+0 9 * * sat wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/revDesignContestsSEOEngine/true/
 
