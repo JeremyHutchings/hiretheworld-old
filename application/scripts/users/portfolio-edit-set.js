@@ -116,7 +116,7 @@ function setupBinds() {
   }}, ".item-wrapper");
   // delete set
   d.on({click: function() {
-    if (confirmDelete()) {
+    if (confirm('Are you sure you want to delete this? All the items within this set will also be deleted!')) {
       var id = $('input[name="id"]').val();
       window.location.href = '/portfolios/deleteSet/' + id;
     }

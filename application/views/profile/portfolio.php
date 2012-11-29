@@ -1,6 +1,6 @@
 <? if ($owns): ?>
   <div class="portfolio-action-btns">
-    <a href="<?= site_url('portfolio/newSet') ?>" class="btn btn-large btn-primary"><i class="icon-plus"></i> Create a Set</a>
+    <a href="<?= site_url('portfolios/newSet') ?>" class="btn btn-large btn-primary"><i class="icon-plus"></i> Create a Set</a>
   </div>
 <? endif ?>
 
