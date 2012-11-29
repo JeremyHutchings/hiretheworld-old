@@ -49,7 +49,9 @@ class Project_Love extends BaseModel
    * Converts all votes from a user to a new user
    *
    * Make sure that votes balance after conversion and that the newest
-   * vote is reflected even after conversion.
+   * vote is reflected even after conversion.  Do this by deleting the
+   * earlier vote if it is 1, and if there is also a later vote.  By
+   * doing this, we are cancelling the earlier vote.
    *
    * Usually, $from is a session id string, and $to is an id from the
    * users table.  $project_id is the id to update.
@@ -60,15 +62,92 @@ class Project_Love extends BaseModel
    */
   public static function convert($from, $to, $project_id = null)
   {
-    $m = new self();
+    $self = new self();
+    $table = $self->_table;
+
     $ci = &get_instance();
 
-    if( $project_id != null )
-      $ci->db->where('project_id', $project_id);
+    $to = sanitize_rating_user($to);
+    $from = sanitize_rating_user($from);
 
-    return $ci->db->where('user', $from)
-                  ->set('user', $to)
-                  ->update($m->_table);
+    if (empty($project_id))
+    {
+      $query = "
+        DELETE loves.*
+        FROM `{$table}` AS loves
+        INNER JOIN
+        (
+          SELECT loved.id
+          FROM `{$table}` as loved
+          INNER JOIN
+          (
+            SELECT LEAST(t1.id, t2.id) AS id
+            FROM
+            (
+              SELECT user, project_id, MAX(id) AS id
+              FROM `{$table}`
+              WHERE user = '{$from}'
+              GROUP BY project_id
+            ) AS t1
+            INNER JOIN
+            (
+              SELECT user, project_id, MAX(id) AS id
+              FROM `{$table}`
+              WHERE user = '{$to}'
+              GROUP BY project_id
+            ) AS t2 ON t1.project_id = t2.project_id
+          ) AS t ON loved.id = t.id AND loved.value = 1
+        ) AS t ON loves.id = t.id;
+      ";
+
+      $ci->db->query($query);
+
+      return
+        $ci->db
+          ->where('user', $from)
+          ->set('user', $to)
+          ->update($table);
+    }
+    else
+    {
+      $project_id = (int)$project_id;
+
+      $query = "
+        DELETE loves.*
+        FROM `{$table}` AS loves
+        INNER JOIN
+        (
+          SELECT loved.id
+          FROM `{$table}` as loved
+          INNER JOIN
+          (
+            SELECT LEAST(t1.id, t2.id) AS id
+            FROM
+            (
+              SELECT user, project_id, MAX(id) AS id
+              FROM `{$table}`
+              WHERE user = '{$from}' AND project_id = '{$project_id}'
+            ) AS t1
+            INNER JOIN
+            (
+              SELECT user, project_id, MAX(id) AS id
+              FROM `{$table}`
+              WHERE user = '{$to}' AND project_id = '{$project_id}'
+            ) AS t2 ON t1.project_id = t2.project_id
+          ) AS t ON loved.id = t.id AND loved.value = 1
+        ) AS t ON loves.id = t.id;
+      ";
+
+      $ci->db->query($query);
+
+      return
+        $ci->db
+          ->where('user', $from)
+          ->where('project_id', $project_id)
+          ->set('user', $to)
+          ->update($table);
+    }
+
   }
 
   /**
