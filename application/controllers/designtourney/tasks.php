@@ -390,10 +390,12 @@ class Tasks extends CI_Controller {
 
   /*
   * createContestMetadata
+  *
   * Builds a temporary table of contest metadata including niches, geographic data(countries, states, cities), and contest types
   * This table is used for many of the SEO contest page building functions
   * There is a single column for all the geographic data, the geographic column can be a country, state/province or city
   * The niches here are only niches with the industry type(1)
+  *
   */
   private function createContestMetadata()
   {
@@ -460,9 +462,11 @@ class Tasks extends CI_Controller {
 
  /*
  * addNewContestPages
+ *
  * Takes any contests in the contest metadata table which are not on a SEO Contest page and adds the contests to existing SEO Contest Pages or generates new ones
  * After new contests are approved for marketing and put into niches, this can be run to add new SEO pages
  * If the seo_contest table is truncated, running this function will regenerate the table data
+ *
  */
  public function addNewContestPages($verification =  null)
  {
@@ -477,7 +481,7 @@ class Tasks extends CI_Controller {
     ini_set('zlib.output_compression', 0);
     ini_set('default_charset', 'uft-8');
 
-    //select any contests in contest metadata that are not on a seo_contest page
+    // select any contests in contest metadata that are not on a seo_contest page
     $contests = $this->db->query('SELECT contest_id, niche_id, niche_url, contest_type_id, type_url, geographic FROM contest_metadata
       JOIN mkt_metadata_niches ON niche_id = mkt_metadata_niches.id
       JOIN dt_project_types ON contest_type_id = dt_project_types.id
@@ -504,12 +508,12 @@ class Tasks extends CI_Controller {
 
     $page_data = array();
 
-    // create every combination of the metadata for seo pages; geographic + niche + type OR geographic + type OR niche + type
+    // Create every combination of the metadata for seo pages; geographic + niche + type OR geographic + type OR niche + type
     // Multiple contests can belong to the same combination
     foreach ($contests as $contest) {
       if(!empty($contest->geographic) && !empty($contest->contest_type_id))
       {
-        //Geographic niche contest_type
+        // Geographic niche contest_type
         if(!empty($contest->niche_id))
         {
           $url = str_replace(array(' ', '/'), array('-'), strtolower($contest->geographic)).'_'.$contest->niche_url.'_'.$contest->type_url;
@@ -519,14 +523,14 @@ class Tasks extends CI_Controller {
           $page_data[$url]['contests'][$contest->contest_id] = $contest->contest_id;
         }
 
-        //Geographic contest_type
+        // Geographic contest_type
         $url = str_replace(array(' ', '/'), array('-'), strtolower($contest->geographic)).'_'.$contest->type_url;
         $page_data[$url]['geographic'] = $contest->geographic;
         $page_data[$url]['contest_type_id'] = $contest->contest_type_id;
         $page_data[$url]['contests'][$contest->contest_id] = $contest->contest_id;
       }
 
-      //niche contest_type
+      // Niche contest_type
       if(!empty($contest->niche_id) && !empty($contest->contest_type_id))
       {
         $url = $contest->niche_url.'_'.$contest->type_url;
@@ -536,19 +540,19 @@ class Tasks extends CI_Controller {
       }
     }
 
-    //for all the above combinations, if a page exists with that combination, add the contest to it, otherwise create a new entry in the seo_contest table
+    // For all the above combinations, if a page exists with that combination, add the contest to it, otherwise create a new entry in the seo_contest table
     foreach ($page_data as $url => $page)
     {
       // print_r($page);
 
       $existing_page = $this->db->where('url_fragment', $url)->get('seo_contest')->row();
 
-      //if the page already exists
+      // if the page already exists
       if(!empty($existing_page))
       {
         foreach ($page['contests'] as $contest)
         {
-          //for c1 - c5, if it is empty, put a contest from this combination in
+          // for c1 - c5, if it is empty, put a contest from this combination in
           for ($j=1; $j <= 5 ; $j++)
           {
             if(empty($existing_page->{'c'.$j}))
@@ -559,7 +563,7 @@ class Tasks extends CI_Controller {
           }
         }
       }
-      else //If the page does not exist, make a new one
+      else // If the page does not exist, make a new one
       {
         $data = array('url_fragment' => $url);
         if(!empty($page['geographic']))
@@ -570,7 +574,7 @@ class Tasks extends CI_Controller {
           $data['contest_type_id'] = $page['contest_type_id'];
 
         $contests = array_keys($page['contests']);
-        //we want at most 5 contests(c1-c5)
+        // we want at most 5 contests(c1-c5)
         $contest_count = min(count($contests), 5);
         for ($i=0; $i < $contest_count; $i++)
         {
@@ -586,10 +590,12 @@ class Tasks extends CI_Controller {
 
  /*
  * backFillNewContestPages
+ *
  * This function sets the backfilled contests(columns b1-b5) on all pages in the seo_contest table
  * The algorithm weights all available contests based on the number of pages they appear on and how relevant the contest is to the current page
  * The factors that determine relevance is the same geographic area(city, state, country), the same niches, and the same contest types
  * This should create a relatively even distribution of contests on SEO pages
+ *
  */
  public function backfillNewContestPages($verification =  null)
   {
@@ -615,7 +621,7 @@ class Tasks extends CI_Controller {
     echo "Done createContestMetadata\n";
     echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
 
-    //get all pages where b1-b5 is null
+    // get all pages where b1-b5 is null
     $pages = $this->db->select('id')->where('b1 IS NULL AND b2 IS NULL AND b3 IS NULL AND b4 IS NULL AND b5 is NULL')->get('seo_contest')->result();
     echo count($pages)." pages to process:\n";
     echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
@@ -627,7 +633,7 @@ class Tasks extends CI_Controller {
       flush();
       $page = $this->db->where('id', $page->id)->get('seo_contest')->row();
 
-      //create a table of all the contests and a weighting on how desirable the contest is for this page, the higher the weight, the more desirable the contest
+      // create a table of all the contests and a weighting on how desirable the contest is for this page, the higher the weight, the more desirable the contest
       echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
       $this->db->query('DROP TABLE IF EXISTS tmp_contest_weights');
       // $this->db->query('CREATE TEMPORARY TABLE tmp_contest_weights (
@@ -637,7 +643,7 @@ class Tasks extends CI_Controller {
         PRIMARY KEY (`contest_id`)
       ) ENGINE=MEMORY');
       echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
-      //Initial weights are 1/the number of times a contest appears in the seo_contest table, frequently appearing contests are less desirable
+      // Initial weights are 1/the number of times a contest appears in the seo_contest table, frequently appearing contests are less desirable
       $this->db->query('INSERT INTO tmp_contest_weights (contest_id, desireability)
       SELECT contest, 1/COUNT(*) AS weight FROM
       (SELECT c1 AS contest FROM seo_contest WHERE c1 IS NOT NULL
@@ -665,23 +671,23 @@ class Tasks extends CI_Controller {
       echo 'Mem: '.byte_format(memory_get_usage(), 3)."\n";
 
       $contests =  array_filter(array($page->c1, $page->c2, $page->c3, $page->c4, $page->c5));
-      //if the page has contests on it
+      // if the page has contests on it
       if(!empty($contests))
       {
-        //get all the geographic data for the contests on this page(city, state, country)
+        // get all the geographic data for the contests on this page(city, state, country)
         $geo_locations = $this->db->select('geographic')->where_in('contest_id', $contests)->get('contest_metadata')->result();
         foreach ( $geo_locations as $location)
         {
           $geographic[] = '"'.$location->geographic.'"';
         }
         unset($geo_locations);
-        //remove the contests already on this page from the weighting table to avoid repeats
+        // remove the contests already on this page from the weighting table to avoid repeats
         $this->db->query('DELETE FROM tmp_contest_weights WHERE contest_id IN ('.implode(',', $contests).')');
       }
       elseif(!empty($page->geographic))
       {
-        //if the page has no contests on it but has geographic data, assume the geographic data is a city and attempt to look it up
-        //in the seo_cities table to get state and country
+        // if the page has no contests on it but has geographic data, assume the geographic data is a city and attempt to look it up
+        // in the seo_cities table to get state and country
         $location = $this->db->where('city', $page->geographic)->get('seo_cities')->row();
         if(!empty($location)) {
           $geographic = array('"'.$location->city.'"', '"'.$location->state.'"', '"'.$location->country.'"');
@@ -692,43 +698,43 @@ class Tasks extends CI_Controller {
       // echo '$geographic: ';
       // print_r($geographic);
 
-      //contests with matching geographic data and niche data are the most desirable so they get the largest weighting multiplier
+      // contests with matching geographic data and niche data are the most desirable so they get the largest weighting multiplier
       if(!empty($page->geographic) && !empty($geographic) && !empty($page->niche_id))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.15*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND niche_id = '.$page->niche_id.')');
 
-      //matching niche and contest type are the next most desirable
+      // matching niche and contest type are the next most desirable
       elseif(!empty($page->contest_type_id) && !empty($page->niche_id))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.125*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE niche_id = '.$page->niche_id.' AND contest_type_id = '.$page->contest_type_id.')');
 
-      //just matching niche is next
+      // just matching niche is next
       elseif(!empty($page->niche_id))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.10*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE niche_id = '.$page->niche_id.')');
 
-      //contest type + geographic data
+      // contest type + geographic data
       elseif(!empty($page->contest_type_id) && !empty($page->geographic))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.075*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND contest_type_id = '.$page->contest_type_id.')');
 
-      //just geographic data
+      // just geographic data
       elseif(!empty($page->geographic) && !empty($geographic))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.05*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).'))');
 
-      //just contest type
+      // just contest type
       elseif(!empty($page->contest_type_id))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.025*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE contest_type_id = '.$page->contest_type_id.')');
 
 
-      //select the 5 more desirable contests
+      // select the 5 more desirable contests
       $most_desirable = $this->db->order_by('desireability DESC, contest_id DESC')->limit(5)->get('tmp_contest_weights')->result();
       // echo '$most_desirable: ';
       // print_r($most_desirable);
 
-      //assign the most desirable contests to b1-b5
+      // assign the most desirable contests to b1-b5
       foreach ($most_desirable as $index => $contest) {
         $this->db->where('id', $page->id)->update('seo_contest', array('b'.($index+1) => $contest->contest_id));
       }
