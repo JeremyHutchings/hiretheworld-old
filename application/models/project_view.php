@@ -2,18 +2,19 @@
 /**
  * the project view model
  *
- *
  * @package Application
  * @subpackage Models
  *
- * Each "view" (click) inserts a new row in the `projects_views` table. Since we
- * only want to keep track of one view per project per view the compound key of project_id
- * and user is unique.
+ * Each "view" (click) inserts a new row in the `projects_views` table.
+ * Since we only want to keep track of one view per project per view the
+ * compound key of project_id and user is unique.
  *
- *  - compound key ordering is (project_id, user) because we don't really care about
- *    each user's view history but will be doing mostly group by project_id and this
- *    way MySQL will be performing more efficiently.
+ * $project_id is a system project id.
  *
+ *  - compound key ordering is (project_id, user) because we don't
+ *    really care about each user's view history but will be doing
+ *    mostly group by project_id and this way MySQL will be performing
+ *    more efficiently.
  */
 class Project_View extends BaseModel
 {
@@ -39,9 +40,10 @@ class Project_View extends BaseModel
   /**
    * Converts all views from a user to a new user
    *
-   * Because we want unique project/user pairs we first *try* to update the rows
-   * then delete all the ones that have not been updated ( meaning there is a
-   * duplicate record for the new project/user pair )
+   * Because we want unique project/user pairs we first *try* to update
+   * the rows then delete all the ones that have not been updated.  The
+   * rows that have not been updated will be a duplicate record for the
+   * new project/user pair.
    *
    * Usually, $from is a session id string, and $to is an id from the
    * users table.
@@ -64,12 +66,14 @@ class Project_View extends BaseModel
       WHERE `user` = '{$from}'
       ");
 
-    // If we have any rows with the old user attached to, there has been a duplicate
+    // If we have any rows with the old user attached to, there has been
+    // a duplicate
     $ci->db->query("DELETE FROM projects_views WHERE `user` = '{$from}'");
   }
 
   /**
-   * [addView description]
+   * Add a new view for the user project pair
+   *
    * @param [type] $project_id [description]
    * @param [type] $user       [description]
    */

@@ -2,23 +2,27 @@
 /**
  * the project loves model
  *
- *
  * @package Application
  * @subpackage Models
  *
+ * The projects_loves table keeps track of "likes" a person makes on a
+ * project_id.
  *
- * The projects_loves table keeps track of "likes" a person makes on a project_id
- * project_id currently points to the project id in the system projects table.
+ * $project_id is a system project id.
  *
- * We are allowing a single like per person per project. However, the check is done
- * on the client/view side rather than the backend. For every click on the like button
- * a new row is created. This way we can track the user's interaction with the like
- * button as they like/un-like contests/entries/projects.
+ * We are allowing a single like per person per project. However, the
+ * check is done on the client/view side rather than the backend. For
+ * every click on the like button a new row is created. This way we can
+ * track the user's interaction with the like button as they like /
+ * un-like contests/entries/projects.
  *
  * The value field holds the value of the action.
  *   NULL => not rated
  *   1    => Like
- *   0    => UnLike
+ *   -1   => UnLike
+ *
+ * 'UnLikes' balance out 'Likes' so if we sum over the value column, we
+ * should get the number of likes the project id received.
  */
 class Project_Love extends BaseModel
 {

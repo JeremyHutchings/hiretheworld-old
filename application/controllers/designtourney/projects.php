@@ -2368,7 +2368,7 @@ class Projects extends CI_Controller {
     if( !empty($project) && $project->exists() )
     {
       $user = $this->get_rating_user();
-      Project_View::add($project_id, $user);
+      Project_View::add($user, $project_id);
 
       $data['num_views'] = Project_View::countByProject($project_id);
       $data['success'] = true;
