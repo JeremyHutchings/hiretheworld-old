@@ -104,7 +104,7 @@
       <? endif ?>
       </h4>
       <? if($item_rating !== null || count($rating->score) > 0): ?>
-        <div class="left" itemprop="aggregateRating" itemscope itemtype="http://schema.org/AggregateRating">
+        <div itemprop="aggregateRating" itemscope itemtype="http://schema.org/AggregateRating">
           <?
             $stars = 0;
             if (count($rating->score) > 0) {
