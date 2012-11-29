@@ -77,7 +77,7 @@ class Project_View extends BaseModel
    * @param [type] $project_id [description]
    * @param [type] $user       [description]
    */
-  public static function add($project_id, $user)
+  public static function add($user, $project_id)
   {
     $ci = &get_instance();
 
