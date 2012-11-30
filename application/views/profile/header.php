@@ -9,7 +9,7 @@
       <img src="<?= $badge->url(); ?>" class="approval_badge" alt="" />
       <span class="approval_badge_tooltip hidden">HiretheWorld Approved Freelancer</span>
     <? endif ?>
-    <a href="#avatar-modal" class="btn btn-primary btn-mini block-level" data-toggle="modal"><i class="icon-upload-alt"></i> Upload New Picture</a>
+    <a href="#avatar-modal" class="btn btn-primary btn-mini btn-block" data-toggle="modal"><i class="icon-upload-alt"></i> Upload New Picture</a>
   </div>
 
   <div id="avatar-modal" class="modal hide fade" tabindex="-1" role="dialog" data-remote="<?= site_url('/users/avatarUpload') ?>" aria-labelledby="myModalLabel" aria-hidden="true">
