@@ -4,46 +4,6 @@ var token = String((new Date()).getTime()).replace(/\D/gi,'');
 
 $(function()
 {
-  $('#message-form').validate(
-  {
-    submitHandler: function(form)
-    {
-      $('#message-box').dialog('close');
-      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-      $(form).ajaxSubmit(
-      {
-        dataType: 'json',
-        success: function(data)
-        {
-          if( data.response === true )
-          {
-            $.modal.close();
-            $(form).clearForm();
-            $('body').append('<div id="success-message" class="hidden">Your message was successfully delivered.</div>');
-            $('#success-message').dialog(
-            {
-              autoOpen: true,
-              height: 100,
-              width: 400,
-              modal: true,
-              draggable: false,
-              hide: 'slide',
-              buttons:
-              {
-                'OK': function()
-                {
-                  $(this).dialog('close');
-                }
-              }
-            });
-          }
-          else {
-            alert('An error has occured. If this problem continues to happen please contact us via email ( support@hiretheworld.com ) or phone ( 1-888-771-9675 ).');
-           }
-        }
-      });
-    }
-  });
 
   pushEvent('Visited a Contest Page');
 
@@ -51,23 +11,6 @@ $(function()
   {
     pushEvent('Visited a Contest Page MKT Banner');
   }
-
-  $('#message-box').dialog(
-  {
-    autoOpen: false,
-    height: 500,
-    width:400,
-    modal: true,
-    draggable: true,
-    hide: 'slide',
-    buttons:
-    {
-      'Send': function()
-      {
-        $('form#message-form').submit();
-      }
-    }
-  });
 
   $('a.delete-project').click(function(ev)
   {
@@ -100,69 +43,6 @@ $(function()
     }
   });
 
-  $('#show').change(function(ev)
-  {
-    window.location.href=base_url+$('#uri').val()+'/'+$('#show').val()+'/';
-  });
-
-  if( $('a#vote').length )
-  {
-    if( $.trim($('#vote-qtip').html()).length )
-    {
-      $('a#vote').qtip({
-        content: $('#vote-qtip').html(),
-        style : {
-          classes : 'ui-tooltip-dark ui-tooltip-rounded vote-qtip',
-          tip:
-          {
-            width: 13
-          }
-        },
-        position :
-        {
-          my: 'top center',
-          at: 'bottom center',
-        },
-        hide: {
-          delay: 100,
-          fixed: true
-        }
-      });
-    }
-  }
-
-  if( $('.close-btn').hasClass('locked') )
-  {
-    $('.close-btn').click(function(ev)
-    {
-      ev.preventDefault();
-    });
-
-    $('.close-btn').qtip(
-    {
-      content: 'You can\'t close a contest with no entries. If you have questions or would like to pause this contest please give us a call at 1-888-771-9675.',
-      style :
-      {
-        classes : 'ui-tooltip-dark ui-tooltip-rounded',
-        tip:
-        {
-          width: 13
-        }
-      },
-      position :
-      {
-        my: 'top center',
-        at: 'bottom center',
-      }
-    });
-  }
-
-
-  $('a#vote, a.help, a.close').click(function(ev) {
-       ev.preventDefault();
-  });
-
-
   $('input[name="share_link"]').live('click',function()
   {
     $(this).select();
@@ -175,111 +55,6 @@ $(function()
     $('.action-link').each(function(index, element) {
       $(element).parent('li').removeClass('active');
     });
-  });
-
-  $('a#vote').click(function(ev) {
-    ev.preventDefault();
-
-    if( $(this).hasClass('unlocked') && $('div#ask-container').length )
-    {
-      var has_code = ($('input[name="project_code"]').val() != '' || $('#share_link').val() != '' );
-      var button_text = "Ask Your Design Jury!";
-      var save_settings = false;
-      // make sure we show the first page when the dialog opens
-      if(has_code)
-      {
-        $('#js-ask-form').hide();
-        $('#js-ask-links').show();
-        button_text = "Adjust Settings";
-      }
-      else
-      {
-        $('#js-ask-form').show();
-        $('#js-ask-links').hide();
-      }
-
-      $.fallr('show', {content: $('div#ask-div'),
-          position: 'center',
-          icon: 'chat',
-          width: '485px',
-          buttons: {
-            button1:
-            {
-              text: button_text,
-              onclick: function()
-              {
-                if(has_code && !save_settings)
-                {
-                  $('#js-ask-form').show();
-                  $('#js-ask-links').hide();
-                  $('#fallr-button-button1').html('Save Settings');
-                  save_settings = true;
-                }
-                else
-                {
-                  $.ajax({
-                    url: base_url + 'designtourney/hotornot/generateLink/',
-                    data: $('#js-ask-form').serialize(),
-                    dataType: 'json',
-                    type: 'POST',
-                    success: function(data)
-                    {
-                      if( data )
-                      {
-                        if( data.response == true )
-                        {
-                          $('#js-ask-form').fadeOut('fast', function()
-                          {
-                            $('input[name="share_link"]').val(data.link);
-                            $('#js-ask-links').find('#js-share-links').html(data.share);
-                            $('input[name="project_code"]').val(data.hot_or_not_code);
-                            setupSocialHandlers();
-                            $('#js-ask-links').fadeIn('slow');
-
-                          });
-
-                          $('#fallr-button-button1').html('Okay');
-                          $('#fallr-button-button2').remove();
-
-                          $.fallr('set',{buttons:
-                            {
-                              button1:
-                              {
-                                text: 'Okay',
-                                onclick: function()
-                                {
-                                  $('div#ask-container').load(base_url + 'designtourney/projects/view/' + project_id + '/ #ask-div');
-                                  setupSocialHandlers();
-                                  $('input[name="share_link"]').val(data.link);
-                                  $.fallr('hide');
-                                }
-                              },
-                              button2: null
-                            }
-                          });
-                        }
-                      }
-                    }
-                  });
-                }
-              }
-            },
-            button2:
-            {
-              text: 'Cancel',
-              onclick: function()
-              {
-                $('div#ask-container').html($(this).html());
-                $.fallr('hide');
-              }
-            }
-
-          }
-        });
-      $('input#page_link').click(function(ev) {
-        $(this).select();
-      });
-    }
   });
 
   $('a.close').click(function(ev) {
@@ -398,8 +173,12 @@ $(function()
     updateTotals( 'features' );
   });
 
+  $('.feature-checkbox', '#settings').change(function(ev) {
+    updateTotals( 'settings' );
+  });
+
   $('select[name="bonus-prizes"]', '#get-more-entries').change(function(ev) {
-    updateTotals('bonus-prizes');
+    updateTotals('features');
   });
 
   $('select[name="dj-rating"]', '#ask-dj').change(function(ev) {
@@ -434,6 +213,13 @@ $(function()
       $('#upgrade-form').submit();
     }
   });
+
+  $('.paypal-button').click(function(ev) {
+    ev.preventDefault();
+    if( $('#paypal-form').length ) {
+      $('#paypal-form').submit();
+    }
+  });
 });
 
 function updateTotals( type )
@@ -460,11 +246,11 @@ function updateTotals( type )
   }
   else if( type == 'extension' ) {
     var tab_pane = $('#extend');
-
+    var extend = $('input[name="extend"]:checked', tab_pane).length;
     $.ajax({
       type: 'POST',
       url: calc_url,
-      data: { extend: 1 },
+      data: { extend: extend },
       dataType: 'json',
       success: function( data ) {
         updateDisplay( tab_pane, data );
@@ -475,25 +261,12 @@ function updateTotals( type )
   else if( type == 'features' ) {
     var tab_pane = $('#get-more-entries');
     var features = new Array();
+    var prizes = new Array();
+    var num_bonus_prizes = $('select[name="bonus-prizes"]', '#get-more-entries').val();
+
     $('.feature-checkbox:checked:not(:disabled)', tab_pane).each(function(index, element) {
       features.push( $(element).val() );
     });
-
-    $.ajax({
-      type: 'POST',
-      url: calc_url,
-      data: { features: features },
-      dataType: 'json',
-      success: function( data ) {
-        updateDisplay( tab_pane, data );
-        updateForm( data );
-      }
-    });
-  }
-  else if( type == 'bonus-prizes' ) {
-    var tab_pane = $('#get-more-entries');
-    var prizes = new Array();
-    var num_bonus_prizes = $('select[name="bonus-prizes"]', '#get-more-entries').val();
     $('.prize-input').each(function(index, element) {
       prizes.push( $(element).val() );
     });
@@ -504,7 +277,25 @@ function updateTotals( type )
     $.ajax({
       type: 'POST',
       url: calc_url,
-      data: { prize: prizes },
+      data: { features: features, prize: prizes },
+      dataType: 'json',
+      success: function( data ) {
+        updateDisplay( tab_pane, data );
+        updateForm( data );
+      }
+    });
+  }
+  else if( type == 'settings' ) {
+    var tab_pane = $('#settings');
+    var features = new Array();
+    $('.feature-checkbox:checked:not(:disabled)', tab_pane).each(function(index, element) {
+      features.push( $(element).val() );
+    });
+
+    $.ajax({
+      type: 'POST',
+      url: calc_url,
+      data: { features: features },
       dataType: 'json',
       success: function( data ) {
         updateDisplay( tab_pane, data );
@@ -539,5 +330,8 @@ function updateForm( data ) {
     upgrade_form.append( $('<input type="hidden" name="payment_method_id" />').val(pmid) );
     upgrade_form.append( $('<input type="hidden" name="addOns" />').val(data.custom) );
     $('html, body').append(upgrade_form);
+  }
+  else {
+    $('#paypal-form-holder').html('').html(data.paypal_form);
   }
 }

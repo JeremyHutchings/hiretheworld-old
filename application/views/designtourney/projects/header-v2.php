@@ -218,6 +218,8 @@
       </ul>
     <!-- </div> -->
     <? if( $this->auth_user->owns($project) ): ?>
+      <div id="paypal-form-holder" class="hide"></div>
+
       <div class="tab-content">
         <span class="hide" id="tax-rate"><?= $project->taxRate() ?></span>
         <span class="hide" id="commision-rate"><?= project::$_TOURNEY_PERCENT ?></span>
@@ -274,7 +276,7 @@
                     <small class="text-right">Use card on file:<br /> ****<?= $project->owner()->primaryPaymentMethod()->identifier ?><a href="<?= site_url('financials/payments') ?>">&nbsp;&nbsp;change</a></small>
                   </div>
                 <? else: ?>
-                  <a href="#" id="pay-with-paypal" class="btn btn-primary btn-large">Pay with PayPal</a>
+                  <a href="#" class="btn btn-primary btn-large paypal-button">Pay with PayPal</a>
                   <small><a href="<?= site_url('financials/payments') ?>">Add a credit card</a></small>
                 <? endif ?>
               </div>
@@ -323,7 +325,7 @@
                     <small class="text-right">Use card on file:<br /> ****<?= $project->owner()->primaryPaymentMethod()->identifier ?><a href="<?= site_url('financials/payments') ?>">&nbsp;&nbsp;change</a></small>
                   </div>
                 <? else: ?>
-                  <a href="#" id="pay-with-paypal" class="btn btn-primary btn-large">Pay with PayPal</a>
+                  <a href="#" class="btn btn-primary btn-large paypal-button">Pay with PayPal</a>
                   <small><a href="<?= site_url('financials/payments') ?>">Add a credit card</a></small>
                 <? endif ?>
               </div>
@@ -421,7 +423,7 @@
                     <small class="text-right">Use card on file:<br /> ****<?= $project->owner()->primaryPaymentMethod()->identifier ?><a href="<?= site_url('financials/payments') ?>">&nbsp;&nbsp;change</a></small>
                   </div>
                 <? else: ?>
-                  <a href="#" id="pay-with-paypal" class="btn btn-primary btn-large">Pay with PayPal</a>
+                  <a href="#" class="btn btn-primary btn-large paypal-button">Pay with PayPal</a>
                   <small><a href="<?= site_url('financials/payments') ?>">Add a credit card</a></small>
                 <? endif ?>
               </div>
@@ -528,7 +530,62 @@
           </div>
         <? endif ?>
         <div class="tab-pane fade" id="settings">
-          change settings
+          <div class="row">
+            <div class="offset2 span">
+              <h5 class="text-center">
+                Adjust your contest's settings to your liking!
+              </h5>
+            </div>
+          </div>
+          <div class="row">
+            <div class="span offset2 space-above">
+              <label class="checkbox">
+                <input type="checkbox" class="feature-checkbox" name="blind" value="<?= $project->feature('ps', true)->id ?>" <?= $project->has('ps') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Make Contest Blind ( <?= $project->has('ps') ? 'Your contest is blind' : '$49' ?> )</strong>
+              </label>
+              Blind contests hide design entries from other designers during the length of the contest. This can work to give you more original designs.
+            </div>
+            <div class="span offset2 space-above">
+              <label class="checkbox">
+                <input type="checkbox" class="feature-checkbox" name="private" value="<?= $project->feature('nda', true)->id ?>" <?= $project->has('nda') || $project->has('see') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Make Contest Private ( <?= $project->has('nda') || $project->has('see') ? 'Your contest is private' : '$49' ?> )</strong>
+              </label>
+              Need to keep things quiet? Private contests are not used in <br />
+              HiretheWorld's marketing material and are kept out of search engines<br />
+              such as Google or Bing. Every designer in the contest must sign a<br />
+              nondisclosure agreement prior to  viewing your project details.
+            </div>
+            <div class="span pull-right upgrade-totals hide">
+              <div class="row">
+                <div class="span">
+                  <strong>Total Upgrade Price</strong>
+                </div>
+              </div>
+              <div class="row">
+                <div class="span upgrade-price">
+                    <p class="total-amount">$0.00</p>
+                  <div class="row">
+                    <small class="span subtotal-amount">Subtotal: $0.00</small>
+                  </div>
+                  <div class="row">
+                    <small class="span tax-amount hide">Tax: $0.00</small>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <? if( $project->owner()->hasverifiedPaymentMethod() ): ?>
+                  <div class="span">
+                    <a href="<?= site_url('designtourney/projects/pay/'.$project->id.'/credit card/features') ?>" class="btn btn-primary btn-large upgrade-button">Upgrade</a>
+                  </div>
+                  <div class="span">
+                    <small class="text-right">Use card on file:<br /> ****<?= $project->owner()->primaryPaymentMethod()->identifier ?><a href="<?= site_url('financials/payments') ?>">&nbsp;&nbsp;change</a></small>
+                  </div>
+                <? else: ?>
+                  <a href="#" class="btn btn-primary btn-large paypal-button">Pay with PayPal</a>
+                  <small><a href="<?= site_url('financials/payments') ?>">Add a credit card</a></small>
+                <? endif ?>
+              </div>
+            </div>
+          </div>
+          <hr />
         </div>
       </div>
     <? endif ?>

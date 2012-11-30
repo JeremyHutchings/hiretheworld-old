@@ -588,6 +588,7 @@ class Project extends BaseProject
   public function saveFeatures($paid_features = null, $free_features = null, $date = null )
   {
     parent::saveFeatures(config_item('sites')->designtourney, $paid_features, $free_features, $date);
+    $this->_custom_vars = array();
   }
 
   /**
@@ -596,6 +597,7 @@ class Project extends BaseProject
   public function saveFeature( $feature_id, $feature_type, $date = null )
   {
     parent::saveFeature(config_item('sites')->designtourney, $feature_id, $feature_type, $date);
+    $this->_custom_vars = array();
   }
 
   /**
@@ -604,6 +606,7 @@ class Project extends BaseProject
   public function deleteFeature( $feature_id )
   {
     parent::deleteFeature(config_item('sites')->designtourney, $feature_id);
+    $this->_custom_vars = array();
   }
 
   /**

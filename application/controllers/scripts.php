@@ -537,7 +537,7 @@ class Scripts extends CI_Controller {
     }
   }
 
-  public function adjustFeatures()
+  public function feature4778()
   {
     $budget_types = array(10, 11, 12);
     $project_types = array(1,7,9,11,13,15,17,18,33,34,35);
@@ -552,6 +552,21 @@ class Scripts extends CI_Controller {
           $feature_type_id = 2;
         $this->db->insert('contest_budget_types_features_project_types', array('budget_type_id'=>$btype, 'feature_id'=>'16', 'project_type_id'=>$type, 'feature_type_id'=>$feature_type_id, 'can_edit'=>1, 'default'=>1));
         $this->db->insert('contest_budget_types_features_project_types', array('budget_type_id'=>$btype, 'feature_id'=>'17', 'project_type_id'=>$type, 'feature_type_id'=>$feature_type_id, 'can_edit'=>1, 'default'=>1));
+      }
+    }
+
+    $projects = $this->db->where('status', 2)->get('dt_projects');
+    $this->load->model('project');
+    foreach( $projects as $project )
+    {
+      $this->project->load( $project );
+      if( empty($this->project->code) )
+      {
+        $this->project->code = mt_rand(100,2000) . mt_rand(100,2000);
+        $this->project->hot_or_not_public = 0;
+        $this->project->hot_or_not_friends = 1;
+        $this->project->hot_or_not_designers = 0;
+        $this->project->save();
       }
     }
   }
