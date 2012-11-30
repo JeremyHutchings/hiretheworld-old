@@ -195,15 +195,17 @@
               <? endif ?>
             </a>
           </li>
-          <li>
-            <a href="#share" id="social-sharing-link" data-toggle="tab" class="action-link">
-              <span class="large">Share</span>
-              <img src="<?= site_url('application/images/design-jury-social-icons.png') ?>" class="dj-social-icons" />
-              <i class="icon-sort-down pull-right"></i>
-              <br />
-              <span class="action-word">SHARE WITH YOUR FRIENDS</span>
-            </a>
-          </li>
+          <? if( !$project->has('see') && !$project->has('nda') ): ?>
+            <li>
+              <a href="#share" id="social-sharing-link" data-toggle="tab" class="action-link">
+                <span class="large">Share</span>
+                <img src="<?= site_url('application/images/design-jury-social-icons.png') ?>" class="dj-social-icons" />
+                <i class="icon-sort-down pull-right"></i>
+                <br />
+                <span class="action-word">SHARE WITH YOUR FRIENDS</span>
+              </a>
+            </li>
+          <? endif ?>
           <li class="last">
             <a href="#settings" id="change-settings-link" data-toggle="tab" class="action-link">
               <span class="large">Settings</span>
@@ -458,43 +460,73 @@
                     <option value="1" <?= $project->hot_or_not_entry_rating == 1 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(1, $entry_conditions, true) < 0 ? 'disabled="disabled"' : '' ?>>1 star &amp; above</option>
                     <option value="0" <?= $project->hot_or_not_entry_rating == 0 ? 'selected="selected"' : '' ?>>All entries</option>
                 </select>
+              </label>
+            </div>
+            <div class="span offset1 space-above">
+              <label>
+                <strong>
+                  2. Take this URL and share it with your friends and colleagues:
+                </strong>
+              </label>
+              <? if( !empty($project->code) )
+                {
+                  $data['assets']['share_ref'] = 'hot-or-not-page';
+                  $data['assets']['share_link'] = hot_or_not_share( $project, $project->code );
+                }
+                else
+                {
+                  $data['assets']['share_link'] = '';
+                  $data['assets']['share_ref'] = '';
+                }
+              ?>
+              <input type="text" readonly="true" id="share_link" name="share_link" value="<?= $data['assets']['share_link'] ?>" class="span10" />
+            </div>
+            <div class="span offset1">
+              <label>
+                <strong>
+                  or one click share!
+                </strong>
+              </label>
+              <?
+                if( !empty($page) and $page == 'entries' )
+                  $this->session->set_userdata('social_ref', 'single-entry');
+                else
+                  $this->session->set_userdata('social_ref', 'contest-gallery');
+                $this->load->view('includes/social-widgets/social-widget-vert-v2', $data);
+              ?>
+            </div>
+          </div>
+          <hr />
+        </div>
+        <? if( !$project->has('see') && !$project->has('nda') ): ?>
+          <div class="tab-pane fade" id="share">
+            <div class="row">
+              <div class="offset1 span">
+                <h5 class="text-center">
+                  Share your contest with your network of friends and followers and get more entries!
+                </h5>
               </div>
+            </div>
+            <div class="row">
               <div class="span offset1 space-above">
-                <label>
-                  <strong>
-                    2. Take this URL and share it with your friends and colleagues:
-                  </strong>
-                </label>
-                <? if( !empty($project->code) )
+                <?
+                  if( !empty($page) and $page == 'entries' )
                   {
-                    $data['assets']['share_ref'] = 'hot-or-not-page';
-                    $data['assets']['share_link'] = hot_or_not_share( $project, $project->code );
+                    $data['assets']['share_ref'] = 'single-entry';
+                    $data['assets']['share_link'] = share_url( $entry );
                   }
                   else
                   {
-                    $data['assets']['share_link'] = '';
-                    $data['assets']['share_ref'] = '';
+                    $data['assets']['share_ref'] = 'contest-gallery';
+                    $data['assets']['share_link'] = share_url( $project );
                   }
-                ?>
-                <input type="text" readonly="true" id="share_link" name="share_link" value="<?= $data['assets']['share_link'] ?>" class="span10" />
-              </div>
-              <div class="span offset1">
-                <label>
-                  <strong>
-                    or one click share!
-                  </strong>
-                </label>
-                <?
-                  $this->session->set_userdata('social_ref', 'hot-or-not-page');
                   $this->load->view('includes/social-widgets/social-widget-vert-v2', $data);
                 ?>
               </div>
             </div>
-          <hr />
-        </div>
-        <div class="tab-pane fade" id="share">
-          share with buddies
-        </div>
+            <hr />
+          </div>
+        <? endif ?>
         <div class="tab-pane fade" id="settings">
           change settings
         </div>
