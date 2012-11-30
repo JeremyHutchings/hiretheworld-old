@@ -2,30 +2,27 @@
 /**
  * the project loves model
  *
- *
  * @package Application
  * @subpackage Models
  *
+ * The projects_loves table keeps track of "likes" a person makes on a
+ * project_id.
  *
- * The projects_loves table keeps track of "likes" a person makes on a project_id
- * project_id currently points to the project id in the system projects table, we
- * can modify this to add a type so anything can be "liked" (e.g. individual entries )
+ * $project_id is a system project id.
  *
- *  - Samson suggested that we can add a new column "entry_id" if we ever want to
- *    implement the like system for individual entries.
- *
- *  - All the queries would have to check for "where project_id IS NULL" because
- *    every row belongs to a project or an entry. not both.
- *
- * We are allowing a single like per person per project. However, the check is done
- * on the client/view side rather than the backend. For every click on the like button
- * a new row is created. This way we can track the user's interaction with the like
- * button as they like/un-like contests/entries/projects.
+ * We are allowing a single like per person per project. However, the
+ * check is done on the client/view side rather than the backend. For
+ * every click on the like button a new row is created. This way we can
+ * track the user's interaction with the like button as they like /
+ * un-like contests/entries/projects.
  *
  * The value field holds the value of the action.
  *   NULL => not rated
  *   1    => Like
- *   0    => UnLike
+ *   -1   => UnLike
+ *
+ * 'UnLikes' balance out 'Likes' so if we sum over the value column, we
+ * should get the number of likes the project id received.
  */
 class Project_Love extends BaseModel
 {
@@ -54,43 +51,130 @@ class Project_Love extends BaseModel
 
   /**
    * Converts all votes from a user to a new user
+   *
+   * Make sure that votes balance after conversion and that the newest
+   * vote is reflected even after conversion.  Do this by deleting the
+   * earlier vote if it is 1, and if there is also a later vote.  By
+   * doing this, we are cancelling the earlier vote.
+   *
+   * Usually, $from is a session id string, and $to is an id from the
+   * users table.  $project_id is the id to update.
+   *
+   * @param string
+   * @param string
+   * @param integer
    */
   public static function convert($from, $to, $project_id = null)
   {
-    $m = new self();
+    $self = new self();
+    $table = $self->_table;
+
     $ci = &get_instance();
 
-    if( $project_id != null )
-      $ci->db->where('project_id', $project_id);
+    $to = sanitize_rating_user($to);
+    $from = sanitize_rating_user($from);
 
-    return $ci->db->where('user', $from)
-                  ->set('user', $to)
-                  ->update($m->_table);
+    if (empty($project_id))
+    {
+      $query = "
+        DELETE loves.*
+        FROM `{$table}` AS loves
+        INNER JOIN
+        (
+          SELECT loved.id
+          FROM `{$table}` as loved
+          INNER JOIN
+          (
+            SELECT LEAST(t1.id, t2.id) AS id
+            FROM
+            (
+              SELECT user, project_id, MAX(id) AS id
+              FROM `{$table}`
+              WHERE user = '{$from}'
+              GROUP BY project_id
+            ) AS t1
+            INNER JOIN
+            (
+              SELECT user, project_id, MAX(id) AS id
+              FROM `{$table}`
+              WHERE user = '{$to}'
+              GROUP BY project_id
+            ) AS t2 ON t1.project_id = t2.project_id
+          ) AS t ON loved.id = t.id AND loved.value = 1
+        ) AS t ON loves.id = t.id;
+      ";
+
+      $ci->db->query($query);
+
+      return
+        $ci->db
+          ->where('user', $from)
+          ->set('user', $to)
+          ->update($table);
+    }
+    else
+    {
+      $project_id = (int)$project_id;
+
+      $query = "
+        DELETE loves.*
+        FROM `{$table}` AS loves
+        INNER JOIN
+        (
+          SELECT loved.id
+          FROM `{$table}` as loved
+          INNER JOIN
+          (
+            SELECT LEAST(t1.id, t2.id) AS id
+            FROM
+            (
+              SELECT user, project_id, MAX(id) AS id
+              FROM `{$table}`
+              WHERE user = '{$from}' AND project_id = '{$project_id}'
+            ) AS t1
+            INNER JOIN
+            (
+              SELECT user, project_id, MAX(id) AS id
+              FROM `{$table}`
+              WHERE user = '{$to}' AND project_id = '{$project_id}'
+            ) AS t2 ON t1.project_id = t2.project_id
+          ) AS t ON loved.id = t.id AND loved.value = 1
+        ) AS t ON loves.id = t.id;
+      ";
+
+      $ci->db->query($query);
+
+      return
+        $ci->db
+          ->where('user', $from)
+          ->where('project_id', $project_id)
+          ->set('user', $to)
+          ->update($table);
+    }
+
   }
 
   /**
-   * getLove  ( :D )
+   * get the last state of the ($user, $project_id) pair
    *
-   * Returns Latest Like by the user for a project
-   * @param  int $project_id
-   * @param  string $user
+   * $user may be null because it is passed into sanitize_rating_user.
+   *
+   * Return one of -1, 0, 1.
+   *
+   * @param string
+   * @param int
+   * @return int
    */
-  public static function getLove($project_id, $user)
+  public static function last($user, $project_id)
   {
     $ci = &get_instance();
-
-    if( empty($project_id) )
-      return false;
-
-    if( !is_array($project_id) )
-      $project_id = array($project_id);
-
     $ci->load->helper('session');
-    $user = sanitize_rating_user($user);
-    $project_ids = implode(',', sanitize_integer_array($project_id));
 
-    return $ci->db->query("
-      SELECT p.*
+    $user = sanitize_rating_user($user);
+    $project_id = (int)$project_id;
+
+    $data = $ci->db->query("
+      SELECT *
       FROM projects_loves AS p
       INNER JOIN
       (
@@ -98,63 +182,173 @@ class Project_Love extends BaseModel
         FROM projects_loves
         WHERE
           user = '{$user}' AND
-          project_id IN ({$project_ids})
+          project_id = '{$project_id}'
         GROUP BY project_id
       ) AS t ON p.id = t.id;
     ")->result();
+
+    return (count($data)) ? (int)$data[0]->value : 0;
   }
 
-  public static function userLoves($user)
+  /**
+   * Add a new vote for the user project pair
+   *
+   * Enforce that the new state is different from the last state.  If
+   * the new state is the same, don't record it, but return true anyway
+   * for compatibility with existing behavior.
+   *
+   * $user may be null because it is passed into sanitize_rating_user.
+   *
+   * @param string
+   * @param int
+   * @param bool
+   * @return bool
+   */
+  public static function add($user, $project_id, $unlike = false)
   {
+    $state = ($unlike) ? -1 : 1;
+    $last_state = self::last($user, $project_id);
+    if ($last_state == $state)
+    {
+      return true;
+    }
+
     $ci = &get_instance();
-
     $ci->load->helper('session');
-    $user = sanitize_rating_user($user);
 
-    return $ci->db->query("
-      SELECT p.*
-      FROM projects_loves AS p
-      INNER JOIN
-      (
-        SELECT MAX(id) AS id
-        FROM projects_loves
-        WHERE user = '{$user}'
-        GROUP BY project_id
-      ) AS t ON p.id = t.id;
-    ")->result();
+    $self = new self;
+    $self->user = sanitize_rating_user($user);
+    $self->project_id = (int)$project_id;
+    $self->value = $state;
+    $self->date = dbtime();
+
+    return $self->save();
+  }
+
+  /**
+   * getLove  ( :D )
+   *
+   * Returns latest like by the user for a project.  If $project_id is
+   * an integer, then return the date of the latest like, or false if
+   * not liked.  If $project_id is an array, return an array of format
+   * (project_id => date|false).
+   *
+   * $user is a string because it could also be a session id.
+   * $user may be null because it is passed into sanitize_rating_user.
+   *
+   * @param  string
+   * @param  integer|array
+   * @return (date|false) | array
+   */
+  public static function statusByProject($user, $project_id)
+  {
+    return self::scache(__METHOD__, function($user, $project_id) {
+      if (empty($project_id))
+      {
+        return self::statusForUser($user);
+      }
+
+      $ci = &get_instance();
+      $ci->load->helper('session');
+
+      $user = sanitize_rating_user($user);
+
+      $project_ids = sanitize_integer_array($project_id);
+      $project_id_list = implode(',', $project_ids);
+
+      $data = $ci->db->query("
+        SELECT p.project_id, p.date
+        FROM projects_loves AS p
+        INNER JOIN
+        (
+          SELECT MAX(id) AS id
+          FROM projects_loves
+          WHERE
+            user = '{$user}' AND
+            project_id IN ({$project_id_list})
+          GROUP BY project_id
+        ) AS t ON p.id = t.id AND p.value = 1;
+      ")->result();
+
+      $project_ids = is_array($project_id) ? $project_ids : (int)$project_id;
+      return build_property_array_from_array($project_ids, $data, 'project_id', 'date');
+    }, func_get_args());
+  }
+
+  /**
+   * return all loves from a user (does not return un-loved)
+   *
+   * $user is a string because it could also be a session id.  Return an
+   * array of (project_id => date) where date is the latest date the
+   * value changed.
+   *
+   * $user may be null because it is passed into sanitize_rating_user.
+   *
+   * @param  string
+   * @return array
+   */
+  public static function statusForUser($user)
+  {
+    return self::scache(__METHOD__, function($user) {
+      $ci = &get_instance();
+
+      $ci->load->helper('session');
+      $user = sanitize_rating_user($user);
+
+      return $ci->db->query("
+        SELECT p.project_id, p.date
+        FROM projects_loves AS p
+        INNER JOIN
+        (
+          SELECT MAX(id) AS id
+          FROM projects_loves
+          WHERE user = '{$user}'
+          GROUP BY project_id
+        ) AS t ON p.id = t.id AND p.value = 1;
+      ")->result();
+    }, func_get_args());
   }
 
   /**
    * Returns number of unique likes for a project
+   *
+   * If an integer is passed in, return an integer.  If an array of
+   * projects ids is passed in, return an associative array of project
+   * ids and their counts.
+   *
    * @param  integer|array $project_id [description]
+   * @return integer|array
    */
-  public static function projectLoves($project_id)
+  public static function countByProject($project_id)
   {
-    $ci = &get_instance();
+    return self::scache(__METHOD__, function($project_id) {
+      if (empty($project_id))
+      {
+        return false;
+      }
 
-    if( empty($project_id) )
-      return false;
+      $project_ids = sanitize_integer_array($project_id);
+      $project_id_list = implode(',', $project_ids);
 
-    if( !is_array($project_id) )
-      $project_id = array($project_id);
+      $ci = &get_instance();
+      $data = $ci->db->query("
+        SELECT
+          COUNT(*) AS cnt,
+          project_id
+        FROM projects_loves AS p
+        INNER JOIN
+        (
+          SELECT MAX(id) AS id
+          FROM projects_loves
+          WHERE project_id IN ({$project_id_list})
+          GROUP BY user, project_id
+        ) AS t ON p.id = t.id AND p.value = 1
+        GROUP BY project_id;
+      ")->result();
 
-    $project_ids = implode(',', sanitize_integer_array($project_id));
-
-    return $ci->db->query("
-      SELECT
-        COUNT(*) AS cnt,
-        project_id
-      FROM projects_loves AS p
-      INNER JOIN
-      (
-        SELECT MAX(id) AS id
-        FROM projects_loves
-        WHERE project_id IN ({$project_ids})
-        GROUP BY user, project_id
-      ) AS t ON p.id = t.id
-      WHERE value = 1
-      GROUP BY project_id;
-    ")->result();
+      $project_ids = is_array($project_id) ? $project_ids : (int)$project_id;
+      return build_property_array_from_array($project_ids, $data, 'project_id', 'cnt', 0);
+    }, func_get_args());
   }
 
 }
