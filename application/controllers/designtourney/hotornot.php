@@ -492,6 +492,20 @@ class Hotornot extends CI_Controller
   }
 
   /**
+  * AJAX function to save which entry ratings
+  * to show in design jury
+  */
+  public function saveRating()
+  {
+    $this->project->read($this->input->post('project_id'));
+    if( $this->auth_user->owns( $this->project ) )
+    {
+      $this->project->hot_or_not_entry_rating = $this->input->post('rating');
+      $this->project->save();
+    }
+  }
+
+  /**
    * AJAX function to show entries selected for this design jury
    *
    * @param  integer $id   project id

@@ -3341,7 +3341,7 @@ class Project extends BaseProject
    */
   public function project_get_featured()
   {
-    return $this->getBudgetNameFromID()->code == 'Pro';
+    return $this->has('f');
   }
 
   /**
@@ -3351,7 +3351,7 @@ class Project extends BaseProject
    */
   public function project_get_display()
   {
-    return $this->getBudgetNameFromID()->code == 'Pro';
+    return $this->has('hl');
   }
 
   /**

@@ -2956,6 +2956,14 @@ class Projects extends CI_Controller {
       }
     }
 
+    // Generate the code for Design Jury
+    if( empty($this->project->code) )
+    {
+      $this->project->code = mt_rand(100,2000) . mt_rand(100,2000);
+      $this->project->hot_or_not_public = 0;
+      $this->project->hot_or_not_friends = 1;
+      $this->project->hot_or_not_designers = 0;
+    }
     // Save this son of a gun
     $this->project->save();
     if ($this->project->exists() && $this->project->status('Draft')) {

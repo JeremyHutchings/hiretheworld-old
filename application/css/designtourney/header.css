@@ -350,3 +350,6 @@ a.locked
 #page-header .tab-pane .upgrade-price small {
   font-size: 12px;
 }
+#page-header #share_link {
+  font-size: 13px;
+}

@@ -402,6 +402,26 @@ $(function()
     updateTotals('bonus-prizes');
   });
 
+  $('select[name="dj-rating"]', '#ask-dj').change(function(ev) {
+    console.log('hi');
+    var rating = $(this).val();
+    $.ajax(
+    {
+      type: 'POST',
+      url: '/designtourney/hotornot/saveRating',
+      data: {project_id: $('input[name="project_id"]').val(), rating: rating }
+    });
+  });
+
+  $('#hide-tutorial', '#ask-dj').click(function(ev) {
+    ev.preventDefault();
+    $('#dj-tutorial', '#ask-dj').toggle();
+    if( $(this).text() == 'hide tutorial' )
+      $(this).text('show tutorial');
+    else
+      $(this).text('hide tutorial');
+  });
+
   $('.remove-prize-link').live('click', function(ev) {
     ev.preventDefault();
     $(this).closest('.prize-row').remove();
