@@ -1,5 +1,5 @@
 // setup qtips for counts
-function setupCountTips()
+function count_setup_tips()
 {
   $(".count-loves").qtip({content:"Show some love", style:{classes:"ui-tooltip-htw-red ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
   $(".count-loves.count-loved").qtip({content:"Loved", style:{classes:"ui-tooltip-htw-red ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
@@ -39,7 +39,7 @@ function count_love(element)
       }
 
       replaceDummyButtons();
-      setupCountTips();
+      count_setup_tips();
     }
   });
 }
@@ -71,7 +71,7 @@ function count_view(element, follow)
         else
         {
           replaceDummyButtons();
-          setupCountTips();
+          count_setup_tips();
         }
 
       }

@@ -93,7 +93,7 @@ function applyFilters() {
       $("#designs").masonry("reload");
       $("#ajax-loader").hide();
       $("#designs").infinitescroll("update", {nextSelector:"div.navigation a:first"});
-      setupCountTips()
+      count_setup_tips()
     })
   })
 }
@@ -139,7 +139,7 @@ function design_click(b, a) {
             $("#expanded .project-stats .short").hide();
             $("#expanded .project-stats .extended").show();
             count_view($("#expanded").find(".count-views"), false);
-            setupCountTips();
+            count_setup_tips();
             $("#examples").cycle({timeout:2E3, pager:"#expand-nav", slideResize:false, pagerAnchorBuilder:function() {
               return'<a href="#" class="cycle-link">\u25cf</a>'
             }, onPagerEvent:function(a, b) {
@@ -157,7 +157,7 @@ function design_click(b, a) {
             $("#expanded .project-stats .short").show();
             $("#expanded .project-stats .extended").hide();
             g.html($("#expanded .project-stats").html())
-            setupCountTips();
+            count_setup_tips();
           }})
         };
         e.src = j
@@ -177,7 +177,7 @@ function setupInfiniteScroll() {
     setTimeout(function() {
       $("#designs").masonry("reload")
     }, 1E3);
-    setupCountTips()
+    count_setup_tips()
   })
 }
 function expandRandom() {
@@ -252,7 +252,7 @@ $(function() {
   setupInfiniteScroll();
   setupBinds();
   expandRandom();
-  setupCountTips();
+  count_setup_tips();
   setupFilters();
   initFilters()
 });
