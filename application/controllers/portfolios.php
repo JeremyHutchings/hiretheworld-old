@@ -129,13 +129,14 @@ class Portfolios extends CI_Controller {
     {
       // user is creating a new set, doesn't matter
       $this->pSet->user_id = $this->auth_user->id;
+      $this->pSet->save();
       $owns = true;
     }
 
     if (!$this->auth_user->loggedIn() || !$owns )
     {
       $this->session->set_usermsg(4, 'Please log in to make changes to this set.');
-      redirect(createPortfolioURL($this->pSet));
+      redirect(site_url(createPortfolioURL($this->pSet) . 'edit'));
       return;
     }
   }

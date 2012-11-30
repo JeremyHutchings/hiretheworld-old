@@ -5,6 +5,20 @@
       <?= form_hidden('id', $set->id) ?>
       <?= form_input(array('name' => 'title', 'value' => $set->_html->title, 'placeholder' => 'Set title', 'class' => 'required input-xxlarge span12')) ?>
 
+<? // these are unused, hidden form elements for the convenience of cloning when a new item is added ?>
+      <div class="product-type hide">
+        <?= form_dropdown('item-prod-template', $product_types) ?>
+      </div>
+      <div class="image-description hide">
+        <?= form_textarea(array('name' => 'item-desc-template',
+                                'id' => 'item-desc-template',
+                                'style' => 'resize: none',
+                                'rows' => '3',
+                                'placeholder' => 'Describe the item (optional)',
+                                'class' => 'item-desc-box span5')); ?>
+      </div>
+
+
       <div id="set-action-btns">
         <? if (!$set->isContest()): ?><a href="#upload-file-box" id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
         <a id="delete-set" class="btn btn-large"><i class="icon-trash"></i> Delete Set</a><? endif ?>
@@ -117,7 +131,7 @@
           </div>
 
           <div class="section" id="buttons">
-            <button type="submit" class="btn btn-large btn-success" value="Save"><i class="icon-save"></i> Save and View</button>
+            <button type="submit" class="btn btn-large btn-success" value="Save"><i class="icon-save"></i> Save</button>
           </div>
 
         </div>

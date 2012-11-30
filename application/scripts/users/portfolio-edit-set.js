@@ -11,6 +11,21 @@ function refreshItems() {
     new_cover.find('.delete-hide-btns').hide();
   });
 }
+function createItemWrapper(data) {
+  var thing = '<div class="item-wrapper row" id="item_' + data.item.id + '">';
+  thing += '<div class="handle hide"><i class="icon-arrow-up"></i><i class="icon-arrow-down"></i></div>';
+  thing += '<div class="thumb pull-left"><div class="hidden-item-overlay hide"><p>Hidden</p></div><img class="img-rounded" src="' + data.file.link + '" /></div>';
+  thing += '<div class="item-info"><div class="delete-hide-btns"><a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a> <a href="#" class="delete-item"><i class="icon-remove delete-item"></i></a></div></div>';
+  thing += '</div>';
+
+  thing = $(thing);
+  
+  // cheat and clone the elements
+  $('.product-type:last').clone().children('select').attr('name', 'item-prod-type_' + data.item.id).appendTo(thing.find('.item-info'));
+  $('.image-description:last').clone().children('textarea').attr('name', 'item-desc_' + data.item.id).attr('id', 'item-desc_' + data.item.id).appendTo(thing.find('.item-info'));
+
+  return thing;
+}
 function setupBinds() {
   var d = $(document);
   // scroll to upload
@@ -112,20 +127,8 @@ function setupBinds() {
             $('.status', '#progress-modal').text( $('.status', '#progress-modal').data('orig-text'));
           }, 1000);
         if( response.success === true ) {
-          // draw item-wrapper, add it to the box and refresh sortable
-          var item_wrapper = '<div class="item-wrapper row" id="item_' + response.item.id + '">';
-          item_wrapper += '<div class="thumb pull-left"><img class="img-rounded" src="' + response.file.link + '" /></div>';
-          item_wrapper += '<div class="item-info"></div></div>';
-          item_wrapper = $(item_wrapper);
-          // just clone the other ones so they're all the saaaaaame
-          $('.handle:last').clone().prependTo(item_wrapper);
-          $('.hidden-item-overlay:last').clone().prependTo(item_wrapper.children('.thumb'));
-          $('.delete-hide-btns:last').clone().appendTo(item_wrapper.find('.item-info'));
-          $('.product-type:last').clone().children('select').attr('name', 'item-prod-type_' + response.item.id).appendTo(item_wrapper.find('.item-info'));
-          $('.image-description:last').clone().children('textarea').attr('name', 'item-desc_' + response.item.id).attr('id', 'item-desc_' + response.item.id).appendTo(item_wrapper.find('.item-info'));
-
+          var item_wrapper = createItemWrapper(response);
           item_wrapper.insertBefore('#progress-modal');
-
           $('#items-container').sortable('refresh');
           refreshItems();
         }
@@ -146,22 +149,8 @@ function setupBinds() {
             dataType: 'json',
             success: function(data) {
               if ( data.success === true ) {
-                // copied from above
-
-                // draw item-wrapper, add it to the box and refresh sortable
-                var item_wrapper = '<div class="item-wrapper row" id="item_' + data.item.id + '">';
-                item_wrapper += '<div class="thumb pull-left"><img class="img-rounded" src="' + data.file.link + '" /></div>';
-                item_wrapper += '<div class="item-info"></div></div>';
-                item_wrapper = $(item_wrapper);
-                // just clone the other ones so they're all the saaaaaame
-                $('.handle:last').clone().prependTo(item_wrapper);
-                $('.hidden-item-overlay:last').clone().prependTo(item_wrapper.children('.thumb'));
-                $('.delete-hide-btns:last').clone().appendTo(item_wrapper.find('.item-info'));
-                $('.product-type:last').clone().children('select').attr('name', 'item-prod-type_' + data.item.id).appendTo(item_wrapper.find('.item-info'));
-                $('.image-description:last').clone().children('textarea').attr('name', 'item-desc_' + data.item.id).attr('id', 'item-desc_' + data.item.id).appendTo(item_wrapper.find('.item-info'));
-
+                var item_wrapper = createItemWrapper(data);
                 item_wrapper.insertBefore('#progress-modal');
-
                 $('#items-container').sortable('refresh');
                 refreshItems();
 
