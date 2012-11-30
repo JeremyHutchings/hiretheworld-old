@@ -51,10 +51,10 @@
 
       $show_cta = ((mt_rand(0, 1000) / 10) > 70); // 30% chance, So we get a random position on each page
 
-      $love_count = isset($project_loves[$project_global_id]) ? $project_loves[$project_global_id] : 0;
-      $view_count = isset($project_views[$project_global_id]) ? $project_views[$project_global_id] : 0;
-      $loved = (isset($user_loves[$project_global_id]) && (!empty($user_loves[$project_global_id])));
-      $viewed = (isset($user_views[$project_global_id]) && (!empty($user_views[$project_global_id])));
+      $love_count = $project_loves[$project_global_id];
+      $view_count = $project_views[$project_global_id];
+      $loved = $user_loves[$project_global_id];
+      $viewed = $user_views[$project_global_id];
     ?>
     <? if( $show_cta && !$seen_cta) : ?>
       <? $seen_cta = true ?>
