@@ -50,7 +50,7 @@ class Count extends CI_Controller
     {
       $this->load->model('project_love');
 
-      $result = Project_Love::add(null, $project_id);
+      $result = Project_Love::add(null, $project_id, $unlike);
 
       $data['num_loves'] = Project_Love::countByProject($project_id);
       $data['success'] = $result;

@@ -113,19 +113,12 @@ function applyFilters() {
       $("#designs").masonry("reload");
       $("#ajax-loader").hide();
       $("#designs").infinitescroll("update", {nextSelector:"div.navigation a:first"});
-      setupQTips()
+      setupCountTips()
     })
   })
 }
 function addFilterDiv(b, a) {
   $(".select-values").append('<div class="select-item"><div class="item-val">' + b + '</div><div class="item-text">' + a + '</div><div class="item-delete"></div></div>')
-}
-function setupQTips() {
-  $(".loves").qtip({content:"Show some love", style:{classes:"ui-tooltip-htw-red ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
-  $(".loves.loved").qtip({content:"Loved", style:{classes:"ui-tooltip-htw-red ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
-  $(".views").qtip({content:"Number of views", style:{classes:"ui-tooltip-htw-yellow ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
-  $(".views.viewed").qtip({content:"Viewed", style:{classes:"ui-tooltip-htw-yellow ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
-  $(".comments").qtip({content:"Number of comments", style:{classes:"ui-tooltip-htw-yellow ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}})
 }
 function loadSlide(b) {
   $("#examples").cycle("pause");
@@ -166,7 +159,7 @@ function design_click(b, a) {
             $("#expanded .project-stats .short").hide();
             $("#expanded .project-stats .extended").show();
             addView($("#expanded").find(".views"), false);
-            setupQTips();
+            setupCountTips();
             $("#examples").cycle({timeout:2E3, pager:"#expand-nav", slideResize:false, pagerAnchorBuilder:function() {
               return'<a href="#" class="cycle-link">\u25cf</a>'
             }, onPagerEvent:function(a, b) {
@@ -184,30 +177,13 @@ function design_click(b, a) {
             $("#expanded .project-stats .short").show();
             $("#expanded .project-stats .extended").hide();
             g.html($("#expanded .project-stats").html())
-            setupQTips();
+            setupCountTips();
           }})
         };
         e.src = j
       }
     }})
   }
-}
-function addLove(b) {
-  var a = $(b);
-  $.ajax({url:a.attr("href"), dataType:"json", success:function(b) {
-    if(b.success) {
-      var c = 0;
-      if(b.num_loves) {
-        c = b.num_loves
-      }
-      a.html(c);
-      b.unlove ? a.addClass("loved") : a.removeClass("loved");
-      a.attr("href", window.examples.base_url + "count/love/" + b.project_id + "/" + b.unlove + "/")
-    }
-
-    replaceDummyButtons();
-    setupQTips();
-  }});
 }
 function setupMasonry() {
   $("#designs").masonry({itemSelector:".design-wrapper", columnWidth:5, isAnimated:false})
@@ -221,7 +197,7 @@ function setupInfiniteScroll() {
     setTimeout(function() {
       $("#designs").masonry("reload")
     }, 1E3);
-    setupQTips()
+    setupCountTips()
   })
 }
 function expandRandom() {
@@ -246,7 +222,7 @@ function setupBinds() {
   }}, ".design");
   b.on({click:function(a) {
     a.preventDefault();
-    addLove(this)
+    count_love(this)
   }}, ".love-btn");
   b.on({click:function() {
     var a = $(this).parent(), b = $(this).siblings(".item-val").html(), b = window.examples.filters.indexOf(b);
@@ -296,7 +272,7 @@ $(function() {
   setupInfiniteScroll();
   setupBinds();
   expandRandom();
-  setupQTips();
+  setupCountTips();
   setupFilters();
   initFilters()
 });

@@ -210,7 +210,7 @@ class Project_Love extends BaseModel
     $last_state = self::last($user, $project_id);
     if ($last_state == $state)
     {
-      return;
+      return true;
     }
 
     $ci = &get_instance();

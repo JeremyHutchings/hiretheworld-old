@@ -53,8 +53,8 @@
 
       $love_count = $project_loves[$project_global_id];
       $view_count = $project_views[$project_global_id];
-      $loved = $user_loves[$project_global_id];
-      $viewed = $user_views[$project_global_id];
+      $loved = ($user_loves[$project_global_id]) ? 1 : 0;
+      $viewed = ($user_views[$project_global_id]) ? 1 : 0;
     ?>
     <? if( $show_cta && !$seen_cta) : ?>
       <? $seen_cta = true ?>
@@ -96,11 +96,11 @@
           <span class="extended hidden"><a class="title-view" href="#"><?= $project_type ?> design contest: <?= $numEntries ?> custom designs / <?= $project->designersCount() ?> designers / <?= $project->length ?> days - Only <?= money($cost, true) ?></a></span>
         </div>
         <div class="left clearfix views-loves">
-          <a class="views <?= $viewed ? 'viewed' : '' ?>" href="<?= createProjectURL($project) ?>">
+          <a class="count-views <?= $viewed ? 'count-viewed' : '' ?>" href="<?= createProjectURL($project) ?>">
             <?= form_hidden('project_global_id', $project_global_id) ?>
             <span class="count"><?= $view_count ?></span>
           </a>
-          <a class="loves <?= $loved ? 'loved' : '' ?> love-btn" href="<?= site_url('count/love/'. $project_global_id . '/' . $loved)  ?>"><?= $love_count ?></a>
+          <a class="count-loves <?= $loved ? 'count-loved' : '' ?> love-btn" href="#" id="<?= "count:love:{$project_global_id}:{$loved}" ?>"><?= $love_count ?></a>
         </div>
       </div>
     </div>
