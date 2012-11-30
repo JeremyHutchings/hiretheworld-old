@@ -353,3 +353,9 @@ a.locked
 #page-header #share_link {
   font-size: 13px;
 }
+#page-header #read-brief {
+  font-size: 17px;
+}
+#order-filter-links {
+  margin-top: -20px;
+}

@@ -555,7 +555,7 @@ class Scripts extends CI_Controller {
       }
     }
 
-    $projects = $this->db->where('status', 2)->get('dt_projects');
+    $projects = $this->db->where('status', 2)->get('dt_projects')->result();
     $this->load->model('project');
     foreach( $projects as $project )
     {
@@ -563,9 +563,7 @@ class Scripts extends CI_Controller {
       if( empty($this->project->code) )
       {
         $this->project->code = mt_rand(100,2000) . mt_rand(100,2000);
-        $this->project->hot_or_not_public = 0;
-        $this->project->hot_or_not_friends = 1;
-        $this->project->hot_or_not_designers = 0;
+        $this->project->hot_or_not_friends = dbtime();
         $this->project->save();
       }
     }

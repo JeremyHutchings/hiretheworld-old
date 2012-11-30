@@ -52,19 +52,28 @@
   padding: 0.3em 3em 0.3em 1.7em;
 }
 
-.expander-content hr {
+#brief hr {
   background-color: #d7d7d7;
 }
-.expander-content {
+#brief {
   -webkit-border-top-left-radius: 0;
       -moz-border-radius-topleft: 0;
           border-top-left-radius: 0;
 }
-.expander-content .label {
+#brief .slider-label {
   margin-top: 35px;
   font-weight: bold;
 }
 
+#brief .left-section {
+  padding-left: 20px;
+}
+#brief .right-section {
+  padding-left: 40px;
+}
+#brief .text-justify {
+  text-align: justify;
+}
 
 /*----------------------------------------
  *

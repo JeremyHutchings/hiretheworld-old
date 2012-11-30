@@ -455,11 +455,11 @@
                   $entry_conditions['dt_entries.withdrawn'] = 0;
                 ?>
                 <select name="dj-rating">
-                    <option value="5" <?= $project->hot_or_not_entry_rating == 5 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(5, $entry_conditions, true) < 0 ? 'disabled="disabled"' : '' ?>>5 stars</option>
-                    <option value="4" <?= $project->hot_or_not_entry_rating == 4 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(4, $entry_conditions, true) < 0 ? 'disabled="disabled"' : '' ?>>4 stars &amp; above</option>
-                    <option value="3" <?= $project->hot_or_not_entry_rating == 3 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(3, $entry_conditions, true) < 0 ? 'disabled="disabled"' : '' ?>>3 stars &amp; above</option>
-                    <option value="2" <?= $project->hot_or_not_entry_rating == 2 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(2, $entry_conditions, true) < 0 ? 'disabled="disabled"' : '' ?>>2 stars &amp; above</option>
-                    <option value="1" <?= $project->hot_or_not_entry_rating == 1 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(1, $entry_conditions, true) < 0 ? 'disabled="disabled"' : '' ?>>1 star &amp; above</option>
+                    <option value="5" <?= $project->hot_or_not_entry_rating == 5 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(5, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>5 stars</option>
+                    <option value="4" <?= $project->hot_or_not_entry_rating == 4 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(4, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>4 stars &amp; above</option>
+                    <option value="3" <?= $project->hot_or_not_entry_rating == 3 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(3, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>3 stars &amp; above</option>
+                    <option value="2" <?= $project->hot_or_not_entry_rating == 2 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(2, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>2 stars &amp; above</option>
+                    <option value="1" <?= $project->hot_or_not_entry_rating == 1 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(1, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>1 star &amp; above</option>
                     <option value="0" <?= $project->hot_or_not_entry_rating == 0 ? 'selected="selected"' : '' ?>>All entries</option>
                 </select>
               </label>
@@ -589,7 +589,31 @@
         </div>
       </div>
     <? endif ?>
+    <div class="row">
+      <div class="pull-right span">
+        <a href="#" id="read-brief"><strong>Read Design Brief <i class="icon-caret-down"></i></strong></a>
+      </div>
+    </div>
   <? endif ?>
-
-  <? $this->load->view('projects/default-brief'); ?>
 </div>
+<? if ( ($project->numberOfEntries() > 0 and !( $rating == 'yes' or $rating == 1 ) )
+    and (
+      $this->auth_user->owns($project)
+      or
+      ($project->winnersSelected() and $this->auth_user->wins($project))
+    )
+  ): ?>
+  <div class="row">
+    <span class="hide" id="entries-order"><?= $order ?></span>
+    <div class="span9" id="order-filter-links">
+      <a href="<?= createProjectUrl($project) ?>?order=rating" class="nav-link <?= $order == 'rating'? 'active' : '' ?>">Highest Rated</a>
+      <a href="<?= createProjectUrl($project) ?>?order=unrated" class="nav-link <?= $order == 'unrated' || $order == 'number'? 'active' : '' ?>">Unrated</a>
+      <a href="<?= createProjectUrl($project) ?>?order=newest" class="nav-link <?= $order == 'newest'? 'active' : '' ?>">Recently Added</a>
+      <? if( $project->isHoNUnlocked() ): ?>
+        <a href="<?= createProjectUrl($project) ?>?order=dj" class="nav-link <?= $order == 'dj'? 'active' : '' ?>">Design Jury Rating</a>
+      <? endif ?>
+    </div>
+  </div>
+<? endif ?>
+<? $this->load->view('projects/default-brief'); ?>
+
