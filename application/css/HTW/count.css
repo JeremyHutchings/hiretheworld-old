@@ -1,6 +1,7 @@
 .count-loves
 {
   background: url('/application/images/icon/heart_18x18.png') no-repeat left;
+  padding-left: 20px;
 }
 
 .count-loved,
@@ -12,6 +13,7 @@
 .count-views
 {
   background: url('/application/images/icon/view_24x18.png') no-repeat left;
+  padding-left: 20px;
 }
 
 .count-viewed,
