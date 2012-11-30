@@ -33,16 +33,26 @@
 
   //#profile-header {
     #avatar-container {
-      float: left; width: 120px; height: 120px;
-      @media (max-width: 479px) { width: 60px; height: 60px; margin-right: 10px; }
-      @media (min-width: 480px) and (max-width: 767px) { width: 80px; height: 80px; margin-right: 10px; }
-      @media (min-width: 768px) and (max-width: 1023px) { width: 100px; height: 100px; }
+      float: left; width: 120px;  
+      @media (max-width: 479px) { width: 60px; margin-right: 10px; }
+      @media (min-width: 480px) and (max-width: 767px) { width: 80px; margin-right: 10px; }
+      @media (min-width: 768px) and (max-width: 1023px) { width: 100px; }
       .approval_badge {
         position: relative; left: 100px; top: -20px;
         @media (max-width: 479px) { left: 40px; }
         @media (min-width: 480px) and (max-width: 979px) { left: 60px; }
         @media (min-width: 768px) and (max-width: 1023px) { left: 80px; }
       }
+      a { font-size: 10px; }
+    }
+
+    #current-picture-container {
+      .rounded-corners;
+      background: @grayLighter;
+      border: 2px solid @grayLight;
+      padding: 12px;
+      width: 120px;
+      margin-right: 12px;
     }
 
     //#profile-details {
