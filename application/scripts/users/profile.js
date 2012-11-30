@@ -111,8 +111,8 @@ function setupBinds() {
   resizeChzn();
   $(window).resize(resizeChzn);
 
-  // escape cancels the field
-  $('form').submit(function(ev) {
+  // reroute most submits to saveField function, and bind escape to cancel the field
+  $('form').not('#avatar-form').submit(function(ev) {
     ev.preventDefault();
     saveField(ev);
   })
@@ -122,6 +122,20 @@ function setupBinds() {
 
   // save on blur
   $('form.autosave').focusout(saveField);
+
+  d.on({click: function() {
+    $('#avatar-form').ajaxSubmit({
+      dataType: 'json',
+      success: function(data) {
+        if(data.avatarlink != "")
+          $('#avatar-container img').attr("src", data.avatarlink);
+      },
+      error: function() {
+        alert('An error occurred!');
+      }
+    });
+    $('#avatar-modal').modal('hide');
+  }}, '#avatar-submit');
 
   // if user's just switching between the input and select and div (fake
   // select), don't autosave. this is necessary because the form's blur

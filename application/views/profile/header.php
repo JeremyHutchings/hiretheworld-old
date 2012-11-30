@@ -9,10 +9,10 @@
       <img src="<?= $badge->url(); ?>" class="approval_badge" alt="" />
       <span class="approval_badge_tooltip hidden">HiretheWorld Approved Freelancer</span>
     <? endif ?>
-    <a href="#upload-avatar" class="btn btn-primary btn-mini block-level" data-toggle="modal"><i class="icon-upload-alt"></i> Upload New Picture</a>
+    <a href="#avatar-modal" class="btn btn-primary btn-mini block-level" data-toggle="modal"><i class="icon-upload-alt"></i> Upload New Picture</a>
   </div>
 
-  <div id="upload-avatar" class="modal hide fade" tabindex="-1" role="dialog" data-remote="<?= site_url('/users/avatarUpload') ?>" aria-labelledby="myModalLabel" aria-hidden="true">
+  <div id="avatar-modal" class="modal hide fade" tabindex="-1" role="dialog" data-remote="<?= site_url('/users/avatarUpload') ?>" aria-labelledby="myModalLabel" aria-hidden="true">
     <div class="modal-header">
       <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
       <h3 id="myModalLabel">Upload New Picture</h3>
@@ -21,7 +21,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button>
-      <button class="btn btn-primary" type="submit">Save</button>
+      <button class="btn btn-primary" type="submit" id="avatar-submit">Save</button>
     </div>
   </div>
 
