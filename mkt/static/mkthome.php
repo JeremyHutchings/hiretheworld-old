@@ -12,14 +12,9 @@
     include('mkt/static/new-wrapper/includes/common-meta-tags.php');
   ?>
   <meta name="viewport" content="width=device-width">
+  <!-- aYPf-EdSmyhmdkNQ6PyusmqgYRc -->
 
   <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/mkt/home.css') ?>?vers=<?= $version ?>" />
-
-  <!-- Use SimpLESS (Win/Linux/Mac) or LESS.app (Mac) to compile your .less files
-  to style.css, and replace the 2 lines above by this one:
-
-  <link rel="stylesheet" href="less/style.css">
-   -->
 
   <script src="<?= site_url('application/scripts/modernizr-2.5.3-respond-1.1.0.min.js') ?>"></script>
 </head>
