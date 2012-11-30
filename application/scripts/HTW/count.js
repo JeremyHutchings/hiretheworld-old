@@ -24,7 +24,7 @@ function count_love(element)
       if (data.success)
       {
         var count = (data.num_loves) ? data.num_loves : 0;
-        element.html(count);
+        element.find('.count-count').text(count);
 
         if (data.unlove)
         {
@@ -57,7 +57,7 @@ function count_view(element, follow)
       if (data.success)
       {
         var count = (data.num_views) ? data.num_views : 0;
-        element.html(data.num_views);
+        element.find('.count-count').text(data.num_views);
 
         if (!element.hasClass('count-viewed'))
         {

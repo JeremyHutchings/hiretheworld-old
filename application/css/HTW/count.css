@@ -1,3 +1,15 @@
+.count-comments
+{
+  background: url('/application/images/icon/comment_18x18.png') no-repeat left;
+  padding-left: 20px;
+}
+
+.count-commented,
+.count-comments:hover
+{
+  background: url('/application/images/icon/comment_18x18_hover.png') no-repeat left;
+}
+
 .count-loves
 {
   background: url('/application/images/icon/heart_18x18.png') no-repeat left;

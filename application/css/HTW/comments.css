@@ -589,6 +589,11 @@ div.fakefile {
   float: right;
 }
 
+.comments-v2 .comment-avatar a img
+{
+  border-radius: 5px;
+}
+
 .comments-v2 .box
 {
   margin: 0px 0px 1.5em 0px;

@@ -1218,6 +1218,9 @@ class Users extends CI_Controller {
    */
   function initPortfolio()
   {
+    // allow extra memory just for invoices
+    ini_set('memory_limit', '64M');
+
     $this->migratePortfolioSets();
     $this->generateSetsFromContests();
   }
