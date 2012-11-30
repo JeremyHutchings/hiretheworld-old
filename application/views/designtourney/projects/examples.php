@@ -96,10 +96,7 @@
           <span class="extended hidden"><a class="title-view" href="#"><?= $project_type ?> design contest: <?= $numEntries ?> custom designs / <?= $project->designersCount() ?> designers / <?= $project->length ?> days - Only <?= money($cost, true) ?></a></span>
         </div>
         <div class="left clearfix views-loves">
-          <a class="count-views <?= $viewed ? 'count-viewed' : '' ?>" href="<?= createProjectURL($project) ?>">
-            <?= form_hidden('project_global_id', $project_global_id) ?>
-            <span class="count"><?= $view_count ?></span>
-          </a>
+          <a class="count-views <?= $viewed ? 'count-viewed' : '' ?>" href="<?= createProjectURL($project) ?>" id="<?= "count:view:{$project_global_id}" ?>"><?= $view_count ?></a>
           <a class="count-loves <?= $loved ? 'count-loved' : '' ?> love-btn" href="#" id="<?= "count:love:{$project_global_id}:{$loved}" ?>"><?= $love_count ?></a>
         </div>
       </div>

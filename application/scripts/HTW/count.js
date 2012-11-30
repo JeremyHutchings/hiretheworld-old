@@ -1,5 +1,6 @@
 // setup qtips for counts
-function setupCountTips() {
+function setupCountTips()
+{
   $(".count-loves").qtip({content:"Show some love", style:{classes:"ui-tooltip-htw-red ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
   $(".count-loves.count-loved").qtip({content:"Loved", style:{classes:"ui-tooltip-htw-red ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
 
@@ -10,13 +11,14 @@ function setupCountTips() {
   $(".comments").qtip({content:"Number of comments", style:{classes:"ui-tooltip-htw-yellow ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}})
 }
 
-// count the number of loves given to an element
-function count_love(element) {
+// count the number of loves given to a project
+function count_love(element)
+{
   element = $(element);
 
   $.ajax({
     url : $('#base_url').val() + element.attr('id').replace(/:/g, '/') + '/',
-    dataType : "json",
+    dataType : 'json',
     success : function(data)
     {
       if (data.success)
@@ -38,6 +40,42 @@ function count_love(element) {
 
       replaceDummyButtons();
       setupCountTips();
+    }
+  });
+}
+
+// count the number of views for a project
+function count_view(element, follow)
+{
+  follow = (typeof follow === 'undefined') || follow;
+  $.ajax({
+    url : $('#base_url').val() + element.attr('id').replace(/:/g, '/') + '/',
+    dataType : 'json',
+    type : 'post',
+    success : function(data)
+    {
+      if (data.success)
+      {
+        var count = (data.num_views) ? data.num_views : 0;
+        element.html(data.num_views);
+
+        if (!element.hasClass('count-viewed'))
+        {
+          element.addClass('count-viewed');
+        }
+
+        if (follow)
+        {
+          window.location = element.attr('href');
+        }
+        else
+        {
+          replaceDummyButtons();
+          setupCountTips();
+        }
+
+      }
+
     }
   });
 }

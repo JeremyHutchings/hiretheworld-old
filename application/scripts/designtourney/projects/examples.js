@@ -8,26 +8,6 @@ Array.prototype.indexOf || (Array.prototype.indexOf = function(b, a) {
   }
   return-1
 });
-function addView(b, a) {
-  typeof a === "undefined" && (a = true);
-  var d = b.find('input[name="project_global_id"]').val();
-  if(!d) {
-    return false
-  }
-  $.ajax({url:window.examples.base_url + "count/view/" + d, dataType:"json", type:"post", success:function(d) {
-    if(d.success) {
-      if (!b.hasClass('viewed'))
-      {
-        b.addClass('viewed');
-      }
-
-      b.find(".count").html(d.num_views);
-      if(a == true) {
-        window.location = b.attr("href")
-      }
-    }
-  }});
-}
 function expandDesign(b) {
   if(!window.examples.animating) {
     window.examples.animating = true;
@@ -158,7 +138,7 @@ function design_click(b, a) {
             $(".expanded-image").append('<div id="expand-nav" class="cycle-nav" class="span-5 align-center">');
             $("#expanded .project-stats .short").hide();
             $("#expanded .project-stats .extended").show();
-            addView($("#expanded").find(".views"), false);
+            count_view($("#expanded").find(".count-views"), false);
             setupCountTips();
             $("#examples").cycle({timeout:2E3, pager:"#expand-nav", slideResize:false, pagerAnchorBuilder:function() {
               return'<a href="#" class="cycle-link">\u25cf</a>'
@@ -236,12 +216,12 @@ function setupBinds() {
   }}, ".item-delete");
   b.on({click:function(a) {
     a.preventDefault();
-    addView($(this).closest("#expanded").find(".views"))
+    count_view($(this).closest("#expanded").find(".count-views"))
   }}, ".title-view");
   b.on({click:function(a) {
     a.preventDefault();
-    addView($(this))
-  }}, ".views")
+    count_view($(this))
+  }}, ".count-views")
 }
 function setupFilters() {
   $(".filters").change(function() {
