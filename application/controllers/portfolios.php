@@ -116,11 +116,21 @@ class Portfolios extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function saveSet()
+  private function checkOwnership()
   {
-    $this->pSet->read($this->input->post('id'));
-    $owner = $this->pSet->owner();
-    $owns = ($this->pSet->owner()->id == $this->auth_user->id);
+    $id = $this->input->post('id');
+    if (is_numeric($id))
+    {
+      // user is editing a set, so check ownership
+      $this->pSet->read($this->input->post('id'));
+      $owns = ($this->pSet->owner()->id == $this->auth_user->id);
+    }
+    else
+    {
+      // user is creating a new set, doesn't matter
+      $this->pSet->user_id = $this->auth_user->id;
+      $owns = true;
+    }
 
     if (!$this->auth_user->loggedIn() || !$owns )
     {
@@ -128,6 +138,11 @@ class Portfolios extends CI_Controller {
       redirect(createPortfolioURL($this->pSet));
       return;
     }
+  }
+
+  public function saveSet()
+  {
+    $this->checkOwnership();
 
     if ( !empty( $_FILES ) ) 
     {
@@ -154,39 +169,40 @@ class Portfolios extends CI_Controller {
     redirect(createPortfolioURL($this->pSet));
   }
 
-  public function processSaveTitle()
-  {
-    $this->pSet->read($this->input->post('id'));
-    $this->pSet->populate($this->input);
-    $this->pSet->save();
-  }
-
   public function hideSet($set_id)
   {
-    $this->pSet->read($set_id);
+    $this->checkOwnership();
     $this->pSet->hide();
   }
 
   public function showSet($set_id)
   {
+    $this->checkOwnership();
+
     $this->pSet->read($set_id);
     $this->pSet->show();
   }
 
   public function hideItem($item_id)
   {
+    $this->checkOwnership();
+
     $this->pItem->read($item_id);
     $this->pItem->hide();
   }
 
   public function showItem($item_id)
   {
+    $this->checkOwnership();
+
     $this->pItem->read($item_id);
     $this->pItem->show();
   }
 
   public function processItemsOrder()
   {
+    $this->checkOwnership();
+
     $items = $this->input->post('item');
     $items_order = array();
     $index = 1;
@@ -203,7 +219,7 @@ class Portfolios extends CI_Controller {
 
   public function deleteSet($set_id)
   {
-    $this->pSet->read($set_id);
+    $this->checkOwnership();
     $this->pSet->delete();
     $this->session->set_usermsg(2, 'Set successfully deleted.');
     redirect(site_url('profile/' . $this->pSet->owner()->user_name));
@@ -211,6 +227,8 @@ class Portfolios extends CI_Controller {
 
   public function deleteItem($item_id)
   {
+    $this->checkOwnership();
+
     $this->pItem->read($item_id);
     $this->pItem->delete();
 
@@ -222,17 +240,17 @@ class Portfolios extends CI_Controller {
 
   public function uploadFile()
   {
+    $this->checkOwnership();
+
     $data['success'] = false;
     if( !empty( $_FILES ) )
     {
-      $this->pSet->read( $this->input->post('id') );
-
       $this->load->model('file');
       foreach($_FILES as $key => $val)
       {
         $this->pItem->clear();
         $this->pItem->set_id = $this->pSet->id;
-        $this->pItem->user_id = $this->pSet->owner()->id;
+        $this->pItem->user_id = $this->auth_user->id;
         $this->pItem->save();
 
         $ret = $this->file->upload($key, $this->pItem, 'pf');

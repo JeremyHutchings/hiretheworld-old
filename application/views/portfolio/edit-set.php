@@ -1,25 +1,20 @@
 <div id="portfolio-container">
   <div class="container">
+    <form id="set-form" action="<?= site_url('portfolios/saveSet') ?>" method="post">
 
-    <h1 class="editable" id="title"><?= $set->_html->title ?></h1>
-
-    <form id="title-form" action="<?= site_url('portfolios/processSaveTitle') ?>" method="post" class="autosave hide">
       <?= form_hidden('id', $set->id) ?>
       <?= form_input(array('name' => 'title', 'value' => $set->_html->title, 'placeholder' => 'Set title', 'class' => 'required input-xxlarge span12')) ?>
-    </form>
 
-    <div id="set-action-btns">
-      <? if (!$set->isContest()): ?><a href="#upload-file-box" id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
-      <a id="delete-set" class="btn btn-large"><i class="icon-trash"></i> Delete Set</a><? endif ?>
-      <a id="hide-set" class="btn btn-large">
-        <? if ($set->isVisible()): ?><i class="icon-eye-open"></i> Hide Set<? else: ?><i class="icon-eye-close"></i> Show Set<? endif ?>
-        </a>
-    </div>
+      <div id="set-action-btns">
+        <? if (!$set->isContest()): ?><a href="#upload-file-box" id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
+        <a id="delete-set" class="btn btn-large"><i class="icon-trash"></i> Delete Set</a><? endif ?>
+        <a id="hide-set" class="btn btn-large">
+          <? if ($set->isVisible()): ?><i class="icon-eye-open"></i> Hide Set<? else: ?><i class="icon-eye-close"></i> Show Set<? endif ?>
+          </a>
+      </div>
 
-    <div class="row">
+      <div class="row">
 
-      <form id="set-form" action="<?= site_url('portfolios/saveSet') ?>" method="post">
-        <?= form_hidden('id', $set->id) ?>
         <div class="span9" id="set-content">
 
           <div id="items-container">
@@ -62,7 +57,7 @@
                                               'value' => $item->description,
                                               'rows' => '3',
                                               'placeholder' => 'Describe the item (optional)',
-                                              'class' => 'item-desc-box span6')); ?>
+                                              'class' => 'item-desc-box span5')); ?>
                     </div>
                   </div>
                 </div>
@@ -122,13 +117,12 @@
           </div>
 
           <div class="section" id="buttons">
-            <button type="submit" class="btn btn-large btn-primary" value="Save"><i class="icon-save"></i> Save</button>
-            <a href="<?= createPortfolioURL($set) ?>" class="btn btn-large btn-success">View <i class="icon-arrow-right"></i></a>
+            <button type="submit" class="btn btn-large btn-success" value="Save"><i class="icon-save"></i> Save and View</button>
           </div>
 
         </div>
 
-      </form>
-    </div>
+      </div>
+    </form>
   </div>
 </div>

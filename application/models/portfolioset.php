@@ -37,6 +37,12 @@ class PortfolioSet extends BaseProject
     $this->_project_field_name = 'title';
   }
 
+  public function save()
+  {
+    $this->last_modified = dbtime();
+    parent::save();
+  }
+
   public function delete()
   {
     if (!$this->isContest())

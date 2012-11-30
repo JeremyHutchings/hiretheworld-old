@@ -44,13 +44,12 @@
     font-weight: bold;
     font-size: @baseFontSize * 0.9;
     position: relative;
-    width: 120px;
+    width: 190px;
+    max-height: 190px;
     img {
       background: white;
       border: 1px solid @grayLight;
       margin-bottom: 0.5em;
-      width: 120px;
-      height: 120px;
     }
   }
   .set-cover:after {
@@ -80,8 +79,9 @@
   .handle {
     float: left;
     position: absolute;
-    left: 75px;
-    top: 55px;
+    left: 110px;
+    top: 50%;
+    margin-top: -32px;
     background: white;
     .rounded-corners;
     padding: 10px;
