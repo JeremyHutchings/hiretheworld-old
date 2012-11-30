@@ -7,7 +7,7 @@
   <head>
   <?
     $page_title = 'How It Works: Pricing';
-    $page_description = 'The World’s #1 Design Process at unbeatable prices. Compare us with 99designs.com, crowdspring.com and designcrowd. Save 90% compared to hiring a traditional designer.';
+    $page_description = 'The World’s #1 Design process at unbeatable prices. Logos design from $265, web design and more!';
     $common_description = false;
     $current = 'pricing';
     include('mkt/static/includes/common-meta-tags.php');
