@@ -155,6 +155,77 @@ class Project_Love extends BaseModel
   }
 
   /**
+   * get the last state of the ($user, $project_id) pair
+   *
+   * $user may be null because it is passed into sanitize_rating_user.
+   *
+   * Return one of -1, 0, 1.
+   *
+   * @param string
+   * @param int
+   * @return int
+   */
+  public static function last($user, $project_id)
+  {
+    $ci = &get_instance();
+    $ci->load->helper('session');
+
+    $user = sanitize_rating_user($user);
+    $project_id = (int)$project_id;
+
+    $data = $ci->db->query("
+      SELECT *
+      FROM projects_loves AS p
+      INNER JOIN
+      (
+        SELECT MAX(id) AS id
+        FROM projects_loves
+        WHERE
+          user = '{$user}' AND
+          project_id = '{$project_id}'
+        GROUP BY project_id
+      ) AS t ON p.id = t.id;
+    ")->result();
+
+    return (count($data)) ? (int)$data[0]->value : 0;
+  }
+
+  /**
+   * Add a new vote for the user project pair
+   *
+   * Enforce that the new state is different from the last state.  If
+   * the new state is the same, don't record it, but return true anyway
+   * for compatibility with existing behavior.
+   *
+   * $user may be null because it is passed into sanitize_rating_user.
+   *
+   * @param string
+   * @param int
+   * @param bool
+   * @return bool
+   */
+  public static function add($user, $project_id, $unlike = false)
+  {
+    $state = ($unlike) ? -1 : 1;
+    $last_state = self::last($user, $project_id);
+    if ($last_state == $state)
+    {
+      return;
+    }
+
+    $ci = &get_instance();
+    $ci->load->helper('session');
+
+    $self = new self;
+    $self->user = sanitize_rating_user($user);
+    $self->project_id = (int)$project_id;
+    $self->value = $state;
+    $self->date = dbtime();
+
+    return $self->save();
+  }
+
+  /**
    * getLove  ( :D )
    *
    * Returns latest like by the user for a project.  If $project_id is
@@ -163,6 +234,7 @@ class Project_Love extends BaseModel
    * (project_id => date|false).
    *
    * $user is a string because it could also be a session id.
+   * $user may be null because it is passed into sanitize_rating_user.
    *
    * @param  string
    * @param  integer|array
@@ -209,6 +281,8 @@ class Project_Love extends BaseModel
    * $user is a string because it could also be a session id.  Return an
    * array of (project_id => date) where date is the latest date the
    * value changed.
+   *
+   * $user may be null because it is passed into sanitize_rating_user.
    *
    * @param  string
    * @return array

@@ -74,8 +74,10 @@ class Project_View extends BaseModel
   /**
    * Add a new view for the user project pair
    *
-   * @param [type] $project_id [description]
-   * @param [type] $user       [description]
+   * $user may be null because it is passed into sanitize_rating_user.
+   *
+   * @param string
+   * @param int
    */
   public static function add($user, $project_id)
   {
@@ -101,6 +103,7 @@ class Project_View extends BaseModel
    * is an array, return an array of format (project_id => date|false).
    *
    * $user is a string because it could also be a session id.
+   * $user may be null because it is passed into sanitize_rating_user.
    *
    * @param  string
    * @param  integer|array
@@ -141,6 +144,8 @@ class Project_View extends BaseModel
    * $user is a string because it could also be a session id.  Return an
    * array of (project_id => date) where date is the latest date the
    * value changed.
+   *
+   * $user may be null because it is passed into sanitize_rating_user.
    *
    * @param  string
    * @return array

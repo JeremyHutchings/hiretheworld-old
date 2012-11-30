@@ -2349,74 +2349,6 @@ class Projects extends CI_Controller {
     }
     redirect('start-a-design-contest', 'location', 301);
   }
-  private function get_rating_user()
-  {
-    if($this->auth_user->loggedIn())
-      return $this->auth_user->id;
-    else
-      return $this->session->userdata('original_session_id');
-  }
-
-  public function registerView($project_id = null)
-  {
-    $systemProject = $this->load->model_temp('SystemProject', true);
-    $systemProject->read($project_id);
-    $project = $systemProject->project_factory();
-
-    $this->load->model_only('project_view');
-
-    if( !empty($project) && $project->exists() )
-    {
-      $user = $this->get_rating_user();
-      Project_View::add($user, $project_id);
-
-      $data['num_views'] = Project_View::countByProject($project_id);
-      $data['success'] = true;
-    }
-    else
-    {
-      $data['success'] = false;
-    }
-
-    view_json_response($data);
-  }
-
-  public function love($project_id = null, $unlike = false)
-  {
-    $systemProject = $this->load->model_temp('SystemProject', true);
-    $systemProject->read($project_id);
-    $project = $systemProject->project_factory();
-
-    $this->load->model('project_love');
-
-    if( !empty($project) && $project->exists() )
-    {
-      $user = $this->get_rating_user();
-
-      // DEBUGGING user = 0 TO BE REMOVED
-      if( empty($user) )
-        error_log( json_encode($this->session->all_userdata()) );
-
-      $this->project_love->clear();
-      $this->project_love->project_id = $project_id;
-      $this->project_love->user = $user;
-      $this->project_love->value = $unlike ? -1 : 1;
-      $this->project_love->date = dbtime();
-
-      $result = $this->project_love->save();
-
-      $data['num_loves'] = Project_Love::countByProject($project_id);
-      $data['success'] = $result;
-      $data['unlove'] = $unlike && $result ? 0 : 1;
-      $data['project_id'] = $project_id;
-    }
-    else
-    {
-      $data['success'] = false;
-    }
-
-    view_json_response($data);
-  }
 
   public function exampleSlides($thumbs = false)
   {
@@ -2494,7 +2426,8 @@ class Projects extends CI_Controller {
     $this->load->model('project_love');
     $this->load->model_only('project_view');
 
-    $user = $this->get_rating_user();
+    $this->load->helper('session');
+    $user = get_rating_user();
 
     $data['user_loves'] = Project_Love::statusByProject($user, $project_ids);
     $data['user_views'] = Project_View::statusByProject($user, $project_ids);

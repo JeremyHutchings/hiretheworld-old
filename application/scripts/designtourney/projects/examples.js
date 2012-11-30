@@ -14,7 +14,7 @@ function addView(b, a) {
   if(!d) {
     return false
   }
-  $.ajax({url:window.examples.base_url + "designtourney/projects/registerView/" + d, dataType:"json", type:"post", success:function(d) {
+  $.ajax({url:window.examples.base_url + "count/view/" + d, dataType:"json", type:"post", success:function(d) {
     if(d.success) {
       if (!b.hasClass('viewed'))
       {
@@ -202,7 +202,7 @@ function addLove(b) {
       }
       a.html(c);
       b.unlove ? a.addClass("loved") : a.removeClass("loved");
-      a.attr("href", window.examples.base_url + "designtourney/projects/love/" + b.project_id + "/" + b.unlove + "/")
+      a.attr("href", window.examples.base_url + "count/love/" + b.project_id + "/" + b.unlove + "/")
     }
 
     replaceDummyButtons();
