@@ -75,7 +75,7 @@
                   <a class="container-block" href="<?= site_url('start-a-design-contest/17/') ?>"><b>Print Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-print.png" /></a>
                 </td>
                 <td id="packaging-design" class="last">
-                  <div class="price-565"></div>
+                  <div class="price-465"></div>
                   <a class="container-block" href="<?= site_url('start-a-design-contest/18/') ?>"><b>Packaging Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-packaging.png" /></a>
                 </td>
               </tr>
