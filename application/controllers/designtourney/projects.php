@@ -2113,6 +2113,11 @@ class Projects extends CI_Controller {
         $this->projectWinner->entry()->designer()->setMinWithdrawableDate(null, 0);
       }
 
+      // change the status of the project to complete
+      // - this is done in designtourney/tasks/processComplete (not sure
+      //   why)
+      //$this->project->complete();
+
       redirect('designtourney/projects/wrap-up/'.$id.'/#prize-'.$prize_rank, true);
       return;
     }
@@ -2543,7 +2548,8 @@ class Projects extends CI_Controller {
     $data['view'] = 'projects/examples';
     $data['assets'] = get_assets('projects/exampleContests');
     $data['page_title'] = 'Example Contest Entries';
-    $data['page_description'] = '';
+    $data['page_description'] = 'HiretheWorld’s design gallery shows why we’re #1 in logo design. Compare our results and prices to see for yourself!';
+    $data['common_description'] = false;
     set_OG_data('design-gallery', $data);
     $this->load->view('includes/main', $data);
   }

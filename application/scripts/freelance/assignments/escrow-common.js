@@ -193,7 +193,10 @@ $(function()
   }
 
   // initialize memo counters
-  $('textarea.payment-memo').keyup(countChars).keyup();
+  if (countChars)
+  {
+    $('textarea.payment-memo').keyup(countChars).keyup();
+  }
 
   // expand and collapse buttons
   $('.workroom .t-expand .expand-button').click(function() {
