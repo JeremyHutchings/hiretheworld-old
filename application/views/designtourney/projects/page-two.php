@@ -153,7 +153,7 @@
 
                 <div id="upload-file-box" class="span9 <?= count($project->files())? '' : 'hide' ?>">
                   <p class="text-center"><a href="#" id="file-open-link"><i class="icon-upload-alt icon-large"></i> Click here to Upload a File</a>
-                  <input type="file" id="upload_button" class="hide" name="file" multiple="true" />
+                  <input type="file" id="upload_button" class="hide" name="file" />
                 <div id="file-list">
                   <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
                     <p>
