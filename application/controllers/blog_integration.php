@@ -96,6 +96,7 @@ class Blog_Integration extends CI_Controller {
   {
     $data = $this->getData($this->input->get('protocol'), $this->input->get('share_url'), $this->input->get('share_ref'), $this->input->get('og_title'));
 
+    $json = new stdClass();
     $json->header = $this->load->view('includes/top', $data, true);
     $json->footer = $this->load->view('includes/bottom', $data, true);
     $json->css = $this->load->view('includes/css', $data, true);

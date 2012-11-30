@@ -7,7 +7,8 @@
   <head>
   <?
     $page_title = 'How It Works: Pricing';
-    $page_description = '';
+    $page_description = 'The World’s #1 Design process at unbeatable prices. Logos design from $265, web design and more!';
+    $common_description = false;
     $current = 'pricing';
     include('mkt/static/includes/common-meta-tags.php');
   ?>

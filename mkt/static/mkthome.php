@@ -6,19 +6,15 @@
 <head>
   <?
     $page_title = 'Logo Design, Website Design and Other Custom Designs';
-    $page_description = 'Hiretheworld is a global service marketplace that allows businesses and individuals to hire, manage, and pay remote freelancers or teams. Submit a free job posting and hire professionals from over 100 countries.';
+    $page_description = '#1 for logo design, web design and more. Receive 50-100+ custom designs in just a few days.';
+    $common_description = false;
     $current = 'home5';
     include('mkt/static/new-wrapper/includes/common-meta-tags.php');
   ?>
   <meta name="viewport" content="width=device-width">
+  <!-- aYPf-EdSmyhmdkNQ6PyusmqgYRc -->
 
   <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/mkt/home.css') ?>?vers=<?= $version ?>" />
-
-  <!-- Use SimpLESS (Win/Linux/Mac) or LESS.app (Mac) to compile your .less files
-  to style.css, and replace the 2 lines above by this one:
-
-  <link rel="stylesheet" href="less/style.css">
-   -->
 
   <script src="<?= site_url('application/scripts/modernizr-2.5.3-respond-1.1.0.min.js') ?>"></script>
 </head>
