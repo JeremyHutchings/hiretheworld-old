@@ -172,30 +172,24 @@ class Portfolios extends CI_Controller {
 
   public function hideSet($set_id)
   {
-    $this->checkOwnership();
+    $this->pSet->read($set_id);
     $this->pSet->hide();
   }
 
   public function showSet($set_id)
   {
-    $this->checkOwnership();
-
     $this->pSet->read($set_id);
     $this->pSet->show();
   }
 
   public function hideItem($item_id)
   {
-    $this->checkOwnership();
-
     $this->pItem->read($item_id);
     $this->pItem->hide();
   }
 
   public function showItem($item_id)
   {
-    $this->checkOwnership();
-
     $this->pItem->read($item_id);
     $this->pItem->show();
   }
@@ -220,7 +214,7 @@ class Portfolios extends CI_Controller {
 
   public function deleteSet($set_id)
   {
-    $this->checkOwnership();
+    $this->pSet->read($set_id);
     $this->pSet->delete();
     $this->session->set_usermsg(2, 'Set successfully deleted.');
     redirect(site_url('profile/' . $this->pSet->owner()->user_name));
