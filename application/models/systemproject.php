@@ -380,7 +380,7 @@ class SystemProject extends BaseModel
   /**
    * Special function to update the number of entries for a job.  This
    * is because the job entry count is often changed outside of a job
-   * model (and inside of an entry mode).
+   * model (and inside of an entry model).
    *
    * Returns the save status, or false on read error.
    *
