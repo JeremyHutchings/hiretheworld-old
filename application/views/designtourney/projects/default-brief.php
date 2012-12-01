@@ -1,5 +1,5 @@
 <div id="brief" class="row">
-  <div id="button-controls">
+  <div id="button-controls" class="span">
     <? if( $this->project->published() && !$project->refunded ): ?>
       <? // CONTEST OWNER ?>
       <? if( $this->auth_user->owns($project) ): ?>

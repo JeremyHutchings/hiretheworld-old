@@ -56,9 +56,7 @@
   background-color: #d7d7d7;
 }
 #brief {
-  -webkit-border-top-left-radius: 0;
-      -moz-border-radius-topleft: 0;
-          border-top-left-radius: 0;
+  font-size: 14px;
 }
 #brief .slider-label {
   margin-top: 35px;
@@ -95,6 +93,9 @@
 #contest-button {
   position: relative;
   left: -12px;
+}
+#button-controls {
+  margin-top: -30px;
 }
 
 .price-box
