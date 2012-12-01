@@ -52,8 +52,8 @@ table.design-contests {
 }
 
 .questions div strong {
-  font-size: 120%;
   line-height: 0.9;
+  color: #000;
 }
 .blue-exclamation {
   color: #0978BE;

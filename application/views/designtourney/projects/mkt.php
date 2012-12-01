@@ -153,21 +153,23 @@
         <h3>Questions about how to get your own unique logo design?</h3>
       </div>
       <div class="row">
-        <div class="span-12 append-bottom">
+        <div class="span6 append-bottom">
           <strong>Can I use the same design contest process for more than just logo design?</strong><br />
           <span class="space-above blue-exclamation">Yes!</span>
           We've had many happy customers use our process to create great business websites as well as business cards and stationery.
         </div>
-        <div class="space-above span-12 last append-bottom">
+        <div class="span5 last append-bottom">
           <strong>How many design entries will I get to choose from?</strong><br />
           At the moment we average over 125 designs per contest.  This number varies depending on the prize amount and goes up dramatically if you are actively providing quality feedback.  More feedback = more designs!
         </div>
-        <div class="space-above span-12">
+      </div>
+      <div class="row">
+        <div class="space-above span6">
           <strong>If I just want to work with one designer, is that ok?</strong><br />
           <span class="space-above blue-exclamation">Yes!</span>
           If you have a favorite graphic designer that you would like to have dedicate his full time to your logo project, you can do that by either <a href=<?= site_url('browse/people') ?> >hiring them directly</a> via their profile or by <a href=<?= site_url('start-a-design-project') ?> >posting a project</a> and inviting them to apply.
         </div>
-        <div class="space-above span-12 last">
+        <div class="span5 last space-above">
           <strong>I really like a specific concept, but need to get a few tweaks done... is that ok?</strong><br />
           <span class="space-above blue-exclamation">Yes!</span>
           After you select the winner of your contest you can ask for finishing touches from the winning designer until you are 100% satisfied.
