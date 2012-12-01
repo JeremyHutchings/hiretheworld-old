@@ -43,38 +43,42 @@
     }
   ?>
   <? if (count($mkt_designs)): ?>
-    <div id="other-logos" class="span-24 append-bottom">
-      <h2 class="append-bottom">
+    <div id="other-logos" class="span-full">
+      <h2>
         Example <?= $projectTypeName ?> Design Contests
       </h2>
-      <div id="primary" class="span-8 last">
-        <div class="example-design">
-          <a href= <?= $example_contest_link ?> >
-            <div class="winner">
-              <img src= <?= $example_contest_winner ?> />
-            </div>
-          </a>
+      <div class="row">
+        <div id="primary" class="span">
+          <div class="example-design">
+            <a href= <?= $example_contest_link ?> >
+              <div class="winner">
+                <img src= <?= $example_contest_winner ?> />
+              </div>
+            </a>
+          </div>
         </div>
-      </div>
-      <div id="secondary" class="span-16 last">
-        <div class="example-design span-16 last">
-          <a href= <?= $example_contest_link ?> >
-            <div class="runner-up">
-              <img class="first" src= <?= $example_contest_runner_0 ?> />
+        <div id="secondary" class="span">
+          <div class="row">
+            <div class="example-design span last">
+              <a href= <?= $example_contest_link ?> >
+                <div class="runner-up">
+                  <img class="first" src= <?= $example_contest_runner_0 ?> />
+                </div>
+              </a>
+              <a href= <?= $example_contest_link ?> >
+                <div class="runner-up">
+                  <img src= <?= $example_contest_runner_1 ?> />
+                </div>
+              </a>
+              <a href= <?= $example_contest_link ?> >
+                <div class="runner-up">
+                  <img src= <?= $example_contest_runner_2 ?> />
+                </div>
+              </a>
             </div>
-          </a>
-          <a href= <?= $example_contest_link ?> >
-            <div class="runner-up">
-              <img src= <?= $example_contest_runner_1 ?> />
-            </div>
-          </a>
-          <a href= <?= $example_contest_link ?> >
-            <div class="runner-up">
-              <img src= <?= $example_contest_runner_2 ?> />
-            </div>
-          </a>
+          </div>
+          <a href="<?= site_url('graphic-design/examples/all') ?>" class="curve-arrow span-16 align-center">see more example design contests</a>
         </div>
-        <a href="<?= site_url('graphic-design/examples/all') ?>" class="curve-arrow span-16 align-center">see more example design contests</a>
       </div>
     </div>
   <? endif ?>
@@ -87,7 +91,7 @@
       </div>
     </div>
   <? endif ?>
-  <div class="span-24 prepend-top frame border how-it-works">
+  <div class="span space-above frame border how-it-works">
       <h2>How Design Contests Work</h2>
       <ul class="center">
         <a href="<?= site_url('how-it-works/contests-employers') ?>"><li><img alt="list" src="<?= site_url('application/images/homepage-icons_18.png')?>" >Tell your Design <br /> Community what you need</li></a>
@@ -107,11 +111,11 @@
   <? $contests = array_merge($contests, $this->project->exampleProjects( $typeIds, 10-count($contests))) ?>
   <? $projectTypeName = '' ?>
   <? endif ?>
-    <div id="featured" class="prepend-top append-bottom clear">
+    <div id="featured" class="span prepend-top append-bottom clear">
       <h2>Featured <?= $projectTypeName ?> Design Contests</h2>
     </div>
     <div class="design-contests">
-      <table class="span-24">
+      <table class="table span-full table-striped featured-table">
         <thead>
           <tr>
             <th colspan="2" class="first"><?= $projectTypeName ?> Design Contest</th>
@@ -148,24 +152,26 @@
       <div class="append-bottom">
         <h3>Questions about how to get your own unique logo design?</h3>
       </div>
-      <div class="span-12 append-bottom">
-        <strong>Can I use the same design contest process for more than just logo design?</strong><br />
-        <span class="blue-exclamation">Yes!</span>
-        We've had many happy customers use our process to create great business websites as well as business cards and stationery.
-      </div>
-      <div class="span-12 last append-bottom">
-        <strong>How many design entries will I get to choose from?</strong><br />
-        At the moment we average over 125 designs per contest.  This number varies depending on the prize amount and goes up dramatically if you are actively providing quality feedback.  More feedback = more designs!
-      </div>
-      <div class="span-12">
-        <strong>If I just want to work with one designer, is that ok?</strong><br />
-        <span class="blue-exclamation">Yes!</span>
-        If you have a favorite graphic designer that you would like to have dedicate his full time to your logo project, you can do that by either <a href=<?= site_url('browse/people') ?> >hiring them directly</a> via their profile or by <a href=<?= site_url('start-a-design-project') ?> >posting a project</a> and inviting them to apply.
-      </div>
-      <div class="span-12 last">
-        <strong>I really like a specific concept, but need to get a few tweaks done... is that ok?</strong><br />
-        <span class="blue-exclamation">Yes!</span>
-        After you select the winner of your contest you can ask for finishing touches from the winning designer until you are 100% satisfied.
+      <div class="row">
+        <div class="span-12 append-bottom">
+          <strong>Can I use the same design contest process for more than just logo design?</strong><br />
+          <span class="space-above blue-exclamation">Yes!</span>
+          We've had many happy customers use our process to create great business websites as well as business cards and stationery.
+        </div>
+        <div class="space-above span-12 last append-bottom">
+          <strong>How many design entries will I get to choose from?</strong><br />
+          At the moment we average over 125 designs per contest.  This number varies depending on the prize amount and goes up dramatically if you are actively providing quality feedback.  More feedback = more designs!
+        </div>
+        <div class="space-above span-12">
+          <strong>If I just want to work with one designer, is that ok?</strong><br />
+          <span class="space-above blue-exclamation">Yes!</span>
+          If you have a favorite graphic designer that you would like to have dedicate his full time to your logo project, you can do that by either <a href=<?= site_url('browse/people') ?> >hiring them directly</a> via their profile or by <a href=<?= site_url('start-a-design-project') ?> >posting a project</a> and inviting them to apply.
+        </div>
+        <div class="space-above span-12 last">
+          <strong>I really like a specific concept, but need to get a few tweaks done... is that ok?</strong><br />
+          <span class="space-above blue-exclamation">Yes!</span>
+          After you select the winner of your contest you can ask for finishing touches from the winning designer until you are 100% satisfied.
+        </div>
       </div>
     </div>
   <? endif ?>
