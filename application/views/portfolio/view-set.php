@@ -6,7 +6,7 @@
       <div class="span9" id="set-content">
 <?
   foreach($set->items() as $item) {
-    $item = $pItemObj->load($item); 
+    $item = $pItemObj->load($item);
     if ($item->isVisible()) {
       $f = $item->file()->link();
 ?>
@@ -74,7 +74,7 @@
         <? endif ?>
 
         <div class="section" id="set-deets">
-          <h2>Project Description</h2> 
+          <h2>Project Description</h2>
           <p><?= $set->_html->description ?></p>
           <p id="last-modified">Last modified: <?= dateShort($set->last_modified) ?></p>
         </div>
@@ -126,11 +126,12 @@
         <div class="section" id="set-tags">
           <h2>Tags</h2>
           <div id="tag-cloud">
-            <span class="tag-item">a handful <span class="tag-count">5</span></span>
-            <span class="tag-item">more tags <span class="tag-count">3</span></span>
-            <span class="tag-item">that <span class="tag-count">2</span></span>
-            <span class="tag-item">don't <span class="tag-count">1</span></span>
-            <span class="tag-item">work <span class="tag-count">1</span></span>
+            <?
+              foreach ($tags as $tag)
+              {
+                 echo '<span class="tag-item">'.$tag->tag_name.' <span class="tag-count">??</span></span>';
+              }
+            ?>
           </div>
         </div>
 
