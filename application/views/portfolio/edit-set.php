@@ -117,7 +117,8 @@
                                     'id' => 'set-description',
                                     'value' => $set->description,
                                     'rows' => '5',
-                                    'placeholder' => 'Describe the set')); ?>
+                                    'placeholder' => 'Describe the set',
+                                    'class' => 'placeholder-exclude')); ?>
           </div>
 
           <div class="section" id="industry-tags">
