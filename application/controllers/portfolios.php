@@ -196,8 +196,6 @@ class Portfolios extends CI_Controller {
 
   public function processItemsOrder()
   {
-    $this->checkOwnership();
-
     $items = $this->input->post('item');
     $items_order = array();
     $index = 1;
@@ -222,8 +220,6 @@ class Portfolios extends CI_Controller {
 
   public function deleteItem($item_id)
   {
-    $this->checkOwnership();
-
     $this->pItem->read($item_id);
     $this->pItem->delete();
 
