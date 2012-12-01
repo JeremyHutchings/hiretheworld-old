@@ -48,6 +48,10 @@ $(function()
     $(this).select();
   });
 
+  $('.no-action').click(function(ev) {
+    ev.preventDefault();
+  });
+
   $('.label.health').tooltip({placement: 'right'});
 
   $('#page-header .action-link').click(function(ev) {
@@ -149,6 +153,8 @@ $(function()
   {
     $(this).select();
   });
+
+  $('#more-prizes').tooltip({html: true});
 
   $('#add-prize-link').click(function(ev) {
     ev.preventDefault();

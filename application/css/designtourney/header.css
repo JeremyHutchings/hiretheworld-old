@@ -271,8 +271,13 @@ a.locked
   font-size: 10px;
   color: #687681;
 }
-#page-header .action-link .action-word {
+#page-header .action-word {
   color: #39AEF1;
+  cursor: pointer;
+}
+#page-header .no-action {
+  color: #687681;
+  cursor: text;
 }
 #page-header .large {
   font-weight: bold;
@@ -322,6 +327,9 @@ a.locked
 #page-header .nav > li > a:hover,
 #page-header .nav > li.active > a {
   background-color: #fff;
+}
+#page-header .nav > li > a.no-action:hover {
+  background-color: #ECECEC;
 }
 
 #page-header .nav > li.first > a {

@@ -160,7 +160,7 @@
                 <span class="large"><?= dateShort($project->end_date()) ?></span>
                 <i class="icon-sort-down pull-right"></i>
                 <br class="clearFix" />
-                <Ended</span>
+                Ended</span>
               <? else: ?>
                 <span class="large"><?= $project->remainingTime('short') ?></span>
                 <i class="icon-sort-down pull-right"></i>
@@ -214,16 +214,83 @@
               <span class="action-word">PRIVACY - MORE</span>
             </a>
           </li>
+        <? else: ?>
+          <li class="first">
+            <a href="#" class="no-action">
+              <? if( $this->auth_user->isProvider() ): ?>
+                <span class="large"><?= money( $project->combinedPrizeAmounts(), true ) ?></span>
+                <br class="clearFix" />
+                <span class="space-right">Prize</span>
+                <? if( $project->numberOfPrizes() > 1 ): ?>
+                  <?
+                    $prize_title = '';
+                    $index = 1;
+                    foreach( $project->prizes() as $prize )
+                    {
+                      $prize_title .= ordinal($index).' place : '.money($prize->amount, true).'<br />';
+                      $index++;
+                    }
+                  ?>
+                  <span class="action-word" id="more-prizes" title="<?= $prize_title ?>">MORE PRIZES</span>
+                <? endif ?>
+              <? else: ?>
+                <?
+                  $budgetType = (object) $project->budgetType();
+                ?>
+                <? if( $budgetType->code == 'Pro' ): ?>
+                  <img class="pro" src="<?= site_url('application/images/elite-badge.png') ?>" alt="Elite Project">
+                <? elseif( $budgetType->code == 'Standard'): ?>
+                  <img class="pro" src="<?= site_url('application/images/pro-badge.png') ?>" alt="Professional Project">
+                <? else: ?>
+                  <img class="pro" src="<?= site_url('application/images/budget-badge.png') ?>" alt="Budget Project">
+                <? endif ?>
+                <br class="clearFix" />
+                Package
+              <? endif ?>
+            </a>
+          </li>
+          <li>
+            <a href="#"class="no-action">
+              <? if( $project->ended() ): ?>
+                <span class="large"><?= dateShort($project->end_date()) ?></span>
+                <br class="clearFix" />
+                Ended</span>
+              <? else: ?>
+                <span class="large"><?= $project->remainingTime('short') ?></span>
+                <br class="clearFix" />
+                <span class="space-right">Remaining</span>
+              <? endif ?>
+              <? if( $project->extended ): ?>
+                <span class="text-info">EXTENDED</span>
+              <? endif ?>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="no-action">
+              <span class="large"><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> Entries</span>
+              <br class="clearFix" />
+            </a>
+          </li>
+          <? if( !$project->has('see') && !$project->has('nda') ): ?>
+            <li>
+              <a href="#share" id="social-sharing-link" data-toggle="tab" class="action-link">
+                <span class="large">Share</span>
+                <img src="<?= site_url('application/images/design-jury-social-icons.png') ?>" class="dj-social-icons" />
+                <i class="icon-sort-down pull-right"></i>
+                <br />
+                <span class="action-word">SHARE WITH YOUR FRIENDS</span>
+              </a>
+            </li>
+          <? endif ?>
         <? endif ?>
       </ul>
     <!-- </div> -->
     <? if( $this->auth_user->owns($project) ): ?>
       <div id="paypal-form-holder" class="hide"></div>
-
-      <div class="tab-content">
-        <span class="hide" id="tax-rate"><?= $project->taxRate() ?></span>
-        <span class="hide" id="commision-rate"><?= project::$_TOURNEY_PERCENT ?></span>
-        <span class="hide" id="pmid"><?= $this->auth_user->primaryPaymentMethod()->id ?></span>
+    <? endif ?>
+    <div class="tab-content">
+      <span class="hide" id="pmid"><?= $this->auth_user->primaryPaymentMethod() === false ? '' : $this->auth_user->primaryPaymentMethod()->id ?></span>
+      <? if( $this->auth_user->owns($project) ): ?>
         <div class="tab-pane fade" id="add-winner">
           <div class="row">
             <div class="offset2 span">
@@ -500,35 +567,41 @@
           </div>
           <hr />
         </div>
-        <? if( !$project->has('see') && !$project->has('nda') ): ?>
-          <div class="tab-pane fade" id="share">
-            <div class="row">
-              <div class="offset1 span">
-                <h5 class="text-center">
+      <? endif ?>
+      <? if( !$project->has('see') && !$project->has('nda') ): ?>
+        <div class="tab-pane fade" id="share">
+          <div class="row">
+            <div class="offset1 span">
+              <h5 class="text-center">
+                <? if( $this->auth_user->owns($project) ): ?>
                   Share your contest with your network of friends and followers and get more entries!
-                </h5>
-              </div>
+                <? else: ?>
+                  Share this contest with your friends and followers for better results!
+                <? endif ?>
+              </h5>
             </div>
-            <div class="row">
-              <div class="span offset1 space-above">
-                <?
-                  if( !empty($page) and $page == 'entries' )
-                  {
-                    $data['assets']['share_ref'] = 'single-entry';
-                    $data['assets']['share_link'] = share_url( $entry );
-                  }
-                  else
-                  {
-                    $data['assets']['share_ref'] = 'contest-gallery';
-                    $data['assets']['share_link'] = share_url( $project );
-                  }
-                  $this->load->view('includes/social-widgets/social-widget-vert-v2', $data);
-                ?>
-              </div>
-            </div>
-            <hr />
           </div>
-        <? endif ?>
+          <div class="row">
+            <div class="span offset1 space-above">
+              <?
+                if( !empty($page) and $page == 'entries' )
+                {
+                  $data['assets']['share_ref'] = 'single-entry';
+                  $data['assets']['share_link'] = share_url( $entry );
+                }
+                else
+                {
+                  $data['assets']['share_ref'] = 'contest-gallery';
+                  $data['assets']['share_link'] = share_url( $project );
+                }
+                $this->load->view('includes/social-widgets/social-widget-vert-v2', $data);
+              ?>
+            </div>
+          </div>
+          <hr />
+        </div>
+      <? endif ?>
+      <? if( $this->auth_user->owns($project) ): ?>
         <div class="tab-pane fade" id="settings">
           <div class="row">
             <div class="offset2 span">
@@ -587,8 +660,8 @@
           </div>
           <hr />
         </div>
-      </div>
-    <? endif ?>
+      <? endif ?>
+    </div>
     <div class="row">
       <div class="pull-right span">
         <a href="#" id="read-brief"><strong>Read Design Brief <i class="icon-caret-down"></i></strong></a>
