@@ -164,12 +164,7 @@
         </div>
       </div>
       <div class="row">
-        <div class="space-above span6">
-          <strong>If I just want to work with one designer, is that ok?</strong><br />
-          <span class="space-above blue-exclamation">Yes!</span>
-          If you have a favorite graphic designer that you would like to have dedicate his full time to your logo project, you can do that by either <a href=<?= site_url('browse/people') ?> >hiring them directly</a> via their profile or by <a href=<?= site_url('start-a-design-project') ?> >posting a project</a> and inviting them to apply.
-        </div>
-        <div class="span5 last space-above">
+        <div class="span6 last space-above">
           <strong>I really like a specific concept, but need to get a few tweaks done... is that ok?</strong><br />
           <span class="space-above blue-exclamation">Yes!</span>
           After you select the winner of your contest you can ask for finishing touches from the winning designer until you are 100% satisfied.
