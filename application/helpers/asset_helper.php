@@ -180,7 +180,7 @@ function get_assets($path)
       $assets['category'] = 'projects';
       break;
     case 'projects/exampleContests':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/jquery.fancybox-1.3.4.css', 'HTW/pagination.css', 'HTW/modal.css', 'HTW/portal.css', 'HTW/count.css', 'designtourney/examples.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('type/font-awesome.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/pagination.css', 'HTW/modal.css', 'HTW/portal.css', 'HTW/count.css', 'designtourney/examples.css'));
       $assets['scripts'] = array('jquery/jquery.cycle.all.js', 'jquery/jquery.infinitescroll.min.js', 'jquery/jquery.masonry.min.js', 'jquery/jquery.fancybox-1.3.4.pack.js', 'jquery/modal.js', 'HTW/count.js', 'designtourney/projects/examples.js');
       $assets['category'] = 'examples';
       break;
