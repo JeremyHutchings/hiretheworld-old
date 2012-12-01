@@ -148,7 +148,7 @@ function createPortfolioURL($setInput)
     $set = $setInput;
   }
 
-  $setName = pre_ci_run_db_routing_helper_url_segment($set->title);
+  $setName = empty($set->title)? 'untitled' : pre_ci_run_db_routing_helper_url_segment($set->title);
   $setId = $set->id;
   $setOwner = $set->owner()->user_name;
 
