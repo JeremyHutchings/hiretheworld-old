@@ -153,7 +153,7 @@ class Campaign extends BaseModel
   {
     $ci = &get_instance();
 
-    $this->load( $ci->db->where( array('code'=>$code) )->get('campaigns')->row() );
+    $this->load( $ci->db->where( array('code'=>$code) )->get($this->_table)->row() );
   }
 
   /**
