@@ -146,13 +146,13 @@ class PortfolioSet extends BaseProject
   }
 
   /**
-   * tags returns array of tags associated with set
+   * getTags returns array of tags associated with set
    *
    * @param mixed $filter industry, product, adjective, or all
    * @access public
    * @return void
    */
-  public function getTags($filter = 'all')
+  public function getTags($type = 'all')
   {
 
   }

@@ -1603,6 +1603,7 @@ class Users extends CI_Controller {
     $this->load->model('users_links', 'users_links', true);
     $this->load->model('portfolioSet', 'portfolioSet', true);
     $this->load->model('portfolioItem', 'portfolioItem', true);
+    $this->load->model('tag');
     $this->load->model('file');
     $this->load->model('users_links', 'users_links', true);
     $this->load->model('rating', 'rating', true);
@@ -1650,6 +1651,7 @@ class Users extends CI_Controller {
 
     //$data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
     $data['portfolio'] = $this->user->portfolio();
+    $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id);
     $data['featured'] = $this->user->featuredPortfolio();
 
     $data['canonical'] = current_page();

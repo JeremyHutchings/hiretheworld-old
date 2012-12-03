@@ -31,8 +31,8 @@
     .bottom-rounded-corners;
   }
 
-  .section { 
-    padding: 1em 0; border-bottom: 1px solid @grayLight; .clearfix; 
+  .section {
+    padding: 1em 0; border-bottom: 1px solid @grayLight; .clearfix;
     h2 { font-size: @baseFontSize; font-weight: bold; line-height: 1em; }
     &:last-child { border-bottom: none; }
   }
@@ -54,7 +54,8 @@
 
   #tag-cloud {
     font-size: @baseFontSize * 0.9;
-    .tag-item { .grey-pill; padding: 3px 8px; }
+    .clearfix;
+    .tag-item { .grey-pill; padding: 3px 8px; margin: 2px; line-height: 1.1em; float: left; }
     .tag-count { font-weight: bold; font-size: 90%; }
     .current { background: @grayDark; }
   }

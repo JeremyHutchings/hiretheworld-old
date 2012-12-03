@@ -23,9 +23,10 @@ ADD file_id INT(11) NULL DEFAULT NULL;
 
 ALTER TABLE `tags`
 CHANGE COLUMN `name` `tag_name` VARCHAR(255) NOT NULL COMMENT 'The tag name',
-CHANGE COLUMN `type` `tag_type` SMALLINT(6) NOT NULL COMMENT 'What type of tag is this? See the tags model for definitions'
-, DROP PRIMARY KEY
-, ADD PRIMARY KEY (`id`, `tag_name`)
+CHANGE COLUMN `type` `tag_type` SMALLINT(6) NOT NULL COMMENT 'What type of tag is this? See the tags model for definitions',
+ADD COLUMN `tag_url` VARCHAR(300) NOT NULL  AFTER `tag_type`,
+DROP PRIMARY KEY,
+ADD PRIMARY KEY (`id`, `tag_name`),
 COMMENT 'Hold system wide tags';
 
 CREATE TABLE `tag_links` (
@@ -33,3 +34,8 @@ CREATE TABLE `tag_links` (
   `source_id` INT(11) NOT NULL COMMENT 'System Project ID of the thing thats been tagged.' ,
   PRIMARY KEY (`tag_id`, `source_id`)
 ) COMMENT 'Links system_projects and tags together';
+
+INSERT INTO `tags` (`tag_name`, `tag_type`, `tag_url`)
+SELECT LCASE(`name`), 4, `type_url` FROM `dt_project_types`;
+
+UPDATE `tags` SET `tag_url`='business-card' WHERE `tag_name`='business card';
