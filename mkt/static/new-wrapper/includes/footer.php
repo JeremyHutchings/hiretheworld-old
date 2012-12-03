@@ -80,7 +80,7 @@
 </div>
 
 <?
-  if( $_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' )
+  if( $_SERVER['REMOTE_ADDR'] != '96.49.68.18' && ENVIRONMENT == 'production' )
   {
     include('mkt/static/includes/google-analytics.html');
     include('mkt/static/includes/crazy-egg.html');
