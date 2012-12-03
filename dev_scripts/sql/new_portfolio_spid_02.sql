@@ -1,8 +1,3 @@
--- modify fields
-
-ALTER TABLE `portfolio_sets` MODIFY COLUMN `last_modified` DATETIME DEFAULT NULL;
-ALTER TABLE `portfolio_items` MODIFY COLUMN `ddate` DATETIME DEFAULT NULL;
-
 -- clear project rows
 DELETE FROM projects WHERE project_type IN (81, 82, 99);
 
@@ -101,16 +96,3 @@ SET t.spid = p.project_id;
 UPDATE users AS t
 INNER JOIN projects AS p ON t.id = p.project_job_id AND p.project_type = 99
 SET t.spid = p.project_id;
-
--- visibility updates
-
-UPDATE projects AS p
-INNER JOIN dt_entries AS e ON p.project_id = e.spid
-SET p.project_visible = IF(e.deleted > 0 OR e.withdrawn > 0 OR e.old_withdrawn > 0, 0, 1);
-
--- mark not-interested entries as not visible
-
-UPDATE projects AS p
-INNER JOIN dt_entries AS e ON p.project_id = e.spid AND e.id <= 1344 AND e.rating = -1 AND e.withdrawn = 0
-SET p.project_visible = 0;
-
