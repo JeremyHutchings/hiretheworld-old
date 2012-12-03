@@ -30,10 +30,14 @@
           <div id="wrap-button" class="span-6">
             <a class="btn btn-primary <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
           </div>
-        <? elseif( !$project->ended() ): ?>
+        <? elseif( !$project->ended() && isset($page) && $page != 'add' && $page != 'entries' ): ?>
           <div id="entry-button" class="span-5">
            <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="btn btn-success <?= ($page == 'add') ? 'current no-click' : '' ?>">Submit an Entry</a>
           </div>
+        <? elseif( $page == 'add' || $page == 'entries' ): ?>
+          <strong class="space-above">
+            <a href="<?= createProjectURL($project) ?>" title="back to entries"><i class="icon-arrow-left"></i> Back to All Entries</a>
+          </strong>
         <? endif ?>
         <? if ($project->winnersSelected() && $this->auth_user->hasAdmin() && isset($entry) && $entry->isWinner()): ?>
           <div id="security-button" class="span-6">
