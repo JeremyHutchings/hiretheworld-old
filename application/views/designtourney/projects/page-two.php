@@ -20,7 +20,7 @@
       <div class="row" id="steps">
         <div class="inactive span first">
           <span class="step">1</span>
-          <a href="<?= site_url('start-a-design-contest/logo/'.$project->id) ?>">What Do You Need?</a>
+          <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id) ?>">What Do You Need?</a>
         </div>
         <div class="active span">
           <span class="step">2</span>

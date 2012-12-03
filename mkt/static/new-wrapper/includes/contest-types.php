@@ -35,7 +35,7 @@
       <div class="row">
         <div class="span2 bottom">
           <p class="small">from</p>
-          <p>$465</p>
+          <p>$665</p>
         </div>
       </div>
     </div>
