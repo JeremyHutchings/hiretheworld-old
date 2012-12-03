@@ -1218,7 +1218,7 @@ class Users extends CI_Controller {
    */
   function initPortfolio()
   {
-    $this->migratePortfolioSets();
+    //$this->migratePortfolioSets();
     $this->generateSetsFromContests();
   }
 
