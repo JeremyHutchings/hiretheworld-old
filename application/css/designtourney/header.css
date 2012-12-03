@@ -370,3 +370,6 @@ a.locked
 .space-above {
   margin-top: 20px;
 }
+.visible-phone {
+  display: none;
+}

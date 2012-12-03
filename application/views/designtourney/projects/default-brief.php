@@ -44,9 +44,9 @@
             <a class="action" href="<?= site_url('designtourney/entries/securityReport/' . $entry->id) ?>">Security Report</a>
           </div>
         <? endif ?>
-        <? if( !$this->auth_user->loggedIn() ): ?>
+        <? if( !$this->auth_user->loggedIn() && !$project->ended() ): ?>
           <!-- START A CONTEST BUTTON -->
-          <div id="contest-button" class="span-5">
+          <div id="contest-button" class="span5">
             <a href="<?= site_url('start-a-design-contest/'.$project->projectType()->url_name) ?>" class="btn btn-primary">Start Your Own Contest</a>
           </div>
         <? endif ?>

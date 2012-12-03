@@ -84,12 +84,12 @@
   <? endif ?>
 
   <? if(!empty($keywords)): ?>
-    <div class="span-24 append-bottom">
-      <h2>Related Design Contests</h2>
-      <div class="span-24 last">
-        <? $this->load->view('scalable-content/contest-keywords') ?>
+      <h2 class="span-full">Related Design Contests</h2>
+      <div class="row">
+        <div class="span-full">
+          <? $this->load->view('scalable-content/contest-keywords') ?>
+        </div>
       </div>
-    </div>
   <? endif ?>
   <div class="span space-above frame border how-it-works">
       <h2>How Design Contests Work</h2>

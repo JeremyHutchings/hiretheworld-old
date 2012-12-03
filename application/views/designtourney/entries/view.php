@@ -62,7 +62,7 @@
 
               <? if(!empty($entry->disclaimer)): ?>
                 <h2 id="disc-title" class="span">Disclaimer:</h2>
-                <p class="span"><?= nl2br(auto_link($entry->_html->disclaimer, 'both', true)) ?></p>
+                <p class="span" style="word-break: break-all"><?= nl2br(auto_link($entry->_html->disclaimer, 'both', true)) ?></p>
               <? endif ?>
 
               <h2 id="mini-profile-title" class="span">Entry designed by:</h2>
