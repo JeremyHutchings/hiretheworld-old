@@ -10,9 +10,9 @@
             <small class="prepend-small hint"> Use # to tag an entry (eg. #112), or @ to tag a user (eg. @username)</small>
             <?= zenhelp('filter', 'Feel free to clarify any information from the contest brief and ask questions that might help you meet the contest holder\'s expectations.') ?>
           </div>
-          <div class="pull-right padding-dropDown">
+          <!-- <div class="pull-right padding-dropDown">
             Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only contest holder")) ?>
-          </div>
+          </div> -->
       </div>
     </div>
   <? endif ?>

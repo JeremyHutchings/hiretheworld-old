@@ -669,11 +669,11 @@
     </div>
   <? endif ?>
 </div>
-<? if ( ($project->numberOfEntries() > 0 and !( $rating == 'yes' or $rating == 1 ) )
-    and (
+<? if ( ($project->numberOfEntries() > 0 && isset($rating) && !( $rating == 'yes' || $rating == 1 ) )
+    && (
       $this->auth_user->owns($project)
-      or
-      ($project->winnersSelected() and $this->auth_user->wins($project))
+      ||
+      ($project->winnersSelected() && $this->auth_user->wins($project))
     )
   ): ?>
   <div class="row">
