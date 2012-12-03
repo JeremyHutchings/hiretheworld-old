@@ -77,16 +77,6 @@ body
   position: relative;
 }
 
-.view-btn
-{
-  float: left;
-  margin-left: 20px;
-  position: absolute;
-  left: 20px;
-  bottom: 18px;
-  display: none;
-}
-
 .design .cta
 {
   margin: 10px;

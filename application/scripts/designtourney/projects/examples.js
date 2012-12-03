@@ -221,7 +221,7 @@ function setupBinds() {
   b.on({click:function(a) {
     a.preventDefault();
     count_view($(this))
-  }}, ".count-views")
+  }}, ".view-btn")
 }
 function setupFilters() {
   $(".filters").change(function() {

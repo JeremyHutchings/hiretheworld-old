@@ -6,7 +6,7 @@
       <div class="span9" id="set-content">
 <?
   foreach($set->items() as $item) {
-    $item = $pItemObj->load($item); 
+    $item = $pItemObj->load($item);
     if ($item->isVisible()) {
       $f = $item->file()->link();
 ?>
@@ -74,7 +74,7 @@
         <? endif ?>
 
         <div class="section" id="set-deets">
-          <h2>Project Description</h2> 
+          <h2>Project Description</h2>
           <p><?= $set->_html->description ?></p>
           <p id="last-modified">Last modified: <?= dateShort($set->last_modified) ?></p>
         </div>
@@ -91,6 +91,10 @@
         </div>
 
         <div class="section" id="stats">
+          <div class="project-stats">
+            <a class="count-views <?= $viewed ? 'count-viewed' : '' ?> view-btn" href="#" id="<?= "count:view:{$project_global_id}" ?>"><div class="icon-eye-open"></div><div class="count-count"><?= $view_count ?></div></a>
+            <a class="count-loves <?= $loved ? 'count-loved' : '' ?> love-btn" href="#" id="<?= "count:love:{$project_global_id}:{$loved}" ?>"><div class="icon-heart"></div><div class="count-count"><?= $love_count ?></span></a>
+          </div>
           <? if (!empty($set->url)): ?>
             <div id="origin">
               <a href="<?= $set->url ?>">

@@ -38,6 +38,19 @@ class Portfolios extends CI_Controller {
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;
 
+    $this->load->model('project_love');
+    $this->load->model_only('project_view');
+
+    $this->load->helper('session');
+    $user = get_rating_user();
+    $project_id = $this->pSet->project_get_project_id();
+
+    $data['project_global_id'] = $project_id;
+    $data['loved'] = Project_Love::statusByProject($user, $project_id);
+    $data['viewed'] = Project_View::statusByProject($user, $project_id);
+    $data['love_count'] = Project_Love::countByProject($project_id);
+    $data['view_count'] = Project_View::countByProject($project_id);
+
     $this->comment->project_id = $this->pSet->project_get_project_id();
     $data['commentObject'] = $this->comment;
     $data['comments'] = $this->pSet->comments($this->auth_user->isAdministrator());
@@ -145,7 +158,7 @@ class Portfolios extends CI_Controller {
   {
     $this->checkOwnership();
 
-    if ( !empty( $_FILES ) ) 
+    if ( !empty( $_FILES ) )
     {
       $this->uploadFile();
       // this should only be called via ajax in the IE fallback, so we can return without saving the other fields
