@@ -9,21 +9,23 @@
       <img src="<?= $badge->url(); ?>" class="approval_badge" alt="" />
       <span class="approval_badge_tooltip hidden">HiretheWorld Approved Freelancer</span>
     <? endif ?>
-    <a href="#avatar-modal" class="btn btn-primary btn-mini btn-block" data-toggle="modal"><i class="icon-upload-alt"></i> Upload New Picture</a>
+    <? if ($owns): ?><a href="#avatar-modal" class="btn btn-primary btn-mini btn-block" data-toggle="modal"><i class="icon-upload-alt"></i> Upload New Picture</a><? endif ?>
   </div>
-
-  <div id="avatar-modal" class="modal hide fade" tabindex="-1" role="dialog" data-remote="<?= site_url('/users/avatarUpload') ?>" aria-labelledby="myModalLabel" aria-hidden="true">
-    <div class="modal-header">
-      <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-      <h3 id="myModalLabel">Upload New Picture</h3>
+  
+  <? if ($owns): ?>
+    <div id="avatar-modal" class="modal hide fade" tabindex="-1" role="dialog" data-remote="<?= site_url('/users/avatarUpload') ?>" aria-labelledby="myModalLabel" aria-hidden="true">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="myModalLabel">Upload New Picture</h3>
+      </div>
+      <div class="modal-body">
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="avatar-submit">Save</button>
+      </div>
     </div>
-    <div class="modal-body">
-    </div>
-    <div class="modal-footer">
-      <button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button>
-      <button class="btn btn-primary" type="submit" id="avatar-submit">Save</button>
-    </div>
-  </div>
+  <? endif ?>
 
   <div class="span7" id="profile-details">
     <h1 id="name" itemprop="name"><?= $user->displayName(false) ?></h1>
