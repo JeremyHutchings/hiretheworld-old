@@ -1430,7 +1430,7 @@ class Projects extends CI_Controller {
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
             }
           }
-          $redirect = site_url('designtourney/projects/add-ons/'.$this->project->id);
+          $redirect = createProjectURL($this->project);
           break;
         }
         case 'features':
@@ -1532,6 +1532,7 @@ class Projects extends CI_Controller {
             }
           }
 
+          $this->session->set_usermsg(2, 'Your Contest has been upgraded!');
           $this->project->save();
 
           //This will be useful for marking when a feature upgrade happens. If we log every
