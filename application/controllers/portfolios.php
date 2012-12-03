@@ -30,6 +30,8 @@ class Portfolios extends CI_Controller {
     $this->load->helper('form');
 
     $this->load->model('comment', 'comment', true);
+    $this->load->model('tag', 'tag', true);
+    $this->load->model('campaign', 'campaign', true);
 
     $data['set'] = $this->pSet->read($setId);
     $data['owner'] = $this->pSet->owner();
@@ -59,6 +61,9 @@ class Portfolios extends CI_Controller {
     $data['assets'] = get_assets('users/portfolio');
     $data['page_title'] = $this->pSet->title;
     $data['page_description'] = 'Portfolio set "'. $this->pSet->title . '" by ' . $this->pSet->owner()->displayName(false);
+
+    // $this->tag->readByName('test', Tag::$_TYPES['industry']);
+    $data['tags'] = $this->tag->getTagsforThing($this->pSet->spid, Tag::$_TYPES['industry']);
 
     $data['view'] = 'portfolio/view-set';
 
@@ -209,8 +214,6 @@ class Portfolios extends CI_Controller {
 
   public function processItemsOrder()
   {
-    $this->checkOwnership();
-
     $items = $this->input->post('item');
     $items_order = array();
     $index = 1;
@@ -235,8 +238,6 @@ class Portfolios extends CI_Controller {
 
   public function deleteItem($item_id)
   {
-    $this->checkOwnership();
-
     $this->pItem->read($item_id);
     $this->pItem->delete();
 

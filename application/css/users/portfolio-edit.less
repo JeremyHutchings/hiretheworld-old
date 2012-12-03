@@ -17,7 +17,6 @@
     .rounded-corners;
   }
 
-  #title { .field-padding; }
   input[name="title"] {
     font-size: @baseFontSize * 2.2;
     height: 46px;
@@ -59,12 +58,11 @@
 
   .hidden-item-overlay {
     .overlay;
-    height: 120px;
     background: @grayLight;
     background: fadeout(@grayLight, 20%);
     border: 1px solid @grayLight;
     .rounded-corners(7px);
-    p { width: 100%; position: absolute; top: 55px; }
+    p { width: 100%; position: absolute; top: 50%; margin-top: -10px; }
   }
 
   .item-wrapper {

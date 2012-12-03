@@ -1218,13 +1218,9 @@ class Users extends CI_Controller {
    */
   function initPortfolio()
   {
-    // allow extra memory just for invoices
-    ini_set('memory_limit', '64M');
-
-    $this->migratePortfolioSets();
+    //$this->migratePortfolioSets();
     $this->generateSetsFromContests();
   }
-
 
   /**
    * migratePortfolioSets copies data from portfolio_items to
@@ -1339,158 +1335,7 @@ class Users extends CI_Controller {
       }
     }
   }
-/*
-  function edit_portfolio($portfolio_id = null)
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->model('portfolio', 'portfolio', true);
-      $this->load->model('file');
-      if ( is_numeric($portfolio_id) ) {
-        $this->portfolio->read($portfolio_id);
-      }
-      else {
-        $this->portfolio->file()->id = null;
-      }
-      $data['portfolio'] = $this->portfolio;
 
-      $this->load->model('category', 'category', true);
-      $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
-      $data['categoryObject'] = $this->category;
-
-      $data['months'] = prepare_for_dropdown(months());
-      $data['years'] = prepare_for_dropdown(years(1970));
-
-      $data['assets'] = get_assets('provider/portfolioItem');
-      $this->load->view('profile/portfolio-edit', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in as a freelancer before editing your portfolio.');
-      redirect('users/login');
-      return;
-    }
-
-  }
-
-  function processPortfolio()
-  {
-    if($this->auth_user->loggedIn())
-    {
-      $this->load->model('portfolio', 'portfolio', true);
-
-      // Updating portfolio record
-      $this->portfolio->populate($this->input);
-
-      if($this->portfolio->url == '')
-        $this->portfolio->url = '(null)';
-      if($this->portfolio->description == '')
-        $this->portfolio->description = '(null)';
-
-      $this->portfolio->user_id = $this->auth_user->id;
-      if ($this->input->post('featured')) $this->portfolio->makeFeatured();
-      $this->portfolio->save();
-
-      if( !empty( $_FILES ) and !empty($_FILES['image']['name']) )
-      {
-        $this->portfolio->file()->delete();
-        $this->load->model('file');
-        $ret = $this->file->upload('image', $this->portfolio, 'pf', '*', false);
-      }
-      else
-      {
-        $data['section'] = 'portfolio';
-        $data['portfolio'] = $this->portfolio;
-        $ret = array(
-          'success' => true,
-          'view' => $this->load->view('profile/updateSection', $data, true)
-        );
-
-
-        view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-        return;
-      }
-
-      if($ret['success'])
-      {
-        if($this->portfolio->file()->isImage())
-        {
-          $this->portfolio->file()->createThumb();
-        }
-        $this->file->release();
-      }
-      else
-      {
-        $this->portfolio->delete();
-        $ret = array(
-          'success' => false,
-          'action'  => 'error',
-          'message' => 'Error uploading file. Please try again.'
-        );
-
-        view_json_response($ret);
-        return;
-      }
-
-      $data['section'] = 'portfolio';
-      $data['portfolio'] = $this->portfolio;
-      $ret = array(
-        'success' => true,
-        'view' => $this->load->view('profile/updateSection', $data, true)
-      );
-      $this->auth_user->updateProfileCompleteness();
-    }
-    else
-    {
-      $ret = array(
-          'success' => false,
-          'action' => 'login'
-      );
-    }
-
-    view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-  }
-
-  function openPortfolioItem($id)
-  {
-    $this->load->model('portfolio', 'portfolio', true);
-    $this->load->model('category', 'category', true);
-    $this->portfolio->read($id);
-    $data['portfolio'] = $this->portfolio;
-    $data['category'] = $this->category;
-    $data['link'] = $this->portfolio->file()->link();
-    $ret = array(
-        'success' => true,
-        'view' => $this->load->view('profile/portfolio-item-detail', $data, true)
-      );
-
-    view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-  }
-
-  function delete_portfolio($id)
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->model('portfolio', 'portfolio', true);
-      $this->portfolio->read($id);
-      $this->portfolio->delete();
-      $ret = array(
-          'success' => true
-      );
-      $this->auth_user->updateProfileCompleteness();
-    }
-    else
-    {
-      $ret = array(
-          'success' => false,
-          'action' => 'login'
-      );
-    }
-
-    view_json_response($ret);
-    return;
-  }
- */
   function avatarUpload()
   {
     if($this->auth_user->loggedIn())

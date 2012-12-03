@@ -128,7 +128,7 @@ function setupBinds() {
       dataType: 'json',
       success: function(data) {
         if(data.avatarlink != "")
-          $('#avatar-container img.avatar').attr("src", data.avatarlink);
+          $('img.avatar').attr("src", data.avatarlink);
       },
       error: function() {
         alert('An error occurred!');

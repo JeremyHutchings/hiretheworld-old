@@ -76,7 +76,7 @@ class PortfolioSet extends BaseProject
 
   /**
    * getNextNumber returns the next number for use by portfolio_item->sort_order
-   * 
+   *
    * @access public
    * @return void
    */
@@ -152,8 +152,9 @@ class PortfolioSet extends BaseProject
    * @access public
    * @return void
    */
-  public function tags($filter = 'all')
+  public function getTags($filter = 'all')
   {
+
   }
 
   public function setTags($tags)

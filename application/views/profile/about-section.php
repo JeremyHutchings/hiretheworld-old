@@ -5,7 +5,7 @@ $edit = ($owns)? "editable" : "";
 <? if( $owns or !$empty_about ): ?>
   <div class="sub-section" id="about-section">
 
-    <? if( !$owns ): ?><div class="collapsible closed" id="about-wrapper"><? endif ?>
+    <? if( !$owns ): ?><div id="about-wrapper"><? endif ?>
       <div class="<?= $edit ?>" id="about">
         <?= nl2br($user->_html->about) ?>
       </div>
