@@ -39,6 +39,7 @@
       if ((diff('now', $project->start_date)->days <= 2) && ($project->numberOfEntries() <= 20))
       {
         $health_color = 'info';
+        $text_color = 'info';
         $health_text = 'AWAITING ENTRIES';
         if( $this->auth_user->owns($project) )
         {
@@ -498,75 +499,77 @@
           </div>
           <hr />
         </div>
-        <div class="tab-pane fade" id="ask-dj">
-          <div class="row">
-            <div class="offset1 span">
-              <h5 class="text-center">
-                Use design jury to solicit feedback from your friends and colleagues <small><a href="#" id="hide-tutorial">hide tutorial</a></small>
-              </h5>
+        <? if( $project->isHoNUnlocked() ): ?>
+          <div class="tab-pane fade" id="ask-dj">
+            <div class="row">
+              <div class="offset1 span">
+                <h5 class="text-center">
+                  Use design jury to solicit feedback from your friends and colleagues <small><a href="#" id="hide-tutorial">hide tutorial</a></small>
+                </h5>
+              </div>
             </div>
-          </div>
-          <div class="row">
-            <div class="span" id="dj-tutorial">
-              <img src="<?= site_url('application/images/projects/dj-tutorial.png') ?>" alt="Design Jury Tutorial" />
+            <div class="row">
+              <div class="span" id="dj-tutorial">
+                <img src="<?= site_url('application/images/projects/dj-tutorial.png') ?>" alt="Design Jury Tutorial" />
+              </div>
             </div>
-          </div>
-          <div class="row">
-            <div class="span offset1 space-above">
-              <label>
-                <strong>
-                  1. I only want my friends to rate entries that I've rated&nbsp;
-                </strong>
-                <?
-                  $entry_conditions['dt_entries.deleted'] = 0;
-                  $entry_conditions['dt_entries.withdrawn'] = 0;
+            <div class="row">
+              <div class="span offset1 space-above">
+                <label>
+                  <strong>
+                    1. I only want my friends to rate entries that I've rated&nbsp;
+                  </strong>
+                  <?
+                    $entry_conditions['dt_entries.deleted'] = 0;
+                    $entry_conditions['dt_entries.withdrawn'] = 0;
+                  ?>
+                  <select name="dj-rating">
+                      <option value="5" <?= $project->hot_or_not_entry_rating == 5 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(5, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>5 stars</option>
+                      <option value="4" <?= $project->hot_or_not_entry_rating == 4 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(4, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>4 stars &amp; above</option>
+                      <option value="3" <?= $project->hot_or_not_entry_rating == 3 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(3, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>3 stars &amp; above</option>
+                      <option value="2" <?= $project->hot_or_not_entry_rating == 2 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(2, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>2 stars &amp; above</option>
+                      <option value="1" <?= $project->hot_or_not_entry_rating == 1 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(1, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>1 star &amp; above</option>
+                      <option value="0" <?= $project->hot_or_not_entry_rating == 0 ? 'selected="selected"' : '' ?>>All entries</option>
+                  </select>
+                </label>
+              </div>
+              <div class="span offset1 space-above">
+                <label>
+                  <strong>
+                    2. Take this URL and share it with your friends and colleagues:
+                  </strong>
+                </label>
+                <? if( !empty($project->code) )
+                  {
+                    $data['assets']['share_ref'] = 'hot-or-not-page';
+                    $data['assets']['share_link'] = hot_or_not_share( $project, $project->code );
+                  }
+                  else
+                  {
+                    $data['assets']['share_link'] = '';
+                    $data['assets']['share_ref'] = '';
+                  }
                 ?>
-                <select name="dj-rating">
-                    <option value="5" <?= $project->hot_or_not_entry_rating == 5 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(5, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>5 stars</option>
-                    <option value="4" <?= $project->hot_or_not_entry_rating == 4 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(4, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>4 stars &amp; above</option>
-                    <option value="3" <?= $project->hot_or_not_entry_rating == 3 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(3, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>3 stars &amp; above</option>
-                    <option value="2" <?= $project->hot_or_not_entry_rating == 2 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(2, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>2 stars &amp; above</option>
-                    <option value="1" <?= $project->hot_or_not_entry_rating == 1 ? 'selected="selected"' : '' ?> <?= $project->numberOfEntries(1, $entry_conditions, true) <= 0 ? 'disabled="disabled"' : '' ?>>1 star &amp; above</option>
-                    <option value="0" <?= $project->hot_or_not_entry_rating == 0 ? 'selected="selected"' : '' ?>>All entries</option>
-                </select>
-              </label>
+                <input type="text" readonly="true" id="share_link" name="share_link" value="<?= $data['assets']['share_link'] ?>" class="span10" />
+              </div>
+              <div class="span offset1">
+                <label>
+                  <strong>
+                    or one click share!
+                  </strong>
+                </label>
+                <?
+                  if( !empty($page) and $page == 'entries' )
+                    $this->session->set_userdata('social_ref', 'single-entry');
+                  else
+                    $this->session->set_userdata('social_ref', 'contest-gallery');
+                  $this->load->view('includes/social-widgets/social-widget-vert-v2', $data);
+                ?>
+              </div>
             </div>
-            <div class="span offset1 space-above">
-              <label>
-                <strong>
-                  2. Take this URL and share it with your friends and colleagues:
-                </strong>
-              </label>
-              <? if( !empty($project->code) )
-                {
-                  $data['assets']['share_ref'] = 'hot-or-not-page';
-                  $data['assets']['share_link'] = hot_or_not_share( $project, $project->code );
-                }
-                else
-                {
-                  $data['assets']['share_link'] = '';
-                  $data['assets']['share_ref'] = '';
-                }
-              ?>
-              <input type="text" readonly="true" id="share_link" name="share_link" value="<?= $data['assets']['share_link'] ?>" class="span10" />
-            </div>
-            <div class="span offset1">
-              <label>
-                <strong>
-                  or one click share!
-                </strong>
-              </label>
-              <?
-                if( !empty($page) and $page == 'entries' )
-                  $this->session->set_userdata('social_ref', 'single-entry');
-                else
-                  $this->session->set_userdata('social_ref', 'contest-gallery');
-                $this->load->view('includes/social-widgets/social-widget-vert-v2', $data);
-              ?>
-            </div>
+            <hr />
           </div>
-          <hr />
-        </div>
+        <? endif ?>
       <? endif ?>
       <? if( !$project->has('see') && !$project->has('nda') ): ?>
         <div class="tab-pane fade" id="share">

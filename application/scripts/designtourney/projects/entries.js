@@ -102,13 +102,13 @@ $(document).ready(function() {
       if ($('input#is_blind').val() == 1) {
         // Blind contest, no entries yet
         $('div#entries').append(
-          '<h2>This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h2>'
+          '<h3 class="span">This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h3>'
           + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'start-a-design-contest/">Click here</a> to get started.<br />'
           + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry.</p>');
       } else {
         // NOT a blind contest, no entries yet
         $('div#entries').append(
-          '<h2>Our global network of designers have their creativity caps on and will be submitting entries soon!</h2>'
+          '<h3 class="span">Our global network of designers have their creativity caps on and will be submitting entries soon!</h3>'
           + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'start-a-design-contest/">Click here</a> to get started.<br />'
           + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry.</p>');
       }
@@ -119,7 +119,7 @@ $(document).ready(function() {
     else if( $('input#is_blind').val() == 1 && $('li.entries-block', 'ul.entry').length <= 0 && is_rating == 'no' ) {
       // Is this a blind contest and I just *see* no entries (because they're not mine/I'm not the owner, probably)?
       $('div#entries').append(
-          '<h2>This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h2>'
+          '<h3 class="span">This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h3>'
           + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'start-a-design-contest/">Click here</a> to get started.<br />'
           + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry.</p>');
     }
