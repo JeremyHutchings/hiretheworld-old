@@ -63,7 +63,9 @@ class Portfolios extends CI_Controller {
     $data['page_description'] = 'Portfolio set "'. $this->pSet->title . '" by ' . $this->pSet->owner()->displayName(false);
 
     // $this->tag->readByName('test', Tag::$_TYPES['industry']);
-    $data['tags'] = $this->tag->getTagsforThing($this->pSet->spid, Tag::$_TYPES['industry']);
+    $data['industry_tags'] = $this->tag->getTagsforThing($this->pSet->spid, Tag::$_TYPES['industry']);
+    $data['adjective_tags'] = $this->tag->getTagsforThing($this->pSet->spid, Tag::$_TYPES['adjective']);
+    $data['project_tags'] = $this->tag->getTagsForPortfolioSetItems($this->pSet->spid, Tag::$_TYPES['project_type']);
 
     $data['view'] = 'portfolio/view-set';
 

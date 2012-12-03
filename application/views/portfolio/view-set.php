@@ -129,11 +129,34 @@
 
         <div class="section" id="set-tags">
           <h2>Tags</h2>
+          <h3>Industry</h3>
           <div id="tag-cloud">
             <?
-              foreach ($tags as $tag)
+              foreach ($industry_tags as $tag)
               {
-                 echo '<span class="tag-item">'.$tag->tag_name.' <span class="tag-count">??</span></span>';
+                 echo '<span class="tag-item">'.$tag->tag_name.'</span>';
+              }
+            ?>
+          </div>
+          <h3>Adjectives</h3>
+          <div id="tag-cloud">
+            <?
+              foreach ($adjective_tags as $tag)
+              {
+                 echo '<span class="tag-item">'.$tag->tag_name.'</span>';
+              }
+            ?>
+          </div>
+          <h3>Project</h3>
+          <div id="tag-cloud">
+            <?
+              foreach ($project_tags as $tag)
+              {
+                if ($tag->tag_count > 1) {
+                 echo '<span class="tag-item">'.$tag->tag_name.' <span class="tag-count">'.$tag->tag_count.'</span></span>';
+                } else {
+                 echo '<span class="tag-item">'.$tag->tag_name.'</span>';
+                }
               }
             ?>
           </div>

@@ -119,6 +119,21 @@ class Portfolio extends BaseModel
     $this->save();
   }
 
+  /**
+   * getTags returns array of tags that belong to all the stuff in this portfoio.
+   *
+   * @param mixed $filter industry, product, adjective, or all
+   * @access public
+   * @return void
+   */
+  public function getTags($type = 'all')
+  {
+    // TODO: filters
+
+  }
+
+
+
   public function validateChild()
   {
     $valid = true;

@@ -5,11 +5,16 @@
 <? endif ?>
 
 <div id="tag-cloud">
-  <span class="tag-item current">All</span>
-  <span class="tag-item">tags <span class="tag-count">3</span></span>
-  <span class="tag-item">don't <span class="tag-count">2</span></span>
-  <span class="tag-item">work <span class="tag-count">1</span></span>
-  <span class="tag-item">yet <span class="tag-count">1</span></span>
+  <?
+    foreach ($portfolio_tags as $tag)
+    {
+      if ($tag->tag_count > 1) {
+       echo '<span class="tag-item">'.$tag->tag_name.' <span class="tag-count">'.$tag->tag_count.'</span></span>';
+      } else {
+       echo '<span class="tag-item">'.$tag->tag_name.'</span>';
+      }
+    }
+  ?>
 </div>
 
 <div id="boxes-container" class="clearfix">

@@ -22,28 +22,15 @@ ALTER TABLE `portfolio_items`
 ALTER TABLE `portfolio_sets` MODIFY COLUMN `last_modified` DATETIME DEFAULT NULL;
 ALTER TABLE `portfolio_items` MODIFY COLUMN `ddate` DATETIME DEFAULT NULL;
 
--- visibility updates
-
-UPDATE projects AS p
-  INNER JOIN dt_entries AS e ON p.project_id = e.spid
-  SET p.project_visible = IF(e.deleted > 0 OR e.withdrawn > 0 OR e.old_withdrawn > 0, 0, 1);
-
--- mark not-interested entries as not visible
-
-UPDATE projects AS p
-  INNER JOIN dt_entries AS e ON p.project_id = e.spid AND e.id <= 1344 AND e.rating = -1 AND e.withdrawn = 0
-  SET p.project_visible = 0;
-
-
 --
 -- Tags System Stuff
 --
 
 ALTER TABLE `tags`
 CHANGE COLUMN `name` `tag_name` VARCHAR(255) NOT NULL COMMENT 'The tag name',
-CHANGE COLUMN `type` `tag_type` SMALLINT(6) NOT NULL COMMENT 'What type of tag is this? See the tags model for definitions'
-, DROP PRIMARY KEY
-, ADD PRIMARY KEY (`id`, `tag_name`)
+CHANGE COLUMN `type` `tag_type` SMALLINT(6) NOT NULL COMMENT 'What type of tag is this? See the tags model for definitions',
+ADD COLUMN `tag_url` VARCHAR(300) NOT NULL  AFTER `tag_type`,
+ADD KEY (`tag_name`),
 COMMENT 'Hold system wide tags';
 
 CREATE TABLE `tag_links` (
@@ -51,3 +38,8 @@ CREATE TABLE `tag_links` (
   `source_id` INT(11) NOT NULL COMMENT 'System Project ID of the thing thats been tagged.' ,
   PRIMARY KEY (`tag_id`, `source_id`)
 ) COMMENT 'Links system_projects and tags together';
+
+INSERT INTO `tags` (`tag_name`, `tag_type`, `tag_url`)
+SELECT LCASE(`name`), 4, `type_url` FROM `dt_project_types`;
+
+UPDATE `tags` SET `tag_url`='business-card' WHERE `tag_name`='business card';
