@@ -186,6 +186,11 @@ body
   margin-top: -12px;
 }
 
+.project-stats .love-btn
+{
+  margin-left: 16px;
+}
+
 .project-stats .count-loves,
 .project-stats .count-views,
 .project-stats .comments
@@ -203,6 +208,7 @@ body
 .project-stats .icon-eye-open
 {
   font-size: 150%;
+  line-height: 34px;
   margin-top: 1px;
   padding-right: 6px;
 }
@@ -211,16 +217,14 @@ body
 {
   font-size: 120%;
   margin-top: 5px;
-  margin-left: 8px;
   padding-right: 4px;
 }
 
 .project-stats .count-count
 {
   display: inline-block;
+  line-height: 35px;
   position: absolute;
-  height: 36px;
-  line-height: 36px;
 }
 
 .project-name p
