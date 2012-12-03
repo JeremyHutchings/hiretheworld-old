@@ -43,8 +43,7 @@ ALTER TABLE `tags`
 CHANGE COLUMN `name` `tag_name` VARCHAR(255) NOT NULL COMMENT 'The tag name',
 CHANGE COLUMN `type` `tag_type` SMALLINT(6) NOT NULL COMMENT 'What type of tag is this? See the tags model for definitions',
 ADD COLUMN `tag_url` VARCHAR(300) NOT NULL  AFTER `tag_type`,
-DROP PRIMARY KEY,
-ADD PRIMARY KEY (`id`, `tag_name`),
+ADD KEY (`tag_name`),
 COMMENT 'Hold system wide tags';
 
 CREATE TABLE `tag_links` (
