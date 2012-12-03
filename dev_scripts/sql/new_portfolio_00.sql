@@ -22,17 +22,17 @@ ALTER TABLE `portfolio_items`
 ALTER TABLE `portfolio_sets` MODIFY COLUMN `last_modified` DATETIME DEFAULT NULL;
 ALTER TABLE `portfolio_items` MODIFY COLUMN `ddate` DATETIME DEFAULT NULL;
 
--- visibility updates
+-- -- visibility updates
 
-UPDATE projects AS p
-  INNER JOIN dt_entries AS e ON p.project_id = e.spid
-  SET p.project_visible = IF(e.deleted > 0 OR e.withdrawn > 0 OR e.old_withdrawn > 0, 0, 1);
+-- UPDATE projects AS p
+--   INNER JOIN dt_entries AS e ON p.project_id = e.spid
+--   SET p.project_visible = IF(e.deleted > 0 OR e.withdrawn > 0 OR e.old_withdrawn > 0, 0, 1);
 
--- mark not-interested entries as not visible
+-- -- mark not-interested entries as not visible
 
-UPDATE projects AS p
-  INNER JOIN dt_entries AS e ON p.project_id = e.spid AND e.id <= 1344 AND e.rating = -1 AND e.withdrawn = 0
-  SET p.project_visible = 0;
+-- UPDATE projects AS p
+--   INNER JOIN dt_entries AS e ON p.project_id = e.spid AND e.id <= 1344 AND e.rating = -1 AND e.withdrawn = 0
+--   SET p.project_visible = 0;
 
 
 --
