@@ -331,13 +331,14 @@ div.fakefile {
 .contest.wrapup .message-box textarea,
 #wrap-up-page .message-box textarea
 {
-  max-width: 850px;
-  width: 850px;
+  max-width: 730px;
+  width: 730px;
+  margin-left: -10px;
 }
 
 .contest.wrapup .comment .box
 {
-  width: 760px;
+  width: 650px;
 }
 
 /* Freelance Overrides */

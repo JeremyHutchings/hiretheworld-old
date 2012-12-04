@@ -12,7 +12,8 @@ $(document).ready(function() {
   var page = parseInt($('input#page_number').val());
   var designer_id = $('input[name="designer_id"]');
   var token = String((new Date()).getTime()).replace(/\D/gi,'');
-  var rating = $('input[name="owner_is_rating"]').val();
+  // var rating = $('input[name="owner_is_rating"]').val();
+  var rating = 0;
   var is_rating;
   var base_url = $('#base_url').val();
   var order = $('#entries-order').length ? $('#entries-order').text() : 'rating';
@@ -172,8 +173,8 @@ $(document).ready(function() {
     $('#winner_selection').dialog(
     {
       autoOpen: false,
-      height: 250,
-      width:400,
+      height: 350,
+      width:500,
       modal: true,
       draggable: true,
       resizable: false,

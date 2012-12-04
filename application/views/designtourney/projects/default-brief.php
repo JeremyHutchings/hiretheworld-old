@@ -4,43 +4,42 @@
       <? // CONTEST OWNER ?>
       <? if( $this->auth_user->owns($project) ): ?>
         <? if( $project->ended() ): ?>
-          <div id="wrap-button" class="span-6">
+          <div id="wrap-button">
             <? if( $this->project->winnersSelected() ): ?>
-              <a class="btn <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
-            <? else: ?>
-              <a class="btn <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Complete Wrap Up</a>
+              <? if( $page != 'wrapup' ): ?>
+                <div id="wrap-button">
+                  <a class="btn btn-primary <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+                </div>
+              <? endif ?>
             <? endif ?>
           </div>
         <? endif ?>
         <? if ($project->winnersSelected() && $this->auth_user->hasAdmin() && isset($entry) && $entry->isWinner()): ?>
-          <div id="security-button" class="span-6">
+          <div id="security-button">
             <a class="btn" href="<?= site_url('designtourney/entries/securityReport/' . $entry->id) ?>">Security Report</a>
           </div>
         <? elseif( !$project->winnersSelected() ): ?>
           <? if ($this->auth_user->hasAdmin()): ?>
-            <div id="extend-button" class="span-5">
+            <div id="extend-button">
               <a class="btn" href="<?= site_url('designtourney/projects/extend/' . $project->id) ?>">Extend Contest</a>
             </div>
           <? endif ?>
         <? endif ?>
-
       <? else: ?>
         <? // CONTEST WINNER ?>
         <? if( $project->ended() and $this->auth_user->mustCompleteWrapUp($project) ): ?>
-          <div id="wrap-button" class="span-6">
-            <a class="btn btn-primary <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
-          </div>
+          <? if( $page != 'wrapup' ): ?>
+            <div id="wrap-button">
+              <a class="btn btn-primary <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+            </div>
+          <? endif ?>
         <? elseif( !$project->ended() && isset($page) && $page != 'add' && $page != 'entries' ): ?>
-          <div id="entry-button" class="span-5">
+          <div id="entry-button">
            <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="btn btn-success <?= ($page == 'add') ? 'current no-click' : '' ?>">Submit an Entry</a>
           </div>
-        <? elseif( $page == 'add' || $page == 'entries' ): ?>
-          <strong class="space-above">
-            <a href="<?= createProjectURL($project) ?>" title="back to entries"><i class="icon-arrow-left"></i> Back to All Entries</a>
-          </strong>
         <? endif ?>
         <? if ($project->winnersSelected() && $this->auth_user->hasAdmin() && isset($entry) && $entry->isWinner()): ?>
-          <div id="security-button" class="span-6">
+          <div id="security-button">
             <a class="action" href="<?= site_url('designtourney/entries/securityReport/' . $entry->id) ?>">Security Report</a>
           </div>
         <? endif ?>
@@ -56,8 +55,15 @@
 
   <div class="span-full hidden">
     <!-- LEFT SECTION -->
+    <? if( $this->auth_user->owns($project) && !$project->ended() ): ?>
+      <div class="row">
+        <div class="span">
+          <a class="btn btn-primary" href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>">Edit Design Brief</a>
+        </div>
+      </div>
+    <? endif ?>
     <div class="row">
-      <div class="span3 left-section text-justify">
+      <div class="span3 left-section text-justify space-above">
         <h3>Project Type</h3>
         <?
           if( strtolower( $project->projectType()->_html->name ) == 'web page' ) {

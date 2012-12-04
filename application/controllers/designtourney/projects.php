@@ -733,7 +733,7 @@ class Projects extends CI_Controller {
       $data['rating'] = 'no';
     }
 
-    $data['prizes'] = prepare_for_dropdown($this->project->prizes(true), array('Award $1 : $$2', 'prize_rank', 'amount'), 'prize_rank');
+    $data['prizes'] = prepare_for_dropdown($this->project->prizes(true), array('Winner $1', 'prize_rank', 'amount'), 'prize_rank');
     $data['entryObject'] = $this->entry;
     $data['project'] = $this->project;
     $data['page_number'] = $page_number;
@@ -841,6 +841,7 @@ class Projects extends CI_Controller {
           $config['base_url'] = createProjectURL($this->project).$filter;
           if( $this->project->winnersSelected() )
           {
+
             $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);
           }
           else

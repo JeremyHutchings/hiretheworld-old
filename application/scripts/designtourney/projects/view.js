@@ -20,6 +20,9 @@ $(function()
      }
   });
 
+  $('#end-contest-early').click(function(ev) {
+    return confirm( 'Are you sure you want to end your contest early?');
+  });
 
   $('a.delete-comment').click(function(ev)
   {

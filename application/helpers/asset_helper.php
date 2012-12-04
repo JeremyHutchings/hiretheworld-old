@@ -168,6 +168,7 @@ function get_assets($path)
       $assets['style_sheets'] = array('designtourney/progressbar.css', 'HTW/comments.css', 'HTW/tooltip.css', 'HTW/slider.css', 'HTW/tables.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/frames.css', 'designtourney/stats.css', 'designtourney/wrap-up.css', 'HTW/rating.css', 'designtourney/comments.css', 'HTW/did-you-know.css',  'designtourney/mkt.css', 'designtourney/header.css', 'designtourney/contest-brief.css');
       $assets['scripts'] =  array_merge($xmppJS, array('jquery/rating.js', 'designtourney/projects/view.js', 'designtourney/projects/wrap-up.js', 'jquery/modal.js', 'jquery/timeago.js', 'designtourney/projects/comments.js',  'HTW/expander.js', 'designtourney/projects/contest-brief.js'));
       $assets['category'] = 'projects';
+      $assets['style_version'] = 2;
       break;
     case 'projects/congrats':
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/tooltip.css', 'HTW/headers.css', 'designtourney/congrats.css', 'HTW/icons.css', 'designtourney/header.css');

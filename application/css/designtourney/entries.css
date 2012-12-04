@@ -295,20 +295,6 @@
   font-size: 14px;
   padding: 1px 7px;
 }
-.nav-link {
-  font-size: 13px;
-  color: #999;
-  font-weight: bold;
-  margin-right: 15px;
-  padding: 5px;
-}
-.nav-link.active,
-.nav-link:hover {
-  background-color: #29A5ED;
-  color: #fff;
-  border-radius: 5px;
-  text-decoration: none;
-}
 .prepend-1 {
   margin-left: 38px !important;
 }

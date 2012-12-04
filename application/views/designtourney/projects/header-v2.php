@@ -150,7 +150,7 @@
               <? else: ?>
                 <img class="pro" src="<?= site_url('application/images/budget-badge.png') ?>" alt="Budget Project">
               <? endif ?>
-              <i class="icon-sort-down pull-right"></i>
+              <i class="icon-sort-down icon-large pull-right"></i>
               <br class="clearFix" />
               <span class="action-word">ADD WINNER</span>
             </a>
@@ -159,12 +159,12 @@
             <a href="#extend" id="add-time-link" data-toggle="tab" class="action-link">
               <? if( $project->ended() ): ?>
                 <span class="large"><?= dateShort($project->end_date()) ?></span>
-                <i class="icon-sort-down pull-right"></i>
+                <i class="icon-sort-down icon-large pull-right"></i>
                 <br class="clearFix" />
                 Ended</span>
               <? else: ?>
                 <span class="large"><?= $project->remainingTime('short') ?></span>
-                <i class="icon-sort-down pull-right"></i>
+                <i class="icon-sort-down icon-large pull-right"></i>
                 <br class="clearFix" />
                 <span class="space-right">Remaining</span>
               <? endif ?>
@@ -178,7 +178,7 @@
           <li>
             <a href="#get-more-entries" id="add-prizes-link" data-toggle="tab" class="action-link">
               <span class="large"><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> Entries</span>
-              <i class="icon-sort-down pull-right"></i>
+              <i class="icon-sort-down icon-large pull-right"></i>
               <br class="clearFix" />
               <span class="action-word">GET MORE ENTRIES</span>
             </a>
@@ -187,7 +187,7 @@
             <a href="#ask-dj" id="ask-dj-link" data-toggle="tab" class="action-link">
               <? $hon_unlocked = $project->isHoNUnlocked() ?>
               <span class="large">Design Jury</span>
-              <i class="icon-sort-down pull-right"></i>
+              <i class="icon-sort-down icon-large pull-right"></i>
               <br />
               <? if( $hon_unlocked ): ?>
                <span class="action-word">ASK THE DESIGN JURY</spam>
@@ -201,7 +201,7 @@
               <a href="#share" id="social-sharing-link" data-toggle="tab" class="action-link">
                 <span class="large">Share</span>
                 <img src="<?= site_url('application/images/design-jury-social-icons.png') ?>" class="dj-social-icons" />
-                <i class="icon-sort-down pull-right"></i>
+                <i class="icon-sort-down icon-large pull-right"></i>
                 <br />
                 <span class="action-word">SHARE WITH YOUR FRIENDS</span>
               </a>
@@ -210,7 +210,7 @@
           <li class="last">
             <a href="#settings" id="change-settings-link" data-toggle="tab" class="action-link">
               <span class="large">Settings</span>
-              <i class="icon-sort-down pull-right"></i>
+              <i class="icon-sort-down icon-large pull-right"></i>
               <br />
               <span class="action-word">PRIVACY - MORE</span>
             </a>
@@ -277,7 +277,7 @@
               <a href="#share" id="social-sharing-link" data-toggle="tab" class="action-link">
                 <span class="large">Share</span>
                 <img src="<?= site_url('application/images/design-jury-social-icons.png') ?>" class="dj-social-icons" />
-                <i class="icon-sort-down pull-right"></i>
+                <i class="icon-sort-down icon-large pull-right"></i>
                 <br />
                 <span class="action-word">SHARE WITH YOUR FRIENDS</span>
               </a>
@@ -366,6 +366,16 @@
                 <input type="checkbox" name="extend" <?= $project->extended ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Add 5 Days ( <?= $project->extended ? 'Extended' : money( project::$_EXTENSION_FEE ) ?> )</strong>
               </label>
               Note: Only one 5-day extension is allowed per contest.
+            </div>
+            <div class="span8 offset2">
+                <hr />
+            </div>
+            <div class="span offset2 space-above">
+              <strong>
+                <a href="<?= site_url('designtourney/projects/closeContest/'.$project->id) ?>" id="end-contest-early">End Contest Early</a> ( Clicking on this link will end your contest now )
+              </strong>
+              <br />
+              Have you already found your perfect design? If you want to award<br /> a winner and download the original files, select this option.
             </div>
             <div class="span pull-right upgrade-totals hide">
               <div class="row">
@@ -683,11 +693,22 @@
     <span class="hide" id="entries-order"><?= $order ?></span>
     <div class="span9" id="order-filter-links">
       <a href="<?= createProjectUrl($project) ?>?order=rating" class="nav-link <?= $order == 'rating'? 'active' : '' ?>">Highest Rated</a>
-      <a href="<?= createProjectUrl($project) ?>?order=unrated" class="nav-link <?= $order == 'unrated' || $order == 'number'? 'active' : '' ?>">Unrated</a>
+      <a href="<?= createProjectUrl($project) ?>?order=unrated" class="nav-link <?= $order == 'unrated' || $order == 'number'? 'active' : '' ?>">
+        Unrated
+      </a>
+      <? if( $project->numberOfEntries('unrated', array('dt_entries.deleted'=>0, 'dt_entries.withdrawn'=>0)) > 0 ): ?>
+        <span class="badge badge-info unrated"><?= $project->numberOfEntries('unrated', array('dt_entries.deleted'=>0, 'dt_entries.withdrawn'=>0)) ?></span>
+      <? endif ?>
       <a href="<?= createProjectUrl($project) ?>?order=newest" class="nav-link <?= $order == 'newest'? 'active' : '' ?>">Recently Added</a>
       <? if( $project->isHoNUnlocked() ): ?>
         <a href="<?= createProjectUrl($project) ?>?order=dj" class="nav-link <?= $order == 'dj'? 'active' : '' ?>">Design Jury Rating</a>
       <? endif ?>
+    </div>
+  </div>
+<? else: ?>
+  <div class="row">
+    <div class="span9" id="order-filter-links">
+      <a href="<?= createProjectUrl($project) ?>" class="nav-link <?= $page == 'view'? 'active' : '' ?>">All Entries</a>
     </div>
   </div>
 <? endif ?>

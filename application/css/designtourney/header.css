@@ -364,6 +364,21 @@ a.locked
 #page-header #read-brief {
   font-size: 17px;
 }
+#page-header ul.nav-tabs li {
+  position: relative;
+}
+
+#page-header .icon-sort-down {
+  position: absolute;
+  right: 14px;
+  top: 5px;
+}
+.badge.unrated {
+  margin-left: -30px;
+  margin-top: -12px;
+  position: absolute;
+  background-color: #29A5ED;
+}
 #order-filter-links {
   margin-top: -20px;
 }
@@ -372,4 +387,18 @@ a.locked
 }
 .visible-phone {
   display: none;
+}
+.nav-link {
+  font-size: 13px;
+  color: #999;
+  font-weight: bold;
+  margin-right: 15px;
+  padding: 5px;
+}
+.nav-link.active,
+.nav-link:hover {
+  background-color: #29A5ED;
+  color: #fff;
+  border-radius: 5px;
+  text-decoration: none;
 }
