@@ -57,7 +57,7 @@
                       <div class="space-above section span-full">
                         <div class="section-header">
                             <img src=<?= $projectWinner->entry()->file()->thumb('small_thumb_bucket') ?> alt="Winning entry" />
-                            <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
+                            <h1><strong>Prize <?= $winner->prize_rank ?></strong></h1>
                             <p>Winner: <a href="<?= profileLink($projectWinner->entry()->designer()) ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
                         </div>
                         <div class="row">
@@ -258,27 +258,27 @@
                                   <?= form_hidden('project_winner_id',$projectWinner->id) ?>
                                 </form>
                               <? else: ?>
-                                <div class="span-22 last">
-                                  <ol>
-                                    <? foreach( $project->winningFiles($winner->prize_rank) as $file ): $file = $fileObj->load( $file ) ?>
-                                      <li>
-                                        <a href="<?= $file->link() ?>"><?= $file->name ?></a>
-                                      </li>
-                                    <? endforeach ?>
-                                  </ol>
-                                </div>
-                                <div class="span-22 last">
-                                  <a href="<?= $projectWinner->entry()->contract()->link() ?>">Download Contract</a>
-                                </div>
-                                <div class="span-22 align-right prepend-top last">
-                                  <a href="<?= profileLink($projectWinner->entry()->designer(), '#hire-me') ?>" class="action">
-                                    Hire <?= $projectWinner->entry()->designer()->_html->displayName() ?> For More Work!
-                                  </a>
-                                  <br />
-                                  <br />
-                                  <a href="<?= site_url('start-a-design-contest') ?>" class="action">
-                                    Start a New Contest
-                                  </a>
+                                <ol>
+                                  <? foreach( $project->winningFiles($winner->prize_rank) as $file ): $file = $fileObj->load( $file ) ?>
+                                    <li>
+                                      <a href="<?= $file->link() ?>"><?= $file->name ?></a>
+                                    </li>
+                                  <? endforeach ?>
+                                </ol>
+                                <div class="row">
+                                  <div class="span">
+                                    <a href="<?= $projectWinner->entry()->contract()->link() ?>">Download Contract</a>
+                                  </div>
+                                  <div class="span offset7">
+                                    <a href="<?= profileLink($projectWinner->entry()->designer(), '#hire-me') ?>" class="action btn btn-primary">
+                                      Hire <?= $projectWinner->entry()->designer()->_html->displayName() ?> For More Work!
+                                    </a>
+                                    <br />
+                                    <br />
+                                    <a href="<?= site_url('start-a-design-contest') ?>" class="action btn btn-primary">
+                                      Start a New Contest
+                                    </a>
+                                  </div>
                                 </div>
                               <? endif ?>
                             <? elseif( $this->auth_user->owns($projectWinner->entry() ) ): ?>

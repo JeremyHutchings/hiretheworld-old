@@ -955,6 +955,8 @@ class Projects extends CI_Controller {
   public function addOns($id)
   {
     $this->project->read($id);
+    redirect( createProjectURL($this->project) );
+    return;
 
     $this->checkDeleted();
 

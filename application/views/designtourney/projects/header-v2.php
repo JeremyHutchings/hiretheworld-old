@@ -219,7 +219,7 @@
           <li class="first">
             <a href="#" class="no-action">
               <? if( $this->auth_user->isProvider() ): ?>
-                <span class="large"><?= money( $project->combinedPrizeAmounts(), true ) ?></span>
+                <span class="large"><?= money( $project->combinedPrizeAmounts() - $project->tourneyCharge(), true ) ?></span>
                 <br class="clearFix" />
                 <span class="space-right">Prize</span>
                 <? if( $project->numberOfPrizes() > 1 ): ?>
@@ -228,7 +228,7 @@
                     $index = 1;
                     foreach( $project->prizes() as $prize )
                     {
-                      $prize_title .= ordinal($index).' place : '.money($prize->amount, true).'<br />';
+                      $prize_title .= ordinal($index).' place : '.money($prize->amount - $project->tourneyCharge($index), true).'<br />';
                       $index++;
                     }
                   ?>
@@ -369,16 +369,18 @@
               </label>
               Note: Only one 5-day extension is allowed per contest.
             </div>
-            <div class="span8 offset2">
-                <hr />
-            </div>
-            <div class="span offset2 space-above">
-              <strong>
-                <a href="<?= site_url('designtourney/projects/closeContest/'.$project->id) ?>" id="end-contest-early">End Contest Early</a> ( Clicking on this link will end your contest now )
-              </strong>
-              <br />
-              Have you already found your perfect design? If you want to award<br /> a winner and download the original files, select this option.
-            </div>
+            <? if( !$project->ended() ): ?>
+              <div class="span8 offset2">
+                  <hr />
+              </div>
+              <div class="span offset2 space-above">
+                <strong>
+                  <a href="<?= site_url('designtourney/projects/closeContest/'.$project->id) ?>" id="end-contest-early">End Contest Early</a> ( Clicking on this link will end your contest now )
+                </strong>
+                <br />
+                Have you already found your perfect design? If you want to award<br /> a winner and download the original files, select this option.
+              </div>
+            <? endif ?>
             <div class="span pull-right upgrade-totals hide">
               <div class="row">
                 <div class="span">
