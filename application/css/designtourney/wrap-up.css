@@ -125,4 +125,5 @@
 }
 #wrap-up-page .step-image {
 	width: 920px;
+	max-width: 920px;
 }
