@@ -115,6 +115,77 @@
   }
 
   /**
+   * create a key => value array by extracting fields from $data
+   *
+   * Works like a simplified version of prepare_for_dropdown.
+   *
+   * @param array $data
+   * @param string $key_field
+   * @param string $value_field
+   * @return array
+   */
+  function extract_array_from_array($data, $key_field, $value_field)
+  {
+    $ret = array();
+
+    if (is_array($data) || is_object($data))
+    {
+      foreach ($data as $val)
+      {
+        if (is_object($val) && property_exists($val, $key_field) && property_exists($val, $value_field))
+        {
+          $ret[$val->$key_field] = $val->$value_field;
+        }
+        elseif (is_array($val) && array_key_exists($key_field, $val) && array_key_exists($value_field, $val))
+        {
+          $ret[$val[$key_field]] = $val[$value_field];
+        }
+
+      }
+
+    }
+
+    return $ret;
+  }
+
+  /**
+   * Build a property array that has an element for every key in
+   * $key_list.  If the key does not exist in $data, assign the value
+   * in $not_exist_value.  $data is an array of objects such as what is
+   * returned by $ci->db->result().  $data gets passed into function
+   * extract_array_from_array.
+   *
+   * If $key_list is an array, return an array, else return a scalar.
+   *
+   * @param mixed|array
+   * @param array
+   * @param string
+   * @param string
+   * @param mixed
+   * @return mixed|array
+   */
+  function build_property_array_from_array($key_list, $data, $key_field, $value_field, $not_exist_value = false)
+  {
+    if (is_array($key_list))
+    {
+      $data = extract_array_from_array($data, $key_field, $value_field);
+
+      $ret = array();
+      foreach ($key_list as $key)
+      {
+        $ret[$key] = (isset($data[$key])) ? $data[$key] : $not_exist_value;
+      }
+
+      return $ret;
+    }
+    else
+    {
+      return (count($data)) ? $data[0]->$value_field : $not_exist_value;
+    }
+
+  }
+
+  /**
    * check to see if a property exists and that it is the correct type
    *
    * Return the property $name from object $data.  Return $default if
@@ -247,8 +318,16 @@
 
   function sanitize_integer_array($arr)
   {
-    return
-      array_map(function($v) {
-        return (int)$v;
-      }, $arr);
+    if (is_array($arr))
+    {
+      return
+        array_map(function($v) {
+          return (int)$v;
+        }, $arr);
+    }
+    else
+    {
+      return array((int)$arr);
+    }
+
   }

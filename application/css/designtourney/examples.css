@@ -181,14 +181,23 @@ body
   margin-left: 20px;
 }
 
-.project-stats .views,
-.project-stats .comments,
-.project-stats .loves
+.project-stats .views-loves
+{
+  margin-top: -12px;
+}
+
+.project-stats .love-btn
+{
+  margin-left: 16px;
+}
+
+.project-stats .count-loves,
+.project-stats .count-views,
+.project-stats .comments
 {
   float: left;
-  padding-left: 20px;
   padding-right: 2px;
-  height: 20px;
+  height: 30px;
   text-align: right;
   margin-right: 20px;
   text-decoration: none;
@@ -196,33 +205,27 @@ body
   color: #000;
 }
 
-.project-stats .loves
+.project-stats .icon-eye-open
 {
-  background: url('/application/images/icon/heart_18x18.png') no-repeat left;
+  font-size: 150%;
+  line-height: 34px;
+  margin-top: 1px;
+  padding-right: 6px;
 }
 
-.project-stats .loved,
-.project-stats .loves:hover
+.project-stats .icon-heart
 {
-  background: url('/application/images/icon/heart_18x18_hover.png') no-repeat left;
+  font-size: 120%;
+  margin-top: 5px;
+  padding-right: 4px;
 }
 
-.project-stats .comments
+.project-stats .count-count
 {
-  background: url('/application/images/icon/comment_18x18.png') no-repeat left;
+  display: inline-block;
+  line-height: 35px;
+  position: absolute;
 }
-
-.project-stats .views
-{
-  background: url('/application/images/icon/view_24x18.png') no-repeat left;
-  padding-left: 28px;
-}
-
-.project-stats .views:hover
-{
-  background: url('/application/images/icon/view_24x18_hover.png') no-repeat left;
-}
-
 
 .project-name p
 {

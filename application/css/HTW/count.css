@@ -1,0 +1,40 @@
+.count-loves .icon-heart,
+.count-views .icon-eye-open
+{
+  color: #84bbde;
+  text-decoration: none;
+}
+
+.count-loves:hover .icon-heart,
+.count-loved .icon-heart,
+.count-views:hover .icon-eye-open,
+.count-viewed .icon-eye-open
+{
+  color: #0978be;
+}
+
+/*
+.count-loves
+{
+  background: url('/application/images/icon/heart_18x18.png') no-repeat left;
+  padding-left: 20px;
+}
+
+.count-loved,
+.count-loves:hover
+{
+  background: url('/application/images/icon/heart_18x18_hover.png') no-repeat left;
+}
+
+.count-views
+{
+  background: url('/application/images/icon/view_24x18.png') no-repeat left;
+  padding-left: 20px;
+}
+
+.count-viewed,
+.count-views:hover
+{
+  background: url('/application/images/icon/view_24x18_hover.png') no-repeat left;
+}
+*/
