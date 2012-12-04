@@ -569,4 +569,20 @@ class Scripts extends CI_Controller {
     }
   }
 
+  public function emailDesigners() {
+    $users = $this->db->query("SELECT DISTINCT user_id FROM bp_freelancer_stats WHERE last_active_date > '2012-09-01'")->result();
+    $this->load->model('htw_user', 'user');
+    $this->load->helper('email');
+    foreach( $users as $user )
+    {
+      $this->user->read( $user->user_id );
+      $em['user'] = $this->user;
+      $em['subject'] = 'Changes to how Prizes will be Displayed';
+      $em['view'] = 'emails/pricing-change';
+      $em['email_type'] = 0;
+      sendEmail($em);
+      return;
+    }
+  }
+
 }
