@@ -17,8 +17,7 @@ function setupBinds() {
 
 $(function() {
   setupBinds();
-  count_setup_tips();
-  $('#stats').children('#origin, #link').each( function() {
+  $('#stats').children('#views, #loves, #comments, #origin, #link').each( function() {
     var $content = $(this).children('.tooltip-content').html();
     $(this).qtip({
       content: $content,
@@ -33,4 +32,5 @@ $(function() {
       hide: 'mouseout'
     });
   });
-})
+  count_setup_tips();
+});

@@ -1,14 +1,63 @@
 // setup qtips for counts
+// - don't set up qtips for this element if the parent already has a
+//   qtip
 function count_setup_tips()
 {
-  $(".count-loves").qtip({content:"Show some love", style:{classes:"ui-tooltip-htw-red ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
-  $(".count-loves.count-loved").qtip({content:"Loved", style:{classes:"ui-tooltip-htw-red ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
+  $(".count-loves").each(function() {
+    if ($(this).parent().data('qtip'))
+    {
+      $(this).parent().qtip('option', 'content.text', 'Show some love');
+    }
+    else
+    {
+      $(this).qtip({content : 'Show some love', style : {classes : 'ui-tooltip-htw-red ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
+    }
+  });
 
-  $(".count-views").qtip({content:"Number of views", style:{classes:"ui-tooltip-htw-yellow ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
-  $(".count-views.count-viewed").qtip({content:"Viewed", style:{classes:"ui-tooltip-htw-yellow ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
+  $(".count-loves.count-loved").each(function() {
+    if ($(this).parent().data('qtip'))
+    {
+      $(this).parent().qtip('option', 'content.text', 'Loved');
+    }
+    else
+    {
+      $(this).qtip({content : 'Loved', style : {classes : 'ui-tooltip-htw-red ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
+    }
+  });
 
-  // comments is currently unused
-  $(".comments").qtip({content:"Number of comments", style:{classes:"ui-tooltip-htw-yellow ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}})
+  $('.count-views').each(function() {
+    if ($(this).parent().data('qtip'))
+    {
+      $(this).parent().qtip('option', 'content.text', 'Number of views');
+    }
+    else
+    {
+      $(this).qtip({content : 'Number of views', style : {classes : 'ui-tooltip-htw-yellow ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
+    }
+  });
+
+  $('.count-views.count-viewed').each(function() {
+    if ($(this).parent().data('qtip'))
+    {
+      $(this).parent().qtip('option', 'content.text', 'Viewed');
+    }
+    else
+    {
+      $(this).qtip({content : 'Viewed', style : {classes : 'ui-tooltip-htw-yellow ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
+    }
+  });
+
+  // comments don't need to change
+  $('.count-comments').each(function() {
+    if ($(this).parent().data('qtip'))
+    {
+      $(this).parent().qtip('option', 'content.text', 'Number of comments');
+    }
+    else
+    {
+      $(this).qtip({content : 'Number of comments', style : {classes : 'ui-tooltip-htw-yellow ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
+    }
+  });
 }
 
 // count the number of loves given to a project
