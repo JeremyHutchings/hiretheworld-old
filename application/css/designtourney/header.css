@@ -322,7 +322,6 @@ a.locked
 }
 #page-header ul.nav > li > a {
   padding-right: 35px;
-  <!--[if IE 8]>padding-right: 29px;<![endif]-->
 }
 
 #page-header .nav > li > a:hover,
