@@ -4,7 +4,7 @@
       <div class="span12 space-above">
         <div class="well well-small">
           <div class="row">
-            <div class="span-full">
+            <div class="congrats">
               <h2 class="title span-full">Congratulations <?= $this->auth_user->first_name ?>!</h2>
               <p class="span desc">
                 You just got yourself an awesome new <?= $project->type() ?> Design! If you enjoyed the process
@@ -58,7 +58,7 @@
 
                     $images .= '
                       <div class="project-image ' . $image_class . '">
-                        <div class="badge '. strtolower($project_model->type(true)). '" style="background: url(' . pricing_badge(strtoupper($project_model->type()), 'FROM ' . $min) . ')">&nbsp;</div>
+                        <div class="badge '. strtolower($project_model->type(true)). '" style="background: url(' . pricing_badge(strtoupper($project_model->type()), 'FROM ' . $min) . ') no-repeat">&nbsp;</div>
                         <img src="' . $project_model->winners(1)->entry()->file()->thumb() . '"/>
                       </div>';
 
@@ -78,16 +78,18 @@
                   }
                 ?>
 
-                <div class="example-project span-24 frame border">
-                  <span class="owner-info span-9 <?= $image_class ?>">
-                    <?= ucwords($user->displayName(false)) ?> got a great <strong><?= $first_design?></strong> designed for <?= $name ?>
-                    <br />
-                    <br />
-                    Then he got a cool <?= $designs ?> designed!.
-                  </span>
+                <div class="row">
+                  <div class="example-project span frame border">
+                    <span class="owner-info span3 <?= $image_class ?>">
+                      <?= ucwords($user->displayName(false)) ?> got a great <strong><?= $first_design?></strong> designed for <?= $name ?>
+                      <br />
+                      <br />
+                      Then he got a cool <?= $designs ?> designed!.
+                    </span>
 
-                  <div class="project-images">
-                    <?= $images ?>
+                    <div class="project-images">
+                      <?= $images ?>
+                    </div>
                   </div>
                 </div>
 
