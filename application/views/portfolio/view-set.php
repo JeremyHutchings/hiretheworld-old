@@ -17,21 +17,22 @@
 <? }} //endforeach ?>
 
         <div class="row comments-v2">
-         <input type="hidden" id="current_sorter" value="desc"/>
-         <div class="span9">
-           <? if( $this->auth_user->loggedIn() ): ?>
-           <?= $this->load->view('comments/form', array(
+          <a name="comment-area"></a>
+          <input type="hidden" id="current_sorter" value="desc"/>
+          <div class="span9">
+            <? if( $this->auth_user->loggedIn() ): ?>
+            <?= $this->load->view('comments/form', array(
                'assets' => $assets,
                'system_project_id' => $commentObject->project_id,
                'employer_id' => $owner->id
              )); ?>
-           <? endif ?>
-           <div class="comments">
-             <div class="comment-thread comments-translate-you">
-               <?= $this->load->view('comments/list'); ?>
-             </div>
-           </div>
-         </div>
+            <? endif ?>
+            <div class="comments">
+              <div class="comment-thread comments-translate-you">
+                <?= $this->load->view('comments/list'); ?>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -94,7 +95,7 @@
           <div class="project-stats">
             <a class="count-views <?= $viewed ? 'count-viewed' : '' ?> view-btn" href="#" id="<?= "count:view:{$project_global_id}" ?>"><div class="icon-eye-open"></div><div class="count-count"><?= $view_count ?></div> views</a>
             <a class="count-loves <?= $loved ? 'count-loved' : '' ?> love-btn" href="#" id="<?= "count:love:{$project_global_id}:{$loved}" ?>"><div class="icon-heart"></div><div class="count-count"><?= $love_count ?></div> loves</a>
-            <a class="count-comments <?= $commented ? 'count-commented' : '' ?> comment-btn" href="#" id="<?= "count:comment:{$project_global_id}" ?>"><div class="icon-comments"></div><div class="count-count"><?= $comment_count ?></div> comments</a>
+            <a class="count-comments <?= $commented ? 'count-commented' : '' ?> comment-btn" href="#comment-area" id="<?= "count:comment:{$project_global_id}" ?>"><div class="icon-comments"></div><div class="count-count"><?= $comment_count ?></div> comments</a>
           </div>
           <? if (!empty($set->url)): ?>
             <div id="origin">
