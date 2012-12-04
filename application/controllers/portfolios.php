@@ -98,10 +98,13 @@ class Portfolios extends CI_Controller {
     }
 
     $this->load->model_temp('ProjectType', true);
+    $this->load->model('tag');
 
     $data['set'] = $set;
     $data['items'] = $set->items();
     $data['product_types'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id', 'Product Type');
+    $data['owns'] = $owns;
+    $data['all_industry_tags']  = $this->tag->get(array('tag_type' => Tag::$_TYPES['industry']));
 
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;

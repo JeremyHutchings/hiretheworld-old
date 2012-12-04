@@ -149,7 +149,7 @@ class Tag extends BaseModel
 
   /**
    *
-   * Returns a list of tags for a given persons portfolio
+   * Returns a list of tags for a given persons entire portfolio
    *
    * @param  int   $id      The system project id of the portfolioSet you want the tags for
    * @param  int   $type    Which type of tag do you want? Optional.
@@ -193,6 +193,8 @@ class Tag extends BaseModel
 
     return $this->$index;
   }
+
+
 
   public function validateChild()
   {
