@@ -373,6 +373,9 @@ a.locked
   right: 14px;
   top: 5px;
 }
+#page-header .nav.nav-tabs li.active a {
+  cursor: pointer;
+}
 .badge.unrated {
   margin-left: -30px;
   margin-top: -12px;

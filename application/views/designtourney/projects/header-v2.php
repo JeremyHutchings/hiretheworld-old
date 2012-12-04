@@ -139,7 +139,7 @@
       <ul class="nav nav-tabs space-above">
         <? if( $this->auth_user->owns($project) ): ?>
           <li class="first">
-            <a href="#add-winner" id="add-winner-link" data-toggle="tab" class="action-link">
+            <a href="#add-winner" id="add-winner-link" class="action-link">
               <?
                 $budgetType = (object) $project->budgetType();
               ?>
@@ -156,7 +156,7 @@
             </a>
           </li>
           <li>
-            <a href="#extend" id="add-time-link" data-toggle="tab" class="action-link">
+            <a href="#extend" id="add-time-link" class="action-link">
               <? if( $project->ended() ): ?>
                 <span class="large"><?= dateShort($project->end_date()) ?></span>
                 <i class="icon-sort-down icon-large pull-right"></i>
@@ -176,7 +176,7 @@
             </a>
           </li>
           <li>
-            <a href="#get-more-entries" id="add-prizes-link" data-toggle="tab" class="action-link">
+            <a href="#get-more-entries" id="add-prizes-link" class="action-link">
               <span class="large"><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> Entries</span>
               <i class="icon-sort-down icon-large pull-right"></i>
               <br class="clearFix" />
@@ -184,7 +184,7 @@
             </a>
           </li>
           <li>
-            <a href="#ask-dj" id="ask-dj-link" data-toggle="tab" class="action-link">
+            <a href="#ask-dj" id="ask-dj-link" class="action-link">
               <? $hon_unlocked = $project->isHoNUnlocked() ?>
               <span class="large">Design Jury</span>
               <i class="icon-sort-down icon-large pull-right"></i>
@@ -198,7 +198,7 @@
           </li>
           <? if( !$project->has('see') && !$project->has('nda') ): ?>
             <li>
-              <a href="#share" id="social-sharing-link" data-toggle="tab" class="action-link">
+              <a href="#share" id="social-sharing-link" class="action-link">
                 <span class="large">Share</span>
                 <img src="<?= site_url('application/images/design-jury-social-icons.png') ?>" class="dj-social-icons" />
                 <i class="icon-sort-down icon-large pull-right"></i>
@@ -208,7 +208,7 @@
             </li>
           <? endif ?>
           <li class="last">
-            <a href="#settings" id="change-settings-link" data-toggle="tab" class="action-link">
+            <a href="#settings" id="change-settings-link" class="action-link">
               <span class="large">Settings</span>
               <i class="icon-sort-down icon-large pull-right"></i>
               <br />
@@ -274,7 +274,7 @@
           </li>
           <? if( !$project->has('see') && !$project->has('nda') ): ?>
             <li>
-              <a href="#share" id="social-sharing-link" data-toggle="tab" class="action-link">
+              <a href="#share" id="social-sharing-link" class="action-link">
                 <span class="large">Share</span>
                 <img src="<?= site_url('application/images/design-jury-social-icons.png') ?>" class="dj-social-icons" />
                 <i class="icon-sort-down icon-large pull-right"></i>
@@ -312,6 +312,8 @@
                 </div>
                 <input type="text" disabled="disabled" value="<?= $prize->amount ?>" class="span1 prize-input" />
               </div>
+            <? else: ?>
+              <input type="hidden" value="<?= $prize->amount ?>" class="prize-input bonus-prize-input" />
             <? endif ?>
           <? endforeach ?>
           <div class="row">
@@ -467,9 +469,9 @@
               "Add Winners" to own the rights to individual designs)
               <label class="space-above">
                 Number of Bonus Prizes&nbsp;
-                <select name="bonus-prizes" class="span1">
+                <select name="bonus-prizes" class="span3">
                   <? for( $i = 0; $i <= 10; $i++ ): ?>
-                    <option value="<?= $i ?>" <?= ( $i > 0 && $i <= $num_of_bonus_prizes )? 'disabled="disabled"' : '' ?>><?= $i ?><?= ( $i > 0 && $i <= $num_of_bonus_prizes )? '( already added )' : '' ?></option>
+                    <option value="<?= $i ?>" <?= ( $i > 0 && $i <= $num_of_bonus_prizes )? 'disabled="disabled"' : '' ?>><?= $i == 0 ? 'Select one ...' : $i ?><?= ( $i > 0 && $i <= $num_of_bonus_prizes )? '( already added )' : '' ?></option>
                   <? endfor ?>
                 </select> ( $50 each )
               </label>

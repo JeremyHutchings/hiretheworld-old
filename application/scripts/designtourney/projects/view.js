@@ -12,6 +12,20 @@ $(function()
     pushEvent('Visited a Contest Page MKT Banner');
   }
 
+  $('.action-link', '#page-header .nav').click(function(ev) {
+    var target = $(this).attr('href');
+    var parent = $(this).tab().parent();
+    if( parent.hasClass('active') ) {
+      $(this).tab().parent().removeClass('active');
+      $(target).removeClass('active');
+    }
+    else {
+      ev.preventDefault();
+      $(this).tab('show').activate();
+    }
+  });
+
+
   $('a.delete-project').click(function(ev)
   {
      if( !confirm('Are you sure you want to permanently delete this project?') )
@@ -271,7 +285,7 @@ function updateTotals( type )
     var tab_pane = $('#get-more-entries');
     var features = new Array();
     var prizes = new Array();
-    var num_bonus_prizes = $('select[name="bonus-prizes"]', '#get-more-entries').val();
+    var num_bonus_prizes = $('select[name="bonus-prizes"]', '#get-more-entries').val() - $('.bonus-prize-input').length;
 
     $('.feature-checkbox:checked:not(:disabled)', tab_pane).each(function(index, element) {
       features.push( $(element).val() );

@@ -1,56 +1,58 @@
 <div id="brief" class="row">
-  <div id="button-controls" class="span">
-    <? if( $this->project->published() && !$project->refunded ): ?>
-      <? // CONTEST OWNER ?>
-      <? if( $this->auth_user->owns($project) ): ?>
-        <? if( $project->ended() ): ?>
-          <div id="wrap-button">
-            <? if( $this->project->winnersSelected() ): ?>
-              <? if( $page != 'wrapup' ): ?>
-                <div id="wrap-button">
-                  <a class="btn btn-primary <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
-                </div>
+  <div id="button-controls" class="span-full">
+    <div class="row">
+      <? if( $this->project->published() && !$project->refunded ): ?>
+        <? // CONTEST OWNER ?>
+        <? if( $this->auth_user->owns($project) ): ?>
+          <? if( $project->ended() ): ?>
+            <div id="wrap-button" class="span">
+              <? if( $this->project->winnersSelected() ): ?>
+                <? if( $page != 'wrapup' ): ?>
+                  <div id="wrap-button">
+                    <a class="btn btn-primary <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+                  </div>
+                <? endif ?>
               <? endif ?>
+            </div>
+          <? endif ?>
+          <? if ($project->winnersSelected() && $this->auth_user->hasAdmin() && isset($entry) && $entry->isWinner()): ?>
+            <div id="security-button" class="span">
+              <a class="btn" href="<?= site_url('designtourney/entries/securityReport/' . $entry->id) ?>">Security Report</a>
+            </div>
+          <? elseif( !$project->winnersSelected() ): ?>
+            <? if ($this->auth_user->hasAdmin()): ?>
+              <div id="extend-button">
+                <a class="btn" href="<?= site_url('designtourney/projects/extend/' . $project->id) ?>">Extend Contest</a>
+              </div>
             <? endif ?>
-          </div>
-        <? endif ?>
-        <? if ($project->winnersSelected() && $this->auth_user->hasAdmin() && isset($entry) && $entry->isWinner()): ?>
-          <div id="security-button">
-            <a class="btn" href="<?= site_url('designtourney/entries/securityReport/' . $entry->id) ?>">Security Report</a>
-          </div>
-        <? elseif( !$project->winnersSelected() ): ?>
-          <? if ($this->auth_user->hasAdmin()): ?>
-            <div id="extend-button">
-              <a class="btn" href="<?= site_url('designtourney/projects/extend/' . $project->id) ?>">Extend Contest</a>
+          <? endif ?>
+        <? else: ?>
+          <? // CONTEST WINNER ?>
+          <? if( $project->ended() and $this->auth_user->mustCompleteWrapUp($project) ): ?>
+            <? if( $page != 'wrapup' ): ?>
+              <div id="wrap-button" class="span">
+                <a class="btn btn-primary <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+              </div>
+            <? endif ?>
+          <? elseif( !$project->ended() && isset($page) && $page != 'add' && $page != 'entries' ): ?>
+            <div id="entry-button" class="span">
+             <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="btn btn-success <?= ($page == 'add') ? 'current no-click' : '' ?>">Submit an Entry</a>
             </div>
           <? endif ?>
-        <? endif ?>
-      <? else: ?>
-        <? // CONTEST WINNER ?>
-        <? if( $project->ended() and $this->auth_user->mustCompleteWrapUp($project) ): ?>
-          <? if( $page != 'wrapup' ): ?>
-            <div id="wrap-button">
-              <a class="btn btn-primary <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+          <? if ($project->winnersSelected() && $this->auth_user->hasAdmin() && isset($entry) && $entry->isWinner()): ?>
+            <div id="security-button" class="span">
+              <a class="action" href="<?= site_url('designtourney/entries/securityReport/' . $entry->id) ?>">Security Report</a>
             </div>
           <? endif ?>
-        <? elseif( !$project->ended() && isset($page) && $page != 'add' && $page != 'entries' ): ?>
-          <div id="entry-button">
-           <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="btn btn-success <?= ($page == 'add') ? 'current no-click' : '' ?>">Submit an Entry</a>
-          </div>
-        <? endif ?>
-        <? if ($project->winnersSelected() && $this->auth_user->hasAdmin() && isset($entry) && $entry->isWinner()): ?>
-          <div id="security-button">
-            <a class="action" href="<?= site_url('designtourney/entries/securityReport/' . $entry->id) ?>">Security Report</a>
-          </div>
-        <? endif ?>
-        <? if( !$this->auth_user->loggedIn() && !$project->ended() ): ?>
-          <!-- START A CONTEST BUTTON -->
-          <div id="contest-button" class="span5">
-            <a href="<?= site_url('start-a-design-contest/'.$project->projectType()->url_name) ?>" class="btn btn-primary">Start Your Own Contest</a>
-          </div>
+          <? if( !$this->auth_user->loggedIn() && !$project->ended() ): ?>
+            <!-- START A CONTEST BUTTON -->
+            <div id="contest-button" class="span">
+              <a href="<?= site_url('start-a-design-contest/'.$project->projectType()->url_name) ?>" class="btn btn-primary">Start Your Own Contest</a>
+            </div>
+          <? endif ?>
         <? endif ?>
       <? endif ?>
-    <? endif ?>
+    </div>
   </div>
 
   <div class="span-full hidden">

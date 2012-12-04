@@ -21,29 +21,27 @@
                 <? if( $this->auth_user->owns($project) ): ?>
                   <div class="span">
                     <? foreach( $winners as $winner ): $winner = $projectWinnerObject->load($winner) ?>
-                      <div class="prize-dashboard">
-                        <div class="prize-status">
-                          <?= $winner->requiresRating() ? '<a href="#prize-'. $winner->prize_rank .'">' : '<b>' ?>Prize <?= $winner->prize_rank ?><?= $winner->requiresRating() ? '</a>' : '</b>' ?>
-                          <?
-                            if
+                      <div class="prize-status">
+                        <?= $winner->requiresRating() ? '<a href="#prize-'. $winner->prize_rank .'">' : '<b>' ?>Prize <?= $winner->prize_rank ?><?= $winner->requiresRating() ? '</a>' : '</b>' ?>
+                        <?
+                          if
+                          (
+                            ($project->status == project::$_STATUS['Complete']) ||
                             (
-                              ($project->status == project::$_STATUS['Complete']) ||
+                              $winner->confirmed &&
                               (
-                                $winner->confirmed &&
-                                (
-                                  (!$winner->requiresRating()) ||
-                                  $winner->rating()->ratedBy($this->auth_user)
-                                )
+                                (!$winner->requiresRating()) ||
+                                $winner->rating()->ratedBy($this->auth_user)
                               )
-                            ):
-                          ?>
-                            <p>Status: <img src="<?= site_url('application/images/status-3.png') ?>" alt="Done" /></p>
-                            <p class="status-text">complete</p>
-                          <? else: ?>
-                            <p>Status: <img src="<?= site_url('application/images/status-2.png') ?>" alt="Download Files" /></p>
-                            <p class="status-text">in progress ...</p>
-                          <? endif ?>
-                        </div>
+                            )
+                          ):
+                        ?>
+                          <p>Status: <img src="<?= site_url('application/images/status-3.png') ?>" alt="Done" /></p>
+                          <p class="status-text">complete</p>
+                        <? else: ?>
+                          <p>Status: <img src="<?= site_url('application/images/status-2.png') ?>" alt="Download Files" /></p>
+                          <p class="status-text">in progress ...</p>
+                        <? endif ?>
                       </div>
                     <? endforeach ?>
                   </div>

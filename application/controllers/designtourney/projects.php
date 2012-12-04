@@ -1556,7 +1556,7 @@ class Projects extends CI_Controller {
 
       if($paymentReceived)
       {
-        if( $this->project->has('tp') && !$this->project->has('nda') && !$this->project->has('see') && !isset($noTweet) )
+        if( !$this->project->has('nda') && !$this->project->has('see') && !isset($noTweet) )
         {
           $this->load->library('bitly');
           $this->load->helper('twitter_helper');
@@ -1565,6 +1565,8 @@ class Projects extends CI_Controller {
             $message = '#contests ' . money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(createProjectURL($this->project)) .' '. $this->project->projectType()->hash_tag;
 
             tweet('design', $message);
+            if( $this->project->has('tp') )
+              tweet('main', $message);
           }
           elseif ($purpose == 'features')
           {
@@ -1572,11 +1574,22 @@ class Projects extends CI_Controller {
             {
               $message = '#contests ' . $this->project->name . ' Upgraded! Now ' . money($this->project->combinedPrizeAmounts(), true). ' in total prizes ' . $this->bitly->shorten(createProjectURL($this->project)) .' '. $this->project->projectType()->hash_tag;
               tweet('design', $message);
+              if( $this->project->has('tp') )
+                tweet('main', $message);
             }
             elseif ($extended)
             {
               $message = '#contests ' . $this->project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($this->project->combinedPrizeAmounts(), true) .' '. $this->bitly->shorten(createProjectURL($this->project)) .' '. $this->project->projectType()->hash_tag;
               tweet('design', $message);
+              if( $this->project->has('tp') )
+                tweet('main', $message);
+            }
+            else
+            {
+              $message = '#contests ' . money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(createProjectURL($this->project)) .' '. $this->project->projectType()->hash_tag;
+              tweet('design', $message);
+              if( $this->project->has('tp') )
+                tweet('main', $message);
             }
           }
         }
