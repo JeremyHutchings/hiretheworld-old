@@ -958,44 +958,6 @@ class Projects extends CI_Controller {
     redirect( createProjectURL($this->project) );
     return;
 
-    $this->checkDeleted();
-
-    $this->checkType();
-    if( $this->auth_user->owns($this->project) )
-    {
-      $this->load->model('paymentmethod', 'paymentMethod', true);
-      $this->load->model('country', 'country', true);
-      $this->load->model('province', 'province', true);
-      $this->load->model('ledger', 'ledger', true);
-      $this->load->model('comment', 'comment', true);
-
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = payment_years();
-
-      $data['budgetType'] = $this->project->budgetType();
-      $data['project'] = $this->project;
-      $data['commentObject'] = $this->comment;
-      $data['comments'] = $this->project->comments();
-      $data['page'] = 'addons';
-      $data['content_file'] = 'projects/add-ons';
-      $data['view'] = 'projects/view';
-
-      $this->htw_analytics->body_bottom_code = $this->htw_analytics->get_cc_contest_started($this->project);
-
-      $data['assets'] = get_assets('projects/addOns');
-      $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Add-Ons';
-      $data['page_description'] = '';
-      $this->load->view('includes/main', $data);
-
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before adding features to it.');
-      redirect('users/login');  // checked message and aware of problems
-      return;
-    }
-
   }
 
   public function calculateAddonsPrice($id)
