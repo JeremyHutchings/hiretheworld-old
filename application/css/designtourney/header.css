@@ -321,7 +321,8 @@ a.locked
   background-color: #ECECEC;
 }
 #page-header ul.nav > li > a {
-  padding-right: 20px;
+  padding-right: 35px;
+  <!--[if IE 8]>padding-right: 29px;<![endif]-->
 }
 
 #page-header .nav > li > a:hover,
