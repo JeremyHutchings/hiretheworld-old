@@ -321,7 +321,7 @@ a.locked
   background-color: #ECECEC;
 }
 #page-header ul.nav > li > a {
-  padding-right: 35px;
+  padding-right: 20px;
 }
 
 #page-header .nav > li > a:hover,
@@ -337,7 +337,7 @@ a.locked
 }
 #page-header .nav > li.last > a {
   border-right: none;
-  padding-right: 0;
+  padding-right: 10px;
 }
 #page-header .upgrade-label {
   margin-top: 10px;
