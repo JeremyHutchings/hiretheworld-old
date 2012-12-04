@@ -159,7 +159,7 @@
                           <? endif ?>
                           <? if( $this->auth_user->isProvider() ): ?>
                             <br />
-                            $<?= (int) ($systemProject->project_total - $project->tourneyCharge()) ?>
+                            $<?= (int) round($systemProject->project_total - $project->tourneyCharge()) ?>
                           <? endif ?>
                         </div>
                       </div>
