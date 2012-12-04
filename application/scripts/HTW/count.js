@@ -4,58 +4,38 @@
 function count_setup_tips()
 {
   $(".count-loves").each(function() {
+    var blurb = ($(this).is('.count-loved')) ? 'Loved' : 'Show some love';
     if ($(this).parent().data('qtip'))
     {
-      $(this).parent().qtip('option', 'content.text', 'Show some love');
+      $(this).parent().qtip('option', 'content.text', blurb);
     }
     else
     {
-      $(this).qtip({content : 'Show some love', style : {classes : 'ui-tooltip-htw-red ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
-    }
-  });
-
-  $(".count-loves.count-loved").each(function() {
-    if ($(this).parent().data('qtip'))
-    {
-      $(this).parent().qtip('option', 'content.text', 'Loved');
-    }
-    else
-    {
-      $(this).qtip({content : 'Loved', style : {classes : 'ui-tooltip-htw-red ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
+      $(this).qtip({content : blurb, style : {classes : 'ui-tooltip-htw-red ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
     }
   });
 
   $('.count-views').each(function() {
+    var blurb = ($(this).is('.count-viewed')) ? 'Viewed' : 'Number of views';
     if ($(this).parent().data('qtip'))
     {
-      $(this).parent().qtip('option', 'content.text', 'Number of views');
+      $(this).parent().qtip('option', 'content.text', blurb);
     }
     else
     {
-      $(this).qtip({content : 'Number of views', style : {classes : 'ui-tooltip-htw-yellow ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
+      $(this).qtip({content : blurb, style : {classes : 'ui-tooltip-htw-yellow ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
     }
   });
 
-  $('.count-views.count-viewed').each(function() {
-    if ($(this).parent().data('qtip'))
-    {
-      $(this).parent().qtip('option', 'content.text', 'Viewed');
-    }
-    else
-    {
-      $(this).qtip({content : 'Viewed', style : {classes : 'ui-tooltip-htw-yellow ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
-    }
-  });
-
-  // comments don't need to change
   $('.count-comments').each(function() {
+    var blurb = ($(this).is('.count-commented')) ? 'Commented' : 'Number of comments';
     if ($(this).parent().data('qtip'))
     {
-      $(this).parent().qtip('option', 'content.text', 'Number of comments');
+      $(this).parent().qtip('option', 'content.text', blurb);
     }
     else
     {
-      $(this).qtip({content : 'Number of comments', style : {classes : 'ui-tooltip-htw-yellow ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
+      $(this).qtip({content : blurb, style : {classes : 'ui-tooltip-htw-yellow ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
     }
   });
 }
