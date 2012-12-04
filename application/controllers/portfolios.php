@@ -35,7 +35,7 @@ class Portfolios extends CI_Controller {
 
     $data['set'] = $this->pSet->read($setId);
     $data['owner'] = $this->pSet->owner();
-    $data['owns'] = ($this->pSet->owner()->id == $this->auth_user->id);
+    $data['owns'] = ($this->auth_user->exists()) && ($this->pSet->owner()->id == $this->auth_user->id);
 
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;
@@ -50,8 +50,10 @@ class Portfolios extends CI_Controller {
     $data['project_global_id'] = $project_id;
     $data['loved'] = Project_Love::statusByProject($user, $project_id);
     $data['viewed'] = Project_View::statusByProject($user, $project_id);
+    $data['commented'] = ($this->auth_user->exists()) ? Comment::countProjectComments($project_id, $this->auth_user->id) : 0;
     $data['love_count'] = Project_Love::countByProject($project_id);
     $data['view_count'] = Project_View::countByProject($project_id);
+    $data['comment_count'] = Comment::countProjectComments($project_id);
 
     $this->comment->project_id = $this->pSet->project_get_project_id();
     $data['commentObject'] = $this->comment;

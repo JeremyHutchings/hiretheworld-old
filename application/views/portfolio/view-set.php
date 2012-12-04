@@ -92,8 +92,9 @@
 
         <div class="section" id="stats">
           <div class="project-stats">
-            <a class="count-views <?= $viewed ? 'count-viewed' : '' ?> view-btn" href="#" id="<?= "count:view:{$project_global_id}" ?>"><div class="icon-eye-open"></div><div class="count-count"><?= $view_count ?></div></a>
-            <a class="count-loves <?= $loved ? 'count-loved' : '' ?> love-btn" href="#" id="<?= "count:love:{$project_global_id}:{$loved}" ?>"><div class="icon-heart"></div><div class="count-count"><?= $love_count ?></span></a>
+            <a class="count-views <?= $viewed ? 'count-viewed' : '' ?> view-btn" href="#" id="<?= "count:view:{$project_global_id}" ?>"><div class="icon-eye-open"></div><div class="count-count"><?= $view_count ?></div> views</a>
+            <a class="count-loves <?= $loved ? 'count-loved' : '' ?> love-btn" href="#" id="<?= "count:love:{$project_global_id}:{$loved}" ?>"><div class="icon-heart"></div><div class="count-count"><?= $love_count ?></div> loves</a>
+            <a class="count-comments <?= $commented ? 'count-commented' : '' ?> comment-btn" href="#" id="<?= "count:comment:{$project_global_id}" ?>"><div class="icon-comments"></div><div class="count-count"><?= $comment_count ?></div> comments</a>
           </div>
           <? if (!empty($set->url)): ?>
             <div id="origin">
