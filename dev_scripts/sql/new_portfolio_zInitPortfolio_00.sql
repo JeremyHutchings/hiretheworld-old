@@ -1,13 +1,20 @@
 -- restore backed up portfolio_items table
+
+-- First we check for the existence of p_items_bak; if it errors out,
+-- comment out the next 4 lines. It just means you don't have the back
+-- up table, which is created in the next step
 SELECT 1 FROM portfolio_items_bak LIMIT 1;
 DROP TABLE IF EXISTS portfolio_items;
 CREATE TABLE portfolio_items LIKE portfolio_items_bak;
 INSERT `portfolio_items` SELECT * FROM `portfolio_items_bak`;
 
 -- back-up portfolio_items table before mucking around with it
--- DROP TABLE portfolio_items_bak;
--- CREATE TABLE portfolio_items_bak LIKE portfolio_items;
--- INSERT `portfolio_items_bak` SELECT * FROM `portfolio_items`;
+DROP TABLE IF EXISTS portfolio_items_bak;
+CREATE TABLE portfolio_items_bak LIKE portfolio_items;
+INSERT `portfolio_items_bak` SELECT * FROM `portfolio_items`;
+
+-- clear the sets table -- it shouldn't have anything in it
+TRUNCATE TABLE portfolio_sets;
 
 -- create sets around existing portfolio_items
 INSERT INTO `portfolio_sets` (
@@ -22,13 +29,13 @@ INSERT INTO `portfolio_sets` (
 )
 SELECT
   user_id,
-  id AS cover_item_id,
+  id,
   title,
   description,
   url,
   featured,
   ddate,
-  1 AS sort_order
+  1
 FROM `portfolio_items`
 WHERE deleted <> 1;
 
@@ -42,79 +49,104 @@ UPDATE portfolio_items AS pi
   INNER JOIN files ON files.source_id = pi.id AND files.type = 11
   SET pi.file_id = files.id;
 
--- generate sets and items from contest entries
-DROP PROCEDURE IF EXISTS fetch_contests;
-DROP PROCEDURE IF EXISTS generate_set;
+-- ---------------- --
+-- HC SVNT DRACONES --
+-- ---------------- --
+
 DELIMITER $$
-CREATE PROCEDURE fetch_contests()
+
+-- generate sets and items from contest entries
+DROP PROCEDURE IF EXISTS generate_sets_from_contests $$
+
+CREATE PROCEDURE generate_sets_from_contests()
 BEGIN
+
   DECLARE contest_id INT;
   DECLARE user_id INT;
-  DECLARE sort_order INT DEFAULT 1;
-  DECLARE set_id INT DEFAULT 0;
-  DECLARE title VARCHAR(255);
-  DECLARE description TEXT;
-  DECLARE last_modified DATETIME;
-  DECLARE file_id INT;
+  DECLARE set_id INT;
+
   DECLARE no_more_rows BOOLEAN;
 
-  DECLARE cur1 CURSOR FOR
-    SELECT p.id, e.designer_id
+  -- fetch eligible contests and users pair
+  DECLARE contest_user_cur CURSOR FOR
+    SELECT DISTINCT p.id, e.designer_id
     FROM dt_projects p
     JOIN dt_entries e ON e.project_id = p.id
     JOIN projects e_sp ON e_sp.project_id = e.spid
     WHERE p.deleted = 0
-    AND e_sp.project_visible = 1; -- deleted, withdrawn and old_withdrawn entries have a flag of 0
-  DECLARE cur2 CURSOR FOR
-    SELECT e.description, f.id
+    AND e_sp.project_visible = 1; -- deleted, not_interested, withdrawn and old_withdrawn entries have a flag of 0
+
+  -- Make a continue handler for not found
+  DECLARE CONTINUE HANDLER FOR NOT FOUND
+  BEGIN
+    SET no_more_rows = TRUE;
+  END;
+
+  -- Catch all the exceptions
+  /*DECLARE EXIT HANDLER for SQLEXCEPTION
+  BEGIN
+    CALL saveAndLog('generate_sets_from_contests', 'Got exception, bailing!!');  -- save the logs if things go badly
+    -- ROLLBACK;
+    -- set returnCode = -1;
+  END;
+  */
+
+  OPEN contest_user_cur;
+  CONTEST_USER_LOOP: LOOP
+    IF no_more_rows THEN
+      CLOSE contest_user_cur;
+      LEAVE CONTEST_USER_LOOP;
+    END IF;
+    FETCH contest_user_cur INTO contest_id, user_id;
+    INSERT INTO portfolio_sets (
+      `contest_id`,
+      `title`,
+      `description`,
+      `last_modified`,
+      `user_id`
+    )
+    SELECT
+      contest_id,
+      p.name,
+      p.public_description,
+      DATE_ADD(p.start_date, INTERVAL p.length DAY),
+      user_id
+    FROM dt_projects p
+    WHERE p.id = contest_id;
+
+    SET set_id = LAST_INSERT_ID();
+
+    INSERT INTO portfolio_items (
+      user_id,
+      set_id,
+      description,
+      `file_id`
+    )
+    SELECT
+      user_id,
+      set_id,
+      e.description,
+      f.id
     FROM dt_entries e
     JOIN projects e_sp ON e_sp.project_id = e.spid
     JOIN files f ON f.source_id = e.id
     WHERE e.project_id = contest_id
     AND f.type = 13
-    AND e_sp.project_visible = 1;
+    AND e_sp.project_visible = 1
+    ORDER BY e.rating;
 
- -- Declare 'handlers' for exceptions
-  DECLARE CONTINUE HANDLER FOR NOT FOUND
-    SET no_more_rows = TRUE;
+    UPDATE portfolio_sets AS ps
+      INNER JOIN portfolio_items pi on pi.set_id = ps.id
+      SET ps.cover_item_id = pi.id;
 
-  OPEN cur1;
-  CONTEST_LOOP: LOOP
-    IF no_more_rows THEN
-        CLOSE cur1;
-        LEAVE CONTEST_LOOP;
-    END IF;
-    FETCH cur1 INTO contest_id, user_id;
-    INSERT INTO portfolio_sets (contest_id, title, description, last_modified)
-    SELECT 
-        p.id as contest_id,
-        p.name as title,
-        p.public_description as description,
-        DATE_ADD(p.start_date, INTERVAL p.length DAY) AS last_modified
-    FROM dt_projects p
-    WHERE p.id = contest_id;
-    
-    SET set_id = LAST_INSERT_ID();
-    UPDATE portfolio_sets SET user_id = user_id WHERE id = set_id;
+    select ps.id, ps.user_id, ps.cover_item_id, ps.title, ps.last_modified from portfolio_sets ps where user_id = user_id and ps.contest_id is not null order by cover_item_id desc limit 10;
 
-    SET sort_order = 1;
-
-    
-    
-    OPEN cur2;
-    ENTRIES_LOOP: LOOP
-        IF no_more_rows THEN
-            CLOSE cur2;
-            LEAVE ENTRIES_LOOP;
-        END IF;
-        FETCH cur2 INTO description, user_id;
-        #INSERT INTO portfolio_items (user_id, set_id, description, sort_order, `file_id`)
-        #VALUES (user_id, set_id, description, sort_order, file_id);
-        SET sort_order = sort_order + 1;
-        select user_id, set_id, file_id, sort_order;
-    END LOOP;
-    LEAVE CONTEST_LOOP;
+    #LEAVE CONTEST_USER_LOOP; -- quit after the first contest-user pair for now
   END LOOP;
 END$$
 
-#CALL fetch_contests(); 
+DELIMITER ;
+
+CALL generate_sets_from_contests();
+
+DROP PROCEDURE IF EXISTS `generate_sets_from_contests`;
