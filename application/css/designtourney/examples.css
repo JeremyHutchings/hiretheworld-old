@@ -181,13 +181,23 @@ body
   margin-left: 20px;
 }
 
+.project-stats .views-loves
+{
+  margin-top: -12px;
+}
+
+.project-stats .love-btn
+{
+  margin-left: 16px;
+}
+
 .project-stats .count-loves,
 .project-stats .count-views,
 .project-stats .comments
 {
   float: left;
   padding-right: 2px;
-  height: 20px;
+  height: 30px;
   text-align: right;
   margin-right: 20px;
   text-decoration: none;
@@ -195,9 +205,26 @@ body
   color: #000;
 }
 
-.project-stats .count-views
+.project-stats .icon-eye-open
 {
-  padding-left: 28px;
+  font-size: 150%;
+  line-height: 34px;
+  margin-top: 1px;
+  padding-right: 6px;
+}
+
+.project-stats .icon-heart
+{
+  font-size: 120%;
+  margin-top: 5px;
+  padding-right: 4px;
+}
+
+.project-stats .count-count
+{
+  display: inline-block;
+  line-height: 35px;
+  position: absolute;
 }
 
 .project-name p
