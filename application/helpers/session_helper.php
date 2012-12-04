@@ -57,7 +57,29 @@
     }
   }
 
-  function sanitize_rating_user($user)
+  /**
+   * get the user used to record a rating or count
+   *
+   * If a user is logged in, use the user id, otherwise, use the current
+   * session id.
+   *
+   * @return string
+   */
+  function get_rating_user()
   {
-    return preg_replace('[^0-9a-f]', '', $user);
+    $ci = &get_instance();
+    return ($ci->auth_user->loggedIn()) ? $ci->auth_user->id : $ci->session->userdata('original_session_id');
+  }
+
+  /**
+   * sanitize the rating user into a hexadecimal number
+   *
+   * If $user is null, return the result of get_rating_user.
+   *
+   * @param string
+   * @return string
+   */
+  function sanitize_rating_user($user = null)
+  {
+    return (empty($user)) ? get_rating_user() : preg_replace('[^0-9a-f]', '', $user);
   }

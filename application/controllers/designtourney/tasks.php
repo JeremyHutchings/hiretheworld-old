@@ -60,8 +60,11 @@ class Tasks extends CI_Controller {
       foreach( $this->project->winners() as $winner )
       {
         $this->projectWinner->load($winner);
+        // If this winner has a prize greater than minimum but one or
+        // both parties has not completed wrapup, or not all prizes are
+        // given out, stay in wrapup.
         if
-        ( // If this winner has a prize greater than minimum but one or both parties has not completed wrapup, or not all prizes are given out, stay in wrapup
+        (
           (
             $this->projectWinner->requiresRating() &&
             (!(
@@ -80,6 +83,7 @@ class Tasks extends CI_Controller {
           $this->project->complete();
           $processed_objects++;
         }
+
       }
 
       //Only log completion once per project
