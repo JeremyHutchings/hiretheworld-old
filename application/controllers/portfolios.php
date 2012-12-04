@@ -47,6 +47,8 @@ class Portfolios extends CI_Controller {
     $user = get_rating_user();
     $project_id = $this->pSet->project_get_project_id();
 
+    Project_View::add(null, $project_id);
+
     $data['project_global_id'] = $project_id;
     $data['loved'] = Project_Love::statusByProject($user, $project_id);
     $data['viewed'] = Project_View::statusByProject($user, $project_id);
