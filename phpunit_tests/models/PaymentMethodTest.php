@@ -321,7 +321,7 @@ class PaymentMethodTest extends CIUnit_TestCase
     $this->assertLessThanOrEqual($long + 0.5, $paymentMethod->geo_long, "longitude within 0.5 degrees for");
 
     // try calculating confidence with an ip address
-    $status = $paymentMethod->setIpValidationIfNull('24.84.201.210');
+    $status = $paymentMethod->setIpValidationIfNull('96.49.68.18');
 
     $this->assertEquals(1, $paymentMethod->confidence, "confidence should be 1 because ip and geo coordinates match");
 

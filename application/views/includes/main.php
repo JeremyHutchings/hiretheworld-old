@@ -138,9 +138,9 @@
         }
       }
 
-      if( empty($exclude_header) )
+      if (empty($exclude_header))
       {
-      // stack of notification messages
+        // stack of notification messages
         $notification_messages = array();
 
         if (isset($global_message))
@@ -154,7 +154,7 @@
         }
         if (count($notification_messages) > 0)
         {
-          echo "<div id=\"global-message\" class=\"hidden\">";
+          echo "<div id=\"global-message\" class=\"hidden hide\">";
 
           // process message stack
           foreach ($notification_messages as $msg)
@@ -184,6 +184,7 @@
             echo json_encode($fallr, JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP);
           echo "</div>";
         }
+
       }
     ?>
 

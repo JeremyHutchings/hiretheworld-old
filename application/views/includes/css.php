@@ -27,7 +27,7 @@
         'HTW/fallr.css',
         'HTW/qtip.css',
         'HTW/ui.css',
-        'HTW/notification-messages.css',
+        'HTW/notification-messages.less',
       );
 
       if( (!isset($assets['style_version']) || $assets['style_version'] == 1) )
@@ -67,7 +67,8 @@
         $ci->lessc->setFormatter("compressed");
         foreach( $style_sheets as $sheet )
         {
-          if( end(explode('.', $sheet)) == 'less' )
+          $file = explode('.', $sheet);
+          if( end($file) == 'less' )
           {
             $new_name = str_replace(array('.less', '/'), array('.css', '-'), $sheet);
             $ci->lessc->compileFile(APPPATH . 'css/'. $sheet, 'assets_cache/' . $new_name);

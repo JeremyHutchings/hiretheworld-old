@@ -27,10 +27,12 @@ class htw_analytics {
     public function __construct() {
       $this->ci = &get_instance();
       // Decide if we should be outputting analytics stuff at all
+      // - check to see if $_SERVER variables exist (which they won't
+      //   when we're running phpunit)
       // Is set here in head_top & is used by all the other analytics includes.
-      $output_analytics_live = ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' );
-      // $output_analytics_dev  = ($_SERVER['REMOTE_ADDR']  = '24.84.201.210' && ENVIRONMENT == 'development' );
-      $output_analytics_dev  = strpos($_SERVER['QUERY_STRING'], 'debug-analytics') !== false;
+      $output_analytics_live = ((ENVIRONMENT == 'production') && ($_SERVER['REMOTE_ADDR'] != '96.49.68.18'));
+      // $output_analytics_dev = ((ENVIRONMENT == 'development') && ($_SERVER['REMOTE_ADDR'] != '96.49.68.18'));
+      $output_analytics_dev  = (isset($_SERVER['QUERY_STRING']) && (strpos($_SERVER['QUERY_STRING'], 'debug-analytics') !== false));
 
       $this->_output_analytics = $output_analytics_live || $output_analytics_dev;
 

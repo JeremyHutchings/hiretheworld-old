@@ -2113,6 +2113,11 @@ class Projects extends CI_Controller {
         $this->projectWinner->entry()->designer()->setMinWithdrawableDate(null, 0);
       }
 
+      // change the status of the project to complete
+      // - this is done in designtourney/tasks/processComplete (not sure
+      //   why)
+      //$this->project->complete();
+
       redirect('designtourney/projects/wrap-up/'.$id.'/#prize-'.$prize_rank, true);
       return;
     }
@@ -2344,88 +2349,6 @@ class Projects extends CI_Controller {
     }
     redirect('start-a-design-contest', 'location', 301);
   }
-  private function get_rating_user()
-  {
-    if($this->auth_user->loggedIn())
-      return $this->auth_user->id;
-    else
-      return $this->session->userdata('original_session_id');
-  }
-
-  public function registerView($project_id = null)
-  {
-    $systemProject = $this->load->model_temp('SystemProject', true);
-    $systemProject->read($project_id);
-    $project = $systemProject->project_factory();
-
-    $this->load->model_only('project_view');
-
-    if( !empty($project) && $project->exists() )
-    {
-      $user = $this->get_rating_user();
-      Project_View::addView($project_id, $user);
-
-      $views =  Project_View::projectViews($project_id);
-
-      if( count($views) > 0 )
-        $data['num_views'] = $views[0]->cnt;
-      else
-        $data['num_views'] = 0;
-
-      $data['success'] = true;
-    }
-    else
-    {
-      $data['success'] = false;
-    }
-
-    view_json_response($data);
-  }
-
-  public function love($project_id = null, $unlike = false)
-  {
-    $systemProject = $this->load->model_temp('SystemProject', true);
-    $systemProject->read($project_id);
-    $project = $systemProject->project_factory();
-
-    $this->load->model('project_love');
-
-    if( !empty($project) && $project->exists() )
-    {
-      $user = $this->get_rating_user();
-
-      // DEBUGGING user = 0 TO BE REMOVED
-      if( empty($user) )
-        error_log( json_encode($this->session->all_userdata()) );
-
-      $this->project_love->clear();
-      $this->project_love->project_id = $project_id;
-      $this->project_love->user = $user;
-      $this->project_love->value = $unlike ? -1 : 1;
-      $this->project_love->date = dbtime();
-
-
-
-      $result = $this->project_love->save();
-
-      $loves =  Project_Love::projectLoves($project_id);
-
-      if( count($loves) > 0 )
-        $data['num_loves'] = $loves[0]->cnt;
-      else
-        $data['num_loves'] = 0;
-
-      $data['success'] = $result;
-      $data['unlove'] = $unlike && $result ? 0 : 1;
-      $data['project_id'] = $project_id;
-    }
-    else
-    {
-      $data['success'] = false;
-    }
-
-    view_json_response($data);
-  }
 
   public function exampleSlides($thumbs = false)
   {
@@ -2503,34 +2426,13 @@ class Projects extends CI_Controller {
     $this->load->model('project_love');
     $this->load->model_only('project_view');
 
-    $user = $this->get_rating_user();
+    $this->load->helper('session');
+    $user = get_rating_user();
 
-    $loves = Project_Love::getLove($project_ids, $user);
-    $project_love_counts = Project_Love::projectLoves($project_ids);
-    $project_view_counts = Project_View::projectViews($project_ids);
-
-    $project_loves = array();
-    $project_views = array();
-    $user_loves = array();
-
-    foreach($loves as $love)
-    {
-      $user_loves[$love->project_id] = $love->value;
-    }
-
-    foreach($project_love_counts as $love)
-    {
-      $project_loves[$love->project_id] = $love->cnt;
-    }
-
-    foreach($project_view_counts as $view)
-    {
-      $project_views[$view->project_id] = $view->cnt;
-    }
-
-    $data['user_loves'] = $user_loves;
-    $data['project_loves'] = $project_loves;
-    $data['project_views'] = $project_views;
+    $data['user_loves'] = Project_Love::statusByProject($user, $project_ids);
+    $data['user_views'] = Project_View::statusByProject($user, $project_ids);
+    $data['project_loves'] = Project_Love::countByProject($project_ids);
+    $data['project_views'] = Project_View::countByProject($project_ids);
 
     $data['rel_next'] = true;
     $data['rel_prev'] = true;
@@ -2543,7 +2445,8 @@ class Projects extends CI_Controller {
     $data['view'] = 'projects/examples';
     $data['assets'] = get_assets('projects/exampleContests');
     $data['page_title'] = 'Example Contest Entries';
-    $data['page_description'] = '';
+    $data['page_description'] = 'HiretheWorld’s design gallery shows why we’re #1 in logo design. Compare our results and prices to see for yourself!';
+    $data['common_description'] = false;
     set_OG_data('design-gallery', $data);
     $this->load->view('includes/main', $data);
   }
@@ -3089,6 +2992,158 @@ class Projects extends CI_Controller {
 
     $data = $this->db->query($sql)->result_array();
     view_csv_response($data, true, "{$project_id}_designer_list.csv");
+  }
+
+  /**
+  * This function displays the page
+  * that designers can use to report
+  * copied designs
+  */
+  public function registerComplaint($project_id)
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(4, 'Log in before registering a complaint');
+      redirect('users/login');
+      return;
+    }
+    $this->project->read( $project_id );
+    if( !$this->project->exists() )
+    {
+      redirect('home');
+      return;
+    }
+    $data['assets'] = get_assets('projects/registerComplaint');
+    $data['view'] = 'projects/register-complaint';
+    $data['page_description'] = 'Register a copyright infringement';
+    $data['page_title'] = 'Register a Complaint';
+    $data['project_id'] = $project_id;
+    $this->load->view('includes/main', $data);
+  }
+
+  /**
+  * This function saves the complaint
+  */
+  public function saveComplaint()
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(4, 'Log in before registering a complaint');
+      redirect('users/login');
+      return;
+    }
+
+    $this->project->read( $this->input->post('project_id') );
+    if( !$this->project->exists() )
+    {
+      redirect('home');
+      return;
+    }
+    $this->load->model('entry', 'orig_entry');
+    $this->load->model('entry', 'copied_entry');
+    $this->copied_entry->read( array('number'=>$this->input->post('copied_entry'), 'project_id'=>$this->project->id) );
+    $orig_entry = $this->input->post('orig_entry');
+    $orig_entry_url = $this->input->post('orig_entry_url');
+    if( !empty($orig_entry) )
+      $this->orig_entry->read( array('number'=>$orig_entry, 'project_id'=>$this->project->id) );
+    if( (!empty($orig_entry) && !$this->orig_entry->exists()) || (!$this->copied_entry->exists() && empty($orig_entry_url)) )
+    {
+      $this->session->set_usermsg(4, 'The entry number you specified does not exist');
+      redirect('designtourney/projects/registerComplaint/'.$this->project->id);
+      return;
+    }
+    $this->load->model('complaint');
+    if( $this->orig_entry->exists() )
+      $this->complaint->orig_entry_id = $this->orig_entry->id;
+    $this->complaint->copied_entry_id = $this->copied_entry->id;
+    if( !empty($orig_entry_url) )
+      $this->complaint->orig_entry_url = $orig_entry_url;
+    $this->complaint->orig_designer_comment = $this->input->post('comment');
+    $this->complaint->orig_comment_date = dbtime();
+    $this->complaint->reported_by = $this->auth_user->id;
+    $this->complaint->save();
+
+    $this->load->helper('email');
+    $em['user'] = $this->auth_user;
+    $em['subject'] = 'Your copyright complaint has been received';
+    $em['view'] = 'emails/complaint-received';
+    $em['email_type'] = 141;
+    sendEmail($em);
+
+    $em = array();
+    $em['user'] = $this->complaint->copiedEntry()->designer();
+    $em['subject'] = 'Your entry has been flagged';
+    $em['view'] = 'emails/complaint-against';
+    $em['email_type'] = 142;
+    $em['complaint'] = $this->complaint;
+    sendEmail($em);
+
+    $this->session->set_usermsg(2, 'Your complaint has been logged and will be handled by HiretheWorld');
+    redirect( createProjectURL($this->project) );
+  }
+
+  /**
+  * this function saves the response
+  * to a copyright infringment
+  * claim
+  */
+  public function saveComplaintResponse()
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(4, 'Log in before registering a complaint');
+      redirect('users/login');
+      return;
+    }
+    $this->load->model('complaint');
+    $this->complaint->read( $this->input->post('complaint_id') );
+    if( !$this->complaint->exists() )
+    {
+      redirect('home');
+      return;
+    }
+
+    $this->complaint->accused_designer_comment = $this->input->post('comment');
+    $this->complaint->accused_comment_date = dbtime();
+    $this->complaint->save();
+
+    $this->session->set_usermsg(2, 'Thank you for your response. HiretheWorld will review the claim and make a final decision');
+    redirect( createProjectURL($this->complaint->copiedEntry()->project()) );
+  }
+
+  /**
+  * This function displays an existing
+  * complaint.
+  */
+  public function showComplaint( $id )
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(4, 'Log in before viewing this complaint');
+      redirect('users/login');
+      return;
+    }
+    $this->load->model('complaint');
+    $this->complaint->read( $id );
+    if( !$this->complaint->exists() )
+    {
+      redirect('home');
+      return;
+    }
+    if( !$this->auth_user->canView($this->complaint) )
+    {
+      $this->load->model('entry');
+      $this->entry->read( $this->complaint->orig_entry_id );
+      $this->session->set_usermsg(4, 'You are now allowed to view this complaint');
+      redirect( createProjectURL($this->entry->project()) );
+      return;
+    }
+    $data['complaint'] = $this->complaint;
+    $data['assets'] = get_assets('projects/showComplaint');
+    $data['view'] = 'projects/show-complaint';
+    $data['page_description'] = 'View a copyright infringement';
+    $data['page_title'] = 'Copyright infringement complaint';
+    $this->load->view('includes/main', $data);
   }
 
 /**********************************************************

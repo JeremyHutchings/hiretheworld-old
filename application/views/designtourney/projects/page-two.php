@@ -20,7 +20,7 @@
       <div class="row" id="steps">
         <div class="inactive span first">
           <span class="step">1</span>
-          <a href="<?= site_url('start-a-design-contest/logo/'.$project->id) ?>">What Do You Need?</a>
+          <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id) ?>">What Do You Need?</a>
         </div>
         <div class="active span">
           <span class="step">2</span>
@@ -153,7 +153,7 @@
 
                 <div id="upload-file-box" class="span9 <?= count($project->files())? '' : 'hide' ?>">
                   <p class="text-center"><a href="#" id="file-open-link"><i class="icon-upload-alt icon-large"></i> Click here to Upload a File</a>
-                  <input type="file" id="upload_button" class="hide" name="file" multiple="true" />
+                  <input type="file" id="upload_button" class="hide" name="file" />
                 <div id="file-list">
                   <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
                     <p>

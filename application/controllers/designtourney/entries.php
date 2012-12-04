@@ -69,7 +69,7 @@ class Entries extends CI_Controller {
     }
     elseif( $budgetType['code'] == 'Pro' && !$this->auth_user->isElite() )
     {
-      $this->session->set_usermsg(3, 'Only "Elite" designers can participate in this contest. To find out more about the elite status, <a href="https://hiretheworld.zendesk.com/entries/21338095-how-can-i-become-an-elite-designer" target="_blank">click here</a>');
+      $this->session->set_usermsg(3, 'Only "Elite" designers can participate in this contest. To find out more about the elite status, <a href="https://help.hiretheworld.com/entries/21338095-how-can-i-become-an-elite-designer" target="_blank">click here</a>');
         redirect( createProjectURL($this->project) );
         return;
     }
@@ -413,7 +413,7 @@ class Entries extends CI_Controller {
     $data['score'][0]['16th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.16), 3);
     $data['score'][0]['25th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.25), 3);
     $data['score'][0]['50th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.50), 3);
-    $data['score'][0]['status'] = $this->security_checks->is_confident(0.70, true) ? '<span class="security-pass">pass</span>' : '<span class="security-fail">fail</span>';
+    $data['score'][0]['status'] = $this->security_checks->is_confident(null, true) ? '<span class="security-pass">pass</span>' : '<span class="security-fail">fail</span>';
 
     $data['entry'] = $this->entry;
     $data['project'] = $this->project;
@@ -619,6 +619,20 @@ class Entries extends CI_Controller {
     }
 
     $this->entry->save();
+
+    // If this entry was flagged for copyright,
+    // set the flag to resolved
+    if( $this->entry->isFlagged() )
+    {
+      $this->load->model('complaint');
+      foreach( $this->entry->complaints() as $complaint )
+      {
+        $this->complaint->load( $complaint );
+        $this->complaint->resolved = dbtime();
+        $this->complaint->accused_comment_date = dbtime();
+        $this->complaint->save();
+      }
+    }
 
     // Log that the entry was withdrawn or deleted
     $latest_log = systemlog::log( $this->auth_user->logGetGlobalClass(), 0, 'HTW_User', $this->auth_user->id, $log_message, json_encode(array('entry'=>$this->entry->id)), false, true );

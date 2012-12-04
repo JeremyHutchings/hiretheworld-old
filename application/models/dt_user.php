@@ -387,6 +387,10 @@ class DT_User extends HTW_User {
       else
         return false;
     }
+    elseif( $object->getClass() == 'Complaint' )
+    {
+      return $object->reported_by == $this->id || $this->owns( $object->origEntry() ) || $this->owns( $object->copiedEntry() );
+    }
   }
 
   /**

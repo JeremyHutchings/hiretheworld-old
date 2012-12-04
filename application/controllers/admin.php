@@ -991,7 +991,7 @@ class Admin extends CI_Controller {
     if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
 
     // Sorting order
-    $data['sort_by'] = 'id';
+    $data['sort_by'] = 'end_date';
     $data['sort_order'] = 'DESC';
     $sortBy = self::prepareSortOrder($filter, $data);
 
@@ -2396,7 +2396,7 @@ class Admin extends CI_Controller {
    *
    * @param integer
    */
-  public function comments($days = 3)
+  public function comments($days = 3, $keywords = null)
   {
     $this->checkAccess();
 
@@ -2411,21 +2411,34 @@ class Admin extends CI_Controller {
     $data['page_title'] = 'Comments Dashboard';
 
     $data['days'] = $days;
+    $data['keywords'] = $keywords;
 
     $comment_date = dbtime(time() - ($days * 24 * 60 * 60));
     $data['comment_date'] = $comment_date;
 
     // get a starting point of projects to get comments for
-    $query = '
-      SELECT project_id, freelancer_id, MAX(id) AS comment_id, MAX(date) AS comment_date
-      FROM comments
-      WHERE date >= "' . $comment_date . '"
-      GROUP BY project_id, freelancer_id
-      ORDER BY comment_date DESC
-    ';
+    $this->db
+      ->select('project_id, freelancer_id, MAX(id) AS comment_id, MAX(date) AS comment_date')
+      ->from('comments')
+      ->where('date >=', $comment_date)
+      ->group_by('project_id, freelancer_id')
+      ->order_by('comment_date');
 
-    $data['project_data'] = $this->db->query($query)->result();
+    $keywords = preg_split('/\s+/', $keywords, null, PREG_SPLIT_NO_EMPTY);
+    foreach ($keywords as $keyword)
+    {
+      if (preg_match('/^[!-](.*)$/', $keyword, $matches))
+      {
+        $this->db->not_like('body', $matches[1]);
+      }
+      else
+      {
+        $this->db->like('body', $keyword);
+      }
 
+    }
+
+    $data['project_data'] = $this->db->get()->result();
 
     $this->load->view('includes/main', $data);
   }
@@ -4409,6 +4422,22 @@ class Admin extends CI_Controller {
     $data['view'] = 'admin/wrapper';
     $data['view_page'] = 'admin/securityReports';
 
+    // Get Copyright Complaint stats
+    $winners = $this->user->winningEntries();
+    $this->load->model('entry');
+    $data['flagged_entries'] = array();
+    foreach( $winners as $winner )
+    {
+      $this->entry->load($winner);
+      if( $this->entry->isFlagged() )
+      {
+        foreach( $this->entry->complaints() as $complaint )
+        {
+          $data['flagged_entries']['contest'] = $this->entry->project()->name;
+          $data['flagged_entries']['complaint_page'] = '<a href="'.site_url('designtourney/projects/showComplaint/'.$complaint->id).'">Complaint Page</a>';
+        }
+      }
+    }
     $this->load->view('includes/main', $data);
   }
 
@@ -4424,6 +4453,26 @@ class Admin extends CI_Controller {
     $this->db->set('withdrawal_date', dbtime(time() - 1))->where('id', $user_id)->update('users');
 
     redirect('REFERER');
+  }
+
+  /**
+  * mark an existing complaint as
+  * resolved.
+  */
+  public function resolveComplaint($id)
+  {
+    $this->checkAccess();
+    $this->load->model('complaint');
+    $this->complaint->read( $id );
+
+    if( !$this->complaint->exists() )
+    {
+      redirect('admin/withdrawals');
+      return;
+    }
+    $this->complaint->resolved = dbtime();
+    $this->complaint->save();
+    redirect('admin/securityReports/'.$this->complaint->copiedEntry()->designer()->id);
   }
 
 }

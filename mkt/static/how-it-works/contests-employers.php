@@ -6,7 +6,8 @@
 <head>
   <?
     $page_title = 'How Contests Work: HiretheWorld provides an easy 4 step process';
-    $page_description = "We help you host a creative contest, where thousands of designers compete to create design, naming and video results you'll love, guaranteed.";
+    $page_description = 'Get 50-100+ Custom designs in just a few days. We are #1 in logo design, web design and more.';
+    $common_description = false;
     $current = 'contests-employers';
     include('mkt/static/new-wrapper/includes/common-meta-tags.php');
   ?>

@@ -2,6 +2,7 @@
 .notification-message-container {
   background-repeat: no-repeat;
   background-position: 12px 13px;
+  border-radius: 5px;
   margin-top: 20px;
   margin-bottom: 20px;
   padding: 1.5em;
@@ -14,17 +15,20 @@
 }
 
 .notification-message-x {
+  border-radius: 5px;
   float: right;
   font-family: sans-serif;
   font-weight: bolder;
-  padding: 1px 5px 1px 5px;
+  margin-top: -3px;
+  padding: 4px 5px 1px 5px;
   text-decoration: none;
 }
 
 .notification-message-x:hover {
   background-color: #FFFFFF;
   border: inherit;
-  padding: 0px 4px 0px 4px;
+  padding: 3px 4px 0px 4px;
+  text-decoration: none;
 }
 
 .notification-class-general {

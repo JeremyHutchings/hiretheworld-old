@@ -55,7 +55,7 @@
       <div class="row">
         <div id="copyright" class="span12 footer-bottom">
           <div class="row">
-            <span class="span3">&copy; COPYWRITE 2012 HIRETHEWORLD.COM</span>
+            <span class="span3">&copy; COPYRIGHT 2012 HIRETHEWORLD.COM</span>
             <span class="span3"><a href="http://www.vanmade.ca/" taget="_blank">Proudly made in Vancouver</a></span>
             <span class="span2 pull-right"><a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a></span>
           </div>
@@ -80,7 +80,7 @@
 </div>
 
 <?
-  if( $_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' )
+  if( $_SERVER['REMOTE_ADDR'] != '96.49.68.18' && ENVIRONMENT == 'production' )
   {
     include('mkt/static/includes/google-analytics.html');
     include('mkt/static/includes/crazy-egg.html');

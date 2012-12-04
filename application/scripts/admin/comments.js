@@ -35,13 +35,15 @@ function comment_time_highlight()
 }
 
 $(function() {
-  $('#days').keypress(function(ev) {
+  $('#days, #keywords').keypress(function(ev) {
     if (ev.keyCode == 13)
     {
-      var days = $(this).val();
+      var days = $.trim($('#days').val());
+      var keywords = $.trim($('#keywords').val());
 
       var baseUrl = $('#base_url').val();
       var url = baseUrl + 'admin/comments/' + days + '/';
+      url = (keywords == '') ? url : url + encodeURIComponent(keywords) + '/';
 
       window.location.replace(url);
     }
