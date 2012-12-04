@@ -184,10 +184,12 @@
             </a>
           </li>
           <li>
-            <a href="#ask-dj" id="ask-dj-link" class="action-link">
-              <? $hon_unlocked = $project->isHoNUnlocked() ?>
+            <? $hon_unlocked = $project->isHoNUnlocked() ?>
+            <a href="#ask-dj" id="ask-dj-link" class="<?= $hon_unlocked ? 'action-link' : 'no-action' ?>">
               <span class="large">Design Jury</span>
-              <i class="icon-sort-down icon-large pull-right"></i>
+              <? if( $hon_unlocked ): ?>
+                <i class="icon-sort-down icon-large pull-right"></i>
+              <? endif ?>
               <br />
               <? if( $hon_unlocked ): ?>
                <span class="action-word">ASK THE DESIGN JURY</spam>
