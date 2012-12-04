@@ -26,7 +26,7 @@
   </div>
 </div>
 <?
-  if( $_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' )
+  if( $_SERVER['REMOTE_ADDR'] != '96.49.68.18' && ENVIRONMENT == 'production' )
   {
     if (empty($external_domain)) {
       // Only output this is we're on the hiretheworld.com mkt wrapper
