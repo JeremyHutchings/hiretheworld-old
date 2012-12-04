@@ -4,7 +4,7 @@ var token = String((new Date()).getTime()).replace(/\D/gi,'');
 
 $(function()
 {
-  if( !( $.browser.msie && $.browser.version < 9 ) ) {
+  if( ( $.browser.msie && $.browser.version < 9 ) ) {
     $('.action-link').css('padding-right', '29px');
   }
   pushEvent('Visited a Contest Page');
