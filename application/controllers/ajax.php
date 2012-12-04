@@ -358,7 +358,7 @@ Email='.$this->auth_user->email_address;
     if( ENVIRONMENT == 'production' )
       $this->ip_validation->ip_geolocate( $this->session->userdata('ip_address') );
     else
-      $this->ip_validation->ip_geolocate('24.84.201.210');
+      $this->ip_validation->ip_geolocate('96.49.68.18');
     $ip_geo = $this->ip_validation->data_ipgeo();
 
     $info = array('country_code'=>$ip_geo->country, 'province'=>$ip_geo->region, 'city'=>$ip_geo->city);

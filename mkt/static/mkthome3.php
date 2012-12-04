@@ -7,7 +7,7 @@
   <head>
     <?
       // exclude SFU Venture Labs/HTW Office IP address & only output on production
-      if ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production') {
+      if ($_SERVER['REMOTE_ADDR'] != '96.49.68.18' && ENVIRONMENT == 'production') {
         // output A/B test tracking code
         include('mkt/static/includes/homepage3-google-ab-testing-control.html');
       }
@@ -25,7 +25,7 @@
   <body <?= $corp_microdata ?>>
     <?
       // exclude SFU Venture Labs/HTW Office IP address & only output on production
-      if ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production') {
+      if ($_SERVER['REMOTE_ADDR'] != '96.49.68.18' && ENVIRONMENT == 'production') {
         // ClickTale Top part
         echo '<script type="text/javascript">var WRInitTime=(new Date()).getTime();</script>';
       }
@@ -117,7 +117,7 @@
       include('mkt/static/includes/footer.php');
       include('mkt/static/includes/homepage3_js_includes.html');
       // exclude SFU Venture Labs/HTW Office IP address & only output on production
-      if ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production') {
+      if ($_SERVER['REMOTE_ADDR'] != '96.49.68.18' && ENVIRONMENT == 'production') {
         // ClickTale bottom part
         include('mkt/static/includes/clicktale-body-bottom.html');
       }
