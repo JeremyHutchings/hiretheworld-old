@@ -9,7 +9,7 @@
 
     <?
     // exclude SFU Venture Labs/HTW Office IP address & only output on production
-    if ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production') {
+    if ($_SERVER['REMOTE_ADDR'] != '96.49.68.18' && ENVIRONMENT == 'production') {
       // output kissmetrics analytics code.
       include('mkt/static/includes/kissmetrics-analytics.html');
     }
