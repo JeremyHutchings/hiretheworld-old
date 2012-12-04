@@ -33,7 +33,7 @@
 
   //#profile-header {
     #avatar-container {
-      float: left; width: 120px;  
+      float: left; width: 120px;
       @media (max-width: 479px) { width: 60px; margin-right: 10px; }
       @media (min-width: 480px) and (max-width: 767px) { width: 80px; margin-right: 10px; }
       @media (min-width: 768px) and (max-width: 1023px) { width: 100px; }
@@ -70,7 +70,7 @@
       #about-section {
         margin: 0.5em auto;
         #about-wrapper { height: 4.5em; }
-        #about { 
+        #about {
           .field-padding;
           height: 100%;
           overflow: hidden;
@@ -128,7 +128,11 @@
   #tag-cloud {
     margin: 0.5em auto 1em 32px;
     font-size: @baseFontSize * 0.9;
-    .tag-item { .grey-pill; padding: 3px 8px; }
+    .tag-item {
+      .grey-pill; padding: 3px 8px;
+      &:hover { background-color: @grayBlueDark; }
+      a { color: #fff; text-decoration: none; }
+    }
     .tag-count { font-weight: bold; font-size: 90%; }
     .current { background: @grayDark; }
   }
@@ -166,11 +170,11 @@
       .rounded-corners(7px);
       p { width: 100%; position: absolute; bottom: 0; }
     }
-    .set-title { 
+    .set-title {
       font-size: @baseFontSize * 1.2; line-height: 1em; margin: 20px 20px 10px 20px; .hyphenate;
       &.is-winner { width: 207px; }
     }
-    .set-description { 
+    .set-description {
       margin: 10px 20px; max-height: 128px; overflow: hidden;
     }
     .last-modified { margin: 10px 20px; .fine-print; }

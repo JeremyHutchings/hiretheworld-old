@@ -8,11 +8,10 @@
   <?
     foreach ($portfolio_tags as $tag)
     {
-      if ($tag->tag_count > 1) {
-       echo '<span class="tag-item">'.$tag->tag_name.' <span class="tag-count">'.$tag->tag_count.'</span></span>';
-      } else {
-       echo '<span class="tag-item">'.$tag->tag_name.'</span>';
-      }
+      $count = (isset($tag->tag_count) && $tag->tag_count > 1) ? $count = ' <span class="tag-count">'.$tag->tag_count.'</span>' : '';
+      $url = site_url('profile/'.$user->user_name).'?tags='.$tag->tag_url;
+
+      echo '<span class="tag-item"><a href="'.$url.'">'.$tag->tag_name.$count.'</a> </span>';
     }
   ?>
 </div>
