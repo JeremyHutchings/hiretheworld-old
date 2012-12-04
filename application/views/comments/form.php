@@ -48,6 +48,8 @@
   </div>
 
   <div class="hidden message-box-template"><?= (isset($template)) ? $template : '' ?></div>
-  <a class="btn-submit-xmpp action multi-click small right prepend-top" href="#">Send</a>
+  <div class="row">
+    <a class="btn-submit-xmpp action multi-click small pull-right prepend-top btn btn-primary span2 btn-large space-above" href="#">Send</a>
+  </div>
   <div class="red bold clear" id="error-box">&nbsp</div>
 </form>

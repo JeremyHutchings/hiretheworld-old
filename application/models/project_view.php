@@ -111,10 +111,11 @@ class Project_View extends BaseModel
    */
   public static function statusByProject($user, $project_id)
   {
-    return self::scache(__METHOD__, function($user, $project_id) {
+    $self = new self;
+    return self::scache(__METHOD__, function($user, $project_id) use ($self) {
       if (empty($project_id))
       {
-        return self::statusForUser($user);
+        return $self::statusForUser($user);
       }
 
       $ci = &get_instance();

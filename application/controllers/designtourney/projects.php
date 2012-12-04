@@ -733,7 +733,7 @@ class Projects extends CI_Controller {
       $data['rating'] = 'no';
     }
 
-    $data['prizes'] = prepare_for_dropdown($this->project->prizes(true), array('Award $1 : $$2', 'prize_rank', 'amount'), 'prize_rank');
+    $data['prizes'] = prepare_for_dropdown($this->project->prizes(true), array('Winner $1', 'prize_rank', 'amount'), 'prize_rank');
     $data['entryObject'] = $this->entry;
     $data['project'] = $this->project;
     $data['page_number'] = $page_number;
@@ -769,6 +769,8 @@ class Projects extends CI_Controller {
 
   public function view($id, $filter='all', $page_number=1, $rating=false)
   {
+    if( $this->input->get('order') == 'unrated' )
+      $filter = 'unrated';
     $this->load->model_only('entry');
     $this->project->read( $id );
 
@@ -839,6 +841,7 @@ class Projects extends CI_Controller {
           $config['base_url'] = createProjectURL($this->project).$filter;
           if( $this->project->winnersSelected() )
           {
+
             $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);
           }
           else
@@ -910,7 +913,7 @@ class Projects extends CI_Controller {
         $this->load->model('project', 'projectObject', true);
         $data['projectObject'] = $this->projectObject;
 
-        $data['view'] = 'projects/view';
+        $data['view'] = 'projects/view-v2';
 
         $data['canonical'] = current_page();
         $data['rel_next'] = true;
@@ -952,44 +955,8 @@ class Projects extends CI_Controller {
   public function addOns($id)
   {
     $this->project->read($id);
-
-    $this->checkDeleted();
-
-    $this->checkType();
-    if( $this->auth_user->owns($this->project) )
-    {
-      $this->load->model('paymentmethod', 'paymentMethod', true);
-      $this->load->model('country', 'country', true);
-      $this->load->model('province', 'province', true);
-      $this->load->model('ledger', 'ledger', true);
-      $this->load->model('comment', 'comment', true);
-
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = payment_years();
-
-      $data['budgetType'] = $this->project->budgetType();
-      $data['project'] = $this->project;
-      $data['commentObject'] = $this->comment;
-      $data['comments'] = $this->project->comments();
-      $data['page'] = 'addons';
-      $data['content_file'] = 'projects/add-ons';
-      $data['view'] = 'projects/view';
-
-      $this->htw_analytics->body_bottom_code = $this->htw_analytics->get_cc_contest_started($this->project);
-
-      $data['assets'] = get_assets('projects/addOns');
-      $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Add-Ons';
-      $data['page_description'] = '';
-      $this->load->view('includes/main', $data);
-
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before adding features to it.');
-      redirect('users/login');  // checked message and aware of problems
-      return;
-    }
+    redirect( createProjectURL($this->project) );
+    return;
 
   }
 
@@ -1013,7 +980,6 @@ class Projects extends CI_Controller {
 
       $balance_credit = Ledger::userBalance($this->auth_user->id);
       if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-
 
       $budgetType = $this->project->budgetType();
       $data['features'] = $this->input->post('features');
@@ -1429,7 +1395,7 @@ class Projects extends CI_Controller {
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
             }
           }
-          $redirect = site_url('designtourney/projects/add-ons/'.$this->project->id);
+          $redirect = createProjectURL($this->project);
           break;
         }
         case 'features':
@@ -1439,7 +1405,6 @@ class Projects extends CI_Controller {
           elseif( $type == 'paypal' )
             $addOns = $this->paypal_lib->ipn_data['custom'];
           $addOns = json_decode($addOns, true);
-
 
           foreach( $addOns as $key => $collection )
           {
@@ -1532,6 +1497,7 @@ class Projects extends CI_Controller {
             }
           }
 
+          $this->session->set_usermsg(2, 'Your Contest has been upgraded!');
           $this->project->save();
 
           //This will be useful for marking when a feature upgrade happens. If we log every
@@ -1554,7 +1520,7 @@ class Projects extends CI_Controller {
 
       if($paymentReceived)
       {
-        if( $this->project->has('tp') && !$this->project->has('nda') && !$this->project->has('see') && !isset($noTweet) )
+        if( !$this->project->has('nda') && !$this->project->has('see') && !isset($noTweet) )
         {
           $this->load->library('bitly');
           $this->load->helper('twitter_helper');
@@ -1563,6 +1529,8 @@ class Projects extends CI_Controller {
             $message = '#contests ' . money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(createProjectURL($this->project)) .' '. $this->project->projectType()->hash_tag;
 
             tweet('design', $message);
+            if( $this->project->has('tp') )
+              tweet('main', $message);
           }
           elseif ($purpose == 'features')
           {
@@ -1570,11 +1538,22 @@ class Projects extends CI_Controller {
             {
               $message = '#contests ' . $this->project->name . ' Upgraded! Now ' . money($this->project->combinedPrizeAmounts(), true). ' in total prizes ' . $this->bitly->shorten(createProjectURL($this->project)) .' '. $this->project->projectType()->hash_tag;
               tweet('design', $message);
+              if( $this->project->has('tp') )
+                tweet('main', $message);
             }
             elseif ($extended)
             {
               $message = '#contests ' . $this->project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($this->project->combinedPrizeAmounts(), true) .' '. $this->bitly->shorten(createProjectURL($this->project)) .' '. $this->project->projectType()->hash_tag;
               tweet('design', $message);
+              if( $this->project->has('tp') )
+                tweet('main', $message);
+            }
+            else
+            {
+              $message = '#contests ' . money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(createProjectURL($this->project)) .' '. $this->project->projectType()->hash_tag;
+              tweet('design', $message);
+              if( $this->project->has('tp') )
+                tweet('main', $message);
             }
           }
         }
@@ -2859,6 +2838,12 @@ class Projects extends CI_Controller {
       }
     }
 
+    // Generate the code for Design Jury
+    if( empty($this->project->code) )
+    {
+      $this->project->code = mt_rand(100,2000) . mt_rand(100,2000);
+      $this->project->hot_or_not_friends = dbtime();
+    }
     // Save this son of a gun
     $this->project->save();
     if ($this->project->exists() && $this->project->status('Draft')) {

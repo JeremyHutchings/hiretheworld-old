@@ -1,12 +1,16 @@
 $(document).ready(function() {
-  $('.expander-content').hide();
-
-  $('.expander li#brief-button').removeClass('current');
-
-  $('.expander').removeClass('frame light-grey');
-  $('.expander').toggleClass('closed');
-
-  var handler = expanderHandler('Hide Brief', 'Show Brief');
-  $('.expander li#brief-button a').click(handler);
-  $('a#open-brief').click(handler);
+  $('#read-brief').click(function(ev) {
+    ev.preventDefault();
+    $('#brief .hidden').toggle('fast');
+    if( $(this).hasClass('shown') )
+    {
+      $(this).removeClass('shown');
+      $(this).html('<strong>Read Design Brief <i class="icon-caret-down"></i></strong>');
+    }
+    else
+    {
+      $(this).addClass('shown');
+      $(this).html('<strong>Hide Design Brief <i class="icon-caret-up"></i></strong>');
+    }
+  });
 })

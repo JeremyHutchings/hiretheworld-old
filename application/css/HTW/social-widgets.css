@@ -41,6 +41,9 @@
 }
 
 /* SOCIAL BUTTONS GALLERY */
+.social-sharing-widget-gal {
+  margin-top: 5px;
+}
 .social-sharing-widget-gal .g-plus-box {
   width: 65px;
   float: left;

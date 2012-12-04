@@ -416,79 +416,19 @@ class Hotornot extends CI_Controller
 
   }
 
+
   /**
-   * Generates a secret code and sets project settings for design jury
-   *   Sends an email to all designers in the contest if invited
-   *
-   * @return JSON {response: true|false, link: string, hot_or_not_code: integer, share: Social Sharing links}
-   */
-  public function generateLink()
+  * AJAX function to save which entry ratings
+  * to show in design jury
+  */
+  public function saveRating()
   {
     $this->project->read($this->input->post('project_id'));
-
-    if( $this->auth_user->owns($this->project) )
+    if( $this->auth_user->owns( $this->project ) )
     {
-      $this->load->helper('share_helper');
-      $this->load->helper('email');
-
-      $now = dbtime();
-
-      $entry_rating = ($this->input->post('rating') != false) ? $this->input->post('rating') : 0;
-      $friends = ($this->input->post('ask-friends') != false) ? $now : '(null)';
-      $designers = ($this->input->post('ask-designers') != false) ? $now : '(null)';
-      $public = ($this->input->post('ask-public') != false) ? $now : '(null)';
-
-      // if this is the first time creating the code
-      if( empty($this->project->code) )
-      {
-        $this->project->code = mt_rand(100,2000) . mt_rand(100,2000);
-
-        if( $designers != NULL )
-        {
-          $this->load->model('htw_user', 'designer');
-          $project_designers = $this->project->designers();
-          foreach($project_designers as $designer_id)
-          {
-            $this->designer->clear();
-            $this->designer->read($designer_id->designer_id);
-
-            $email_data['recipients'] = $this->designer->email_address;
-            $email_data['subject'] = 'Design Jury Invite';
-            $email_data['user']= $this->designer;
-            $email_data['project']=$this->project;
-            $email_data['link'] = hot_or_not_share($this->project, $this->project->code);
-            $email_data['email_type'] = 105;
-            sendMassEmail('emails/contest-hon-invitation', $email_data);
-          }
-        }
-      }
-
-      $data['response'] = true;
-      $data['hot_or_not_code'] = $this->project->code;
-      $data['link'] = hot_or_not_share($this->project, $this->project->code);
-
-
-      // They clearly have seen the unlock message!
-      if( $this->auth_user->mustSee('hot_or_not_unlocked') && !$this->auth_user->isHacked() )
-        $this->auth_user->recordSystemMessageAction('hot_or_not_unlocked', 1);
-
-      $this->project->hot_or_not_public = $public;
-      $this->project->hot_or_not_friends = $friends;
-      $this->project->hot_or_not_designers = $designers;
-      $this->project->hot_or_not_entry_rating = $entry_rating;
+      $this->project->hot_or_not_entry_rating = $this->input->post('rating');
       $this->project->save();
-
-      $data['assets']['share_ref'] = 'graphic-design-jury';
-      $data['assets']['share_link'] = $data['link'];
-      $this->session->set_userdata('social_ref', 'graphic-design-jury');
-      $data['share'] = $this->load->view('includes/social-widgets/social-widget-vert', $data, true);
     }
-    else
-    {
-      $data['response'] = false;
-    }
-
-    view_json_response($data);
   }
 
   /**
