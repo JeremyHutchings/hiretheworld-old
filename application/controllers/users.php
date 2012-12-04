@@ -1458,7 +1458,11 @@ class Users extends CI_Controller {
     $this->load->model('systemproject', 'systemproject', true);
     $this->load->model('entry', 'entry', true);
 
-    $this->load->helper( 'encoding_helper' );
+    $this->load->model_only('project_love');
+    $this->load->model_only('project_view');
+
+    $this->load->helper('encoding_helper');
+    $this->load->helper('session');
 
     set_OG_data( $this->user, $data );
     // Passing models to the view
@@ -1516,6 +1520,23 @@ class Users extends CI_Controller {
       $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
       $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
     }
+
+    $user = get_rating_user();
+    $project_id = $this->user->project_get_project_id();
+    $project_ids = extract_subelements_from_array($data['portfolio'], 'spid');
+
+    Project_View::add(null, $project_id);
+
+    $data['project_global_id'] = $project_id;
+    $data['loved'] = (Project_Love::statusByProject($user, $project_id)) ? 1 : 0;
+    $data['viewed'] = (Project_View::statusByProject($user, $project_id)) ? 1 : 0;
+    $data['love_count'] = Project_Love::countByProject($project_id);
+    $data['view_count'] = Project_View::countByProject($project_id);
+
+    $data['user_loves'] = Project_Love::statusByProject($user, $project_ids);
+    $data['user_views'] = Project_View::statusByProject($user, $project_ids);
+    $data['project_loves'] = Project_Love::countByProject($project_ids);
+    $data['project_views'] = Project_View::countByProject($project_ids);
 
     $data['page_title'] = 'Profile of '.$this->user->displayName(true);
     $data['page_description'] = $this->user->getPageDescription();

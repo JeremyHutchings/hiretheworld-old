@@ -40,7 +40,7 @@ class Portfolios extends CI_Controller {
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;
 
-    $this->load->model('project_love');
+    $this->load->model_only('project_love');
     $this->load->model_only('project_view');
 
     $this->load->helper('session');

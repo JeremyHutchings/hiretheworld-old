@@ -5,13 +5,24 @@
   <div class="span2" id="avatar-container">
     <img itemprop="image" class="avatar img-rounded" src="<?= $this->user->avatar(120) ?>" alt ="" />
     <? $badge=$user->getBadge('htw-approved'); ?>
-    <? if( $badge ): ?>
+    <? if ($badge): ?>
       <img src="<?= $badge->url(); ?>" class="approval_badge" alt="" />
       <span class="approval_badge_tooltip hidden">HiretheWorld Approved Freelancer</span>
     <? endif ?>
-    <? if ($owns): ?><a href="#avatar-modal" class="btn btn-primary btn-mini btn-block" data-toggle="modal"><i class="icon-upload-alt"></i> Upload New Picture</a><? endif ?>
+
+    <? if ($owns): ?>
+      <a href="#avatar-modal" class="btn btn-primary btn-mini btn-block avatar-modal" data-toggle="modal"><i class="icon-upload-alt"></i> Upload New Picture</a>
+    <? endif ?>
+
+    <div class="project-stats">
+      <div class="left clearfix views-loves">
+        <a class="count-views <?= $viewed ? 'count-viewed' : '' ?> view-btn nolink" href="#" id="<?= "count:view:{$project_global_id}" ?>"><div class="icon-eye-open"></div><div class="count-count"><?= $view_count ?></div></a>
+        <a class="count-loves <?= $loved ? 'count-loved' : '' ?> love-btn" href="#" id="<?= "count:love:{$project_global_id}:{$loved}" ?>"><div class="icon-heart"></div><div class="count-count"><?= $love_count ?></div></a>
+      </div>
+    </div>
+
   </div>
-  
+
   <? if ($owns): ?>
     <div id="avatar-modal" class="modal hide fade" tabindex="-1" role="dialog" data-remote="<?= site_url('/users/avatarUpload') ?>" aria-labelledby="myModalLabel" aria-hidden="true">
       <div class="modal-header">
