@@ -50,8 +50,8 @@ class Portfolios extends CI_Controller {
     Project_View::add(null, $project_id);
 
     $data['project_global_id'] = $project_id;
-    $data['loved'] = Project_Love::statusByProject($user, $project_id);
-    $data['viewed'] = Project_View::statusByProject($user, $project_id);
+    $data['loved'] = (Project_Love::statusByProject($user, $project_id)) ? 1 : 0;
+    $data['viewed'] = (Project_View::statusByProject($user, $project_id)) ? 1 : 0;
     $data['commented'] = ($this->auth_user->exists()) ? Comment::countProjectComments($project_id, $this->auth_user->id) : 0;
     $data['love_count'] = Project_Love::countByProject($project_id);
     $data['view_count'] = Project_View::countByProject($project_id);

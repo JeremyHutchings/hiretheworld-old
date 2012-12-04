@@ -9,10 +9,15 @@ function setupBinds() {
     $(this).hide();
     $(this).siblings('#link-text').show();
   }}, 'input[name="link-field"]');
+  d.on({click:function(ev) {
+    ev.preventDefault();
+    count_love(this)
+  }}, '.love-btn');
 }
 
 $(function() {
   setupBinds();
+  count_setup_tips();
   $('#stats').children('#origin, #link').each( function() {
     var $content = $(this).children('.tooltip-content').html();
     $(this).qtip({
