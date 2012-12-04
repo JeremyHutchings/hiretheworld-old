@@ -337,6 +337,7 @@ a.locked
 }
 #page-header .nav > li.last > a {
   border-right: none;
+  padding-right: 0;
 }
 #page-header .upgrade-label {
   margin-top: 10px;
