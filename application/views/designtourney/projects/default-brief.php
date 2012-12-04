@@ -60,7 +60,7 @@
     <? if( $this->auth_user->owns($project) && !$project->ended() ): ?>
       <div class="row">
         <div class="span">
-          <a class="btn btn-primary" href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>">Edit Design Brief</a>
+          <a class="btn btn-primary" href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" id="edit-brief">Edit Design Brief</a>
         </div>
       </div>
     <? endif ?>

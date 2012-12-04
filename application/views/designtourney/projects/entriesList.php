@@ -17,7 +17,7 @@
         $date = diff( $end_date );
       ?>
       <div class="span-24 prepend-top">
-        <img src="<?= site_url('application/images/wrapup-progressbar-client-step1.png') ?>" alt="Step 1" />
+        <img src="<?= site_url('application/images/wrapup-progressbar-client-step1.png') ?>" alt="Step 1" class="wrapup-progress" />
       </div>
       <div class="important prepend-top append-bottom span-full">
         <h3>Pick a Winner</h3>
