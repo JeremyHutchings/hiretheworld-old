@@ -174,6 +174,7 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/tooltip.css', 'HTW/headers.css', 'designtourney/congrats.css', 'HTW/icons.css', 'designtourney/header.css');
       $assets['scripts'] = array('designtourney/projects/view.js', 'designtourney/projects/congrats.js');
       $assets['category'] = 'projects';
+      $assets['style_version'] = 2;
       break;
     case 'projects/mine':
       $assets['style_sheets'] = array_merge($listCSS, array('HTW/contests-vs-freelance.css'));
