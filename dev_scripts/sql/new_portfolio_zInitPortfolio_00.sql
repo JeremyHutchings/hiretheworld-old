@@ -131,6 +131,7 @@ BEGIN
     JOIN projects e_sp ON e_sp.project_id = e.spid
     JOIN files f ON f.source_id = e.id
     WHERE e.project_id = contest_id
+    AND e.designer_id = user_id
     AND f.type = 13
     AND e_sp.project_visible = 1
     ORDER BY e.rating;
