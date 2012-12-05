@@ -6,7 +6,6 @@
       p { font-weight: bold; }
       background-color: transparent;
       color: white;
-      text-align: center;
       vertical-align:center;
       padding: 50px 0 0;
       @media (max-width: 480px) {
@@ -20,6 +19,11 @@
     top: 20px;
     bottom: 10px;
     right: 0%;
+  }
+
+  .subheading {
+    color: @htwGray;
+    text-align: center;
   }
 
   #pricing-guide {
@@ -96,6 +100,10 @@
 
       &.upgrade {
         display: none;
+
+        .tcolumn.first {
+          padding-left: 2.5em;
+        }
       }
     }
 
@@ -130,15 +138,37 @@
 
     .upgrade-float {
       position: absolute;
-      top: -65px;
+      top: 65px;
       left: 30px;
       width: 200px;
       text-align: center;
+      .rotate(2.5deg);
 
-      .down-pointer {
+      .pointer {
         position: relative;
-        left: 30px;
-        top: -12px;
+        background: url('/application/images/arrows/arrow-up-left.png') no-repeat;
+        width: 70px;
+        height: 70px;
+        left: -25px;
+        top: -60px;
+      }
+    }
+
+    .designed-float {
+      position: absolute;
+      top: -285px;
+      left: -15px;
+      width: 200px;
+      text-align: center;
+      .rotate(-3deg);
+
+      .pointer {
+        position: absolute;
+        background: url('/application/images/arrows/arrow-up-right.png') no-repeat;
+        width: 70px;
+        height: 70px;
+        top: -5px;
+        left: 182px;
       }
     }
 
@@ -174,20 +204,6 @@
       }
   }
 
-  .top-writing {
-    padding-left: 60px;
-    color: white;
-    font-weight: normal;
-    position: relative;
-    margin-bottom: 5px;
-
-    .down-pointer {
-      position: absolute;
-      top: 35px;
-      left: 125px;
-    }
-  }
-
   select[name="contest_type"] {
     margin-top: 10px;
   }
@@ -200,12 +216,6 @@
 
   .vcenter {
     vertical-align: middle !important;
-  }
-
-  .down-pointer {
-    background: url('/application/images/arrow-down-2.png') no-repeat;
-    width: 70px;
-    height: 70px;
   }
 
   .popular-badge {

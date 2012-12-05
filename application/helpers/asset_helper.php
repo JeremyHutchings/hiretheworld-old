@@ -710,7 +710,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'admin/jobs.js');
       break;
     case 'admin/designContests':
-      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css', 'designtourney/progressbar.css', 'designtourney/header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css', 'designtourney/progressbar.css');
       $assets['scripts'] = array('jquery/modal.js', 'admin/jobs.js');
       break;
     case 'admin/promoCodes':
