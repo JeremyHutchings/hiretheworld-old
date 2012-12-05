@@ -84,13 +84,6 @@ div#ajax-loader-local {
   top:60%;
 }
 
-@-moz-document url-prefix() {
-  .message-box textarea {
-    max-width: 702px;
-    width: 702px;
-  }
-}
-
 div.fakefile {
   padding-top: 6px;
   position: absolute;
@@ -255,7 +248,6 @@ div.fakefile {
 }
 
 /* Speech bubble arrow */
-.contest .comment .box:before,
 .comments-v2 .comment .box:before
 {
   content: '';
@@ -268,7 +260,6 @@ div.fakefile {
   left: -18px;
   top: 5px;
 }
-.contest .comment .box:after,
 .comments-v2 .comment .box:after
 {
   content: '';
@@ -282,19 +273,13 @@ div.fakefile {
   top: 5px;
 }
 
-.contest .comment .box
-{
-  display: inline-block;
-  width: 750px;
-}
-
+/* Avatar styles */
 .comment .comment-avatar
 {
-    display: inline-block;
-    float: left;
+  display: inline-block;
+  float: left;
 }
 
-/* Avatar styles */
 .comment .comment-avatar a img
 {
   width: 35px;
@@ -320,9 +305,22 @@ div.fakefile {
 }
 
 /* Contest Overrides */
-.contest .message-box label[for="body"]
+.contest .comment .box
 {
-  display: none;
+  display: inline-block;
+  width: 750px;
+}
+
+.contest form.message-box
+{
+  width: 890px;
+}
+
+.contest .message-box textarea
+{
+  font-size: 16px;
+  line-height: 20px;
+  width: 820px;
 }
 
 .contest .message-box .fileinputs
@@ -330,19 +328,16 @@ div.fakefile {
   display: none;
 }
 
-.contest .message-box textarea
+.contest .icon-delete
 {
-  max-width: 820px;
-  width: 820px;
+  background-image: none;
 }
 
-.contest .action {
-  margin-right: 60px;
-}
-
-.contest .spacer {
+.contest .message-box label[for="body"]
+{
   display: none;
 }
+
 .contest.wrapup .message-box textarea,
 #wrap-up-page .message-box textarea
 {
@@ -576,8 +571,14 @@ div.fakefile {
 */
 
 /* support for version 2 pages */
+.comments-v2 .spacer.spacer
+{
+  display: none;
+}
+
 .comments-v2 .btn-submit-xmpp.btn
 {
+  clear: both;
   margin-top: 16px;
   margin-bottom: 16px;
 }

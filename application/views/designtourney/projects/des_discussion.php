@@ -23,9 +23,10 @@
         </div>
         <div class="contest span-24">
           <?= $this->load->view('comments/form', array(
-            'system_project_id' => $project->project_get_project_id(),
-            'employer_id' => $project->project_get_owner_id(),
-            'freelancer_id' => $user_id
+                'assets' => $assets,
+                'system_project_id' => $project->project_get_project_id(),
+                'employer_id' => $project->project_get_owner_id(),
+                'freelancer_id' => $user_id
           )); ?>
         <div class="span-24 comments">
           <div class="comment-thread comments-translate-you">

@@ -33,7 +33,9 @@
             <? endif ?>
 
             <? if( $page != 'download' && $page != 'add' && $page != 'designer' && $page != 'addons'): ?>
-              <?= $this->load->view('projects/discussion') ?>
+              <?= $this->load->view('projects/discussion', array(
+                    'assets' => $assets
+              )) ?>
             <? endif ?>
 
             <? if( $page == 'designer'): ?>
