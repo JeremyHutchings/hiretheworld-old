@@ -1,0 +1,135 @@
+// all responsive styles should go here
+
+@import "bootstrap/responsive.less";
+
+/*
+ * responsive support fo well-white
+ *
+ * 1/2 span padding, and redefine span11 to have no gutter.  Designed to
+ * be contained within a span12:
+ * <div class="container">
+ *   <div class="row">
+ *     <div class="span12">
+ *       <div class="well well-white">
+ *
+ *         <!-- begin content area -->
+ *         <div class="row">
+ *           <div class="span11">
+ *             <!-- more custom content -->
+ *           </div><!-- span11 -->
+ *         </div><!-- row -->
+ *         <!-- end content area -->
+ *
+ *       </div><!-- well well-white -->
+ *     </div><!-- span12 -->
+ *   </div><!-- row -->
+ * </div><!-- container -->
+ *
+ * Supports:
+ * - > 1200px: 70px columns, 30px gutter
+ * - >  980    60            20
+ * - >  768    42            20
+ * - <= 767    fluid         fluid
+ */
+
+/* Large desktop */
+@media (min-width: 1200px) {
+  .well {
+    &.well-white {
+      padding-left: 49px; /* account for 1px border */
+      padding-right: 49px; /* account for 1px border */
+
+      div.hr-or {
+        width: 100px;
+      }
+
+    }
+  }
+
+}
+
+/* Default desktop */
+@media (min-width: 980px) and (max-width: 1199px) {
+  .well {
+    &.well-white {
+      padding-left: 39px; /* account for 1px border */
+      padding-right: 39px; /* account for 1px border */
+
+      div.hr-or {
+        width: 80px;
+      }
+
+    }
+  }
+
+}
+
+/* Portrait tablet to landscape and desktop */
+@media (min-width: 768px) and (max-width: 979px) {
+  .well {
+    &.well-white {
+      padding-left: 30px; /* account for 1px border */
+      padding-right: 30px; /* account for 1px border */
+
+      div.hr-or {
+        width: 62px;
+      }
+
+    }
+  }
+
+}
+
+/* Landscape phone to portrait tablet */
+@media (max-width: 767px) {
+  .well {
+    &.well-white {
+      padding-left: 0px;
+      padding-right: 0px;
+
+      .span11,
+      .row-fluid .span11 {
+        width: 100%;
+        .box-sizing(border-box);
+      }
+
+    }
+  }
+
+}
+
+/*
+ * responsive support for half spans and offsets
+ */
+
+// Responsive: Large desktop and up
+@media (min-width: 1200px) {
+  // Fixed grid
+  #grid-half > .core(@gridColumnWidth1200, @gridGutterWidth1200);
+
+  // Fluid grid
+  #grid-half > .fluid(@fluidGridColumnWidth1200, @fluidGridGutterWidth1200);
+
+  // Input grid
+  #grid-half > .input(@gridColumnWidth1200, @gridGutterWidth1200);
+}
+
+// Responsive: Tablet to desktop
+@media (min-width: 768px) and (max-width: 979px) {
+  // Fixed grid
+  #grid-half > .core(@gridColumnWidth768, @gridGutterWidth768);
+
+  // Fluid grid
+  #grid-half > .fluid(@fluidGridColumnWidth768, @fluidGridGutterWidth768);
+
+  // Input grid
+  #grid-half > .input(@gridColumnWidth768, @gridGutterWidth768);
+}
+
+// Responsive: Landscape phone to desktop/tablet
+@media (max-width: 767px) {
+  [class*="span"] [class*="offset"] {
+    margin-left: 0px;
+  }
+
+}
