@@ -123,7 +123,7 @@
                     </div>
                     <div class="span1">
                       <div class="element-block">
-                        <? if ($systemProject->project_display): ?>
+                        <? if ($systemProject->project_featured): ?>
                           <i class="icon-star icon-large" title="Featured Contest"></i>
                         <? endif ?>
                         <? if ($systemProject->project_auth_required): ?>
@@ -159,7 +159,7 @@
                           <? endif ?>
                           <? if( $this->auth_user->isProvider() ): ?>
                             <br />
-                            $<?= (int)$systemProject->project_total ?>
+                            $<?= (int) round($systemProject->project_total - $project->tourneyCharge()) ?>
                           <? endif ?>
                         </div>
                       </div>

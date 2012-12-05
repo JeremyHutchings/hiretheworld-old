@@ -270,7 +270,7 @@ div.fakefile {
 .contest .comment .box
 {
   display: inline-block;
-  width: 830px;
+  width: 750px;
 }
 
 .comment .comment-avatar
@@ -317,20 +317,28 @@ div.fakefile {
 
 .contest .message-box textarea
 {
-  max-width: 900px;
-  width: 900px;
+  max-width: 820px;
+  width: 820px;
 }
 
+.contest .action {
+  margin-right: 60px;
+}
+
+.contest .spacer {
+  display: none;
+}
 .contest.wrapup .message-box textarea,
 #wrap-up-page .message-box textarea
 {
-  max-width: 850px;
-  width: 850px;
+  max-width: 730px;
+  width: 730px;
+  margin-left: -10px;
 }
 
 .contest.wrapup .comment .box
 {
-  width: 760px;
+  width: 650px;
 }
 
 /* Freelance Overrides */
