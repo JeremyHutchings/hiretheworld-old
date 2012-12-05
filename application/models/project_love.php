@@ -352,4 +352,31 @@ class Project_Love extends BaseModel
     }, func_get_args());
   }
 
+  /**
+   * Returns number of unique likes for a user over types:
+   * - 2, 81, 82, 99
+   *
+   * @param  integer
+   * @return integer
+   */
+  public static function countForUser($user_id)
+  {
+    return self::scache(__METHOD__, function($user_id) {
+      $user_id = (is_object($user_id) && ($user_id instanceof HTW_User)) ? $user_id->id : (int)$user_id;
+      if (empty($user_id))
+      {
+        return 0;
+      }
+
+      $query = "
+        SELECT SUM(value) AS value
+        FROM projects_loves AS c
+        INNER JOIN projects AS p ON c.project_id = p.project_id AND p.project_type IN (2, 81, 82, 99) AND p.project_owner_id = {$user_id};
+      ";
+
+      $ci = &get_instance();
+      return $ci->db->query($query)->row()->value;
+    }, func_get_args());
+  }
+
 }

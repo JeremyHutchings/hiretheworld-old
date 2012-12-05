@@ -291,6 +291,11 @@ abstract class BaseProject extends BaseModel
    */
   public function project_get_project_id()
   {
+    if (!empty($this->spid))
+    {
+      return $this->spid;
+    }
+
     if (isset($this->_project_id))
     {
       return $this->_project_id;

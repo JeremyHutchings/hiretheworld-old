@@ -63,6 +63,20 @@
         </div>
 
         <div class="set-stats">
+          <?
+            $project_global_id = $set->spid;
+
+            $loved = ($user_loves[$project_global_id]) ? 1 : 0;
+            $viewed = ($user_views[$project_global_id]) ? 1 : 0;
+            $love_count = $project_loves[$project_global_id];
+            $view_count = $project_views[$project_global_id];
+          ?>
+          <div class="project-stats">
+            <div class="left clearfix views-loves">
+              <a class="count-views <?= $viewed ? 'count-viewed' : '' ?> view-btn nolink" href="#" id="<?= "count:view:{$project_global_id}" ?>"><div class="icon-eye-open"></div><div class="count-count"><?= $view_count ?></div></a>
+              <a class="count-loves <?= $loved ? 'count-loved' : '' ?> love-btn" href="#" id="<?= "count:love:{$project_global_id}:{$loved}" ?>"><div class="icon-heart"></div><div class="count-count"><?= $love_count ?></div></a>
+            </div>
+          </div>
 
           <div class="set-type">
             <? if ($set->isContest()): ?>

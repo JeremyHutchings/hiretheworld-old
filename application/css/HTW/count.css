@@ -16,6 +16,13 @@
   color: #0978be;
 }
 
+.view-btn.nolink,
+.love-btn.nolink,
+.comment-btn.nolink
+{
+  cursor: default;
+}
+
 /*
 .count-comments
 {

@@ -238,7 +238,7 @@ class HTW_User extends BaseProject
     $this->_table = 'users';
 
     $this->_project_type = 99; // arbitrary number
-    $this->_project_field_owner_id = '';
+    $this->_project_field_owner_id = 'id';
     $this->_project_field_deleted = 'banned';
     $this->_project_field_name = 'user_name';
   }

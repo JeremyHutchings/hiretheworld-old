@@ -2423,7 +2423,7 @@ class Projects extends CI_Controller {
     $data['projects'] = $exampleProjects;
     $project_ids = extract_subelements_from_array($data['projects'], 'global_id');
 
-    $this->load->model('project_love');
+    $this->load->model_only('project_love');
     $this->load->model_only('project_view');
 
     $this->load->helper('session');
