@@ -296,4 +296,9 @@ class Portfolios extends CI_Controller {
     }
     view_json_response($data);
   }
+
+  public function generateSetsFromContest($contest_id)
+  {
+    $this->pSet->generateFromContest($contest_id);
+  }
 }

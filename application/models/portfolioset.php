@@ -212,12 +212,6 @@ class PortfolioSet extends BaseProject
     $this->setVisible(true);
   }
 
-  //
-
-  // HEART/EYEBALL/SOCIAL COUNTS
-
-  // MOVING FUNCTIONS
-
   /**
    * Return all undeleted comments for this project.
    *
@@ -247,6 +241,67 @@ class PortfolioSet extends BaseProject
     }
 
     return $this->_custom_vars[$index];
+  }
+
+  public function generateFromContest($contest_id)
+  {
+    $ci = $this->_ci;
+
+    $ci->load->model('project', 'contest', true);
+    $ci->load->model('portfolioItem', 'pItem', true);
+    $ci->load->model('dt_user', 'dt_user', true);
+    $ci->load->model('entry', 'entry', true);
+
+    $ci->contest->read($contest_id);
+    $designers = $ci->contest->designers(); // returns objects containing designer_ids
+
+    echo '<pre>';
+    foreach ($designers as $designer)
+    {
+      $ci->dt_user->read($designer->designer_id);
+      $designer = $ci->dt_user;
+      if ($designer->numberOfEntries($ci->contest, true, false) > 0)
+      {
+        $entries = $designer->entries($ci->contest, true, false);
+
+        $this->clear();
+
+        // save some pSet fields first so it generates an ID
+        $this->user_id = $designer->id;
+        $this->contest_id = $ci->contest->id;
+        $this->save();
+        $cover_item_id = null;
+
+        $sort_order = 1;
+        foreach($entries as $e)
+        {
+          $e = $ci->entry->load($e);
+
+          // save each entry as a portfolio item
+          $ci->pItem->clear();
+
+          $ci->pItem->user_id = $designer->id;
+          $ci->pItem->file_id = $e->file()->id;
+          $ci->pItem->set_id = $ci->pSet->id;
+          $ci->pItem->description = $e->description;
+          $ci->pItem->sort_order = $sort_order++;
+          $ci->pItem->save();
+
+          if (!isset($cover_item_id)) $cover_item_id = $ci->pItem->id;
+        }
+
+        $this->cover_item_id = $cover_item_id;
+        $this->title = $ci->contest->name;
+        $this->description = $ci->contest->public_description;
+        $this->url = createProjectURL($ci->contest);
+
+        $last_modified = add_date($ci->contest->length(), 'days', strtotime($ci->contest->start_date));
+        $this->last_modified = dbtime($last_modified);
+
+        $this->save();
+      }
+    }
+    echo '</pre>';
   }
 
   /****************************************************************
