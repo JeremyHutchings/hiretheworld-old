@@ -1,5 +1,3 @@
-
-
 /**
  * Show the placeholder text in the spans when the field is blank when the page loads
  */
@@ -181,6 +179,12 @@ function setupBinds() {
       });
     }
   }}, ".hide-btn");
+
+  // love button
+  d.on({click:function(ev) {
+    ev.preventDefault();
+    count_love(this)
+  }}, '.love-btn');
 }
 
 $(function(){

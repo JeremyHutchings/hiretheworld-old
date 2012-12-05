@@ -108,3 +108,10 @@ function count_view(element, follow)
     }
   });
 }
+
+$(function() {
+  // bind to .nolink classes and suppress action
+  $('.view-btn.nolink, .love-btn.nolink, .comment-btn.nolink').click(function(ev) {
+    ev.preventDefault();
+  });
+});

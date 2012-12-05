@@ -32,18 +32,79 @@
   }
 
   //#profile-header {
-    #avatar-container {
+    #avatar-container
+    {
       float: left; width: 120px;
       @media (max-width: 479px) { width: 60px; margin-right: 10px; }
       @media (min-width: 480px) and (max-width: 767px) { width: 80px; margin-right: 10px; }
       @media (min-width: 768px) and (max-width: 1023px) { width: 100px; }
-      .approval_badge {
-        position: relative; left: 100px; top: -20px;
+      .approval_badge
+      {
+        display: block;
+        position: relative;
+        left: 100px;
+        margin-top: -20px;
+        margin-bottom: 4px;
+
         @media (max-width: 479px) { left: 40px; }
         @media (min-width: 480px) and (max-width: 979px) { left: 60px; }
         @media (min-width: 768px) and (max-width: 1023px) { left: 80px; }
       }
-      a { font-size: 10px; }
+
+      a.avatar-modal
+      {
+        font-size: 10px;
+        margin-bottom: 4px;
+      }
+
+      .project-stats
+      {
+        a
+        {
+          font-size: 14px;
+        }
+
+        .love-btn
+        {
+          margin-left: 16px;
+        }
+
+        .count-loves,
+        .count-views,
+        .comments
+        {
+          float: left;
+          padding-right: 2px;
+          height: 30px;
+          text-align: right;
+          margin-right: 20px;
+          text-decoration: none;
+          font-weight: normal;
+          color: #000;
+        }
+
+        .icon-eye-open
+        {
+          font-size: 150%;
+          margin-top: 1px;
+          padding-right: 6px;
+        }
+
+        .icon-heart
+        {
+          font-size: 120%;
+          padding-right: 4px;
+        }
+
+        .count-count
+        {
+          display: inline-block;
+          font-size: 110%;
+          position: absolute;
+        }
+
+      }
+
     }
 
     #current-picture-container {
@@ -196,10 +257,77 @@
     }
     .feature-btn { .btn-margins; float: left; cursor: pointer; color: inherit; text-decoration: none; }
     .hide-btn { .btn-margins; float: right; cursor: pointer; }
-    .set-stats {
+
+    .set-stats
+    {
       color: @htwBlue;
-      .set-type { float: right; margin: 6px 6px 0 0; }
+
+      .project-stats
+      {
+        float: left;
+
+        a
+        {
+          font-size: 14px;
+        }
+
+        .view-btn
+        {
+          margin-left: 10px;
+        }
+
+        .love-btn
+        {
+          margin-left: 16px;
+        }
+
+        .count-loves,
+        .count-views
+        {
+          float: left;
+          padding-right: 2px;
+          height: 30px;
+          text-align: right;
+          margin-right: 20px;
+          text-decoration: none;
+          font-weight: normal;
+          color: #000;
+        }
+
+        .icon-eye-open
+        {
+          font-size: 150%;
+          line-height: 34px;
+          margin-top: 1px;
+          padding-right: 6px;
+        }
+
+        .icon-heart
+        {
+          font-size: 120%;
+          margin-top: 8px;
+          padding-right: 4px;
+        }
+
+        .count-count
+        {
+          display: inline-block;
+          font-size: 110%;
+          line-height: 35px;
+          position: absolute;
+        }
+
+      }
+
+      .set-type
+      {
+        float: right;
+        font-size: 120%;
+        margin: 8px 8px 0 0;
+      }
+
     }
+
     .runner-up-ribbon {
       background: url("/application/images/projects/runner-up.png") no-repeat;
       width: 78px;
@@ -219,7 +347,7 @@
       z-index: 201;
     }
   //}
-}
 
+}
 
 @import "../bootstrap/responsive.less";

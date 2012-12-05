@@ -93,7 +93,7 @@
 
         <div class="section" id="stats">
           <div id="views">
-            <a class="count-views <?= $viewed ? 'count-viewed' : '' ?> view-btn" href="#" id="<?= "count:view:{$project_global_id}" ?>"><div class="icon-eye-open"></div><div class="count-count"><?= $view_count ?></div> views</a>
+            <a class="count-views <?= $viewed ? 'count-viewed' : '' ?> view-btn nolink" href="#" id="<?= "count:view:{$project_global_id}" ?>"><div class="icon-eye-open"></div><div class="count-count"><?= $view_count ?></div> views</a>
             <span class="tooltip-content hide">Views</span>
           </div>
 

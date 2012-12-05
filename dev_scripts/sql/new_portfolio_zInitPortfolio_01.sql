@@ -120,6 +120,7 @@ INSERT INTO projects
   project_modified,
   project_type,
   project_job_id,
+  project_owner_id,
   project_name,
   project_date
 )
@@ -129,6 +130,7 @@ SELECT
   last_modified AS project_modified,
   81 AS project_type,
   id AS project_job_id,
+  user_id AS project_owner_id,
   title AS project_name,
   last_modified AS project_date
 FROM portfolio_sets;
@@ -141,6 +143,7 @@ INSERT INTO projects
   project_modified,
   project_type,
   project_job_id,
+  project_owner_id,
   project_name,
   project_date
 )
@@ -151,6 +154,7 @@ SELECT
   ddate AS project_modified,
   82 AS project_type,
   id AS project_job_id,
+  user_id AS project_owner_id,
   title AS project_name,
   ddate AS project_date
 FROM portfolio_items;

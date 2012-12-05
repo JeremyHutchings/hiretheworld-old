@@ -9,6 +9,7 @@ INSERT INTO projects
   project_modified,
   project_type,
   project_job_id,
+  project_owner_id,
   project_name,
   project_date
 )
@@ -17,6 +18,7 @@ SELECT
   registration_date AS project_modified,
   99 AS project_type,
   id AS project_job_id,
+  id AS project_owner_id,
   user_name AS project_name,
   registration_date AS project_date
 FROM users;
