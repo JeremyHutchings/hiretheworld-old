@@ -38,6 +38,10 @@
             <div id="entry-button" class="span">
              <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="btn btn-success <?= ($page == 'add') ? 'current no-click' : '' ?>">Submit an Entry</a>
             </div>
+            <? if ($this->auth_user->exists() && ($this->auth_user->ninja_ban)): ?>
+              <?= form_hidden('force-ajax-comments', 1) ?>
+              <?= form_hidden('no-broadcast-comments', 1) ?>
+            <? endif ?>
           <? endif ?>
           <? if ($project->winnersSelected() && $this->auth_user->hasAdmin() && isset($entry) && $entry->isWinner()): ?>
             <div id="security-button" class="span">

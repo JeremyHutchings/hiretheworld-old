@@ -1191,7 +1191,7 @@ class Project extends BaseProject
    * @access public
    * @return array
    */
-  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null, $order = 'rating', $limit = null)
+  public function entries($filter = null, $page = 1, $condition = null, $or_condition = null, $user = null, $order = 'rating', $limit = null)
   {
     $ci = &get_instance();
 
@@ -1275,6 +1275,17 @@ class Project extends BaseProject
     }
     elseif( !empty( $limit ) )
       $ci->db->limit($limit);
+
+    // ninja-banning
+    if (is_object($user) && ($user instanceof HTW_User))
+    {
+      $ci->db->where('(users.ninja_ban = 0 OR users.id = ' . (int)$user->id . ')', null, true);
+    }
+    else
+    {
+      $ci->db->where('users.ninja_ban', 0);
+    }
+
     $ci->db->select('dt_entries.*, users.user_name as designer');
     $ci->db->where('dt_entries.project_id = '.$this->id);
     $ci->db->where('users.banned', 0);
