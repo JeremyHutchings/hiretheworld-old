@@ -80,17 +80,10 @@
 
     <? if(empty($this->auth_user->address()->phone_number)): ?>
       <div class="span-12 append-bottom add-credit-card-info">
-        <div class="span-4 left first">
-          <?= form_label('Phone Number', 'country_code') ?></th>
-        </div>
-        <div class="span-8 left last">
-          <?= form_input('registration_country_code', set_value('registration_country_code'), 'class="needed country-code digits" id="country_code"') ?>
-          <?= form_input('registration_area_code', set_value('registration_area_code'), 'class="needed area-code digits" id="area_code"') ?>
-          <?= form_input('registration_number', set_value('registration_number'), 'class="needed local-number digits" id="number"') ?>
-          <div class="country-code hint">(Country Code)</div>
-          <div class="area-code hint">(Area Code)</div>
-          <div class="local-number hint">(Dialing Number)</div>
-        </div>
+        <?= form_label('Phone Number', 'country_code') ?></th>
+        <?= form_input('registration_country_code', set_value('registration_country_code'), 'class="needed country-code digits" id="country_code"') ?>
+        <?= form_input('registration_area_code', set_value('registration_area_code'), 'class="needed area-code digits" id="area_code"') ?>
+        <?= form_input('registration_number', set_value('registration_number'), 'class="needed local-number digits" id="number"') ?>
         <?= form_hidden('registration_phone', '') ?>
       </div>
     <? endif ?>

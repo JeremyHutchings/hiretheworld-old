@@ -27,6 +27,7 @@
         'HTW/fallr.css',
         'HTW/qtip.css',
         'HTW/ui.css',
+        'HTW/social-widgets.css',
         'HTW/notification-messages.less',
       );
 

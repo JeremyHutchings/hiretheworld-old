@@ -52,8 +52,8 @@ table.design-contests {
 }
 
 .questions div strong {
-  font-size: 120%;
   line-height: 0.9;
+  color: #000;
 }
 .blue-exclamation {
   color: #0978BE;
@@ -122,7 +122,6 @@ ul.links li a {
 #other-logos .example-design img {
   position: relative;
   border: 1px solid #808080;
-  z-index: -1;
 }
 
 #other-logos .example-design {
@@ -130,14 +129,11 @@ ul.links li a {
 }
 
 /* Spacing and sizing for winner image */
-#other-logos #primary .example-design  {
-  margin: 0 8px 0 0;
-}
 #other-logos #primary .example-design img {
-  min-height: 310px;
-  min-width: 310px;
-  max-height: 310px;
-  max-width: 310px;
+  min-height: 260px;
+  min-width: 260px;
+  max-height: 260px;
+  max-width: 260px;
 }
 /*
 #other-logos #secondary .example-design  {
@@ -151,10 +147,6 @@ ul.links li a {
   min-width: 192px;
   max-height: 192px;
   max-width: 192px;
-}
-
-#other-logos #secondary .example-design img.first {
-  margin-left: 14px;
 }
 
 #other-logos .example-design .winner,
@@ -199,4 +191,8 @@ ul.links li a {
 #featured h2 {
   text-align: left;
   margin-bottom: 0.5em;
+}
+
+table.featured-table {
+  width: 890px;
 }

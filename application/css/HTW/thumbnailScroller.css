@@ -18,7 +18,7 @@ scrollers styling
 /* different styled scrollers */
 /* liquid width scroller */
 .jThumbnailScroller#tS1{width:95%;}
-.jThumbnailScroller#tS2{margin-top:10px; margin-right: 38px;}
+.jThumbnailScroller#tS2{margin-top:10px;}
 .jThumbnailScroller#tS2 .jTscroller a{opacity:0.7;}
 .jThumbnailScroller#tS2 .jTscroller a:hover{opacity:1;}
 .jThumbnailScroller#tS2 .jTscrollerNextButton{margin:-20px 10px 0 10px; right:0; top:50%;}
