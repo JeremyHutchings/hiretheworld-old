@@ -1990,6 +1990,7 @@ class Tasks extends CI_Controller {
       FROM projects_watchers AS w
       INNER JOIN projects AS p ON w.system_project_id = p.project_id
       INNER JOIN comments AS c ON p.project_id = c.project_id
+      INNER JOIN users AS u ON c.user_id = u.id AND u.banned = 0 AND u.ninja_ban = 0
       WHERE
         w.user_id != c.user_id AND -- do not notify authors of their own comments
         c.freelancer_id IS NOT NULL AND -- only consider private messaging

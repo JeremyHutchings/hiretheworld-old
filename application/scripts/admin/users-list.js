@@ -49,8 +49,22 @@ $(function()
     }
   });
 
-  // add confirmation to reset password button
-  $('.reset-password').click(function(ev) {
+  // add confirmations to action buttons
+  $('.action.normal-ban').click(function(ev) {
+    if (!confirm("really ban?"))
+    {
+      ev.preventDefault();
+    }
+  });
+
+  $('.action.ninja-ban').click(function(ev) {
+    if (!confirm("really ninja ban?"))
+    {
+      ev.preventDefault();
+    }
+  });
+
+  $('.action.reset-password').click(function(ev) {
     if (!confirm("really reset password?"))
     {
       ev.preventDefault();

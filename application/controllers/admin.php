@@ -4099,6 +4099,24 @@ class Admin extends CI_Controller {
   }
 
   /**
+   * set ninja ban state for user
+   *
+   * @param integer
+   */
+  public function ninjaBan($user_id, $state)
+  {
+    $this->checkAccess();
+
+    $user = $this->load->model_temp('htw_user', true);
+    $user->read($user_id);
+
+    $user->ninja_ban = (int)$state;
+    $user->save();
+
+    redirect('REFERER');
+  }
+
+  /**
    * Reset the users password
    *
    * @param integer User Id

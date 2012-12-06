@@ -17,7 +17,8 @@
   $buf = '';
   foreach ($data as $key => $value)
   {
-    $buf .= '<tr>';
+    $header_class = ($header && ($buf == '') && isset($extra['header-class'])) ? ' class="' . $extra['header-class'] . '"' : '';
+    $buf .= "<tr{$header_class}>";
 
     foreach ($value as $eval)
     {
@@ -31,4 +32,5 @@
     $buf .= '</tr>';
   }
 
-  echo (empty($buf)) ? '' : "<table>{$buf}</table>";
+  $table_class = (isset($extra['table-class'])) ? ' class="' . $extra['table-class'] . '"' : '';
+  echo (empty($buf)) ? '' : "<table{$table_class}>{$buf}</table>";

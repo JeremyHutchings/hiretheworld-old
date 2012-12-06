@@ -130,6 +130,8 @@ class HTW_User extends BaseModel
   public $auto_post;
   /** $var bool */
   var $banned;
+  /** $var bool */
+  var $ninja_ban;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */

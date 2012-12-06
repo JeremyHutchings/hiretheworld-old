@@ -135,6 +135,7 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/rating.css', 'designtourney/stats.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'designtourney/security.css');
       $assets['scripts'] = array('jquery/form.js', 'jquery/modal.js', 'jquery/imagecenter.js', 'HTW/expander.js', 'jquery/rating.js', 'designtourney/projects/contest-brief.js');
       $assets['category'] = 'projects';
+      $assets['style_version'] = 2;
       break;
     case 'entries/codeofconduct':
       $assets['style_sheets'] = array('designtourney/codeofconduct.css');
@@ -710,7 +711,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'admin/jobs.js');
       break;
     case 'admin/designContests':
-      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css', 'designtourney/progressbar.css', 'designtourney/header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css', 'designtourney/progressbar.css');
       $assets['scripts'] = array('jquery/modal.js', 'admin/jobs.js');
       break;
     case 'admin/promoCodes':
