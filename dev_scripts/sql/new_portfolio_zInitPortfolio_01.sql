@@ -99,6 +99,7 @@ BEGIN
 
     #select ps.id, ps.user_id, ps.cover_item_id, ps.title, ps.last_modified from portfolio_sets ps where user_id = user_id and ps.contest_id is not null order by cover_item_id desc limit 10; -- uncomment this to watch the progress, but it will make things slower
 
+
   END LOOP;
 END$$
 
@@ -117,10 +118,29 @@ ALTER TABLE portfolio_items
   ADD KEY (`set_id`),
   ADD UNIQUE KEY `spid` (`spid`);
 
--- set cover item id
+-- patch cover_item_id for all the sets
 UPDATE portfolio_sets AS ps
   INNER JOIN portfolio_items pi on pi.set_id = ps.id
   SET ps.cover_item_id = pi.id;
+
+-- emit a system log entry for each contest that exists in the portfolio_sets table
+INSERT INTO system_log (
+  modified,
+  global_type,
+  global_key,
+  object_type,
+  object_key,
+  message_type
+)
+SELECT
+  NOW(),
+  1 as global_type,
+  dt_projects.spid as global_key,
+  2 as object_type,
+  dt_projects.id as object_key,
+  2300 as message_type -- 
+FROM dt_projects
+  INNER JOIN portfolio_sets on portfolio_sets.contest_id = dt_projects.id;
 
 -- ------------------------------ --
 -- create system project records  --
@@ -190,4 +210,3 @@ SET t.spid = p.project_id;
 ALTER TABLE `portfolio_items` DROP INDEX `sort`,
   DROP INDEX `set_id`,
   ADD INDEX `set_id` USING BTREE(`set_id`, `sort_order`);
-

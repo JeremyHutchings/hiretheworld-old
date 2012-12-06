@@ -129,29 +129,30 @@ class Project extends BaseProject
   // All log types for this model
   /** @var static array **/
   static $_LOG_TYPES = array(
-    'new_project'                 => 10,    //New Contest has been made
-    'first_project'               => 15,    //This is the users first project
-    'feature_upgrade'             => 100,   //Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
-    'paid_extension'              => 101,   //Contest owner has bought an extension (succeeds feature_upgrade)
-    'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
-    'created_draft_project'       => 108,   //User has created a draft project
-    'new_entries'                 => 110,   //Contest has received new entries
-    'first_entry'                 => 111,   //Contest has received its first entry
-    'feedback_reminder'           => 115,   //Contest has more than 15 entries after 48 hours and no feedback is given
-    'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
-    'contest_closed'              => 200,   //Contest has closed naturally
-    'contest_closed_early'        => 201,   //Contest owner has closed contest early
-    'all_winners_selected'        => 211,   //All winning entries have been selected (not used yet)
-    'files_uploaded'              => 220,   //The first files have been uploaded
-    'contest_complete'            => 240,   //Contest Complete.
-    'hot_or_not_unlocked'         => 260,    //Hot Or Not is unlocked.
-    'ceo_checkin'                 => 280,    // CEO checkin -- lead nurturing
-    'first_marketing_checkin'     => 281,    // Marketing checkin -- lead nurturing
-    'first_reminder'              => 282,    // System reminder for draft -- lead nurturing
-    'second_reminder'             => 283,    // System reminder for draft -- lead nurturing
-    'second_marketing_checkin'    => 284,    // Marketing checkin -- lead nurturing
-    'third_reminder'              => 285,    // System reminder for draft -- lead nurturing
-    'fourth_reminder'             => 286,    // System reminder for draft -- lead nurturing
+    'new_project'                 => 10,    // New Contest has been made
+    'first_project'               => 15,    // This is the users first project
+    'feature_upgrade'             => 100,   // Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
+    'paid_extension'              => 101,   // Contest owner has bought an extension (succeeds feature_upgrade)
+    'higher_total_prizes'         => 102,   // Contest owner has bought a prize increase (succeed feature_upgrade)
+    'created_draft_project'       => 108,   // User has created a draft project
+    'new_entries'                 => 110,   // Contest has received new entries
+    'first_entry'                 => 111,   // Contest has received its first entry
+    'feedback_reminder'           => 115,   // Contest has more than 15 entries after 48 hours and no feedback is given
+    'comment_on_contest'          => 120,   // Contest has a public comment (not used yet)
+    'contest_closed'              => 200,   // Contest has closed naturally
+    'contest_closed_early'        => 201,   // Contest owner has closed contest early
+    'all_winners_selected'        => 211,   // All winning entries have been selected (not used yet)
+    'files_uploaded'              => 220,   // The first files have been uploaded
+    'contest_complete'            => 240,   // Contest Complete.
+    'hot_or_not_unlocked'         => 260,   // Hot Or Not is unlocked.
+    'ceo_checkin'                 => 280,   // CEO checkin -- lead nurturing
+    'first_marketing_checkin'     => 281,   // Marketing checkin -- lead nurturing
+    'first_reminder'              => 282,   // System reminder for draft -- lead nurturing
+    'second_reminder'             => 283,   // System reminder for draft -- lead nurturing
+    'second_marketing_checkin'    => 284,   // Marketing checkin -- lead nurturing
+    'third_reminder'              => 285,   // System reminder for draft -- lead nurturing
+    'fourth_reminder'             => 286,   // System reminder for draft -- lead nurturing
+    'set_generated'               => 300,   // Portfolio sets generated from completed contest
   );
 
   static $_REFUND_PRIZE_PCT = 0.05;
