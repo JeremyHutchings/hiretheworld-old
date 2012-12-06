@@ -63,7 +63,6 @@
 .how-it-works ul {
     font-size: 14px;
     font-weight: bold;
-    padding: 10px;
 }
 /*.how-it-works li {
     background: url("/elements/how-it-works/img/homepage-icons_21.png") no-repeat scroll left 35% transparent;
@@ -77,7 +76,6 @@
     position: relative;
     text-align: center;
     list-style-type: none;
-    padding-left: 20px;
     width: 210px;
     display: inline-block;
 }

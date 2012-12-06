@@ -10,13 +10,19 @@ function voteUp (element) {
 $(document).ready(function() {
   var project_id = $('input[name="project_id"]').val();
   var page = parseInt($('input#page_number').val());
-  var filter = $('#show').val();
   var designer_id = $('input[name="designer_id"]');
   var token = String((new Date()).getTime()).replace(/\D/gi,'');
-  var rating = $('input[name="owner_is_rating"]').val();
+  // var rating = $('input[name="owner_is_rating"]').val();
+  var rating = 0;
   var is_rating;
   var base_url = $('#base_url').val();
-
+  var order = $('#entries-order').length ? $('#entries-order').text() : 'rating';
+  var filter = 'all';
+  if( order == 'unrated' )
+  {
+    filter = 'unrated';
+    order = 'number';
+  }
   if( rating )
   {
     url = base_url+'designtourney/projects/entries_ajax/'+project_id+'/'+filter+'/NULL/';
@@ -28,30 +34,17 @@ $(document).ready(function() {
     is_rating = 'no';
   }
 
-  if ( $('select[name="ordering"]').length )
+  $('.pagination a').live('click', function(ev)
   {
-    $('select[name="ordering"]').live('change', function(ev)
+    ev.preventDefault();
+    var url = $(this).attr('href');
+    if( filter == 'unrated' )
     {
-      var url_split = $('#current_url').val().split('%2F');
-      var page = url_split[url_split.length - 2];
-
-      var digits = /\d+/;
-      if(digits.test(page) && url_split[url_split.length - 3] == 'all')
-      {
-        window.location.href = decodeURIComponent($('#current_url').val()).slice(0, -(page.length+1)) + '1/' + '?order=' + $('select[name="ordering"]').val();
-      }
-      else
-      {
-        window.location.href = decodeURIComponent($('#current_url').val()) + '?order=' + $('select[name="ordering"]').val();
-      }
-    });
-
-    $('.pagination a').live('click', function(ev)
-    {
-      ev.preventDefault();
-      window.location.href = $(this).attr('href') + '?order=' + $('select[name="ordering"]').val();
-    });
-  }
+      url = url.replace('all', 'unrated');
+      order = 'unrated';
+    }
+    window.location.href = url + '?order=' + order;
+  });
 
   $('a[href="#"]','div.bd').live('click', function(ev) {
     ev.preventDefault();
@@ -63,7 +56,6 @@ $(document).ready(function() {
   }
   url += '?'+token;
 
-  var order = $('select[name="ordering"]').length ? $('select[name="ordering"]').val() : 'rating';
   $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
   $.get(url+'&rating='+is_rating+'&order='+order,function(data)
   {
@@ -111,13 +103,13 @@ $(document).ready(function() {
       if ($('input#is_blind').val() == 1) {
         // Blind contest, no entries yet
         $('div#entries').append(
-          '<h2>This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h2>'
+          '<h3 class="span">This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h3>'
           + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'start-a-design-contest/">Click here</a> to get started.<br />'
           + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry.</p>');
       } else {
         // NOT a blind contest, no entries yet
         $('div#entries').append(
-          '<h2>Our global network of designers have their creativity caps on and will be submitting entries soon!</h2>'
+          '<h3 class="span">Our global network of designers have their creativity caps on and will be submitting entries soon!</h3>'
           + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'start-a-design-contest/">Click here</a> to get started.<br />'
           + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry.</p>');
       }
@@ -128,7 +120,7 @@ $(document).ready(function() {
     else if( $('input#is_blind').val() == 1 && $('li.entries-block', 'ul.entry').length <= 0 && is_rating == 'no' ) {
       // Is this a blind contest and I just *see* no entries (because they're not mine/I'm not the owner, probably)?
       $('div#entries').append(
-          '<h2>This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h2>'
+          '<h3 class="span">This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h3>'
           + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'start-a-design-contest/">Click here</a> to get started.<br />'
           + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry.</p>');
     }
@@ -181,8 +173,8 @@ $(document).ready(function() {
     $('#winner_selection').dialog(
     {
       autoOpen: false,
-      height: 250,
-      width:400,
+      height: 350,
+      width:500,
       modal: true,
       draggable: true,
       resizable: false,

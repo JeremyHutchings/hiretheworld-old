@@ -12,6 +12,13 @@
 
       $author = $comment->author();
 
+      // don't show comments for users who have been ninja-banned
+      // (except to themselves)
+      if ((!$this->auth_user->hasAdmin()) && ($author->id != $this->auth_user->id) && ($author->ninja_ban))
+      {
+        continue;
+      }
+
       // Set variable for the text to display and the css classes to apply to the header based on the commenter's relationship to the project
       $colourClass = array();
       $authorText = $author->_html->displayName(false);
@@ -48,6 +55,12 @@
         {
           $authorText = 'You';
         }
+      }
+
+      if ($this->auth_user->hasAdmin() && ($author->ninja_ban))
+      {
+        $highlight_text = ' NINJA BANNED';
+        $colourClass[] = 'deleted';
       }
 
       if($comment->deleted == 1)
