@@ -86,16 +86,61 @@ class Tasks extends CI_Controller {
 
       }
 
-      //Only log completion once per project
-      if ($this->project->status == project::$_STATUS['Complete'])
-      {
-        $this->project->logClassMessage(Project::$_LOG_TYPES['contest_complete']);
-      }
+      // Only log completion once per project
+      // Logging handled in project->complete()
+      // if ($this->project->status == project::$_STATUS['Complete'])
+      // {
+      //   $this->project->logClassMessage(Project::$_LOG_TYPES['contest_complete']);
+      // }
 
       $this->project->save();
     }
 
     sendCronEmail(__FUNCTION__, $processed_objects);
+  }
+
+  /**
+   * generateSetsFromContests
+   *
+   * @access public
+   * @return void
+   */
+  function generateSetsFromContests()
+  {
+    $this->load->model('project', 'project', true);
+    $this->load->model_temp('SystemLog', true);
+
+    // find projects completed which don't have a matching set generation log entry
+
+    // TODO fetch only the logs from the last week
+    $generated_sets = $this->project->logMessageList(
+      SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['set_generated'])
+    );
+
+    // extract ids from the objects
+    $done_ids = array();
+    foreach($generated_sets as $set)
+    {
+      $done_ids[] = $set->object_key;
+    }
+    $done_ids = '(' . implode($done_ids, ', '). ')';
+
+    $to_gen = $this->db->query(
+      'SELECT `object_key` FROM `system_log` ' .
+      'WHERE `successor` IS NULL ' .
+      'AND `object_type` = 2 ' .
+      'AND `message_type` = 2240 '.
+      'AND `object_key` NOT IN ' . $done_ids
+    )->result();
+
+    foreach($to_gen as $id)
+    {
+      $id = $id->object_key;
+      // TODO double check that it doesn't already exist in the porfolio_sets table
+      // generate sets!
+      $this->project->read($id);
+      $this->project->generatePortfolioSets();
+    }
   }
 
   //////////////////////////////////////////////////////////////////////
