@@ -1,7 +1,5 @@
 <!-- project description and comment part -->
 <? if( !$project->winnersSelected() or $this->auth_user->isAdministrator() ): ?>
-  <input type="hidden" id="current_sorter" />
-  <hr />
   <? if( $this->auth_user->loggedIn() ): ?>
     <div class="row">
       <div class="span-full">

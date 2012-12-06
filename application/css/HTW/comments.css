@@ -338,6 +338,17 @@ div.fakefile {
   display: none;
 }
 
+.contest .padding-dropDown select
+{
+  font-size: 16px;
+  height: 30px;
+  line-height: 30px;
+  margin: 0px;
+  margin-bottom: 10px;
+  padding: 4px 6px;
+  border: 1px solid #CCC;
+}
+
 .contest.wrapup .message-box textarea,
 #wrap-up-page .message-box textarea
 {

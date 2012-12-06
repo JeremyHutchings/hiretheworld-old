@@ -5,8 +5,6 @@
       <? if( isset($single_entry) ): ?>
         <input type="hidden" name="entry_number" value="<?= $entry->number ?>" />
       <? endif ?>
-      <input type="hidden" id="current_sorter" />
-      <hr />
 
       <div class="row contest comments-v2">
         <a name="comment-area"></a>

@@ -39,7 +39,9 @@
             <? endif ?>
 
             <? if( $page == 'designer'): ?>
-              <?= $this->load->view('projects/des_discussion') ?>
+              <?= $this->load->view('projects/des_discussion', array(
+                    'assets' => $assets
+              )) ?>
             <? endif ?>
 
             <?= $this->load->view('projects/mkt') ?>
