@@ -170,6 +170,8 @@ class Portfolios extends CI_Controller {
 
   public function saveSet()
   {
+    // die(var_export($this->input->post('industry-tags')));
+
     $this->checkOwnership();
 
     if ( !empty( $_FILES ) )
@@ -196,6 +198,61 @@ class Portfolios extends CI_Controller {
     $this->session->set_usermsg(2, 'Set information saved.');
     redirect(createPortfolioURL($this->pSet));
   }
+
+
+  /**
+   *
+   * saveSetTags saves the set of tags for a portfolio set
+   *
+   * @param string $type Which type of tags are you saving?
+   *
+   * @access public
+   * @return void
+   *
+   */
+  function saveSetTags($type)
+  {
+
+    if($this->auth_user->loggedIn())
+    {
+      // check against existing skills list...
+      $skills = $this->auth_user->skills();
+      $new_skills = $this->input->post('skills');
+      $dead_skills = array();
+
+      foreach($skills as $skill)
+      {
+        if( !in_array($skill->name, $new_skills ))
+        {
+          $dead_skills[] = $skill->id;
+        }
+      }
+
+      // add new ones
+      foreach($new_skills as $skill)
+      {
+        $this->auth_user->saveSkill($skill);
+      }
+      // delete dead ones
+      foreach($dead_skills as $skill)
+      {
+        $this->auth_user->deleteSkill($skill);
+      }
+      $ret = array(
+        'success'     => true,
+        'new_skills'  => $new_skills,
+        'dead_skills' => $dead_skills,
+      );
+    }
+    else
+      $ret = array(
+          'success' => false,
+          'action'  => 'login'
+      );
+
+    view_json_response($ret);
+  }
+
 
   public function hideSet($set_id)
   {

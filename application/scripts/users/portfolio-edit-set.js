@@ -108,7 +108,7 @@ function setupBinds() {
     }
   }}, ".delete-item");
 
-  // set up chosen for skills
+  // set up chosen for tags
   $('#industry-tags').chosen({add_new_options: true, required: true, default_text: ''});
 
   // Adjust the chosen's width
@@ -195,6 +195,44 @@ function setupBinds() {
   });
 }
 
+/**
+ * saveTags
+ *
+ * @param ev event
+ * @access public
+ * @return void
+ */
+function saveTags(ev) {
+  var form;
+  if ($(ev.target).is('form'))
+    form = $(ev.target);
+  else
+    form = $(ev.target).parents('form');
+  alert(form);
+  var field = form.children('input:first, select:first, textarea:first');
+  var new_val = $.trim(field.val());
+  var placeholder_text = field.attr('placeholder_html') || field.attr('placeholder');
+  var orig_field = form.prev('.editable');
+  var orig_val = $.trim(orig_field.text());
+
+  form.ajaxSubmit(function(data) {
+    orig_field.empty().append(new_val).removeClass('placeholder').stop().effect('highlight');
+    showPlaceholders();
+  });
+
+  cancelField(ev);
+  return false; // return false to prevent normal browser submit
+}
+
+function cancelField(ev) {
+  var form;
+  if ($(ev.target).is('form'))
+    form = $(ev.target);
+  else
+    form = $(ev.target).parents('form');
+  form.hide().siblings('.editable').show();
+}
+
 $(function() {
   setupBinds();
   // make items sortable
@@ -204,6 +242,7 @@ $(function() {
     items: ".item-wrapper",
     update: refreshItems
   });
+
   // qtips
   $('.set-cover, #contest-hint').each( function() {
     var content = $(this).next('span.tooltip-content');

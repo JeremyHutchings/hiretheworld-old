@@ -121,38 +121,28 @@
                                     'class' => 'placeholder-exclude')); ?>
           </div>
 
-
 <?
 $industry_tags = $set->getTags('industry');
 $adjective_tags = $set->getTags('adjective');
 
-$flat_industry_tags = array();
+$selected_industry_tags = array();
 
 $edit = ($owns) ? "editable" : "";
-?>
 
+foreach($industry_tags as $tag) {
+  $selected_industry_tags[] = $tag->tag_name;
+}
+?>
 
           <div class="section" id="industry-tags-section">
             <h2>Industry Tags</h2>
-            <? /*print_r($all_industry_tags)*/ ?>
 
             <? if( $owns or !empty($industry_tags) ): ?>
-              <div class="sub-section <?= $edit ?>" id="industry-tags-subsection">
-                <? foreach($industry_tags as $tag): /* $skill = $skillObject->load($skill) */ ?>
-                  <span class="tag-item"><?= $tag->tag_name ?></span>
-                  <? $flat_industry_tags[] = $tag->tag_name ?>
+              <select id="industry-tags" class="skills-dropdown required desktop-hidden" multiple="multiple" name="industry-tags[]" data-placeholder="Enter some industry tags">
+                <? foreach($all_industry_tags as $tag): ?>
+                  <option value="<?= $tag->tag_name ?>" <?= ( in_array($tag->tag_name, $selected_industry_tags) ) ? 'selected="selected"' : '' ?> ><?= $tag->tag_name ?></option>
                 <? endforeach ?>
-              </div>
-
-              <form method="post" id="industry-tags-form" action="<?= site_url('portfolioSet/processIndustryTags') ?>" style="display:none;">
-                <select id="industry-tags" class="skills-dropdown required desktop-hidden" multiple="multiple" name="industry-tags[]" data-placeholder="Enter some industry tags">
-                  <? foreach($all_industry_tags as $tag): /*$skill = $skillObject->load($skill)*/ ?>
-                    <option value="<?= $tag->tag_name ?>" <?= ( in_array($tag->tag_name, $flat_industry_tags) ) ? 'selected' : '' ?> ><?= $tag->tag_name ?></option>
-                  <? endforeach ?>
-                </select>
-                <button type="submit" class="btn btn-primary btn-small" value="Save Tags"><i class="icon-save"></i> Save Tags</button>
-              </form>
-
+              </select>
             <? endif ?>
           </div>
 
