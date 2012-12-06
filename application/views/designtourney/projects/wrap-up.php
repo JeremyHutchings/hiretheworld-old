@@ -353,19 +353,26 @@
                                 <? endif ?>
                               </div>
                             </div>
-                            <div class="comments wrapup contest space-above">
-                              <?= $this->load->view('comments/form', array(
-                                'system_project_id' => $projectWinner->entry()->project_get_project_id(),
-                                'employer_id' => $project->owner_id,
-                                'freelancer_id' => $projectWinner->entry()->designer_id
-                              )); ?>
-                              <div class="comments">
-                                <div class="comment-thread comments-translate-you">
-                                  <? $comments = $commentObject->entry($projectWinner->entry(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator()); ?>
-                                  <?= $this->load->view('comments/list', array('comments' => $comments)) ?>
+
+                            <div class="row contest wrapup comments-v2">
+                              <a name="comment-area"></a>
+                              <input type="hidden" id="current_sorter" value="desc"/>
+                              <div class="span-full">
+                                <?= $this->load->view('comments/form', array(
+                                      'assets' => $assets,
+                                      'system_project_id' => $projectWinner->entry()->project_get_project_id(),
+                                      'employer_id' => $project->owner_id,
+                                      'freelancer_id' => $projectWinner->entry()->designer_id
+                                )); ?>
+                                <div class="comments">
+                                  <div class="comment-thread comments-translate-you">
+                                    <? $comments = $commentObject->entry($projectWinner->entry(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator()); ?>
+                                    <?= $this->load->view('comments/list', array('comments' => $comments)) ?>
+                                  </div>
                                 </div>
                               </div>
                             </div>
+
                           </div>
                         </div>
                       </div>

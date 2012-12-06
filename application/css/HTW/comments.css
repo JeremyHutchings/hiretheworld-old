@@ -38,7 +38,6 @@
   background-color: #E8E8E8;
 }
 
-
 .comment .comment-header .comment-time,
 #wrap-up-page .section-actions p.comment-time /* Override the font change*/
 {
@@ -349,17 +348,19 @@ div.fakefile {
   border: 1px solid #CCC;
 }
 
-.contest.wrapup .message-box textarea,
-#wrap-up-page .message-box textarea
+.contest.wrapup .message-box
 {
-  max-width: 730px;
-  width: 730px;
-  margin-left: -10px;
+  width: 870px;
+}
+
+.contest.wrapup .message-box textarea
+{
+  width: 800px;
 }
 
 .contest.wrapup .comment .box
 {
-  width: 650px;
+  width: 730px;
 }
 
 /* Freelance Overrides */
