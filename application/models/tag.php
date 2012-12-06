@@ -5,6 +5,7 @@ class Tag extends BaseModel
   var $id;
   var $tag_name;
   var $tag_type;
+  var $tag_url;
 
   // Any NON-DB Attribute MUST start with _
   var $_table;
@@ -30,12 +31,20 @@ class Tag extends BaseModel
    * @param  string  $name  Which tag do you want?
    * @param  int     $type  Which type of tag do you want?
    *
-   * @return [type] [description]
+   * @return boolean  Did it work?
    *
    */
   public function readByName($name, $type)
   {
-    $this->load( $this->_ci->db->where( array('tag_name' => $name, 'tag_type' => $type) )->get($this->_table)->row() );
+    $tmp = $this->_ci->db->where( array('tag_name' => $this->fixTagName($name), 'tag_type' => $type) )->get($this->_table)->row();
+
+    if ($tmp) {
+      $this->load($tmp);
+      return true;
+    } else {
+      return false;
+    }
+
   }
 
   /**
@@ -106,6 +115,58 @@ class Tag extends BaseModel
     return $this->$index;
   }
 
+  /**
+   *
+   * Saves a list of tags of a given type, for a given system_project id.
+   * NB: Removes any existing tags of that type from that thing first.
+   * If any of the tags in the $tags array don't already exist, it will create them.
+   *
+   * @param  int     $id      The system project id of the thing you want to save the tags for
+   * @param  array   $tags    Array of tag names to save.
+   * @param  int     $type    Which type of tags are these?
+   *
+   * @return boolean          Did it work?
+   *
+   */
+  public function setAllTagsForThing($id, $tags, $type) {
+    if (is_numeric($id) && is_array($tags) && is_numeric($type)) {
+      // Make sure each tag exists
+      $data = array();
+      foreach ($tags as $tag) {
+        if ($this->readByName($tag, $type)) {
+          // Existing tag, do nothing
+        } else {
+          // New tag, create it
+          // TODO: Might be better to do this in one go, instead of per tag
+          $this->clear();
+          $this->tag_name = $this->fixTagName($tag);
+          $this->tag_type = $type;
+          $this->tag_url = $this->createTagURL($tag);
+          $this->save();
+        }
+        // Accumulate into data array
+        $data[] = array(
+          'tag_id' => $this->id,
+          'source_id' => $id
+        );
+      }
+
+      // Remove any existing tag of this type for this thing
+      // $this->db->delete('tag_links', array('source_id' => $id));
+      $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.source_id = '.$id.';');
+
+      // Link the current tag to the Thing specified by $id
+      return $this->db->insert_batch('tag_links', $data);
+
+    } elseif (is_numeric($id) && is_null($tags) && is_numeric($type)) {
+      // Shortcut! We're got a null tags array, so we asusme we're deleting all the tags
+      // for this thing, for the given type.
+      return $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.source_id = '.$id.';');
+    } else {
+      // wrong params, bail
+      return false;
+    }
+  }
 
 
   /**
@@ -194,6 +255,21 @@ class Tag extends BaseModel
     return $this->$index;
   }
 
+  private function fixTagName($name) {
+    // Convert to lowercase
+    $name = strtolower($name);
+    // Replace spaces with dashes
+    $name = str_ireplace(' ', '-', $name);
+    // Strip all other non-alphanumeric chars; utf safe
+    $name = preg_replace('/[^\p{L}\p{N}-\s]/u', '', $name);
+    // Tidy up and runs of dashes
+    $name = preg_replace('/[-+]/u', '-', $name);
+    return $name;
+  }
+
+  private function createTagURL($name) {
+    return pre_ci_run_db_routing_helper_url_segment($this->fixTagName($name));
+  }
 
 
   public function validateChild()

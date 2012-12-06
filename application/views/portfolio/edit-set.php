@@ -3,6 +3,7 @@
     <form id="set-form" action="<?= site_url('portfolios/saveSet') ?>" method="post">
 
       <?= form_hidden('id', $set->id) ?>
+      <?= form_hidden('spid', $set->spid) ?>
       <?= form_input(array('name' => 'title', 'value' => $set->_html->title, 'placeholder' => 'Set title', 'class' => 'required input-xxlarge span12')) ?>
 
 <? // these are unused, hidden form elements for the convenience of cloning when a new item is added ?>
@@ -122,22 +123,25 @@
           </div>
 
 <?
-$industry_tags = $set->getTags('industry');
-$adjective_tags = $set->getTags('adjective');
+$industry_tags    = $set->getTags('industry');
+$adjective_tags   = $set->getTags('adjective');
 
-$selected_industry_tags = array();
-
-$edit = ($owns) ? "editable" : "";
+$selected_industry_tags   = array();
+$selected_adjective_tags  = array();
 
 foreach($industry_tags as $tag) {
   $selected_industry_tags[] = $tag->tag_name;
+}
+foreach($adjective_tags as $tag) {
+  $selected_adjective_tags[] = $tag->tag_name;
 }
 ?>
 
           <div class="section" id="industry-tags-section">
             <h2>Industry Tags</h2>
 
-            <? if( $owns or !empty($industry_tags) ): ?>
+            <? if($owns): ?>
+            <? /*var_dump($industry_tags)*/ ?>
               <select id="industry-tags" class="skills-dropdown required desktop-hidden" multiple="multiple" name="industry-tags[]" data-placeholder="Enter some industry tags">
                 <? foreach($all_industry_tags as $tag): ?>
                   <option value="<?= $tag->tag_name ?>" <?= ( in_array($tag->tag_name, $selected_industry_tags) ) ? 'selected="selected"' : '' ?> ><?= $tag->tag_name ?></option>
@@ -146,8 +150,16 @@ foreach($industry_tags as $tag) {
             <? endif ?>
           </div>
 
-          <div class="section" id="adjective-tags">
+          <div class="section" id="adjective-tags-section">
             <h2>Adjective Tags</h2>
+
+            <? if($owns): ?>
+              <select id="adjective-tags" class="skills-dropdown required desktop-hidden" multiple="multiple" name="adjective-tags[]" data-placeholder="Enter some adjective tags">
+                <? foreach($all_adjective_tags as $tag): ?>
+                  <option value="<?= $tag->tag_name ?>" <?= ( in_array($tag->tag_name, $selected_adjective_tags) ) ? 'selected="selected"' : '' ?> ><?= $tag->tag_name ?></option>
+                <? endforeach ?>
+              </select>
+            <? endif ?>
           </div>
 
           <div class="section" id="buttons">

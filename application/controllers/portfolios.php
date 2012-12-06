@@ -105,6 +105,7 @@ class Portfolios extends CI_Controller {
     $data['product_types'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id', 'Product Type');
     $data['owns'] = $owns;
     $data['all_industry_tags']  = $this->tag->get(array('tag_type' => Tag::$_TYPES['industry']));
+    $data['all_adjective_tags']  = $this->tag->get(array('tag_type' => Tag::$_TYPES['adjective']));
 
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;
@@ -170,7 +171,9 @@ class Portfolios extends CI_Controller {
 
   public function saveSet()
   {
-    // die(var_export($this->input->post('industry-tags')));
+    $this->load->model('tag');
+    $this->tag->setAllTagsForThing($this->input->post('spid'), $this->input->post('industry-tags'), Tag::$_TYPES['industry']);
+    $this->tag->setAllTagsForThing($this->input->post('spid'), $this->input->post('adjective-tags'), Tag::$_TYPES['adjective']);
 
     $this->checkOwnership();
 
@@ -199,59 +202,6 @@ class Portfolios extends CI_Controller {
     redirect(createPortfolioURL($this->pSet));
   }
 
-
-  /**
-   *
-   * saveSetTags saves the set of tags for a portfolio set
-   *
-   * @param string $type Which type of tags are you saving?
-   *
-   * @access public
-   * @return void
-   *
-   */
-  function saveSetTags($type)
-  {
-
-    if($this->auth_user->loggedIn())
-    {
-      // check against existing skills list...
-      $skills = $this->auth_user->skills();
-      $new_skills = $this->input->post('skills');
-      $dead_skills = array();
-
-      foreach($skills as $skill)
-      {
-        if( !in_array($skill->name, $new_skills ))
-        {
-          $dead_skills[] = $skill->id;
-        }
-      }
-
-      // add new ones
-      foreach($new_skills as $skill)
-      {
-        $this->auth_user->saveSkill($skill);
-      }
-      // delete dead ones
-      foreach($dead_skills as $skill)
-      {
-        $this->auth_user->deleteSkill($skill);
-      }
-      $ret = array(
-        'success'     => true,
-        'new_skills'  => $new_skills,
-        'dead_skills' => $dead_skills,
-      );
-    }
-    else
-      $ret = array(
-          'success' => false,
-          'action'  => 'login'
-      );
-
-    view_json_response($ret);
-  }
 
 
   public function hideSet($set_id)

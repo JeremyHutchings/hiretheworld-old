@@ -171,6 +171,7 @@ class PortfolioSet extends BaseProject
 
   public function setTags($tags)
   {
+
   }
 
   public function setLastModified()
