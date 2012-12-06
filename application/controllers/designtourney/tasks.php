@@ -100,10 +100,8 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * generateSetsFromContests
+   * generateSetsFromContests makes sets for all users in a contest
    *
-   * @access public
-   * @return void
    */
   function generateSetsFromContests()
   {
