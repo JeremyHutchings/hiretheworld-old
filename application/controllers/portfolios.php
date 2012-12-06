@@ -122,6 +122,7 @@ class Portfolios extends CI_Controller {
   public function newSet()
   {
     $this->load->model_temp('ProjectType', true);
+    $this->load->model('tag');
 
     $set = $this->pSet;
     $set->title = 'New Set';
@@ -134,6 +135,9 @@ class Portfolios extends CI_Controller {
 
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;
+
+    $data['all_industry_tags']  = $this->tag->get(array('tag_type' => Tag::$_TYPES['industry']));
+    $data['all_adjective_tags']  = $this->tag->get(array('tag_type' => Tag::$_TYPES['adjective']));
 
     $data['assets'] = get_assets('users/portfolio-edit');
     $data['page_title'] = $set->title;
@@ -171,9 +175,6 @@ class Portfolios extends CI_Controller {
 
   public function saveSet()
   {
-    $this->load->model('tag');
-    $this->tag->setAllTagsForThing($this->input->post('spid'), $this->input->post('industry-tags'), Tag::$_TYPES['industry']);
-    $this->tag->setAllTagsForThing($this->input->post('spid'), $this->input->post('adjective-tags'), Tag::$_TYPES['adjective']);
 
     $this->checkOwnership();
 
@@ -186,6 +187,10 @@ class Portfolios extends CI_Controller {
 
     $this->pSet->populate($this->input);
     $this->pSet->save();
+
+    $this->load->model('tag');
+    $this->tag->setAllTagsForThing($this->pSet->spid, $this->input->post('industry-tags'), Tag::$_TYPES['industry']);
+    $this->tag->setAllTagsForThing($this->pSet->spid, $this->input->post('adjective-tags'), Tag::$_TYPES['adjective']);
 
     foreach(array_keys($this->input->post()) as $field_name)
     {

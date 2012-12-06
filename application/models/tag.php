@@ -115,6 +115,26 @@ class Tag extends BaseModel
     return $this->$index;
   }
 
+
+  /**
+   *
+   * Deletes the tags for a given system_project id
+   *
+   * @param  int   $id      The system project id of the thing you want the tags for
+   * @param  int   $type    Which type of tag do you want? Optional.
+   *
+   * @return boolean        Did it work?
+   *
+   */
+  public function deleteTagsForThing($id, $type = null) {
+    if ($type !== null) {
+      $where = array('source_id' => $id, 'tag_type' => $type);
+    } else {
+      $where = array('source_id' => $id);
+    }
+    return $this->_ci->db->where($where)->delete('tag_links');
+  }
+
   /**
    *
    * Saves a list of tags of a given type, for a given system_project id.
@@ -151,6 +171,7 @@ class Tag extends BaseModel
         );
       }
 
+      // die(var_export($data));
       // Remove any existing tag of this type for this thing
       // $this->db->delete('tag_links', array('source_id' => $id));
       $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.source_id = '.$id.';');
