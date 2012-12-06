@@ -132,7 +132,7 @@ INSERT INTO system_log (
   object_key,
   message_type
 )
-SELECT
+SELECT DISTINCT
   NOW(),
   1 as global_type,
   dt_projects.spid as global_key,

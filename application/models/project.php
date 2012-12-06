@@ -2741,7 +2741,7 @@ class Project extends BaseProject
     $this->status = self::$_STATUS['Complete'];
     $this->save();
     $this->updateEntriesRanks();
-    $this->generatePortfolioSets();
+    $this->logClassMessage(Project::$_LOG_TYPES['contest_complete']);
   }
 
   public function filesRequired()
@@ -3289,6 +3289,12 @@ class Project extends BaseProject
     $ci->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_type_id' => 1));
   }
 
+  /**
+   * generatePortfolioSets 
+   * 
+   * @access public
+   * @return void
+   */
   public function generatePortfolioSets()
   {
     $ci = &get_instance();
@@ -3339,12 +3345,14 @@ class Project extends BaseProject
         $ci->pSet->description = $this->public_description;
         $ci->pSet->url = createProjectURL($this);
 
-        $last_modified = add_date($this->length(), 'days', strtotime($this->start_date));
-        $ci->pSet->last_modified = dbtime($last_modified);
+        $ci->pSet->last_modified = $this->end_date();
 
         $ci->pSet->save();
+
       }
     }
+    // only log once per contest
+    $this->logClassMessage(Project::$_LOG_TYPES['set_generated']);
   }
 
 
