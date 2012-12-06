@@ -109,7 +109,7 @@ class Entries extends CI_Controller {
     $data['assets'] = get_assets('entries/add');
     $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Design';
     $data['page_description'] = '';
-    $data['view'] = 'projects/view';
+    $data['view'] = 'projects/view-v2';
 
     // If we're on production use the secure connection
     $data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));

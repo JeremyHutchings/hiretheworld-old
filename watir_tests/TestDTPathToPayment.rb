@@ -275,6 +275,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     browse_to_dashboard
     $b.driver[:class => 'contest-link'].click
+    $b.driver[:id => 'read-brief'].click
     $b.driver[:id => 'edit-brief'].click
     form_fill_first_page 'modified'
     sleep 0.5 # Give ajax call time to start
@@ -444,7 +445,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   def assert_contest_started type = 'logo'
     if type.include? 'logo'
-        $b.driver[:id => 'brief-button'].click
+        $b.driver[:id => 'read-brief'].click
         assert $b.text.include? 'Congratulations on starting a new contest! Be sure to check out some of our best practices!'
         assert $b.text.include? 'Wicked Logo Design for a Magical Company'
         assert $b.text.include? 'As mentioned above, we make magic and more magic.'
@@ -458,7 +459,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
         assert $b.text.include? 'Some more guidelines for our designers'
         assert $b.text.include? 'Magic is real!'
     elsif type.include? 'website'
-        $b.driver[:id => 'brief-button'].click
+        $b.driver[:id => 'read-brief'].click
         assert $b.text.include? 'Congratulations on starting a new contest! Be sure to check out some of our best practices!'
         assert $b.text.include? 'Wicked Web Page Design for a Magical Company'
         assert $b.text.include? 'As mentioned above, we make magic and more magic.'
@@ -472,7 +473,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
         assert $b.text.include? 'We must have something nice!'
         assert $b.text.include? 'Some more guidelines for our designers'
     elsif type.include? 'bookcover'
-        $b.driver[:id => 'brief-button'].click
+        $b.driver[:id => 'read-brief'].click
         assert $b.text.include? 'Congratulations on starting a new contest! Be sure to check out some of our best practices!'
         assert $b.text.include? 'Wicked Book Cover Design for a Magical Company'
         assert $b.text.include? 'As mentioned above, we make magic and more magic.'
@@ -486,7 +487,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
         assert $b.text.include? 'We must have something nice!'
         assert $b.text.include? 'Some more guidelines for our designers'
     elsif type.include? 'bizcard'
-        $b.driver[:id => 'brief-button'].click
+        $b.driver[:id => 'read-brief'].click
         assert $b.text.include? 'Congratulations on starting a new contest! Be sure to check out some of our best practices!'
         assert $b.text.include? 'Wicked Business Card Design for a Magical Company'
         assert $b.text.include? 'As mentioned above, we make magic and more magic.'
@@ -503,7 +504,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     elsif type.include? 'paypal'
         assert $b.text.include? 'Please login to use the PayPal Sandbox features.'
     elsif type.include? 'modified'
-        $b.driver[:id => 'brief-button'].click
+        $b.driver[:id => 'read-brief'].click
         assert $b.text.include? 'Your project was successfully updated!'
         assert $b.text.include? 'As mentioned above, we make magic and more magic. -- Modified --'
         assert $b.text.include? 'People who like magic and more magic, as opposed to less magic. -- Modified --'

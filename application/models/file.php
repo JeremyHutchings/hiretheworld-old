@@ -22,7 +22,7 @@ class File extends BaseModel
   public $mime_type;
 
   // Any NON-DB Attribute MUST start with _
-  static $_SIZE_LIMIT = 51200; // 50 MB
+  static $_SIZE_LIMIT = 71680; // 70 MB
   static $_UPLOAD_PATH = './application/tmp/';
   static $_TEMP_PATH = '/application/tmp/';
 

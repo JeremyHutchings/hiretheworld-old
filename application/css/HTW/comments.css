@@ -38,7 +38,6 @@
   background-color: #E8E8E8;
 }
 
-
 .comment .comment-header .comment-time,
 #wrap-up-page .section-actions p.comment-time /* Override the font change*/
 {
@@ -82,13 +81,6 @@ div#ajax-loader-local {
   position: absolute;
   left:50%;
   top:60%;
-}
-
-@-moz-document url-prefix() {
-  .message-box textarea {
-    max-width: 702px;
-    width: 702px;
-  }
 }
 
 div.fakefile {
@@ -255,7 +247,6 @@ div.fakefile {
 }
 
 /* Speech bubble arrow */
-.contest .comment .box:before,
 .comments-v2 .comment .box:before
 {
   content: '';
@@ -268,7 +259,6 @@ div.fakefile {
   left: -18px;
   top: 5px;
 }
-.contest .comment .box:after,
 .comments-v2 .comment .box:after
 {
   content: '';
@@ -282,19 +272,13 @@ div.fakefile {
   top: 5px;
 }
 
-.contest .comment .box
-{
-  display: inline-block;
-  width: 830px;
-}
-
+/* Avatar styles */
 .comment .comment-avatar
 {
-    display: inline-block;
-    float: left;
+  display: inline-block;
+  float: left;
 }
 
-/* Avatar styles */
 .comment .comment-avatar a img
 {
   width: 35px;
@@ -320,9 +304,22 @@ div.fakefile {
 }
 
 /* Contest Overrides */
-.contest .message-box label[for="body"]
+.contest .comment .box
 {
-  display: none;
+  display: inline-block;
+  width: 750px;
+}
+
+.contest form.message-box
+{
+  width: 890px;
+}
+
+.contest .message-box textarea
+{
+  font-size: 16px;
+  line-height: 20px;
+  width: 820px;
 }
 
 .contest .message-box .fileinputs
@@ -330,22 +327,40 @@ div.fakefile {
   display: none;
 }
 
-.contest .message-box textarea
+.contest .icon-delete
 {
-  max-width: 900px;
-  width: 900px;
+  background-image: none;
 }
 
-.contest.wrapup .message-box textarea,
-#wrap-up-page .message-box textarea
+.contest .message-box label[for="body"]
 {
-  max-width: 850px;
-  width: 850px;
+  display: none;
+}
+
+.contest .padding-dropDown select
+{
+  font-size: 16px;
+  height: 30px;
+  line-height: 30px;
+  margin: 0px;
+  margin-bottom: 10px;
+  padding: 4px 6px;
+  border: 1px solid #CCC;
+}
+
+.contest.wrapup .message-box
+{
+  width: 870px;
+}
+
+.contest.wrapup .message-box textarea
+{
+  width: 800px;
 }
 
 .contest.wrapup .comment .box
 {
-  width: 760px;
+  width: 730px;
 }
 
 /* Freelance Overrides */
@@ -568,8 +583,14 @@ div.fakefile {
 */
 
 /* support for version 2 pages */
+.comments-v2 .spacer.spacer
+{
+  display: none;
+}
+
 .comments-v2 .btn-submit-xmpp.btn
 {
+  clear: both;
   margin-top: 16px;
   margin-bottom: 16px;
 }

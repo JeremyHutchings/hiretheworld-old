@@ -311,12 +311,6 @@ class TestHireMe < Test::Unit::TestCase
 
     $b.link(:id, 'saveButton').click
 
-    numbers = /([0-9\.]+)\,\s([0-9\.]+)/.match($b.form(:id, 'payment-form').div(:index, 2).div().text)
-    fill_input $b.text_field(:name, 'amt1'), numbers[1]
-    fill_input $b.text_field(:name, 'amt2'), numbers[2]
-
-    $b.link(:id, 'saveButton').click
-
     assert $b.table(:class, 'records-list').text.include? 'Primary & Verified'
 
     browse_to_people
@@ -457,12 +451,6 @@ class TestHireMe < Test::Unit::TestCase
 
     $b.link(:id, 'saveButton').click
 
-    numbers = /([0-9\.]+)\,\s([0-9\.]+)/.match($b.form(:id, 'payment-form').div(:index, 2).div().text)
-    fill_input $b.text_field(:name, 'amt1'), numbers[1]
-    fill_input $b.text_field(:name, 'amt2'), numbers[2]
-
-    $b.link(:id, 'saveButton').click
-
     assert $b.table(:class, 'records-list').text.include? 'Primary & Verified'
 
     browse_to_people
@@ -552,12 +540,6 @@ class TestHireMe < Test::Unit::TestCase
     $b.link(:class, 'btn-add').click
 
     form_fill_credit_card
-
-    $b.link(:id, 'saveButton').click
-
-    numbers = /([0-9\.]+)\,\s([0-9\.]+)/.match($b.form(:id, 'payment-form').div(:index, 2).div().text)
-    fill_input $b.text_field(:name, 'amt1'), numbers[1]
-    fill_input $b.text_field(:name, 'amt2'), numbers[2]
 
     $b.link(:id, 'saveButton').click
 
