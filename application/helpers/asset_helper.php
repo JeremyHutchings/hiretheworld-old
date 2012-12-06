@@ -135,6 +135,7 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/rating.css', 'designtourney/stats.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'designtourney/security.css');
       $assets['scripts'] = array('jquery/form.js', 'jquery/modal.js', 'jquery/imagecenter.js', 'HTW/expander.js', 'jquery/rating.js', 'designtourney/projects/contest-brief.js');
       $assets['category'] = 'projects';
+      $assets['style_version'] = 2;
       break;
     case 'entries/codeofconduct':
       $assets['style_sheets'] = array('designtourney/codeofconduct.css');

@@ -9,6 +9,26 @@
   margin: 0 0 0.5em;
 }
 
+#content.container .well.well-small table tr td
+{
+  vertical-align: top;
+}
+
+#content.container .well.well-small table.percentile-summary td
+{
+  padding-right: 20px;
+}
+
+#content.container .well.well-small table.test-summary td:first-child
+{
+  padding-right: 5px;
+}
+
+#content.container .well.well-small table.table-striped tr.table-header td
+{
+  background-color: #CCCCCC;
+}
+
 .security-fail
 {
   display: block;
@@ -21,6 +41,7 @@
   display: block;
   background-color: #888888;
   text-align: center;
+  white-space: nowrap;
 }
 
 .security-pass
