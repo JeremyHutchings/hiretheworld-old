@@ -6,6 +6,14 @@
 --                          !! HC SVNT DRACONES !!                            --
 -- -------------------------------------------------------------------------- --
 
+ALTER TABLE `portfolio_sets` 
+DROP PRIMARY KEY 
+, ADD PRIMARY KEY (`id`) 
+, DROP INDEX `spid` ;
+
+ALTER TABLE `portfolio_items` 
+DROP INDEX `spid` ;
+
 DELIMITER $$
 
 -- generate sets and items from contest entries
@@ -89,10 +97,6 @@ BEGIN
     AND e_sp.project_visible = 1
     ORDER BY e.rating;
 
-    UPDATE portfolio_sets AS ps
-      INNER JOIN portfolio_items pi on pi.set_id = ps.id
-      SET ps.cover_item_id = pi.id;
-
     #select ps.id, ps.user_id, ps.cover_item_id, ps.title, ps.last_modified from portfolio_sets ps where user_id = user_id and ps.contest_id is not null order by cover_item_id desc limit 10; -- uncomment this to watch the progress, but it will make things slower
 
   END LOOP;
@@ -103,6 +107,20 @@ DELIMITER ;
 CALL generate_sets_from_contests();
 
 DROP PROCEDURE IF EXISTS `generate_sets_from_contests`;
+
+ALTER TABLE portfolio_sets
+  ADD KEY (`user_id`),
+  ADD UNIQUE KEY `spid` (`spid`);
+
+ALTER TABLE portfolio_items
+  ADD KEY (`user_id`),
+  ADD KEY (`set_id`),
+  ADD UNIQUE KEY `spid` (`spid`);
+
+-- set cover item id
+UPDATE portfolio_sets AS ps
+  INNER JOIN portfolio_items pi on pi.set_id = ps.id
+  SET ps.cover_item_id = pi.id;
 
 -- ------------------------------ --
 -- create system project records  --

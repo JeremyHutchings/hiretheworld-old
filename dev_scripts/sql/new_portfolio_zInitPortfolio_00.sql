@@ -3,15 +3,15 @@
 -- First we check for the existence of p_items_bak; if it errors out,
 -- comment out the next 4 lines. It just means you don't have the back
 -- up table, which is created in the next step
-SELECT 1 FROM portfolio_items_bak LIMIT 1;
-DROP TABLE IF EXISTS portfolio_items;
-CREATE TABLE portfolio_items LIKE portfolio_items_bak;
-INSERT `portfolio_items` SELECT * FROM `portfolio_items_bak`;
+#SELECT 1 FROM portfolio_items_bak LIMIT 1;
+#DROP TABLE IF EXISTS portfolio_items;
+#CREATE TABLE portfolio_items LIKE portfolio_items_bak;
+#INSERT `portfolio_items` SELECT * FROM `portfolio_items_bak`;
 
 -- back-up portfolio_items table before mucking around with it
-DROP TABLE IF EXISTS portfolio_items_bak;
-CREATE TABLE portfolio_items_bak LIKE portfolio_items;
-INSERT `portfolio_items_bak` SELECT * FROM `portfolio_items`;
+#DROP TABLE IF EXISTS portfolio_items_bak;
+#CREATE TABLE portfolio_items_bak LIKE portfolio_items;
+#INSERT `portfolio_items_bak` SELECT * FROM `portfolio_items`;
 
 -- ------------------------------------------------------------------------- --
 -- In part 1, we migrate existing portfolio items by creating sets to        --
