@@ -46,16 +46,21 @@ function view_csv_response($data, $header = false, $filename = null)
  * Works like view_csv_response, but output into table instead of a csv
  * file.
  *
+ * $extra is an array with the following supported keys:
+ * - table-class
+ * - header-class
+ *
  * @param array
  * @param bool
+ * @param array
  */
-function view_table_response($data, $header = false)
+function view_table_response($data, $header = false, $extra = null)
 {
   $ci = &get_instance();
 
   if ((!empty($data)) && is_array($data))
   {
-    $ci->load->view('table-response', array('data' => $data, 'header' => $header));
+    $ci->load->view('table-response', array('data' => $data, 'header' => $header, 'extra' => (empty($extra)) ? array() : $extra));
   }
 
 }

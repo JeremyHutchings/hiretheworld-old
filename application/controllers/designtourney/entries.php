@@ -377,7 +377,10 @@ class Entries extends CI_Controller {
       view_raw_response('no security check done on this entry yet');
       return;
     }
+
     $this->security_checks->load($sdata);
+    $stored_score = $this->security_checks->confidence;
+    $this->security_checks->rerun();
 
     foreach ($summary as $key => &$value)
     {
@@ -386,16 +389,16 @@ class Entries extends CI_Controller {
       switch ($this->security_checks->{"c{$value->name}"})
       {
         case -1 :
-          $value->status = '<span class="security-fail">fail</span>';
+          $value->live_status = '<span class="security-fail">fail</span>';
           break;
         case  0 :
-          $value->status = '<span class="security-not-run">not run</span>';
+          $value->live_status = '<span class="security-not-run">not run</span>';
           break;
         case  1 :
-          $value->status = '<span class="security-pass">pass</span>';
+          $value->live_status = '<span class="security-pass">pass</span>';
           break;
         default :
-          $value->status = '<span class="security-error">error</span>';
+          $value->live_status = '<span class="security-error">error</span>';
       }
 
       unset($value->pass);
@@ -407,7 +410,7 @@ class Entries extends CI_Controller {
 
     $data['summary'] = $summary;
 
-    $data['score'][0]['stored score'] = number_format($this->security_checks->confidence, 3);
+    $data['score'][0]['stored score'] = number_format($stored_score, 3);
     $data['score'][0]['live score'] = number_format($this->security_checks->confidence(), 3);
     $data['score'][0]['10th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.10), 3);
     $data['score'][0]['16th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.16), 3);
