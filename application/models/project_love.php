@@ -375,7 +375,8 @@ class Project_Love extends BaseModel
       ";
 
       $ci = &get_instance();
-      return $ci->db->query($query)->row()->value;
+      $loves = $ci->db->query($query)->row()->value;
+      return (!is_numeric($loves) ? 0 : $loves);
     }, func_get_args());
   }
 
