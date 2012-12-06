@@ -2180,6 +2180,7 @@ class Projects extends CI_Controller {
         else
           $this->session->set_usermsg(2, 'Thanks for taking the time to rate the employer.');
 
+        /*
         if (!$this->project->has('see') and !$this->project->has('nda') and !$this->project->refunded)
         {
           foreach( $this->project->winners() as $winner )
@@ -2189,6 +2190,7 @@ class Projects extends CI_Controller {
               $this->projectWinner->entry()->saveToPortfolio();
           }
         }
+         */
       }
 
       $this->project->last_rated = dbtime();

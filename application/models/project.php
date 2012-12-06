@@ -1505,6 +1505,7 @@ class Project extends BaseProject
   public function countUserComments($user_id = null)
   {
     $ci = &get_instance();
+    $ci->load->model_temp('SystemProject', true);
 
     $project_id = $this->project_get_project_id();
 
@@ -2739,6 +2740,7 @@ class Project extends BaseProject
     $this->status = self::$_STATUS['Complete'];
     $this->save();
     $this->updateEntriesRanks();
+    $this->generatePortfolioSets();
   }
 
   public function filesRequired()
@@ -3285,6 +3287,65 @@ class Project extends BaseProject
     $ci = &get_instance();
     $ci->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_type_id' => 1));
   }
+
+  public function generatePortfolioSets()
+  {
+    $ci = &get_instance();
+
+    $ci->load->model('portfolioSet', 'pSet', true);
+    $ci->load->model('portfolioItem', 'pItem', true);
+    $ci->load->model('dt_user', 'dt_user', true);
+    $ci->load->model('entry', 'entry', true);
+
+    $designers = $this->designers(); // returns objects containing designer_ids
+
+    foreach ($designers as $designer)
+    {
+      $ci->dt_user->read($designer->designer_id);
+      $designer = $ci->dt_user;
+      if ($designer->numberOfEntries($this, true, false) > 0)
+      {
+        $entries = $designer->entries($this, true, false);
+
+        $ci->pSet->clear();
+
+        // save some pSet fields first so it generates an ID
+        $ci->pSet->user_id = $designer->id;
+        $ci->pSet->contest_id = $this->id;
+        $ci->pSet->save();
+        $cover_item_id = null;
+
+        $sort_order = 1;
+        foreach($entries as $e)
+        {
+          $e = $ci->entry->load($e);
+
+          // save each entry as a portfolio item
+          $ci->pItem->clear();
+
+          $ci->pItem->user_id = $designer->id;
+          $ci->pItem->file_id = $e->file()->id;
+          $ci->pItem->set_id = $ci->pSet->id;
+          $ci->pItem->description = $e->description;
+          $ci->pItem->sort_order = $sort_order++;
+          $ci->pItem->save();
+
+          if (!isset($cover_item_id)) $cover_item_id = $ci->pItem->id;
+        }
+
+        $ci->pSet->cover_item_id = $cover_item_id;
+        $ci->pSet->title = $this->name;
+        $ci->pSet->description = $this->public_description;
+        $ci->pSet->url = createProjectURL($this);
+
+        $last_modified = add_date($this->length(), 'days', strtotime($this->start_date));
+        $ci->pSet->last_modified = dbtime($last_modified);
+
+        $ci->pSet->save();
+      }
+    }
+  }
+
 
   /****************************************************************
    * BaseProject FUNCTIONALITY
