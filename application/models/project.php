@@ -97,7 +97,7 @@ class Project extends BaseProject
   /** @var static integer */
   static $_EXTENSION_LENGTH = 5;
   /** @var static integer */
-  static $_EXTENSION_FEE = 35;
+  static $_EXTENSION_FEE = 39;
   /** @var static integer */
   static $_PER_PAGE = 15;
   /** @var static integer */
@@ -585,6 +585,7 @@ class Project extends BaseProject
   public function saveFeatures($paid_features = null, $free_features = null, $date = null )
   {
     parent::saveFeatures(config_item('sites')->designtourney, $paid_features, $free_features, $date);
+    $this->_custom_vars = array();
   }
 
   /**
@@ -593,6 +594,7 @@ class Project extends BaseProject
   public function saveFeature( $feature_id, $feature_type, $date = null )
   {
     parent::saveFeature(config_item('sites')->designtourney, $feature_id, $feature_type, $date);
+    $this->_custom_vars = array();
   }
 
   /**
@@ -601,6 +603,7 @@ class Project extends BaseProject
   public function deleteFeature( $feature_id )
   {
     parent::deleteFeature(config_item('sites')->designtourney, $feature_id);
+    $this->_custom_vars = array();
   }
 
   /**
@@ -1185,7 +1188,7 @@ class Project extends BaseProject
    * @access public
    * @return array
    */
-  public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null, $order = 'rating', $limit = null)
+  public function entries($filter = null, $page = 1, $condition = null, $or_condition = null, $user = null, $order = 'rating', $limit = null)
   {
     $ci = &get_instance();
 
@@ -1269,6 +1272,17 @@ class Project extends BaseProject
     }
     elseif( !empty( $limit ) )
       $ci->db->limit($limit);
+
+    // ninja-banning
+    if (is_object($user) && ($user instanceof HTW_User))
+    {
+      $ci->db->where('(users.ninja_ban = 0 OR users.id = ' . (int)$user->id . ')', null, true);
+    }
+    else
+    {
+      $ci->db->where('users.ninja_ban', 0);
+    }
+
     $ci->db->select('dt_entries.*, users.user_name as designer');
     $ci->db->where('dt_entries.project_id = '.$this->id);
     $ci->db->where('users.banned', 0);
@@ -3338,7 +3352,7 @@ class Project extends BaseProject
    */
   public function project_get_featured()
   {
-    return $this->getBudgetNameFromID()->code == 'Pro';
+    return $this->has('f');
   }
 
   /**
@@ -3348,7 +3362,7 @@ class Project extends BaseProject
    */
   public function project_get_display()
   {
-    return $this->getBudgetNameFromID()->code == 'Pro';
+    return $this->has('hl');
   }
 
   /**

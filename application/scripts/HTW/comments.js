@@ -9,11 +9,11 @@ var oldTitle;
 // current msgInFlight
 var formInFlight = null;
 
-/**
- * if there is a formInFlight and the connect state goes to false, we
- * should send the message contents again in ajax mode
- */
 $(function() {
+  /**
+   * if there is a formInFlight and the connect state goes to false, we
+   * should send the message contents again in ajax mode
+   */
   onConnectedChange = function(connectedState) {
     if (formInFlight && (!connectedState))
     {
@@ -23,6 +23,13 @@ $(function() {
 
     return true;
   }
+
+  // look for force ajax override
+  if ($('input[name="force-ajax-comments"]').length)
+  {
+    forceCommentAjax = true;
+  }
+
 });
 
 /**
@@ -550,7 +557,7 @@ $(function()
           $.modal.close();
           AJAXInProgress = false;
 
-          if ((data.success == true) && data.commentID)
+          if (data.success && data.commentID && ($('input[name="no-broadcast-comments"]').length == 0))
           {
             // Tell Openfire that we did an AJAX comment submit so it can forward to message to everyone else
             XMPPSendCommentNotification(getRoomID(form), data.commentID, data.files);
@@ -560,7 +567,7 @@ $(function()
 
           // force reload after comment submit for browser compatibility
           // - 'connected' is from xmpp.js
-          if (forceCommentAjaxReload || (!connected))
+          if (forceCommentAjaxReload || (!connected) || ($('input[name="no-broadcast-comments"]').length))
           {
             // small delay to let XMPPSendCommentNotification finish
             $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50 }});

@@ -98,10 +98,14 @@ class Portfolios extends CI_Controller {
     }
 
     $this->load->model_temp('ProjectType', true);
+    $this->load->model('tag');
 
     $data['set'] = $set;
     $data['items'] = $set->items();
     $data['product_types'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id', 'Product Type');
+    $data['owns'] = $owns;
+    $data['all_industry_tags']  = $this->tag->get(array('tag_type' => Tag::$_TYPES['industry']));
+    $data['all_adjective_tags']  = $this->tag->get(array('tag_type' => Tag::$_TYPES['adjective']));
 
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;
@@ -167,6 +171,10 @@ class Portfolios extends CI_Controller {
 
   public function saveSet()
   {
+    $this->load->model('tag');
+    $this->tag->setAllTagsForThing($this->input->post('spid'), $this->input->post('industry-tags'), Tag::$_TYPES['industry']);
+    $this->tag->setAllTagsForThing($this->input->post('spid'), $this->input->post('adjective-tags'), Tag::$_TYPES['adjective']);
+
     $this->checkOwnership();
 
     if ( !empty( $_FILES ) )
@@ -193,6 +201,8 @@ class Portfolios extends CI_Controller {
     $this->session->set_usermsg(2, 'Set information saved.');
     redirect(createPortfolioURL($this->pSet));
   }
+
+
 
   public function hideSet($set_id)
   {

@@ -246,3 +246,162 @@ a.locked
   font-size: 12px;
   line-height: 1.2;
 }
+
+#page-title h1 {
+  font-size: 30px;
+  color: #fff;
+}
+#start-of-content {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg') repeat;
+}
+#page-header {
+  font-size: 13px;
+}
+#page-header .label {
+  padding: 5px;
+  font-size: 12px;
+}
+#page-header .toolbar {
+  margin-left: -10px;
+  width: 925px;
+  margin-top: 20px;
+}
+#page-header .action-link {
+  font-weight: bold;
+  font-size: 10px;
+  color: #687681;
+}
+#page-header .action-word {
+  color: #39AEF1;
+  cursor: pointer;
+}
+#page-header .no-action {
+  color: #687681;
+  cursor: text;
+}
+#page-header .large {
+  font-weight: bold;
+  font-size: 18px;
+}
+#page-header .space-right {
+  margin-right: 20px;
+}
+#page-header .uiIcontText {
+  display: none;
+}
+#page-header .no-border {
+  border-right: none;
+}
+#page-header .dj-social-icons {
+  margin-top: -3px;
+  margin-left: 5px;
+}
+#page-header .label.health {
+  cursor: pointer;
+}
+.well.well-small {
+  background: #fff;
+}
+.span-full {
+  width: 920px;
+}
+
+#page-header .nav > li > a {
+  border-color: #fff;
+  border-bottom: none;
+  background-color: #ECECEC;
+  height: 40px;
+  margin-left: -4px;
+  margin-top: -2px;
+  border-width: 2px;
+}
+#page-header ul.nav {
+  margin-left: -6px;
+  width: 936px;
+  background-color: #ECECEC;
+}
+#page-header ul.nav > li > a {
+  padding-right: 30px;
+}
+
+#page-header .nav > li > a:hover,
+#page-header .nav > li.active > a {
+  background-color: #fff;
+}
+#page-header .nav > li > a.no-action:hover {
+  background-color: #ECECEC;
+}
+
+#page-header .nav > li.first > a {
+  border-left: none;
+}
+#page-header .nav > li.last > a {
+  border-right: none;
+}
+#page-header .upgrade-label {
+  margin-top: 10px;
+  margin-right: 10px;
+  width: 80px;
+}
+#page-header .tab-pane .pull-up {
+  margin-top: -5px;
+}
+#page-header .tab-pane .upgrade-totals {
+  margin-right: 50px;
+  color: #2F383F;
+}
+#page-header .tab-pane .upgrade-price {
+  font-size: 35px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+#page-header .tab-pane .upgrade-price small {
+  font-size: 12px;
+}
+#page-header #share_link {
+  font-size: 13px;
+}
+#page-header #read-brief {
+  font-size: 17px;
+}
+#page-header ul.nav-tabs li {
+  position: relative;
+}
+
+#page-header .icon-sort-down {
+  position: absolute;
+  right: 14px;
+  top: 5px;
+}
+#page-header .nav.nav-tabs li.active a {
+  cursor: pointer;
+}
+.badge.unrated {
+  margin-left: -30px;
+  margin-top: -12px;
+  position: absolute;
+  background-color: #29A5ED;
+}
+#order-filter-links {
+  margin-top: -20px;
+}
+.space-above {
+  margin-top: 20px;
+}
+.visible-phone {
+  display: none;
+}
+.nav-link {
+  font-size: 13px;
+  color: #999;
+  font-weight: bold;
+  margin-right: 15px;
+  padding: 5px;
+}
+.nav-link.active,
+.nav-link:hover {
+  background-color: #29A5ED;
+  color: #fff;
+  border-radius: 5px;
+  text-decoration: none;
+}

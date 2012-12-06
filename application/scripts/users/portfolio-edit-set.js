@@ -19,13 +19,22 @@ function createItemWrapper(data) {
   thing += '</div>';
 
   thing = $(thing);
-  
+
   // cheat and clone the elements
   $('.product-type:last').clone().children('select').attr('name', 'item-prod-type_' + data.item.id).appendTo(thing.find('.item-info'));
   $('.image-description:last').clone().children('textarea').attr('name', 'item-desc_' + data.item.id).attr('id', 'item-desc_' + data.item.id).appendTo(thing.find('.item-info'));
 
   return thing;
 }
+
+
+function resizeChzn() {
+  // make the box as wide as the last textarea
+  $('#industry-tags').css('width', $('#set-description').width());
+  $('#adjective-tags').css('width', $('#set-description').width());
+}
+
+
 function setupBinds() {
   var d = $(document);
   // scroll to upload
@@ -99,6 +108,14 @@ function setupBinds() {
       });
     }
   }}, ".delete-item");
+
+  // set up chosen for tags
+  $('#industry-tags').chosen({add_new_options: true, required: true, default_text: ''});
+  $('#adjective-tags').chosen({add_new_options: true, required: true, default_text: ''});
+
+  // Adjust the chosen's width
+  resizeChzn();
+  $(window).resize(resizeChzn);
 
   // File Drag and Drop with regular upload fallback
   if( !( $.browser.msie ) ) {
@@ -189,6 +206,7 @@ $(function() {
     items: ".item-wrapper",
     update: refreshItems
   });
+
   // qtips
   $('.set-cover, #contest-hint').each( function() {
     var content = $(this).next('span.tooltip-content');

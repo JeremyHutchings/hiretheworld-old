@@ -148,17 +148,30 @@ class PortfolioSet extends BaseProject
   /**
    * getTags returns array of tags associated with set
    *
-   * @param mixed $filter industry, product, adjective, or all
+   * @param  string    $type    The type of tags you want, 'industry', 'product', 'adjective'. Optional
    * @access public
    * @return void
    */
-  public function getTags($type = 'all')
+  public function getTags($type = null)
   {
+    $this->index = '_portfolioset_tags_' . $this->id . '_tags_' . $type;
 
+    if ( !isset($this->_custom_vars[$this->index] ) )
+    {
+      $this->_ci->load->model('tag');
+      if ($type !== null) {
+        $this->index = $this->tag->getTagsForThing($this->spid, Tag::$_TYPES[$type]);
+      } else {
+        $this->index = $this->tag->getTagsForThing($this->spid);
+      }
+    }
+
+    return $this->index;
   }
 
   public function setTags($tags)
   {
+
   }
 
   public function setLastModified()

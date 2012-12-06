@@ -21,11 +21,11 @@
           <input type="hidden" id="current_sorter" value="desc"/>
           <div class="span9">
             <? if( $this->auth_user->loggedIn() ): ?>
-            <?= $this->load->view('comments/form', array(
-               'assets' => $assets,
-               'system_project_id' => $commentObject->project_id,
-               'employer_id' => $owner->id
-             )); ?>
+              <?= $this->load->view('comments/form', array(
+                    'assets' => $assets,
+                    'system_project_id' => $commentObject->project_id,
+                    'employer_id' => $owner->id
+               )); ?>
             <? endif ?>
             <div class="comments">
               <div class="comment-thread comments-translate-you">
@@ -34,6 +34,7 @@
             </div>
           </div>
         </div>
+
       </div>
 
       <div class="span3" id="info-content">

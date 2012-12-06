@@ -63,7 +63,12 @@
           <? if ($cur->banned): ?>
             <a class="action tiny" href="<?= site_url('admin/ban/' . $cur->id . '/0') ?>">Unban</a>
           <? else: ?>
-            <a class="action tiny" href="<?= site_url('admin/ban/' . $cur->id . '/1') ?>">Ban</a>
+            <a class="action tiny multi-click normal-ban" href="<?= site_url('admin/ban/' . $cur->id . '/1') ?>">Ban</a>
+          <? endif ?>
+          <? if ($cur->ninja_ban): ?>
+            <a class="action tiny" href="<?= site_url('admin/ninjaBan/' . $cur->id . '/0') ?>">Ninja Unban</a>
+          <? else: ?>
+            <a class="action tiny multi-click ninja-ban" href="<?= site_url('admin/ninjaBan/' . $cur->id . '/1') ?>">Ninja Ban</a>
           <? endif ?>
           <a class="action tiny multi-click reset-password" href="<?= site_url('admin/reset_password/'.$cur->id) ?>" title="Reset the Users Password to '1234'">Reset PWD</a>
         </td>
