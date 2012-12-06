@@ -140,26 +140,21 @@ foreach($adjective_tags as $tag) {
           <div class="section" id="industry-tags-section">
             <h2>Industry Tags</h2>
 
-            <? if($owns): ?>
-            <? /*var_dump($industry_tags)*/ ?>
-              <select id="industry-tags" class="skills-dropdown required desktop-hidden" multiple="multiple" name="industry-tags[]" data-placeholder="Enter some industry tags">
-                <? foreach($all_industry_tags as $tag): ?>
-                  <option value="<?= $tag->tag_name ?>" <?= ( in_array($tag->tag_name, $selected_industry_tags) ) ? 'selected="selected"' : '' ?> ><?= $tag->tag_name ?></option>
-                <? endforeach ?>
-              </select>
-            <? endif ?>
+            <select id="industry-tags" class="skills-dropdown required desktop-hidden" multiple="multiple" name="industry-tags[]" data-placeholder="Enter some industry tags">
+              <? foreach($all_industry_tags as $tag): ?>
+                <option value="<?= $tag->tag_name ?>" <?= ( in_array($tag->tag_name, $selected_industry_tags) ) ? 'selected="selected"' : '' ?> ><?= $tag->tag_name ?></option>
+              <? endforeach ?>
+            </select>
           </div>
 
           <div class="section" id="adjective-tags-section">
             <h2>Adjective Tags</h2>
 
-            <? if($owns): ?>
-              <select id="adjective-tags" class="skills-dropdown required desktop-hidden" multiple="multiple" name="adjective-tags[]" data-placeholder="Enter some adjective tags">
-                <? foreach($all_adjective_tags as $tag): ?>
-                  <option value="<?= $tag->tag_name ?>" <?= ( in_array($tag->tag_name, $selected_adjective_tags) ) ? 'selected="selected"' : '' ?> ><?= $tag->tag_name ?></option>
-                <? endforeach ?>
-              </select>
-            <? endif ?>
+            <select id="adjective-tags" class="skills-dropdown required desktop-hidden" multiple="multiple" name="adjective-tags[]" data-placeholder="Enter some adjective tags">
+              <? foreach($all_adjective_tags as $tag): ?>
+                <option value="<?= $tag->tag_name ?>" <?= ( in_array($tag->tag_name, $selected_adjective_tags) ) ? 'selected="selected"' : '' ?> ><?= $tag->tag_name ?></option>
+              <? endforeach ?>
+            </select>
           </div>
 
           <div class="section" id="buttons">
