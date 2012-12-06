@@ -15,7 +15,7 @@
 
   <div class="info-container" id="love">
     <div class="info-label">Love:</div>
-    <div id="hearts"><?= Project_Love::countForUser($user->id) ?></div>
+    <div id="hearts"><i class="icon-heart"></i> <?= Project_Love::countForUser($user->id) ?></div>
   </div>
 
   <div class="info-container" id="contests-won">
