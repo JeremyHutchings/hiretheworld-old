@@ -561,7 +561,7 @@ class SystemProject extends BaseModel
     $self = new self;
     return self::scache(__METHOD__, function($id) use ($self) {
       $new_self = $self->scache_read($id);
-      return $new_self->project_factory();
+      return $new_self->project_factory(null, true);
     }, func_get_args());
   }
 
