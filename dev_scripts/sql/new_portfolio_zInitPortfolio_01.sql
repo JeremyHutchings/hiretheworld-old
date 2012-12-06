@@ -6,12 +6,12 @@
 --                          !! HC SVNT DRACONES !!                            --
 -- -------------------------------------------------------------------------- --
 
-ALTER TABLE `portfolio_sets` 
-DROP PRIMARY KEY 
-, ADD PRIMARY KEY (`id`) 
+ALTER TABLE `portfolio_sets`
+DROP PRIMARY KEY
+, ADD PRIMARY KEY (`id`)
 , DROP INDEX `spid` ;
 
-ALTER TABLE `portfolio_items` 
+ALTER TABLE `portfolio_items`
 DROP INDEX `spid` ;
 
 DELIMITER $$
@@ -185,3 +185,9 @@ SET t.spid = p.project_id;
 UPDATE portfolio_items AS t
 INNER JOIN projects AS p ON t.id = p.project_job_id AND p.project_type = 82
 SET t.spid = p.project_id;
+
+-- drop the 'sort' index to portfolio_items and replace it with 'set_id'
+ALTER TABLE `portfolio_items` DROP INDEX `sort`,
+  DROP INDEX `set_id`,
+  ADD INDEX `set_id` USING BTREE(`set_id`, `sort_order`);
+
