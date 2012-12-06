@@ -121,6 +121,17 @@ class Portfolios extends CI_Controller {
 
   public function newSet()
   {
+    $this->pSet->title = $this->input->post('title');
+    $this->pSet->user_id = $this->auth_user->id;
+    $this->pSet->save();
+
+    $data['success'] = true;
+    $data['id'] = $this->pSet->id;
+    $data['link'] = createPortfolioURL($this->pSet) . 'edit';
+
+    view_json_response($data);
+
+    /*
     $this->load->model_temp('ProjectType', true);
     $this->load->model('tag');
 
@@ -146,6 +157,7 @@ class Portfolios extends CI_Controller {
     $data['view'] = 'portfolio/edit-set';
 
     $this->load->view('includes/main', $data);
+     */
   }
 
   private function checkOwnership()

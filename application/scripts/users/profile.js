@@ -18,7 +18,7 @@ function transformIntoField() {
     .children().first().focus().select();
 }
 
-/**
+/*
  * saveField only saves the first field in the form. This limit is OK for the
  * profile page because only one field should be editable at a time.
  *
@@ -110,7 +110,7 @@ function setupBinds() {
   $(window).resize(resizeChzn);
 
   // reroute most submits to saveField function, and bind escape to cancel the field
-  $('form').not('#avatar-form').submit(function(ev) {
+  $('form').not('#avatar-form, #new-set-form').submit(function(ev) {
     ev.preventDefault();
     saveField(ev);
   })
@@ -121,7 +121,8 @@ function setupBinds() {
   // save on blur
   $('form.autosave').focusout(saveField);
 
-  d.on({click: function() {
+  d.on({click: function(e) {
+    e.preventDefault();
     $('#avatar-form').ajaxSubmit({
       dataType: 'json',
       success: function(data) {
@@ -134,6 +135,20 @@ function setupBinds() {
     });
     $('#avatar-modal').modal('hide');
   }}, '#avatar-submit');
+
+  d.on({click: function(e) {
+    e.preventDefault();
+    $('#new-set-form').ajaxSubmit({
+      dataType: 'json',
+      success: function(data) {
+        window.location.href = data.link;
+      },
+      error: function() {
+        alert('An error occurred!');
+      }
+    });
+    $('#new-set-modal').modal('hide');
+  }}, '#new-set-submit');
 
   // if user's just switching between the input and select and div (fake
   // select), don't autosave. this is necessary because the form's blur

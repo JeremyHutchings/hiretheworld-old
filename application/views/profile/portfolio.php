@@ -1,6 +1,21 @@
 <? if ($owns): ?>
   <div class="portfolio-action-btns">
-    <a href="<?= site_url('portfolios/newSet') ?>" class="btn btn-large btn-primary"><i class="icon-plus"></i> Create a Set</a>
+    <a href="#new-set-modal" class="btn btn-large btn-primary" data-toggle="modal"><i class="icon-plus"></i> Create a Set</a>
+  </div>
+  <div id="new-set-modal" class="modal hide fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-header">
+      <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+      <h3 id="myModalLabel">What would you like to call this set?</h3>
+    </div>
+    <div class="modal-body">
+      <form id="new-set-form" method="post" action="/portfolios/newSet">
+        <?= form_input('title','', 'class="input-xlarge"') ?>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button>
+      <button class="btn btn-primary" type="submit" id="new-set-submit">Create a Set</button>
+    </div>
   </div>
 <? endif ?>
 
@@ -45,7 +60,7 @@
           <div class="hidden-set-overlay<? if($set->isVisible()): ?> hide<? endif ?>"><p>This set is hidden from public</p></div>
           <div class="set-info-overlay hide">
           <h3 class="set-title<? if ($cover_is_winner): ?> is-winner<? endif ?>">
-              <a href="<?= createPortfolioURL($set) ?>"><?= $set->_html->title ?></a></h3>
+              <a href="<?= createPortfolioURL($set) ?>"><?= ($set->_html->title) ? $set->_html->title : 'untitled' ?></a></h3>
             <div class="set-description"><?= $set->shortDescription() ?></div>
             <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
             <? if ($owns): ?>
