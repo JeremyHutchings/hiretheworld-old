@@ -1256,7 +1256,7 @@ class Users extends CI_Controller {
    *                              or show them a preview of what it looks like to the
    *                              public.
    */
-  function profile($username = '', $viewPublic = null)
+  function profile($username = '')
   {
     if( !$username and !$this->auth_user->loggedIn() )
     {
@@ -1362,7 +1362,7 @@ class Users extends CI_Controller {
     $data['roles'] = $this->getRoles();
     $data['skills'] = $this->skill->all();
 
-    $data = $this->hireMeData($data, $this->user, $viewPublic);
+    $data = $this->hireMeData($data, $this->user, null);
 
     if(!$data['owns'])
     {

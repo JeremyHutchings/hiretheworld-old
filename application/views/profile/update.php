@@ -8,23 +8,13 @@
 ?>
 
 <? if ( $filteredActivities == 0): ?>
-  <div class="no-activity-message">
+  <div class="no-activity-message"><p>
   <?
-    echo ($user->id == $this->auth_user->id)?'You have ':$user->_html->displayName(). ' has ';
-    switch($filter_type)
-    {
-      case 'all':
-        echo 'not done any projects or entered any contests.'; break;
-      case 'design_contests':
-        echo 'not entered any design contests.'; break;
-      case 'design_projects':
-        echo 'not done any design projects.'; break;
-    }
-
+    echo ($user->id == $this->auth_user->id)?'You have ':$user->_html->displayName(false). ' hasn’t recieved any feedback yet.';
     if($user->id == $this->auth_user->id) {
-      echo 'To earn employer feedback, use the "Earn Money" menu to apply to projects and enter contests.';
+      echo 'To earn employer feedback, use the “Earn Money” menu to apply to projects and enter contests.';
     }
-  ?>
+  ?></p>
   </div>
 <? endif ?>
 
@@ -66,9 +56,21 @@
     // Consider this feedback item to be private if it's marked as private AND the current visitor is NOT logged in
     $private_project = ((!$this->auth_user->exists()) && $systemProject->project_auth_required)? true : false;
 
-    // If this is a public contest, show a thumbnail
+    // If this is a public contest, show the winning thumbnail
     if(!$private_project && $project->project_get_type() == 2) {
-      $entry = $entryObj->read($activity->object_id);
+
+      if ($activity->user_type == 'pr') {
+        // Designer - use only their winning entry, because there might be more than one winner
+        $winner = $project->winners(null, $user->id);
+        if (is_array($winner)) {
+          $winner = $winner[0];
+        }
+      } else {
+        // Contest Holder - show the 1st place entry
+        $winner = $project->winners(1);
+      }
+
+      $entry = $entryObj->read($winner->entry_id);
       $link = $entry->thumbFile();
     } else {
       $entry = NULL;
