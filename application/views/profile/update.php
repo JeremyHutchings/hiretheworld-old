@@ -10,7 +10,7 @@
 <? if ( $filteredActivities == 0): ?>
   <div class="no-activity-message"><p>
   <?
-    echo (($user->id == $this->auth_user->id)?'You have ':$user->_html->displayName(false)) . ' hasn’t recieved any feedback yet.';
+    echo (($user->id == $this->auth_user->id)?'You haven’t ':$user->_html->displayName(false). ' hasn’t') . ' recieved any feedback yet.';
     if($user->id == $this->auth_user->id) {
       echo ' To earn employer feedback, use the “Earn Money” menu to apply to projects and enter contests.';
     }
