@@ -1381,7 +1381,11 @@ class Users extends CI_Controller {
     $data = array_merge($data, $this->getUserFeedback($this->user));
 
     //$data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
-    $data['portfolio'] = $this->user->portfolio();
+    if (isset($data['filter_by_tag_id'])) {
+      $data['portfolio'] = $this->user->portfolio($data['filter_by_tag_id']);
+    } else {
+      $data['portfolio'] = $this->user->portfolio();
+    }
     $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id);
     $data['featured'] = $this->user->featuredPortfolio();
 
