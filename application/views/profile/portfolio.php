@@ -20,6 +20,7 @@
 <? endif ?>
 
 <div id="tag-cloud">
+  <span class="tag-item<?= (isset($filter_by_tag_id))?'':' current' ?>"><a href="<?= site_url('/profile/'.$user->user_name) ?>">All</a></span>
   <?
     foreach ($portfolio_tags as $tag)
     {
