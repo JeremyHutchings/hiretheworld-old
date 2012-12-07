@@ -2878,7 +2878,7 @@ class Users extends CI_Controller {
     // }
     $this->load->model_only('rating');
     $data['numberOfActivities'] = rating::numberOfReviews($user);
-    $data['filteredActivities'] = $user->numberOfActivities($conditions);
+    // $data['filteredActivities'] = $user->numberOfActivities($conditions);
     // $this->load->library('pagination');
     // $config['base_url'] = is_null($base_url)?site_url('users/updateFeedback/'.$user->user_name):site_url($base_url);
     // $config['total_rows'] = ceil( $data['filteredActivities'] / 5 );
