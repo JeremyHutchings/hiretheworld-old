@@ -66,14 +66,14 @@
         // Contest Holder - show the 1st place entry
         $winner = $project->winners(1);
       }
-
-      $entry = $entryObj->read($winner->entry_id);
+       $entry = $entryObj->read($winner->entry_id);
        $link = $entry->thumbFile();
      } else {
        $entry = null;
-
-      $link = null;
-    }
+       $link = null;
+     }
+    $userObject->readFromUsername($rating->user_name);
+    $comment_author = ($activity->user_type == 'pr') ? $project->owner()->displayName(false) : $userObject->displayName(false);
     $counter++;
     if (($counter % 2 != 0)) {
       echo '<div class="row">';
@@ -146,11 +146,16 @@
       <? else: ?>
         <div class="muted">Not Rated</div>
       <? endif ?>
-      <?
-
-       echo ($rating->comment) ? '<blockquote><p itemprop="description">"'.trim(_htmltransform($rating->comment)).'"</p><small><cite itemprop="author">'.$project->owner()->displayName(false).'</cite></small></blockquote>': '<span class="muted">No comment was left for this project.</span>';
-
-       ?>
+      <? if ($rating->comment): ?>
+        <blockquote>
+        <p itemprop="description">"<?= trim(_htmltransform($rating->comment)) ?>"</p>
+          <small><cite itemprop="author">
+            <?= $comment_author ?>
+          </cite></small>
+        </blockquote>
+      <? else: ?>
+        <span class="muted">No comment was left for this project.</span>
+      <? endif ?>
     </div>
   </div>
   <?

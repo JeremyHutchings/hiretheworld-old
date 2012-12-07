@@ -1342,6 +1342,7 @@ class Users extends CI_Controller {
     // Passing models to the view
     //$data['categoryObject'] = $this->category;
     //$data['subcategoryObject'] = $this->subcategory;
+    $data['userObject'] = $this->htw_user;
     $data['skillObject'] = $this->skill;
     //$data['employmentObject'] = $this->employment;
     //$data['educationObject'] = $this->education;
