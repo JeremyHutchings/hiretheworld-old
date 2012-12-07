@@ -17,7 +17,7 @@
       <div id="profile-tab-content" class="tab-content">
         <? //if(!empty($featured) or ($owns)): ?>
           <!--div class="tab-pane fade" id="featured">
-            <? //$this->load->view_escaped('profile/featured') ?>
+            <? /*$this->load->view_escaped('profile/featured')*/ ?>
           </div-->
         <? //endif ?>
         <? if(!empty($portfolio) or ($owns)): ?>
