@@ -39,7 +39,9 @@ CREATE TABLE `tag_links` (
   PRIMARY KEY (`tag_id`, `source_id`)
 ) COMMENT 'Links system_projects and tags together';
 
-INSERT INTO `tags` (`tag_name`, `tag_type`, `tag_url`)
-SELECT LCASE(`name`), 4, `type_url` FROM `dt_project_types`;
+SELECT LCASE(`dt_project_types`.`name`), 4 AS `tag_type`, `type_url` FROM `dt_project_types`
+INNER JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
+WHERE `categories`.`type` = 3
+;
 
 UPDATE `tags` SET `tag_url`='business-card' WHERE `tag_name`='business card';

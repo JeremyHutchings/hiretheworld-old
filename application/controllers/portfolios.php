@@ -69,7 +69,6 @@ class Portfolios extends CI_Controller {
     $data['tags'][Tag::$_TYPES['industry']]     = $this->tag->getTagsforThing($this->pSet->spid, Tag::$_TYPES['industry']);
     $data['tags'][Tag::$_TYPES['adjective']]    = $this->tag->getTagsforThing($this->pSet->spid, Tag::$_TYPES['adjective']);
     $data['tags'][Tag::$_TYPES['project_type']] = $this->tag->getTagsForPortfolioSetItems($this->pSet->spid, Tag::$_TYPES['project_type']);
-    // die(var_export($this->tag->getTagsForPortfolioSetItems($this->pSet->spid, Tag::$_TYPES['project_type'])));
 
     $data['view'] = 'portfolio/view-set';
 
