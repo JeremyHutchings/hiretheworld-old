@@ -220,17 +220,18 @@ class Tag extends BaseModel
       } else {
         $where = array('project_parent_id' => $id);
       }
+      $where['project_type'] = 82;
+
       if ($summary) {
         $this->_ci->db->select('tag_id, tag_name, tag_type, tag_url, count(*) as tag_count');
         $this->_ci->db->group_by('tag_id, tag_name, tag_type, tag_url');
       } else {
         $this->_ci->db->select('tag_id, tag_name, tag_type, tag_url, 1 as tag_count');
       }
-      $this->_ci->db->join('tags','tags.id = tag_links.tag_id');
-      $this->_ci->db->join('projects', 'projects.project_job_id = tag_links.source_id');
+      $this->_ci->db->join('tag_links','tag_links.source_id = projects.project_id');
+      $this->_ci->db->join('tags', 'tag_links.tag_id = tags.id');
       $this->_ci->db->where($where);
-      $this->$index = $this->_ci->db->get('tag_links')->result();
-      die($this->db->last_query());
+      $this->$index = $this->_ci->db->get('projects')->result();
 
       $this->_custom_vars[$index] = true;
     }
