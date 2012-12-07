@@ -2384,13 +2384,15 @@ class HTW_User extends BaseProject
   }
 
   /**
-   * Returns all the portfolio records of the user.
+   * Returns all the portfolio set records for the user. Optionally filter by tag.
    *
    * If $this->id is not currently available, return the empty array.
    *
-   * @return array : stdClass (portfolio)
+   * @param integer  $tag_id  Optional tag id to filter by
+   *
+   * @return array : stdClass (portfolio_sets)
    */
-  public function portfolio()
+  public function portfolio($tag_id = null)
   {
     $ci = &get_instance();
 
@@ -2401,11 +2403,80 @@ class HTW_User extends BaseProject
 
     if( !isset($this->_custom_vars['_portfolio']) )
     {
-      $this->_portfolio = $ci->db->where('user_id = '.$this->id)->where('deleted', 0)->order_by('last_modified', 'desc')->get('portfolio_sets')->result();
+      $this->load->model('tag');
+      if (isset($tag_id) && $this->tag->read($tag_id)) {
+        // If we have a valid tag_id, filter by it
+        $user_id    = $this->db->escape($this->id);
+        $tag_id     = $this->db->escape($this->tag->id);
+
+        // Get all portfolioSets for a given user_id where the set has the given tag+type
+        // OR one of the sets items has the given tag+type
+        //
+        // First SELECT one gets the sets that have the given tag
+        // Second SELECT get the sets whos items have the given tag
+        $this->_portfolio = $ci->db->select('
+          distinct portfolio_sets.* from portfolio_sets
+          inner join tag_links on tag_links.source_id = portfolio_sets.spid
+          inner join tags on tag_links.tag_id = tags.id
+          where
+          portfolio_sets.user_id = '.$user_id.'
+          and portfolio_sets.deleted = 0
+          and portfolio_sets.visible = 1
+          and tags.id = '.$tag_id.'
+
+          union
+
+          select portfolio_sets.* from portfolio_items
+          inner join portfolio_sets on portfolio_items.set_id = portfolio_sets.id
+          inner join tag_links on tag_links.source_id = portfolio_items.spid
+          inner join tags on tag_links.tag_id = tags.id
+          where
+          portfolio_items.user_id = '.$user_id.'
+          and portfolio_items.deleted = 0
+          and portfolio_items.visible = 1
+          and tags.id = '.$tag_id.'
+
+          order by last_modified desc
+          ;', false)->get()->result();
+      } else {
+        // Don't filter by tag, just return all the users portfolio sets, by recency
+        $this->_portfolio = $ci->db->where('user_id = '.$this->id)->where('deleted', 0)->order_by('last_modified', 'desc')->get('portfolio_sets')->result();
+      }
+
       $this->_custom_vars['_portfolio'] = true;
     }
     return $this->_portfolio;
   }
+
+
+// -- Get all portfolioSets for a given user_id where the set has the given tag+type
+// -- OR one of the sets items has the given tag+type
+
+// -- This one get the sets that have the given tag
+// select distinct portfolio_sets.* from portfolio_sets
+// inner join tag_links on tag_links.source_id = portfolio_sets.spid
+// inner join tags on tag_links.tag_id = tags.id
+// where
+// portfolio_sets.user_id = 6867
+// and portfolio_sets.deleted = 0
+// and portfolio_sets.visible = 1
+// and tags.id = 51
+// and tags.tag_type = 2
+
+// union
+
+// -- This one get the sets who's items have the given tag
+
+// select portfolio_sets.* from portfolio_items
+// inner join portfolio_sets on portfolio_items.set_id = portfolio_sets.id
+// inner join tag_links on tag_links.source_id = portfolio_items.spid
+// inner join tags on tag_links.tag_id = tags.id
+// where
+// portfolio_items.user_id = 6867
+// and portfolio_items.deleted = 0
+// and portfolio_items.visible = 1
+// and tags.id = 36
+// and tags.tag_type = 4;
 
   /**
    * Returns the number of portfolio records of the user.

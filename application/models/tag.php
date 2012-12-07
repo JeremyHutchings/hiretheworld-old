@@ -254,12 +254,12 @@ class Tag extends BaseModel
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
-      // TODO: filter by tag_type
-      // if ($type !== null) {
-      //   $where = array('project_parent_id' => $user_id, 'tag_type' => $type);
-      // } else {
-      //   $where = array('project_parent_id' => $user_id);
-      // }
+      if ($type !== null) {
+        $type = $this->db->escape($type);
+        $where_tag_type = ' and tag.tag_type = '.$type;
+      } else {
+        $where_tag_type = '';
+      }
 
       $user_id = $this->db->escape($user_id);
       $this->_ci->db->select('projects.project_owner_id, tag_id, tag_name, tag_type, tag_url, count(*) as tag_count
@@ -267,7 +267,7 @@ class Tag extends BaseModel
         inner join tags on tags.id = tag_links.tag_id
         inner join projects on projects.project_job_id = tag_links.source_id
         where
-        projects.project_owner_id = '.$user_id.'
+        projects.project_owner_id = '.$user_id.$where_tag_type.'
         group by project_owner_id, tag_id, tag_name, tag_type, tag_url
 
         union
@@ -277,7 +277,7 @@ class Tag extends BaseModel
         inner join tags on tags.id = tag_links.tag_id
         inner join projects on projects.project_id = tag_links.source_id
         where
-        projects.project_owner_id = '.$user_id.'
+        projects.project_owner_id = '.$user_id.$where_tag_type.'
         group by project_owner_id, tag_id, tag_name, tag_type, tag_url;
         ', false);
       $this->$index = $this->_ci->db->get()->result();
@@ -287,6 +287,9 @@ class Tag extends BaseModel
 
     return $this->$index;
   }
+
+
+
 
   private function fixTagName($name) {
     // Convert to lowercase
@@ -303,6 +306,8 @@ class Tag extends BaseModel
   private function createTagURL($name) {
     return pre_ci_run_db_routing_helper_url_segment($this->fixTagName($name));
   }
+
+
 
 
   public function validateChild()
