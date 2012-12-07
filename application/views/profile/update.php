@@ -22,7 +22,7 @@
     }
 
     if($user->id == $this->auth_user->id) {
-      echo 'To earn employer feedback, use the "Earn Money" menu to apply to projects and enter contests.';
+      echo ' To earn employer feedback, use the "Earn Money" menu to apply to projects and enter contests.';
     }
   ?>
   </div>
