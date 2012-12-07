@@ -41,6 +41,7 @@ function setupBinds() {
   d.on({click: function(e) {
     e.preventDefault();
     $('html,body').animate({scrollTop: $('#upload-file-box').offset().top - 50}, 'fast');
+    $('#upload-file-box').effect('pulsate', 'fast');
   }}, "#upload");
   // hide set
   d.on({click: function() {
