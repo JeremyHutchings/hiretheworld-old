@@ -1558,6 +1558,16 @@ class Projects extends CI_Controller {
           }
         }
 
+        // clear project_has_unverified_funds if this project has been
+        // successfully paid in full
+        $project_id = $this->project->project_get_project_id();
+        if ($this->project->owner()->getVerifiedBalance($project_id) >= 0)
+        {
+          $systemProject = $this->project->systemProject();
+          $systemProject->project_has_unverified_funds = '(null)';
+          $systemProject->save_project(null, true);
+        }
+
         //send email if users first contest is about to expire
         if($this->auth_user->numberOfActivities(array('type' => 2))==0)
         {
