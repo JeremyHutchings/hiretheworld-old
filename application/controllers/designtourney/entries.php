@@ -374,13 +374,15 @@ class Entries extends CI_Controller {
     $sdata = $this->db->where('entry_id', $this->entry->project_get_project_id())->order_by('id', 'DESC')->limit(1)->get('security_checks')->row();
     if (empty($sdata))
     {
-      view_raw_response('no security check done on this entry yet');
-      return;
+      $stored_score = 0;
+      $this->security_checks->run_check(null, $this->entry->project_get_project_id());
     }
-
-    $this->security_checks->load($sdata);
-    $stored_score = $this->security_checks->confidence;
-    $this->security_checks->rerun();
+    else
+    {
+      $this->security_checks->load($sdata);
+      $stored_score = $this->security_checks->confidence;
+      $this->security_checks->rerun();
+    }
 
     foreach ($summary as $key => &$value)
     {
@@ -417,6 +419,11 @@ class Entries extends CI_Controller {
     $data['score'][0]['25th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.25), 3);
     $data['score'][0]['50th percentile'] = number_format($this->security_checks->confidence_at_percentile(0.50), 3);
     $data['score'][0]['status'] = $this->security_checks->is_confident(null, true) ? '<span class="security-pass">pass</span>' : '<span class="security-fail">fail</span>';
+
+    if ($this->security_checks->confidence == 0)
+    {
+      $data['score'][0]['status'] = '<span class="security-preview">preview only</span>';
+    }
 
     $data['entry'] = $this->entry;
     $data['project'] = $this->project;
