@@ -120,9 +120,12 @@ function setupBinds() {
 
   // save on blur
   $('form.autosave').focusout(saveField);
-
+ 
+  // modal forms for avatar and new set
+  $('#avatar-form, #new-set-form').submit(function(ev) {
+    ev.preventDefault();
+  });
   d.on({click: function(e) {
-    e.preventDefault();
     $('#avatar-form').ajaxSubmit({
       dataType: 'json',
       success: function(data) {
@@ -137,7 +140,6 @@ function setupBinds() {
   }}, '#avatar-submit');
 
   d.on({click: function(e) {
-    e.preventDefault();
     $('#new-set-form').ajaxSubmit({
       dataType: 'json',
       success: function(data) {

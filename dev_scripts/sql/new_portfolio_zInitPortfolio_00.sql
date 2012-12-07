@@ -42,7 +42,9 @@ SELECT
   ddate,
   1
 FROM `portfolio_items`
-WHERE deleted <> 1;
+WHERE deleted <> 1
+AND url NOT LIKE '%hiretheworld.com%'
+AND description NOT LIKE '%automatically%'; -- skip the items which were automatically generated winning entries
 
 -- update portfolio_items with set_id
 UPDATE portfolio_items AS pi
