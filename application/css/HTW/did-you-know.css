@@ -41,6 +41,11 @@
   margin-right: 7px;
   margin-bottom: 15px;
 }
+
+.did-you-know td.last {
+  margin-right: -10px;
+}
+
 .did-you-know table,
 .did-you-know .bottom td,
 #how-it-works-projects-employers .did-you-know tr.bottom table.examples-table td {
