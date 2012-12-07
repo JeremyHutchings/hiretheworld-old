@@ -20,7 +20,7 @@
 <? endif ?>
 
 <div id="tag-cloud">
-  <span class="tag-item<?= (isset($filter_by_tag_id))?'':' current' ?>"><a href="<?= site_url('/profile/'.$user->user_name) ?>">All</a></span>
+  <a class="tag<?= (isset($filter_by_tag_id))?'':' current' ?>" href="<?= site_url('/profile/'.$user->user_name) ?>" title="Show All">All</a>
   <?
     foreach ($portfolio_tags as $tag)
     {
@@ -32,7 +32,7 @@
       } else {
         $current = '';
       }
-      echo '<span class="tag-item'.$current.'"><a href="'.$url.'">'.$tag->tag_name.$count.'</a> </span>';
+      echo '<a class="tag'.$current.'" href="'.$url.'" title="Filter by '.$tag->tag_name.'">'.$tag->tag_name.$count.'</a> ';
     }
   ?>
 </div>

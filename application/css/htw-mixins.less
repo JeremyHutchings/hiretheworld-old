@@ -31,6 +31,25 @@
   }
 }
 
+//
+// HTW defaults for some CSS
+//
+.rounded-corners (@radius: 12px) {
+  .border-radius (@radius);
+}
+
+.bottom-rounded-corners (@radius: 12px) {
+  .border-bottom-radius (@radius);
+}
+
+.box-shadows (@colour: rgba(0,0,0,0.1)) {
+  .box-shadow (1px 1px 5px @colour)
+}
+
+.transitions (@duration: 0.2s) {
+  .transition (all @duration ease-in-out)
+}
+
 
 /*
  * support for half spans and offsets

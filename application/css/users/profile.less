@@ -140,11 +140,11 @@
           text-align: left;
         }
       }
-      #skills-section {
-        margin: 0.5em auto 1em auto;
-        font-size: @baseFontSize * 0.9;
-        .skill-item { .grey-pill; }
-      }
+      // #skills-section {
+      //   margin: 0.5em auto 1em auto;
+      //   font-size: @baseFontSize * 0.9;
+      //   .skill-item { .grey-pill; }
+      // }
     //}
 
     #profile-feedback-infobox {
@@ -189,18 +189,6 @@
     margin-left: 32px;
   }
 
-  #tag-cloud {
-    margin: 0.5em auto 1em 32px;
-    font-size: @baseFontSize * 0.9;
-    .tag-item {
-      .grey-pill; padding: 3px 8px;
-      &:hover { background-color: @grayBlueDark; }
-      a { color: #fff; text-decoration: none; }
-    }
-    .tag-count { font-weight: bold; font-size: 90%; }
-    .current { background: @grayDark; }
-  }
-
   //#boxes-container {
     .set-wrapper {
       float: left;
@@ -235,7 +223,7 @@
       p { width: 100%; position: absolute; bottom: 0; }
     }
     .set-title {
-      font-size: @baseFontSize * 1.2; line-height: 1em; margin: 20px 20px 10px 20px; .hyphenate;
+      font-size: @baseFontSize * 1.2; line-height: 1em; margin: 20px 20px 10px 20px; .hyphens;
       &.is-winner { width: 207px; }
     }
     .set-description {
