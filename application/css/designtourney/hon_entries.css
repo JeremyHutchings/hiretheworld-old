@@ -11,16 +11,20 @@
 {
   float: left;
   border: 1px solid #bababa;
-  margin: 0 10px 10px 0;
+  margin: 5px;
   position: relative;
 }
 
 #entries .pagination
 {
   clear: both;
-  margin-right: 20px;
+  margin: 26px;
 }
 
+#entries.expander-content .pagination
+{
+  margin: 0px;
+}
 #entries .entry img
 {
   width: 165px;
@@ -35,17 +39,8 @@
   z-index: 2;
 
   padding: 2px 5px;
-  color: #192029;
-  border: 1px solid #fdbc04;
-  text-shadow: 1px 1px 2px #FFDC63;
-
-  background: #FDBD04 url('/application/images/buttons/cta-yellow-button-bg.png') repeat-x 50% 0; /* Old browsers */
-  background: -moz-linear-gradient(top, #ffda00 0%, #fdbd04 100%); /* FF3.6+ */
-  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#ffda00), color-stop(100%,#fdbd04)); /* Chrome,Safari4+ */
-  background: -webkit-linear-gradient(top, #ffda00 0%,#fdbd04 100%); /* Chrome10+,Safari5.1+ */
-  background: -o-linear-gradient(top, #ffda00 0%,#fdbd04 100%); /* Opera 11.10+ */
-  background: -ms-linear-gradient(top, #ffda00 0%,#fdbd04 100%); /* IE10+ */
-  background: linear-gradient(top, #ffda00 0%,#fdbd04 100%); /* W3C */
+  color: #ffffff;
+  background-color: #39aef1;
 }
 
 #entries .entry .rating
@@ -78,11 +73,21 @@
   margin-top: 11px;
 }
 
+#entries.frame
+{
+  padding: 0px;
+}
+
 #entries .entries-container
 {
   float: left;
   clear: both;
-  margin-left: 50px;
+  margin: 26px;
 
   text-align: center;
+}
+
+#entries.expander-content .entries-container
+{
+  margin: 25px;
 }

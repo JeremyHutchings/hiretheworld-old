@@ -1,6 +1,5 @@
 <?if( isset($entries) ) : ?>
   <? $rate_link = hot_or_not_share($project, $code) . $entries[0]->id ?>
-  <div class="pagination right append-bottom prepend-top"><?= $this->pagination->create_links() ?></div>
   <div class="entries-container">
     <? $count = 1 ?>
     <? foreach($entries as $entry) : ?>
@@ -24,5 +23,7 @@
       <? $count++; ?>
     <? endforeach ?>
   </div>
-  <div class="pagination right append-bottom prepend-top"><?= $this->pagination->create_links() ?></div>
+  <div class="pagination pagination-centered">
+    <?= $this->pagination->create_links() ?>
+  </div>
 <?endif?>

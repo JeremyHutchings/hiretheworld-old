@@ -445,56 +445,58 @@ class Hotornot extends CI_Controller
 
     $this->project->read($id);
 
-    if( $this->project->exists() && $this->project->isHoNUnlocked() )
-    {
-      if( $this->project->code === $code || $this->project->hot_or_not_public != NULL || ($this->project->hot_or_not_designers != NULL && $this->auth_user->designedFor($this->project)) )
-      {
-        if( $page_number == 'null' )
-        {
-          unset($page_number);
-        }
-
-        $this->load->library('pagination');
-
-        $_PER_PAGE = $this->input->get('preview') ? 14 : 15;
-        $entry_rating = $this->project->hot_or_not_entry_rating;
-        $conditions['dt_entries.rating >='] = $entry_rating;
-        $conditions['dt_entries.deleted'] = 0;
-        $conditions['dt_entries.withdrawn'] = 0;
-
-        $config['per_page'] = 1;
-        $config['uri_segment'] = 8;
-        $config['total_rows'] = ceil($this->project->numberOfEntries($entry_rating, $conditions, true) / $_PER_PAGE );
-        $config['base_url'] = hot_or_not_share($this->project, $code) .'entries_ajax/';
-        $this->pagination->initialize($config);
-
-        $voter = $this->registerVoter($this->project);
-        $data['entries'] = $this->project->hot_or_not_entries($voter['user'], $page_number, $_PER_PAGE, $entry_rating);
-
-        $data['entryObject'] = $this->entry;
-        $data['project'] = $this->project;
-        $data['page_number'] = $page_number;
-        $data['voter'] = $voter;
-        $data['code'] = $code;
-        $data['is_preview'] = $this->input->get('preview');
-
-        $this->load->view('hotornot/entries', $data);
-      }
-      else
-      {
-        $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
-        redirect('users/login');
-        return;
-      }
-
-    }
-    else
+    if((!$this->project->exists()) || (!$this->project->isHoNUnlocked()))
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
       return;
     }
 
+    if
+    (
+      ($this->project->code !== $code) &&
+      empty($this->project->hot_or_not_public) &&
+      (empty($this->project->hot_or_not_designers) || (!$this->auth_user->designedFor($this->project)))
+    )
+    {
+      $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
+      redirect('users/login');
+      return;
+    }
+
+    if( $page_number == 'null' )
+    {
+      unset($page_number);
+    }
+
+    $this->load->library('pagination');
+
+    $is_preview = false;
+
+    $_PER_PAGE = ($is_preview) ? 14 : 15;
+    $entry_rating = $this->project->hot_or_not_entry_rating;
+    $conditions['dt_entries.rating >='] = $entry_rating;
+    $conditions['dt_entries.deleted'] = 0;
+    $conditions['dt_entries.withdrawn'] = 0;
+
+    $config['per_page'] = 1;
+    $config['uri_segment'] = 8;
+    $config['total_rows'] = ceil($this->project->numberOfEntries($entry_rating, $conditions, true) / $_PER_PAGE );
+    $config['base_url'] = hot_or_not_share($this->project, $code) .'entries_ajax/';
+    $this->pagination->initialize($config);
+    $this->pagination->use_bootstrap();
+
+    $voter = $this->registerVoter($this->project);
+    $data['entries'] = $this->project->hot_or_not_entries($voter['user'], $page_number, $_PER_PAGE, $entry_rating);
+
+    $data['entryObject'] = $this->entry;
+    $data['project'] = $this->project;
+    $data['page_number'] = $page_number;
+    $data['voter'] = $voter;
+    $data['code'] = $code;
+    $data['is_preview'] = $is_preview;
+
+    $this->load->view('hotornot/entries', $data);
   }
 
 }

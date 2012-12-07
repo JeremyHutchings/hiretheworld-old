@@ -1,8 +1,10 @@
 .hot-or-not-rating h1
 {
+  font-size: 32px;
   font-weight: bold;
   margin-top: 30px;
   margin-bottom: 19px;
+  text-align: center;
 }
 
 .hot-or-not-rating #prev-entry,
@@ -28,7 +30,7 @@
 .hot-or-not-rating #prev-entry {
   position: relative;
   z-index: 1;
-  clear: left;
+  clear: right;
      -moz-box-shadow: 3px 3px 5px 2px rgba(0, 0, 0, 0.1);
   -webkit-box-shadow: 3px 3px 5px 2px rgba(0, 0, 0, 0.1);
           box-shadow: 3px 3px 5px 2px rgba(0, 0, 0, 0.1);
@@ -55,15 +57,15 @@
 }
 .hot-or-not-rating #prev-entry.first-page h3
 {
-  padding-top: 25px;
-  width: 80px;
+  padding: 8px 25px 8px 25px;
+  text-align: center;
 }
 
 .hot-or-not-rating #prev-entry,
 .hot-or-not-rating #next-entry
 {
   border: 1px solid #e5e6e6;
-  width: 192px;
+  width: 190px;
 }
 
 .hot-or-not-rating #prev-entry img,
@@ -90,7 +92,7 @@
 }
 .hot-or-not-rating #rating-entry
 {
-  width: 560px;
+  width: 554px;
   border: 1px solid #e5e6e6;
   text-align: center;
      -moz-box-shadow: 2px 5px 5px 3px rgba(0, 0, 0, 0.1);
@@ -103,6 +105,7 @@
   float: left;
   clear: both;
   margin-left: 23px;
+  margin-bottom: 23px;
   border: 1px solid #e5e6e6;
   width: 510px;
 }
@@ -111,72 +114,33 @@
 {
   margin: 15px auto 10px 20px;
   float: left;
-    -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
-  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
-          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
-
-  -webkit-border-radius: 5px;
-  -moz-border-radius: 5px;
-  border-radius: 5px;
-  border-bottom: 1px solid #6f6f6f;
-  border-top: 1px solid #fdbc04;
-
-  background: #ffdc00; /* Old browsers */
-  background: -moz-linear-gradient(left, #ffdc00 0%, #fdbe0c 100%); /* FF3.6+ */
-  background: -webkit-gradient(linear, left top, right top, color-stop(0%,#ffdc00), color-stop(100%,#fdbe0c)); /* Chrome,Safari4+ */
-  background: -webkit-linear-gradient(left, #ffdc00 0%,#fdbe0c 100%); /* Chrome10+,Safari5.1+ */
-  background: -o-linear-gradient(left, #ffdc00 0%,#fdbe0c 100%); /* Opera 11.10+ */
-  background: -ms-linear-gradient(left, #ffdc00 0%,#fdbe0c 100%); /* IE10+ */
-  background: linear-gradient(left, #ffdc00 0%,#fdbe0c 100%); /* W3C */
-  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#ffdc00', endColorstr='#fdbe0c',GradientType=1 ); /* IE6-9 */
 }
 
-#rate-scale .rate-btn
+#rate-scale #rate-form .icon-thumbs-down,
+#rate-scale #rate-form .icon-thumbs-up
+{
+  color: #39aef1;
+  font-size: 36px;
+  line-height: 36px;
+  margin-bottom: 4px;
+}
+
+#rate-scale #rate-form .icon-thumbs-down
 {
   float: left;
+  margin-left: 12px;
+}
+
+#rate-scale #rate-form .icon-thumbs-up
+{
+  float: right;
+  margin-right: 12px;
+}
+
+#rate-scale .btn-group .btn
+{
   width: 50px;
-  height: 45px;
-  text-align: center;
-  cursor: pointer;
-  border-width: 1px;
-  border-style: solid;
-  border-color: #feda31 #cd9903 #fdbc04 #fdbc04;
-}
-
-#rate-scale .rate-btn.hover
-{
-  background-color: rgba(254,152,22,0.4);
-}
-
-#rate-scale .rate-btn.selected
-{
-  background-color: rgba(254,152,22,0.4);
-}
-
-#rate-scale .rate-btn.first
-{
-  -webkit-border-top-left-radius: 5px;
-  -webkit-border-bottom-left-radius: 5px;
-  -moz-border-radius-topleft: 5px;
-  -moz-border-radius-bottomleft: 5px;
-  border-top-left-radius: 5px;
-  border-bottom-left-radius: 5px;
-  background-image: url('/application/images/icon/hon_thumb_down.png');
-  background-position: center center;
-  background-repeat: no-repeat;
-}
-
-#rate-scale .rate-btn.last
-{
-  -webkit-border-top-right-radius: 5px;
-  -webkit-border-bottom-right-radius: 5px;
-  -moz-border-radius-topright: 5px;
-  -moz-border-radius-bottomright: 5px;
-  border-top-right-radius: 5px;
-  border-bottom-right-radius: 5px;
-  background-image: url('/application/images/icon/hon_thumb_up.png');
-  background-position: center center;
-  background-repeat: no-repeat;
+  padding: 0px;
 }
 
 #rate-scale .rating-number
@@ -186,8 +150,6 @@
   line-height: 45px;
   vertical-align: middle;
 }
-
-
 
 .hot-or-not-rating #prev-entry a:hover,
 .hot-or-not-rating #next-entry a:hover
@@ -336,9 +298,22 @@
           border-top-left-radius: 0;
 }
 
-/* Should be fixed width, to avoid it resizing when it expands/collapses */
-#entries-button a {
-  width: 200px;
+#entries-new
+{
+  display: block;
+  float: left;
+}
+
+#entries-button
+{
+  display: block;
+  float: right;
+  padding-bottom: 8px;
+}
+
+#entries-button:hover
+{
+  text-decoration: none;
 }
 
 .register-btn

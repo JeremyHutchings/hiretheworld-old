@@ -1,14 +1,17 @@
 .hot-or-not-preview h1
 {
+  font-size: 32px;
   font-weight: bold;
-  margin-top: 30px;
-  margin-bottom: 19px;
+  margin: 16px;
+  text-align: center;
 }
+
 .hot-or-not-preview h2
 {
+  font-size: 24px;
   font-weight: normal;
-  margin-bottom: 45px;
-  font-size: 180%;
+  margin: 16px;
+  text-align: center;
 }
 
 .hot-or-not-preview .start-thumb
