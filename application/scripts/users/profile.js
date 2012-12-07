@@ -202,6 +202,11 @@ function setupBinds() {
     ev.preventDefault();
     count_love(this)
   }}, '.love-btn');
+
+  // change hash when a tab is clicked
+  d.on({click: function() {
+    document.location.hash = $(this).attr('href');
+  }}, "[data-toggle=tab]");
 }
 
 $(function(){
