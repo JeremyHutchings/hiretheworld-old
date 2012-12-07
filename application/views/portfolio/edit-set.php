@@ -109,7 +109,7 @@
                 </div>
               </div>
               <div id="upload-file-box">
-                <p class="text-center"><a href="#" id="file-open-link"><i class="icon-upload-alt icon-large"></i> Click here to Upload a File</a>
+                <p class="text-center"><a href="#" id="file-open-link"><i class="icon-upload-alt icon-large"></i> Click here to Upload an Item (jpg, gif, png allowed)</a>
                 <input type="file" id="upload_button" class="hide" name="file" />
               </div>
             <? endif ?>

@@ -150,6 +150,8 @@ function setupBinds() {
           item_wrapper.insertBefore('#progress-modal');
           $('#items-container').sortable('refresh');
           refreshItems();
+        } else {
+          alert($(response.error).text()); // ci's error text is wrapped in <p>, which we don't need here
         }
       },
       maxfiles: 10,
