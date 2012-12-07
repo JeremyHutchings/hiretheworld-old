@@ -51,7 +51,7 @@ class Tag extends BaseModel
    *
    * Return the system_projects that have been tagged with this tag
    *
-   * @param  string $name     Which tag to you want? Optional - if not set will use the current tag
+   * @param  string $name     Which tag do you want? Optional - if not set will use the current tag
    * @param  int    $type     Which type of tag do you want? If you're passing in $name, pass this as well
    *
    * @return [type] [description]

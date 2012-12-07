@@ -11,7 +11,7 @@
     <? endif ?>
 
     <? if ($owns): ?>
-      <a href="#avatar-modal" class="btn btn-primary btn-mini btn-block avatar-modal" data-toggle="modal"><i class="icon-upload-alt"></i> Upload New Picture</a>
+      <a href="#avatar-modal" class="btn btn-primary btn-mini btn-block avatar-modal" data-toggle="modal"><i class="icon-upload-alt"></i> Change Avatar</a>
     <? endif ?>
 
     <div class="project-stats">
