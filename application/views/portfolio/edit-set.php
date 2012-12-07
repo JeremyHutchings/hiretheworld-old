@@ -63,8 +63,7 @@
 
                     <div class="product-type">
                       <?
-                        // form_dropdown('item-prod-type_'.$item->id, $product_types)
-                        echo '<select id="project-type-tags_'.$item->id.'" class="tag-select required desktop-hidden" multiple="multiple" name="project-type-tags_'.$item->id.'[]" data-placeholder="Choose project type">';
+                        echo '<select id="project-type-tags_'.$item->id.'" class="tag-select required desktop-hidden" name="project-type-tags_'.$item->id.'[]" data-placeholder="Choose project type">';
 
                         $project_type_tags = $item->getTags('project_type');
                         $selected_project_type_tags = array();
