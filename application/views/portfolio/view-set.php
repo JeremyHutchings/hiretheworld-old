@@ -16,6 +16,7 @@
         </div>
 <? }} //endforeach ?>
 
+        <h2>Join the Discussion</h2>
         <div class="row comments-v2">
           <a name="comment-area"></a>
           <input type="hidden" id="current_sorter" value="desc"/>
@@ -83,16 +84,25 @@
 
         <div class="section" id="sharing">
         <?
-          /* disabling on local
           $data['assets']['share_ref'] = 'set-page';
           $data['assets']['share_link'] = share_url( $set );
           $this->session->set_userdata('social_ref', 'profile-page');
           $this->load->view_escaped('includes/social-widgets/social-widget-hor', $data);
-           */
         ?>
         </div>
 
         <div class="section" id="stats">
+ 
+          <? if (!empty($set->url)): ?>
+            <div id="origin">
+              <a href="<?= $set->url ?>">
+                <i class="icon-globe"></i>
+                <?= $set->url ?>
+              </a>
+              <span class="tooltip-content hide">This website has more info</span>
+            </div>
+          <? endif ?>
+
           <div id="views">
             <a class="count-views <?= $viewed ? 'count-viewed' : '' ?> view-btn nolink" href="#" id="<?= "count:view:{$project_global_id}" ?>"><div class="icon-eye-open"></div><div class="count-count"><?= $view_count ?></div> views</a>
             <span class="tooltip-content hide">Views</span>
@@ -107,16 +117,6 @@
             <a class="count-comments <?= $commented ? 'count-commented' : '' ?> comment-btn" href="#comment-area" id="<?= "count:comment:{$project_global_id}" ?>"><div class="icon-comments"></div><div class="count-count"><?= $comment_count ?></div> comments</a>
             <span class="tooltip-content hide">Comments</span>
           </div>
-
-          <? if (!empty($set->url)): ?>
-            <div id="origin">
-              <a href="<?= $set->url ?>">
-                <i class="icon-globe"></i>
-                <?= $set->url ?>
-              </a>
-              <span class="tooltip-content hide">This website has more info</span>
-            </div>
-          <? endif ?>
 
           <div id="link">
             <div id="link-text">

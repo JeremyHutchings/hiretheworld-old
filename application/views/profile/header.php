@@ -97,8 +97,6 @@
     <?
       if( !$user->private )
       {
-        /* disabling on local
-         */
         $data['assets']['share_ref'] = 'profile-page';
         $data['assets']['share_link'] = share_url( $user );
         $this->session->set_userdata('social_ref', 'profile-page');

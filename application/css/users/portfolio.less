@@ -43,11 +43,16 @@
 
   #last-modified { .fine-print; }
 
+  #sharing .social-sharing-widget-hor { width: 300px; }
+
   #stats {
     color: @htwBlue;
     font-weight: bold;
     font-size: @baseFontSize * .9;
     div { margin: 0.2em 0; }
+    a:hover { text-decoration: none; }
+    .count-views,.count-loves { display: block; }
+    .count-count { display: inline-block; margin-left: 3px; }
   }
 
   #origin, #link { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -62,31 +67,6 @@
     }
     .tag-count { font-weight: bold; font-size: 90%; }
     .current { background: @grayDark; }
-  }
-
-  #info-content
-  {
-    #stats
-    {
-      a:hover
-      {
-        text-decoration: none;
-      }
-
-      .count-views,
-      .count-loves
-      {
-        display: block;
-      }
-
-      .count-count
-      {
-        display: inline-block;
-        margin-left: 3px;
-      }
-
-    }
-
   }
 
 }
