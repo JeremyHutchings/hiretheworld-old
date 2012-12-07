@@ -2034,18 +2034,24 @@ class Project extends BaseProject
   /**
    * Returns the winners of this project. Filters by $prize_rank if set.
    *
-   * @param integer $prize_rank
+   * @param integer $prize_rank   Optional. The prize_rank to filter by.
+   * @param integer $user_id      Optional. The user ise to filter by.
    *
    * @return array : stdClass (dt_projects_winners)
    */
-  public function winners($prize_rank = null)
+  public function winners($prize_rank = null, $user_id = null)
   {
     $ci = &get_instance();
 
-    $index = '_winners_'.$prize_rank.'_'.$this->id;
+    $index = '_winners_'.$prize_rank.'_'.$this->id.'_'.$user_id;
     if( !isset($_custom_vars[$index] ) )
     {
-      $result = $ci->db->select('dt_projects_winners.*')->from('dt_projects_winners');
+
+      $result = $ci->db->select('dt_projects_winners.*, users.id as user_id')->from('dt_projects_winners')->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->join('users', 'dt_entries.designer_id = users.id');
+      if (isset($user_id)) {
+        $result->where('users.id', $user_id);
+      }
+
       if( isset($prize_rank) )
       {
         $name = $index.'_model';
@@ -3290,8 +3296,8 @@ class Project extends BaseProject
   }
 
   /**
-   * generatePortfolioSets 
-   * 
+   * generatePortfolioSets
+   *
    * @access public
    * @return void
    */
