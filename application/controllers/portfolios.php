@@ -130,34 +130,6 @@ class Portfolios extends CI_Controller {
     $data['link'] = createPortfolioURL($this->pSet) . 'edit';
 
     view_json_response($data);
-
-    /*
-    $this->load->model_temp('ProjectType', true);
-    $this->load->model('tag');
-
-    $set = $this->pSet;
-    $set->title = 'New Set';
-    $set->user_id = $this->auth_user->id;
-    $owner = $this->auth_user;
-
-    $data['set'] = $set;
-    $data['items'] = '';
-    $data['product_types'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id', 'Product Type');
-
-    $data['pItemObj'] = $this->pItem;
-    $data['entryObj'] = $this->entry;
-
-    $data['all_industry_tags']  = $this->tag->get(array('tag_type' => Tag::$_TYPES['industry']));
-    $data['all_adjective_tags']  = $this->tag->get(array('tag_type' => Tag::$_TYPES['adjective']));
-
-    $data['assets'] = get_assets('users/portfolio-edit');
-    $data['page_title'] = $set->title;
-    $data['page_description'] = 'Portfolio set "'. $set->title . '" by ' . $owner->displayName(false);
-
-    $data['view'] = 'portfolio/edit-set';
-
-    $this->load->view('includes/main', $data);
-     */
   }
 
   private function checkOwnership()
