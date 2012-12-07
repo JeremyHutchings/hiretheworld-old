@@ -69,7 +69,7 @@
                     <a href="#" class="edit-privacy-link edit-link pull-right" data-content="For a $49 fee, you can hide your project from search engines and require designers to sign an NDA before viewing your project details." data-alternate-text="Make Private">Make Public</a>
                   <? else : ?>
                     <span id="privacy-text">Public Project</span>
-                    <a href="#" class="edit-privacy-link edit-link make-private pull-right" data-content="For a $49 fee, you can hide your project from search engines and require designers to sign an NDA before viewing your project details." data-alternate-text="Make Public">Make Private</a>
+                    <a href="#" class="edit-privacy-link edit-link make-private pull-right" data-title="Stealth Mode" data-content="For a $49 fee, you can hide your project from search engines and require designers to sign an NDA before viewing your project details." data-alternate-text="Make Public">Make Private</a>
                   <? endif ?>
                 </h4>
                 <hr />
