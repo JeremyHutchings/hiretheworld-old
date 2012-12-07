@@ -94,7 +94,7 @@
         </div>
 
         <div class="section" id="stats">
- 
+
           <? if (!empty($set->url)): ?>
             <div id="origin">
               <a href="<?= $set->url ?>">
@@ -134,19 +134,19 @@
           <h2>Tags</h2>
           <?
             if ($tags) {
+              echo '<div id="tag-cloud">';
               foreach (Tag::$_TYPES as $tag_type) {
-                echo '<div id="tag-cloud">';
                 if (array_key_exists($tag_type, $tags) && $tags[$tag_type]) {
                   foreach ($tags[$tag_type] as $tag)
                   {
                     $count = (isset($tag->tag_count) && $tag->tag_count > 1) ? $count = ' <span class="tag-count">'.$tag->tag_count.'</span>' : '';
                     $url = site_url('profile/'.$owner->user_name).'tag/'.$tag->tag_name.'/'.$tag->tag_type;
 
-                    echo '<span class="tag-item"><a href="'.$url.'">'.$tag->tag_name.$count.'</a> </span>';
+                    echo '<a class="tag" href="'.$url.'">'.$tag->tag_name.$count.'</a> ';
                   }
                 }
-                echo '</div>';
               }
+              echo '</div>';
             }
           ?>
         </div>

@@ -569,6 +569,7 @@ h2 { font-size: @h2FontSize; }
   font-size: 16px;
 }
 
+// TODO Must die starts:
 .text-right {
   text-align: right;
 }
@@ -578,6 +579,7 @@ h2 { font-size: @h2FontSize; }
 .text-center {
   text-align: center;
 }
+// Must die ends.
 
 /* support htw pagination library */
 .pagination
@@ -629,3 +631,36 @@ div.hr-or {
 @media (max-width: 767px) {
   .page-header { text-align: center; }
 }
+
+//
+// Tags stuff starts
+//
+
+.grey-pill {
+  color: white;
+  background-color: @htwGray;
+  .rounded-corners (5px);
+  margin-left: 0;
+  margin-right: 5px;
+  line-height: 2em;
+  white-space: nowrap;
+}
+
+#tag-cloud {
+  margin: 0.5em auto 1em 32px;
+  font-size: @baseFontSize * 0.9;
+  a.tag {
+    .grey-pill;
+    &:hover { background-color: @grayBlueDark; }
+    color: #fff;
+    text-decoration: none;
+    padding: 3px 8px;
+
+    .tag-count { font-weight: bold; font-size: 90%; }
+    .current { background: @grayDark; }
+  }
+}
+
+//
+// Tags stuff ends
+//
