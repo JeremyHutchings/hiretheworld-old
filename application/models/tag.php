@@ -170,6 +170,9 @@ class Tag extends BaseModel
         );
       }
 
+      // if ($type == 4) {
+      //   die(var_export($data));
+      // }
       // Remove any existing tag of this type for this thing
       $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.source_id = '.$id.';');
 
@@ -200,15 +203,15 @@ class Tag extends BaseModel
    * Returns a list of tags for a given portfolioSet's items
    *
    * @param  int   $id      The system project id of the portfolioSet you want the tags for
+   * @param  int   $type    Which type of tag do you want? Optional.
    * @param  bool  $summary Return a summary of the tags, with a count of individual tags, or return all tag records,
    *                        including duplicates, with count = 1 for each.
-   * @param  int   $type    Which type of tag do you want? Optional.
    *
    * @return [type] [description]
    *
    */
   public function getTagsForPortfolioSetItems($id, $type = null, $summary = true) {
-    $index = '_tags_for_portfolio_set_'.$id.'_type_'.$type;
+    $index = '_tags_for_portfolio_set_items_'.$id.'_type_'.$type;
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
@@ -227,6 +230,7 @@ class Tag extends BaseModel
       $this->_ci->db->join('projects', 'projects.project_job_id = tag_links.source_id');
       $this->_ci->db->where($where);
       $this->$index = $this->_ci->db->get('tag_links')->result();
+      die($this->db->last_query());
 
       $this->_custom_vars[$index] = true;
     }
@@ -249,11 +253,11 @@ class Tag extends BaseModel
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
-      if ($type !== null) {
-        $where = array('project_parent_id' => $user_id, 'tag_type' => $type);
-      } else {
-        $where = array('project_parent_id' => $user_id);
-      }
+      // if ($type !== null) {
+      //   $where = array('project_parent_id' => $user_id, 'tag_type' => $type);
+      // } else {
+      //   $where = array('project_parent_id' => $user_id);
+      // }
 
       $this->_ci->db->select('projects.project_owner_id, tag_id, tag_name, tag_type, tag_url, count(*) as tag_count
         from tag_links

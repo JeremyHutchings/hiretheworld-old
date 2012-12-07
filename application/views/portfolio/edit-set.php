@@ -62,7 +62,27 @@
                     </div>
 
                     <div class="product-type">
-                      <?= form_dropdown('item-prod-type_'.$item->id, $product_types) ?>
+                      <?
+                        // form_dropdown('item-prod-type_'.$item->id, $product_types)
+                        echo '<select id="project-type-tags_'.$item->id.'" class="tag-select required desktop-hidden" multiple="multiple" name="project-type-tags_'.$item->id.'[]" data-placeholder="Choose project type">';
+
+                        $project_type_tags = $item->getTags('project_type');
+                        $selected_project_type_tags = array();
+
+                        foreach($project_type_tags as $tag) {
+                          $selected_project_type_tags[] = $tag->tag_name;
+                        }
+
+                        foreach($all_project_type_tags as $tag) {
+                          if (in_array($tag->tag_name, $selected_project_type_tags)) {
+                            $selected = ' selected="selected"';
+                          } else {
+                            $selected = '';
+                          }
+                          echo '<option value="'.$tag->tag_name.'"'.$selected.'>'.$tag->tag_name.'</option>';
+                        }
+                        echo '</select>';
+                      ?>
                     </div>
 
                     <div class="image-description">
@@ -140,7 +160,7 @@ foreach($adjective_tags as $tag) {
           <div class="section" id="industry-tags-section">
             <h2>Industry Tags</h2>
 
-            <select id="industry-tags" class="skills-dropdown required desktop-hidden" multiple="multiple" name="industry-tags[]" data-placeholder="Enter some industry tags">
+            <select id="industry-tags" class="required desktop-hidden" multiple="multiple" name="industry-tags[]" data-placeholder="Enter some industry tags">
               <? foreach($all_industry_tags as $tag): ?>
                 <option value="<?= $tag->tag_name ?>" <?= ( in_array($tag->tag_name, $selected_industry_tags) ) ? 'selected="selected"' : '' ?> ><?= $tag->tag_name ?></option>
               <? endforeach ?>
@@ -150,7 +170,7 @@ foreach($adjective_tags as $tag) {
           <div class="section" id="adjective-tags-section">
             <h2>Adjective Tags</h2>
 
-            <select id="adjective-tags" class="skills-dropdown required desktop-hidden" multiple="multiple" name="adjective-tags[]" data-placeholder="Enter some adjective tags">
+            <select id="adjective-tags" class="required desktop-hidden" multiple="multiple" name="adjective-tags[]" data-placeholder="Enter some adjective tags">
               <? foreach($all_adjective_tags as $tag): ?>
                 <option value="<?= $tag->tag_name ?>" <?= ( in_array($tag->tag_name, $selected_adjective_tags) ) ? 'selected="selected"' : '' ?> ><?= $tag->tag_name ?></option>
               <? endforeach ?>

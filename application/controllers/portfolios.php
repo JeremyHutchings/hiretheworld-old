@@ -66,10 +66,10 @@ class Portfolios extends CI_Controller {
     $data['page_title'] = $this->pSet->title;
     $data['page_description'] = 'Portfolio set "'. $this->pSet->title . '" by ' . $this->pSet->owner()->displayName(false);
 
-    // $this->tag->readByName('test', Tag::$_TYPES['industry']);
-    $data['tags'][Tag::$_TYPES['industry']]       = $this->tag->getTagsforThing($this->pSet->spid, Tag::$_TYPES['industry']);
-    $data['tags'][Tag::$_TYPES['adjective']]      = $this->tag->getTagsforThing($this->pSet->spid, Tag::$_TYPES['adjective']);
-    $data['tags'][Tag::$_TYPES['project_type']]   = $this->tag->getTagsForPortfolioSetItems($this->pSet->spid, Tag::$_TYPES['project_type']);
+    $data['tags'][Tag::$_TYPES['industry']]     = $this->tag->getTagsforThing($this->pSet->spid, Tag::$_TYPES['industry']);
+    $data['tags'][Tag::$_TYPES['adjective']]    = $this->tag->getTagsforThing($this->pSet->spid, Tag::$_TYPES['adjective']);
+    $data['tags'][Tag::$_TYPES['project_type']] = $this->tag->getTagsForPortfolioSetItems($this->pSet->spid, Tag::$_TYPES['project_type']);
+    die(var_export($this->tag->getTagsForPortfolioSetItems($this->pSet->spid, Tag::$_TYPES['project_type'])));
 
     $data['view'] = 'portfolio/view-set';
 
@@ -106,6 +106,7 @@ class Portfolios extends CI_Controller {
     $data['owns'] = $owns;
     $data['all_industry_tags']  = $this->tag->get(array('tag_type' => Tag::$_TYPES['industry']));
     $data['all_adjective_tags']  = $this->tag->get(array('tag_type' => Tag::$_TYPES['adjective']));
+    $data['all_project_type_tags']  = $this->tag->get(array('tag_type' => Tag::$_TYPES['project_type']));
 
     $data['pItemObj'] = $this->pItem;
     $data['entryObj'] = $this->entry;
@@ -212,6 +213,8 @@ class Portfolios extends CI_Controller {
         $id = $id[1];
         $this->pItem->read($id);
         $this->pItem->description = $this->input->post('item-desc_' . $id);
+        $this->pItem->setTags($this->input->post('project-type-tags_' . $id), Tag::$_TYPES['project_type']);
+
         $this->pItem->save();
       }
     }

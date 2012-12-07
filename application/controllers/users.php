@@ -1249,14 +1249,14 @@ class Users extends CI_Controller {
   }
 
   /**
+   *
    * Displays a users Profile
-   * @param  string  $username    The user name who's profile you want to display
-   * @param  boolean $viewPublic  If the owner of the profile is the current viewer,
-   *                              do we want to display the regular editable profile,
-   *                              or show them a preview of what it looks like to the
-   *                              public.
+   * @param  string  $username            The user name who's profile you want to display
+   * @param  string  $filter_by_tag_name  The name of the tag to filter by
+   * @param  integer $filter_by_tag_type  The type of the tag to filter by
+   *
    */
-  function profile($username = '')
+  function profile($username = '', $filter_by_tag_name = null, $filter_by_tag_type = null)
   {
     if( !$username and !$this->auth_user->loggedIn() )
     {
@@ -1361,6 +1361,11 @@ class Users extends CI_Controller {
     $data['dt_user'] = $this->dt_user;
     $data['roles'] = $this->getRoles();
     $data['skills'] = $this->skill->all();
+
+    $tag_exists = $this->tag->readByName($filter_by_tag_name, $filter_by_tag_type);
+    if ((isset($filter_by_tag_name) && isset($filter_by_tag_type)) && $tag_exists) {
+      $data['filter_by_tag_id'] = $this->tag->id;
+    }
 
     $data = $this->hireMeData($data, $this->user, null);
 
