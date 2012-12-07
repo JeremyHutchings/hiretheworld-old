@@ -2407,7 +2407,7 @@ class HTW_User extends BaseProject
     return $this->_portfolio;
   }
 
-    /**
+  /**
    * Returns the number of portfolio records of the user.
    *
    * If $this->id is not currently available, return 0.

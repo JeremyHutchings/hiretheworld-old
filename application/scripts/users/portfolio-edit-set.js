@@ -110,8 +110,9 @@ function setupBinds() {
   }}, ".delete-item");
 
   // set up chosen for tags
-  $('#industry-tags').chosen({add_new_options: true, required: true, default_text: ''});
-  $('#adjective-tags').chosen({add_new_options: true, required: true, default_text: ''});
+  $('#industry-tags').chosen({add_new_options:  true,  required: true, default_text: ''});
+  $('#adjective-tags').chosen({add_new_options: true,  required: true, default_text: ''});
+  $('.tag-select').chosen({add_new_options:     false, required: true, default_text: ''});
 
   // Adjust the chosen's width
   resizeChzn();

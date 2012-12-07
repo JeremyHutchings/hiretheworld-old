@@ -42,6 +42,7 @@ class PortfolioItem extends BaseProject
     $this->_project_field_name = 'title';
   }
 
+
   /**
    * changeItemsOrder does a bulk update on the items' sort_order field
    *
@@ -142,15 +143,34 @@ class PortfolioItem extends BaseProject
   /**
    * tags returns array of tags associated with item
    *
+   * @param integer $type Which type of tags do you want? Optional.
+   *
    * @access public
    * @return void
    */
-  public function tags()
+  public function getTags($type = null)
   {
+    $this->index = '_portfolioitem_tags_' . $this->id . '_tags_' . $type;
+
+    if ( !isset($this->_custom_vars[$this->index] ) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('tag');
+      if ($type !== null) {
+        $this->index = $this->tag->getTagsForThing($this->spid, Tag::$_TYPES[$type]);
+      } else {
+        $this->index = $this->tag->getTagsForThing($this->spid);
+      }
+    }
+
+    return $this->index;
   }
 
-  public function setTags($tags)
+  public function setTags($tags, $type)
   {
+    $ci = &get_instance();
+    $ci->load->model('tag');
+    return $this->tag->setAllTagsForThing($this->spid, $tags, $type);
   }
 
   // VISIBILITY FUNCTIONS
