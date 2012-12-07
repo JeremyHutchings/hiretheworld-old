@@ -7,7 +7,7 @@
   $counter = 0;
 ?>
 
-<? if ( $filteredActivities == 0): ?>
+<? if ( $numberOfActivities == 0): ?>
   <div class="no-activity-message"><p>
   <?
     echo (($user->id == $this->auth_user->id)?'You haven’t ':$user->_html->displayName(false). ' hasn’t') . ' recieved any feedback yet.';
@@ -20,7 +20,6 @@
 
 <? foreach( $activities as $activity ): ?>
   <?
-    
     $budget = '';
     $project = systemproject::factory($activity->project_type, $activity->project_id);
     $systemProject = $project->systemProject();
