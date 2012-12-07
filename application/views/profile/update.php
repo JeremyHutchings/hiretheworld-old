@@ -4,15 +4,15 @@
   $ci->load->model_only('ProjectType');
 
   $categories = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id');
-  $counter = 1;
+  $counter = 0;
 ?>
 
 <? if ( $filteredActivities == 0): ?>
   <div class="no-activity-message"><p>
   <?
-    echo ($user->id == $this->auth_user->id)?'You have ':$user->_html->displayName(false). ' hasn’t recieved any feedback yet.';
+    echo (($user->id == $this->auth_user->id)?'You have ':$user->_html->displayName(false)) . ' hasn’t recieved any feedback yet.';
     if($user->id == $this->auth_user->id) {
-      echo 'To earn employer feedback, use the “Earn Money” menu to apply to projects and enter contests.';
+      echo ' To earn employer feedback, use the “Earn Money” menu to apply to projects and enter contests.';
     }
   ?></p>
   </div>
@@ -20,9 +20,7 @@
 
 <? foreach( $activities as $activity ): ?>
   <?
-    if ($counter == 1) {
-      echo '<div class="row">';
-    }
+    
     $budget = '';
     $project = systemproject::factory($activity->project_type, $activity->project_id);
     $systemProject = $project->systemProject();
@@ -37,10 +35,10 @@
         break;
       case 2: // design contests
         $url = createProjectURL($project);
-      break;
+        break;
       case 4: // idea contest
         $url = "/idea-contests/project/".url_title($project->project_get_name())."/entries/".$project->id;
-      break;
+        break;
     }
 
     $ratings = $project->feedback($activity->user_id, $activity->project_id);
@@ -73,38 +71,42 @@
       $entry = $entryObj->read($winner->entry_id);
        $link = $entry->thumbFile();
      } else {
-       $entry = NULL;
+       $entry = null;
 
-      $link = NULL;
+      $link = null;
+    }
+    $counter++;
+    if (($counter % 2 != 0)) {
+      echo '<div class="row">';
     }
   ?>
   <div class="media media-grid span6" itemscope="itemscope" itemtype="http://schema.org/Event">
-      <?
-        if (!$private_project && $link) {
-          echo '<a class="pull-left thumbnail" href="'.$url.'">';
-          echo '<img class="media-object" width="176" height="176" alt="" src="'.$link.'" />';
-          echo '</a>';
-        } elseif (!$private_project && !$link) {
-          echo '<a class="pull-left thumbnail" href="'.$url.'">';
-          echo '<img class="media-object" width="176" height="176" alt="" src="/application/images/profiles/freelance-project-thumbnail.png" />';
-          echo '</a>';
-        } else {
-          echo '<span class="pull-left thumbnail">';
-          echo '<img class="media-object" width="176" height="176" alt="" src="/application/images/profiles/private-project-thumbnail.png" />';
-          echo '</span>';
-        }
-      ?>
+    <?
+      if (!$private_project && $link) {
+        echo '<a class="pull-left thumbnail" href="'.$url.'">';
+        echo '<img class="media-object" width="176" height="176" alt="" src="'.$link.'" />';
+        echo '</a>';
+      } elseif (!$private_project && !$link) {
+        echo '<a class="pull-left thumbnail" href="'.$url.'">';
+        echo '<img class="media-object" width="176" height="176" alt="" src="/application/images/profiles/freelance-project-thumbnail.png" />';
+        echo '</a>';
+      } else {
+        echo '<span class="pull-left thumbnail">';
+        echo '<img class="media-object" width="176" height="176" alt="" src="/application/images/profiles/private-project-thumbnail.png" />';
+        echo '</span>';
+      }
+    ?>
     <div class="media-body">
       <h4 itemprop="name" class="media-heading">
-      <? if ($private_project): ?>
-        <? if ($systemProject->type_name('designtourney')): ?>
-          Private <?= $categories[$systemProject->project_subcategory_id] ?> Design Contest
+        <? if ($private_project): ?>
+          <? if ($systemProject->type_name('designtourney')): ?>
+            Private <?= $categories[$systemProject->project_subcategory_id] ?> Design Contest
+          <? else: ?>
+            Private Project
+          <? endif ?>
         <? else: ?>
-          Private Project
+          <a href="<?=$url?>"><?= (($project->project_get_type() == 2 and $activity->user_type == 'pr')?'Winner - ':'').$project->project_get_name() ?></a>
         <? endif ?>
-      <? else: ?>
-        <a href="<?=$url?>"><?= (($project->project_get_type() == 2 and $activity->user_type == 'pr')?'Winner - ':'').$project->project_get_name() ?></a>
-      <? endif ?>
       </h4>
       <? if($item_rating !== null || count($rating->score) > 0): ?>
         <div itemprop="aggregateRating" itemscope itemtype="http://schema.org/AggregateRating">
@@ -154,11 +156,8 @@
   </div>
   <?
 
-  if ($counter == 2) {
-    $counter = 1;
+  if ($counter % 2 === 0) {
     echo '</div>';
-  } else {
-    $counter++;
   }
 
   ?>
