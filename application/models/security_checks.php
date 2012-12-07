@@ -653,6 +653,25 @@ class security_checks extends BaseModel
   }
 
   /**
+   * re-run security checks on $groups using stored $entry_id and
+   * $modified
+   *
+   * See run_check for parameter and return value descriptions.
+   *
+   * @param integer|string|array
+   * @return float
+   */
+  public function rerun($groups = null)
+  {
+    if (!$this->exists())
+    {
+      return 0;
+    }
+
+    return $this->run_check($groups, $this->entry_id, $this->modified);
+  }
+
+  /**
    * write back shadow values and then save
    */
   public function save()
@@ -1545,14 +1564,6 @@ class security_checks extends BaseModel
 
     $end_date = $this->_project_baseproject->end_date();
     $entry_date = dbtime($this->_modified);
-
-    // test is not applicable to end_date == entry_date because some
-    // older projects recorded that incorrectly
-    // - look like pass, but recorded as '0' in the results table
-    if ($end_date == $entry_date)
-    {
-      return false;
-    }
 
     // did this contest end early?
     return $this->save_result(__FUNCTION__, $end_date < $entry_date);

@@ -51,6 +51,22 @@ class Scalable_content extends CI_Controller {
     $this->load->model('project', 'project', true);
     $this->load->library('pagination');
 
+
+    $doesnt_exist = !$this->project->read($id);
+    // Was going to check for this too, but it seems to return 0 lots, for no reason that I can figure out
+    // Try it with http://localhost/design-contests/related/2265/1/
+    // die(var_export($this->project->project_get_visible()));
+    // $invisible = (bool)!$this->project->project_get_visible();
+    $needs_auth   = (bool)$this->project->project_get_auth_required();
+
+    // die('Doesnt exist: '.var_export($doesnt_exist, true).', invisible: '.var_export($is_invisible, true).' auth req: '.var_export($needs_auth, true));
+    // if ($doesnt_exist || $invisible || $needs_auth ) {
+    if ($doesnt_exist || $needs_auth ) {
+      // This contest doesn't exist, is private, redirected, search engine excluded or otherwise not supposed to be part of the seo system
+      header('HTTP/1.0 404 Page Not Found');
+      return;
+    }
+
     $projPerPage = 20;
 
     for ($i=1; $i <= 5; $i++) {
@@ -63,7 +79,13 @@ class Scalable_content extends CI_Controller {
     }
     $page_count = $this->db->select('count(*) as count')->get('seo_contest')->row()->count;
 
-    //For each page we want to pick a contest id that has not been picked for the other pages
+    if ($page_count == 0) {
+      // Assume that this contest is private, deleted or has been otherwise removed from the seo system
+      header('HTTP/1.0 404 Page Not Found');
+      return;
+    }
+
+    // For each page we want to pick a contest id that has not been picked for the other pages
     $ids = array();
     $offset = $page_number % 9;
     foreach ($pages as $page) {
