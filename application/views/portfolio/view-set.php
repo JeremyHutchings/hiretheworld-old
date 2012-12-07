@@ -16,7 +16,9 @@
         </div>
 <? }} //endforeach ?>
 
+        <hr />
         <h2>Join the Discussion</h2>
+        <?= ($this->auth_user->loggedIn()) ? '' : '<a href="/users/login">Log in</a> to join the conversation.' ?>
         <div class="row comments-v2">
           <a name="comment-area"></a>
           <input type="hidden" id="current_sorter" value="desc"/>
