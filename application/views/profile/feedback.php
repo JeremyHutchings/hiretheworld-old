@@ -1,4 +1,4 @@
-<div id="feedback" class="container">
+<div id="feedback-container" class="container">
 <?= form_hidden('username', $user->user_name) ?>
 <?= form_hidden('thispage') ?>
 <?= form_hidden('current_filter') ?>

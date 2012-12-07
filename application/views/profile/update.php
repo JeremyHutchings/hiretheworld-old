@@ -79,15 +79,15 @@
       <?
         if (!$private_project && $link) {
           echo '<a class="pull-left thumbnail" href="'.$url.'">';
-          echo '<img class="media-object" width="176px" height="176px" alt="" src="'.$link.'" />';
+          echo '<img class="media-object" width="176" height="176" alt="" src="'.$link.'" />';
           echo '</a>';
         } elseif (!$private_project && !$link) {
           echo '<a class="pull-left thumbnail" href="'.$url.'">';
-          echo '<img class="media-object" width="176px" height="176px" alt="" src="/application/images/profiles/freelance-project-thumbnail.png" />';
+          echo '<img class="media-object" width="176" height="176" alt="" src="/application/images/profiles/freelance-project-thumbnail.png" />';
           echo '</a>';
         } else {
           echo '<span class="pull-left thumbnail">';
-          echo '<img class="media-object" width="176px" height="176px" alt="" src="/application/images/profiles/private-project-thumbnail.png" />';
+          echo '<img class="media-object" width="176" height="176" alt="" src="/application/images/profiles/private-project-thumbnail.png" />';
           echo '</span>';
         }
       ?>
