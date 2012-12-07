@@ -56,21 +56,9 @@
     // Consider this feedback item to be private if it's marked as private AND the current visitor is NOT logged in
     $private_project = ((!$this->auth_user->exists()) && $systemProject->project_auth_required)? true : false;
 
-    // If this is a public contest, show the winning thumbnail
+    // If this is a public contest, show a thumbnail
     if(!$private_project && $project->project_get_type() == 2) {
-
-      if ($activity->user_type == 'pr') {
-        // Designer - use only their winning entry, because there might be more than one winner
-        $winner = $project->winners(null, $user->id);
-        if (is_array($winner)) {
-          $winner = $winner[0];
-        }
-      } else {
-        // Contest Holder - show the 1st place entry
-        $winner = $project->winners(1);
-      }
-
-      $entry = $entryObj->read($winner->entry_id);
+      $entry = $entryObj->read($activity->object_id);
       $link = $entry->thumbFile();
     } else {
       $entry = NULL;
