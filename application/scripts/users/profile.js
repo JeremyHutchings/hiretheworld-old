@@ -246,10 +246,13 @@ $(function(){
   count_setup_tips();
 
   /* TABS */
+
   $('#profile-tabs a').click(function(e) {
     e.preventDefault();
     $(this).tab('show');
   });
   $('#profile-tabs a:first').tab('show');
+  var activeTab = $('[href=' + window.location.hash + ']');
+  activeTab && activeTab.tab('show');
 
 })
