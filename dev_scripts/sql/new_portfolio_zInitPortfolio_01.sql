@@ -99,7 +99,6 @@ BEGIN
 
     #select ps.id, ps.user_id, ps.cover_item_id, ps.title, ps.last_modified from portfolio_sets ps where user_id = user_id and ps.contest_id is not null order by cover_item_id desc limit 10; -- uncomment this to watch the progress, but it will make things slower
 
-
   END LOOP;
 END$$
 
@@ -122,6 +121,20 @@ ALTER TABLE portfolio_items
 UPDATE portfolio_sets AS ps
   INNER JOIN portfolio_items pi on pi.set_id = ps.id
   SET ps.cover_item_id = pi.id;
+
+-- add product tags
+INSERT INTO tag_links (
+  tag_id,
+  source_id
+)
+SELECT
+  tags.id,
+  pi.id
+FROM tags
+INNER JOIN dt_project_types types ON types.name = LOWER(tags.tag_name)
+JOIN dt_projects ON dt_projects.project_type_id = types.id
+JOIN portfolio_sets ps ON ps.contest_id = dt_projects.id
+JOIN portfolio_items pi ON pi.set_id = ps.id;
 
 -- emit a system log entry for each contest that exists in the portfolio_sets table
 INSERT INTO system_log (
