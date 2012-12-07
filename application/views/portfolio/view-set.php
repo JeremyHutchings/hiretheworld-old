@@ -40,7 +40,7 @@
       <div class="span3" id="info-content">
         <div class="section" id="owner-deets">
           <? if ($owns): ?>
-            <p>This set belongs to <a href="<?= site_url('profile/'.$owner->user_name)?>">you</a>.</p>
+            <p>This set is part of <a href="<?= site_url('profile/'.$owner->user_name)?>">your portfolio</a>.</p>
             <a href="<?= createPortfolioURL($set) . 'edit' ?>" class="btn btn-primary"><i class="icon-edit"></i> Edit Set</a>
           <? else: ?>
             <a href="<?= site_url('profile/'.$owner->user_name)?>">

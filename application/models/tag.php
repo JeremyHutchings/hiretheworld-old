@@ -120,7 +120,7 @@ class Tag extends BaseModel
    *
    * Deletes the tags for a given system_project id
    *
-   * @param  int   $id      The system project id of the thing you want the tags for
+   * @param  int   $id      The system project id of the thing you want to delete the tags for
    * @param  int   $type    Which type of tag do you want? Optional.
    *
    * @return boolean        Did it work?
@@ -157,7 +157,6 @@ class Tag extends BaseModel
           // Existing tag, do nothing
         } else {
           // New tag, create it
-          // TODO: Might be better to do this in one go, instead of per tag
           $this->clear();
           $this->tag_name = $this->fixTagName($tag);
           $this->tag_type = $type;
@@ -171,12 +170,10 @@ class Tag extends BaseModel
         );
       }
 
-      // die(var_export($data));
       // Remove any existing tag of this type for this thing
-      // $this->db->delete('tag_links', array('source_id' => $id));
       $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.source_id = '.$id.';');
 
-      // Link the current tag to the Thing specified by $id
+      // Link the current tags to the Thing specified by $id
       return $this->db->insert_batch('tag_links', $data);
 
     } elseif (is_numeric($id) && is_null($tags) && is_numeric($type)) {
