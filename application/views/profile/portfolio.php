@@ -11,7 +11,7 @@
       $count = (isset($tag->tag_count) && $tag->tag_count > 1) ? $count = ' <span class="tag-count">'.$tag->tag_count.'</span>' : '';
       $url = site_url('profile/'.$user->user_name).'tag/'.$tag->tag_name.'/'.$tag->tag_type;
 
-      if ($tag->tag_id == $filter_by_tag_id) {
+      if (isset($filter_by_tag_id) && $tag->tag_id == $filter_by_tag_id) {
         $current = ' current';
       } else {
         $current = '';
