@@ -240,6 +240,8 @@ $(function(){
       hide: 'mouseout'
     });
   });
+  // Run the hearts and loves tooltip thing
+  count_setup_tips();
 
   /* TABS */
   $('#profile-tabs a').click(function(e) {

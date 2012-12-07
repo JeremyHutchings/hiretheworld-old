@@ -4,14 +4,14 @@
 function count_setup_tips()
 {
   $(".count-loves").each(function() {
-    var blurb = ($(this).is('.count-loved')) ? 'Loved' : 'Show some love';
+    var blurb = ($(this).is('.count-loved')) ? 'Loved' : 'Click to show some Love';
     if ($(this).parent().data('qtip'))
     {
       $(this).parent().qtip('option', 'content.text', blurb);
     }
     else
     {
-      $(this).qtip({content : blurb, style : {classes : 'ui-tooltip-htw-red ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
+      $(this).qtip({content : blurb, style : {classes : 'ui-tooltip-dark ui-tooltip-tipsy'}, position : {my : 'top center', at : 'bottom center', viewport : true}});
     }
   });
 
@@ -23,7 +23,7 @@ function count_setup_tips()
     }
     else
     {
-      $(this).qtip({content : blurb, style : {classes : 'ui-tooltip-htw-yellow ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
+      $(this).qtip({content : blurb, style : {classes : 'ui-tooltip-dark ui-tooltip-tipsy'}, position : {my : 'top center', at : 'bottom center', viewport : true}});
     }
   });
 
@@ -35,7 +35,7 @@ function count_setup_tips()
     }
     else
     {
-      $(this).qtip({content : blurb, style : {classes : 'ui-tooltip-htw-yellow ui-tooltip-rounded'}, position : {my : 'left center', at : 'right center', viewport : true}});
+      $(this).qtip({content : blurb, style : {classes : 'ui-tooltip-dark ui-tooltip-tipsy'}, position : {my : 'top center', at : 'bottom center', viewport : true}});
     }
   });
 }
