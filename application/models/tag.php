@@ -254,12 +254,14 @@ class Tag extends BaseModel
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
+      // TODO: filter by tag_type
       // if ($type !== null) {
       //   $where = array('project_parent_id' => $user_id, 'tag_type' => $type);
       // } else {
       //   $where = array('project_parent_id' => $user_id);
       // }
 
+      $user_id = $this->db->escape($user_id);
       $this->_ci->db->select('projects.project_owner_id, tag_id, tag_name, tag_type, tag_url, count(*) as tag_count
         from tag_links
         inner join tags on tags.id = tag_links.tag_id
