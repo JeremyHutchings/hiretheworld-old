@@ -154,6 +154,30 @@ function setupBinds() {
           alert($(response.error).text()); // ci's error text is wrapped in <p>, which we don't need here
         }
       },
+      error: function(err, file) {
+        switch(err) {
+            case 'BrowserNotSupported':
+                alert('Browser does not support html5 drag and drop.')
+                break;
+            case 'TooManyFiles':
+                alert('You selected too many files.')
+                // user uploaded more than 'maxfiles'
+                break;
+            case 'FileTooLarge':
+                alert('Your file was too big.')
+                // program encountered a file whose size is greater than 'maxfilesize'
+                // FileTooLarge also has access to the file which was too large
+                // use file.name to reference the filename of the culprit file
+                break;
+            case 'FileTypeNotAllowed':
+                alert('Sorry! Only jpg, gif, and png files allowed.')
+                // The file type is not in the specified list 'allowedfiletypes'
+            default:
+                break;
+        }
+        $('#progress-modal').modal('hide');
+      },
+      allowedfiletypes: ['image/jpeg', 'image/png', 'image/gif'],
       maxfiles: 10,
       maxfilesize: 50
     });
