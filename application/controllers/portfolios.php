@@ -269,7 +269,7 @@ class Portfolios extends CI_Controller {
         $this->pItem->user_id = $this->auth_user->id;
         $this->pItem->save();
 
-        $ret = $this->file->upload($key, $this->pItem, 'pf');
+        $ret = $this->file->upload($key, $this->pItem, 'pf', 'jpg|jpeg|gif|png');
         if( !$ret['success'] )
         {
           $this->pItem->delete();
