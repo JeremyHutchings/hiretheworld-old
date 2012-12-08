@@ -4,7 +4,7 @@
 function showPlaceholders()
 {
   $('.editable').each( function() {
-    if ( $.trim($(this).html()) == '' )
+    if ( $.trim($(this).html()) === '' )
     {
       var placeholder_text = $(this).next('form').children().first().attr('placeholder_html') || $(this).next('form').children().first().attr('placeholder');
       $(this).addClass('placeholder').html(placeholder_text);
@@ -28,10 +28,11 @@ function transformIntoField() {
  */
 function saveField(ev) {
   var form;
-  if ($(ev.target).is('form'))
+  if ($(ev.target).is('form')) {
     form = $(ev.target);
-  else
+  } else {
     form = $(ev.target).parents('form');
+  }
   var field = form.children('input:first, select:first, textarea:first');
   var new_val = $.trim(field.val());
   var placeholder_text = field.attr('placeholder_html') || field.attr('placeholder');
@@ -42,8 +43,8 @@ function saveField(ev) {
 
   // if new val is blank on a required field, we don't do anything
   // if new val is blank and it was blank to begin with, we don't do anything
-  if ( new_val == '' && ( field.is('.required') || orig_val == placeholder_text) ) {
-  } else if ( new_val != orig_val ) { // if new val has been changed
+  if ( new_val === '' && ( field.is('.required') || orig_val === placeholder_text) ) {
+  } else if ( new_val !== orig_val ) { // if new val has been changed
 
     // if it's the skills select, wrap the items in spans
     if ( form.is('#skill-form') ) {
@@ -70,10 +71,11 @@ function saveField(ev) {
 
 function cancelField(ev) {
   var form;
-  if ($(ev.target).is('form'))
+  if ($(ev.target).is('form')) {
     form = $(ev.target);
-  else
+  } else {
     form = $(ev.target).parents('form');
+  }
   form.hide().siblings('.editable').show();
 }
 
@@ -115,12 +117,12 @@ function setupBinds() {
     saveField(ev);
   })
   .keyup(function(ev) {
-    if (ev.keyCode == 27) { cancelField(ev); }
+    if (ev.keyCode === 27) { cancelField(ev); }
   });
 
   // save on blur
   $('form.autosave').focusout(saveField);
- 
+
   // modal forms for avatar and new set
   $('#avatar-form, #new-set-form').submit(function(ev) {
     ev.preventDefault();
@@ -129,8 +131,9 @@ function setupBinds() {
     $('#avatar-form').ajaxSubmit({
       dataType: 'json',
       success: function(data) {
-        if(data.avatarlink != "")
+        if(data.avatarlink !== '') {
           $('img.avatar').attr("src", data.avatarlink);
+        }
       },
       error: function() {
         alert('An error occurred!');
@@ -200,7 +203,7 @@ function setupBinds() {
   // love button
   d.on({click:function(ev) {
     ev.preventDefault();
-    count_love(this)
+    count_love(this);
   }}, '.love-btn');
 
   // change hash when a tab is clicked
@@ -260,4 +263,4 @@ $(function(){
   var activeTab = $('[href=' + window.location.hash + ']');
   activeTab && activeTab.tab('show');
 
-})
+});

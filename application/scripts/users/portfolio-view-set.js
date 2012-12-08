@@ -11,7 +11,7 @@ function setupBinds() {
   }}, 'input[name="link-field"]');
   d.on({click:function(ev) {
     ev.preventDefault();
-    count_love(this)
+    count_love(this);
   }}, '.love-btn');
 }
 
