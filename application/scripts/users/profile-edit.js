@@ -5,11 +5,11 @@ var currentForm = {
   section: '',
   close: false,
   submit: false
-}
+};
 
 function updateSection(section, name, id) {
   id = id || '';
-  var idslash = (id != '') ? id + '/' : '';
+  var idslash = (id !== '') ? id + '/' : '';
 
   currentForm.name = name;
   currentForm.section = section;
@@ -56,7 +56,7 @@ function updateSection(section, name, id) {
       ev.preventDefault();
       skillEditCSS(false);
       section.html('').hide();
-      if(section.prev('#body').html() != '')
+      if(section.prev('#body').html() !== '')
         section.prev('#body').show();
       section.parents('div#section-container').find('a.icon').removeClass('active');
       section.parents('div#section-container').find('div#add-message:not(.hidden)').show();
@@ -68,16 +68,16 @@ function updateSection(section, name, id) {
 
 function deleteSection(name, section, id) {
   loader();
-  var idslash = (id != '') ? id + '/' : '';
+  var idslash = (id !== '') ? id + '/' : '';
   $.getJSON($('#base_url').val()+'users/delete_'+name+'/'+idslash, function(data){
-    if(data.success == true)
+    if(data.success === true)
     {
       if(name == 'skills')
         updateFeaturedSkills();
 
       section.prev('#body').remove();
 
-      if(section.parents('#sub-section').find('#body').length == 0) {
+      if(section.parents('#sub-section').find('#body').length === 0) {
         section.parents('#sub-section').find('#labels').hide();
         section.parents('#sub-section').find('#add-message').removeClass('hidden');
         section.parents('#sub-section').find('#add-message').show();
@@ -110,7 +110,7 @@ function submitForm(close, callback) {
   var name = currentForm.name;
   var section = currentForm.section;
 
-  if(name == '' || name == 'undefined') return true;
+  if(name === '' || name == 'undefined') return true;
   if(!currentForm.submit) return false;
 
   convertDates();
@@ -132,11 +132,11 @@ function submitForm(close, callback) {
   form.ajaxSubmit({
     dataType: 'json',
     success: function(data) {
-       if(data.success == true) {
+       if(data.success === true) {
         section.parents('#sub-section').find('#add-message').addClass('hidden');
 
         // Hide blank skills message, if ther are none
-        if( data.blank_skills == 0) {
+        if( data.blank_skills === 0) {
           $('#blank-skill-warning').slideUp();
         }
 
@@ -149,12 +149,13 @@ function submitForm(close, callback) {
 
         $('div#labels').show();
 
+        var new_skill;
         if(name == 'skills')
-          var new_skill = data.new_skill
+          new_skill = data.new_skill;
         else
-          var new_skill = true;
+          new_skill = true;
 
-        if(data.view == '') {
+        if(data.view === '') {
           section.parents('#sub-section').find('#labels').hide();
           section.parents('#sub-section').find('#add-message').removeClass('hidden');
           section.parents('#sub-section').find('#add-message').show();
@@ -172,12 +173,12 @@ function submitForm(close, callback) {
         if(currentForm.name == name)
           currentForm.name = "";
 
-        if(name == 'about' && data.view != '')
+        if(name == 'about' && data.view !== '')
            section.parents('#section-container').find('.icon-profile-add').hide();
         else if(name == 'skills') {
           updateFeaturedSkills();
           skillEditCSS(false);
-          arrangeSkills()
+          arrangeSkills();
         }
         else if(name == 'portfolio')
           updateFeaturedPortfolio();
@@ -218,7 +219,7 @@ function submitAvatar() {
       $.modal.close();
       $('div#overlay').hide();
       $.fallr('hide');
-      if(data.avatarlink != "")
+      if(data.avatarlink !== "")
         $('#avatar-container a img').attr("src", data.avatarlink);
     },
     error:function (xhr, textStatus, thrownError){
@@ -317,15 +318,15 @@ function arrangeSkills() {
   $('.skills-section').find('div#skills-table-row').each(function(){
     if($(this).find('#skills-holder').length == 1)
       $(this).append('<div id="skills-holder"></div>');
-     else if($(this).find('#skills-holder').length == 0)
+     else if($(this).find('#skills-holder').length === 0)
        $(this).remove();
   });
 
   var prev = null;
   $('.skills-section').find('div#skills-holder').each(function(){
-    if(prev == null) { prev = this; return; }
+    if(prev === null) { prev = this; return; }
     var temp = $.trim($(prev).html());
-    if($.trim($(prev).html()) == '') {
+    if($.trim($(prev).html()) === '') {
       $(prev).html($(this).html());
       $(this).html('');
     }
@@ -333,14 +334,14 @@ function arrangeSkills() {
   });
 
   $('.skills-section').find('div#skills-table-row').each(function(){
-    if($(this).find('#skills-holder').length == 0)
+    if($(this).find('#skills-holder').length === 0)
       $(this).remove();
   });
 
   $('.skills-section').find('div#skills-holder').each(function(){
-    if(prev == null) return;
+    if(prev === null) return;
     if(!$(prev) instanceof jQuery) return;
-    if($.trim($(this).html()) == '')
+    if($.trim($(this).html()) === '')
       $(this).remove();
   });
 }
@@ -349,7 +350,7 @@ function skillEditCSS(add) {
   if(!currentForm.section.parent().is("#skills-holder")) return;
   if(add) {
     currentForm.section.parent().prev().css('display', 'block');
-    currentForm.section.parent().prev().css('width', '300px')
+    currentForm.section.parent().prev().css('width', '300px');
     currentForm.section.parent().css('display', 'block');
     currentForm.section.parent().css('width', '600px');
     currentForm.section.parent().next().css('display', 'block');
@@ -384,13 +385,14 @@ function updateFeaturedPortfolio() {
 
 function convertDates() {
   var start_date = $('select[name="start_year"]').val()+'-'+$('select[name="start_month"]').val()+'-01';
+  var end_date;
   if( $('input[name="present"]').is(':checked') )
-    var end_date = '(NULL)';
+    end_date = '(NULL)';
   else
-    var end_date = $('select[name="end_year"]').val()+'-'+$('select[name="end_month"]').val()+'-01';
+    end_date = $('select[name="end_year"]').val()+'-'+$('select[name="end_month"]').val()+'-01';
   $('input[name="start_date"]').val(start_date);
   $('input[name="end_date"]').val(end_date);
-};
+}
 
 function updateFeaturedSkills() {
   $.get($('#base_url').val()+'users/addFeaturedSkill/', function(data){
@@ -422,11 +424,12 @@ $(function(){
 
     var count = $('#sub-section.skills-section').find('#body').length;
     var top = $('div#section-container.skills').offset().top;
+    var body;
 
     if(count > 0)
-      var body = $('#sub-section.skills-section').find('#body')[0];
+      body = $('#sub-section.skills-section').find('#body')[0];
     else
-      var body = $('div#section-container.skills').find('#add-info')[0];
+      body = $('div#section-container.skills').find('#add-info')[0];
 
     $('html,body').scrollTop(top);
     $(body).click();
@@ -487,7 +490,7 @@ $(function(){
     if(!closeOther( function() {
       updateSection($(item).next('#body-edit'), $(item).parents().find('input[name="section_name"]').val(), $(item).find('input[name="field_id"]').val());
       $(item).hide();
-    })) { return };
+    })) { return; }
     updateSection($(item).next('#body-edit'), $(item).parents().find('input[name="section_name"]').val(), $(item).find('input[name="field_id"]').val());
     $(item).hide();
   });
@@ -501,7 +504,7 @@ $(function(){
     if(!closeOther( function() {
       $(item).addClass('active');
       updateSection(parent.find('#body-add'), parent.find('input[name="section_name"]').val());
-    })) { return };
+    })) { return; }
     $(this).addClass('active');
     updateSection(parent.find('#body-add'), parent.find('input[name="section_name"]').val());
   });
@@ -515,7 +518,7 @@ $(function(){
     if(!closeOther( function() {
       $(item).addClass('active');
       updateSection(parent.find('#body-edit'), parent.find('input[name="section_name"]').val());
-    })) { return };
+    })) { return; }
     $(this).addClass('active');
     updateSection(parent.find('#body-edit'), parent.find('input[name="section_name"]').val());
   });
@@ -553,7 +556,7 @@ $(function(){
 
     $('div.privacy-setting:visible').hide().prev('div.arrow-right').hide().nextAll('a.icon-profile-lock').removeClass('active');
 
-    if(currentForm.name != '' && currentForm.name != undefined && target.parents('form#'+currentForm.name+'-form').length == 0 && currentForm.submit)
+    if(currentForm.name !== '' && currentForm.name !== undefined && target.parents('form#'+currentForm.name+'-form').length === 0 && currentForm.submit)
         submitForm('cancel');
   });
 
@@ -664,7 +667,7 @@ $(function(){
     if(!closeOther( function() {
       $('html,body').scrollTop(top);
       updateSection(body, section_name);
-    })) { return };
+    })) { return; }
 
     $('html,body').scrollTop(top);
     updateSection(body, section_name);
@@ -737,4 +740,4 @@ $(function(){
         $('#sidebar .portfolio-upload').hide();
     }
   );
-})
+});

@@ -47,14 +47,15 @@ function setupBinds() {
   d.on({click: function() {
     var that = $(this);
     var id = $('input[name="id"]').val();
+    var url = '';
     if ( $(this).children('i').hasClass('icon-eye-close') ) {
-      var url = '/portfolios/showSet/' + id;
+      url = '/portfolios/showSet/' + id;
       $.getJSON(url, function() {
         that.html('<i class="icon-eye-open"></i> Hide Set');
         $('#visibility-hint').stop().effect('highlight').html('<i class="icon-eye-open"></i> Visible to others');
       });
     } else {
-      var url = '/portfolios/hideSet/' + id;
+      url = '/portfolios/hideSet/' + id;
       $.getJSON(url, function() {
         that.html('<i class="icon-eye-close"></i> Show Set');
         $('#visibility-hint').stop().effect('highlight').html('<i class="icon-eye-close"></i> Not visible to others');
@@ -66,15 +67,16 @@ function setupBinds() {
     e.preventDefault();
     var that = $(this);
     var id = $(this).parents('.item-wrapper').attr('id').split('_'); // the value of id should come in the format "items_{id}"
+    var url = '';
     id = id[1];
     if ( $(this).children('i').hasClass('icon-eye-close') ) {
-      var url = '/portfolios/showItem/' + id;
+      url = '/portfolios/showItem/' + id;
       $.getJSON(url, function() {
         that.children('i').removeClass('icon-eye-close').addClass('icon-eye-open');
         that.parents('.item-info').siblings('.thumb').children('.hidden-item-overlay').hide();
       });
     } else {
-      var url = '/portfolios/hideItem/' + id;
+      url = '/portfolios/hideItem/' + id;
       $.getJSON(url, function() {
         that.children('i').removeClass('icon-eye-open').addClass('icon-eye-close');
         that.parents('.item-info').siblings('.thumb').children('.hidden-item-overlay').show();
@@ -157,21 +159,22 @@ function setupBinds() {
       error: function(err, file) {
         switch(err) {
             case 'BrowserNotSupported':
-                alert('Browser does not support html5 drag and drop.')
+                alert('Browser does not support html5 drag and drop.');
                 break;
             case 'TooManyFiles':
-                alert('You selected too many files.')
+                alert('You selected too many files.');
                 // user uploaded more than 'maxfiles'
                 break;
             case 'FileTooLarge':
-                alert('Your file was too big.')
+                alert('Your file was too big.');
                 // program encountered a file whose size is greater than 'maxfilesize'
                 // FileTooLarge also has access to the file which was too large
                 // use file.name to reference the filename of the culprit file
                 break;
             case 'FileTypeNotAllowed':
-                alert('Sorry! Only jpg, gif, and png files allowed.')
+                alert('Sorry! Only jpg, gif, and png files allowed.');
                 // The file type is not in the specified list 'allowedfiletypes'
+                break;
             default:
                 break;
         }
@@ -210,7 +213,6 @@ function setupBinds() {
             error: function(err) {
               alert('An error occurred!');
               $('#working-modal').modal('hide');
-
             }
           });
         }

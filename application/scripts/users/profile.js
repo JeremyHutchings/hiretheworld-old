@@ -185,14 +185,15 @@ function setupBinds() {
   d.on({click: function() {
     var that = $(this);
     var id = $(this).parents('.set-info-overlay').siblings('input[name="set_id"]').val();
+    var url = '';
     if ( $(this).children('i').hasClass('icon-eye-close') ) {
-      var url = $('#base_url').val() + 'portfolios/hideSet/' + id;
+      url = $('#base_url').val() + 'portfolios/hideSet/' + id;
       $.getJSON(url, function() {
         that.html('<i class="icon-eye-open"></i> Show');
         that.parents('.set-info-overlay').siblings('.hidden-set-overlay').show();
       });
     } else {
-      var url = $('#base_url').val() + 'portfolios/showSet/' + id;
+      url = $('#base_url').val() + 'portfolios/showSet/' + id;
       $.getJSON(url, function() {
         that.html('<i class="icon-eye-close"></i> Hide');
         that.parents('.set-info-overlay').siblings('.hidden-set-overlay').hide();
@@ -261,6 +262,7 @@ $(function(){
   });
   $('#profile-tabs a:first').tab('show');
   var activeTab = $('[href=' + window.location.hash + ']');
+  // TODO: jshint says 'expected an assignment or function call and instead saw an expression':
   activeTab && activeTab.tab('show');
 
 });
