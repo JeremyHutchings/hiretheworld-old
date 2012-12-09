@@ -12,12 +12,6 @@ function showPlaceholders()
   });
 }
 
-function transformIntoField() {
-  $(this).hide()
-    .next('form').show()
-    .children().first().focus().select();
-}
-
 /*
  * saveField only saves the first field in the form. This limit is OK for the
  * profile page because only one field should be editable at a time.
@@ -84,6 +78,11 @@ function resizeChzn() {
   $('#skills_chzn').css('width', $('#about-edit-box').width());
 }
 
+function setupMasonry() {
+  $("#boxes-container").masonry({itemSelector:".set-wrapper", columnWidth:4, isAnimated:false});
+  $('#boxes-container').masonry('reload');
+}
+
 function setupBinds() {
   var d = $(document);
 
@@ -92,8 +91,9 @@ function setupBinds() {
     $(this).addClass('hoveredit');
   }, mouseleave: function() {
     $(this).removeClass('hoveredit');
-  }, click: transformIntoField
-  }, ".editable");
+  }, click: function() { 
+    $(this).hide().next('form').show().children().first().focus().select();
+  }}, ".editable");
 
   // read more, read less
   d.on({click: function() {
@@ -214,6 +214,8 @@ function setupBinds() {
 }
 
 $(function(){
+
+  setupMasonry();
 
   // Set up fields to be editable on the fly
   setupBinds();
