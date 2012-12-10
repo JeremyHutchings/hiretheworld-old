@@ -58,6 +58,7 @@
 
                     <div class="delete-hide-btns<? if ($item->isCover()): ?> hide<? endif ?>">
                       <a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a>
+                      &nbsp;
                       <? if (!$set->isContest()): ?><a href="#" class="delete-item"><i class="icon-remove delete-item"></i></a><? endif ?>
                     </div>
 
