@@ -62,9 +62,9 @@ class Nurturing extends CI_Controller {
         $data['user'] = $this->dt_user;
         $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
         $data['view'] = 'emails/confirmation';
-        $data['email_type'] = 100;;
+        $data['email_type'] = 100;
       }
-      sendEmail($data);;
+      sendEmail($data);
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
@@ -89,12 +89,12 @@ class Nurturing extends CI_Controller {
       $this->project->read( $this->Subscription->object_key );
 
       // Personal emails should only go out monday - friday
-      // 834am to 5:13pm PST
+      // 8:34am to 5:13pm PST
       if
       (
         date('l') == 'Saturday' ||
         date('l') == 'Sunday' ||
-        time() < strtotime('today 8:34 am') ||
+        time() < strtotime('today 8:34am') ||
         time() > strtotime('today 5:13pm')
       )
       {
@@ -119,7 +119,7 @@ class Nurturing extends CI_Controller {
       $data['reply_to'] = 'terry@hiretheworld.com';
       $data['exclude_header'] = true;
       $data['exclude_footer'] = true;
-      sendEmail($data);;
+      sendEmail($data);
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
@@ -153,7 +153,7 @@ class Nurturing extends CI_Controller {
       (
         date('l') == 'Saturday' ||
         date('l') == 'Sunday' ||
-        time() < strtotime('today 8:34 am') ||
+        time() < strtotime('today 8:34am') ||
         time() > strtotime('today 5:13pm')
       )
       {
@@ -176,7 +176,7 @@ class Nurturing extends CI_Controller {
       $data['from_name'] = 'Andrew King';
       $data['exclude_header'] = true;
       $data['exclude_footer'] = true;
-      sendEmail($data);;
+      sendEmail($data);
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
@@ -259,7 +259,7 @@ class Nurturing extends CI_Controller {
       $data['project'] = $this->project;
       $data['exclude_header'] = true;
       $data['exclude_footer'] = true;
-      sendEmail($data);;
+      sendEmail($data);
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
@@ -293,7 +293,7 @@ class Nurturing extends CI_Controller {
       (
         date('l') == 'Saturday' ||
         date('l') == 'Sunday' ||
-        time() < strtotime('today 8:34 am') ||
+        time() < strtotime('today 8:34am') ||
         time() > strtotime('today 5:13pm')
       )
       {
@@ -317,7 +317,7 @@ class Nurturing extends CI_Controller {
       $data['from_name'] = 'Andrew King';
       $data['exclude_header'] = true;
       $data['exclude_footer'] = true;
-      sendEmail($data);;
+      sendEmail($data);
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
@@ -355,7 +355,7 @@ class Nurturing extends CI_Controller {
       $data['project'] = $this->project;
       $data['exclude_header'] = true;
       $data['exclude_footer'] = true;
-      sendEmail($data);;
+      sendEmail($data);
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
@@ -393,7 +393,7 @@ class Nurturing extends CI_Controller {
       $data['project'] = $this->project;
       $data['exclude_header'] = true;
       $data['exclude_footer'] = true;
-      sendEmail($data);;
+      sendEmail($data);
 
       $numProcessed++;
       $this->Subscription->remove($this->Subscription->id);
