@@ -35,12 +35,6 @@
 <div id="container" class="container hot-or-not-rating">
   <h1>Help rate the entries in <a href="<?= profileLink($project->owner()) ?>"><?= $project->owner()->displayName(false) ?></a>'s logo design contest!</h1>
   <div id="header-buttons">
-    <div class="tips">
-      <div class="please-rate handwriting arrow-right-down">
-        please rate between 1-10
-      </div>
-    </div>
-
     <div class="pull-right">
       <div class="pull-rght">
         <span class="num-rated">You've rated <?= $vote_stats->cnt ?>/<?= $project->numberOfEntries($entry_rating, array('dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), true) ?> designs</span>
@@ -50,6 +44,11 @@
     </div>
 
     <div id="entries" class="frame light-grey clear hidden expander-content"></div>
+  </div>
+  <div class="tips">
+    <div class="please-rate handwriting arrow-right-down">
+      please rate between 1-10
+    </div>
   </div>
   <div id="prev-entry" class="<?= isset($prev_entry) ? '' : 'first-page' ?>">
     <? if( isset($prev_entry) ) : ?>

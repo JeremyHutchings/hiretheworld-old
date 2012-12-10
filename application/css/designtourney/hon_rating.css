@@ -7,7 +7,7 @@
   text-align: center;
 }
 
-.hot-or-not-rating #header-buttons .please-rate
+.hot-or-not-rating .please-rate
 {
   float:left;
   font-size: 20px;
@@ -16,7 +16,7 @@
   margin-top: 16px;
 }
 
-.hot-or-not-rating #header-buttons .arrow-right-down
+.hot-or-not-rating .arrow-right-down
 {
   padding-right: 40px;
 }
@@ -44,7 +44,7 @@
 .hot-or-not-rating #prev-entry {
   position: relative;
   z-index: 1;
-  clear: right;
+  clear: both;
      -moz-box-shadow: 3px 3px 5px 2px rgba(0, 0, 0, 0.1);
   -webkit-box-shadow: 3px 3px 5px 2px rgba(0, 0, 0, 0.1);
           box-shadow: 3px 3px 5px 2px rgba(0, 0, 0, 0.1);
