@@ -63,13 +63,38 @@ class PortfolioSet extends BaseProject
     }
   }
 
+  /**
+   * items returns all items in set, regardless of visibility
+   * 
+   * @access public
+   * @return void
+   */
   public function items()
   {
-    $index = '_portfolioset_' . $this->id . '_items';
+    $index = '_portfolioset_items_' . $this->id;
 
     if ( !isset($this->_custom_vars[$index] ) )
     {
       $this->$index = $this->_ci->db->where('set_id = '.$this->id)->where('portfolio_items.deleted', 0)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->order_by('portfolio_items.sort_order', 'asc')->get('portfolio_sets')->result();
+      $this->_custom_vars[$index] = true;
+    }
+
+    return $this->$index;
+  }
+
+  /**
+   * numberOfItems returns number of visible items in set
+   * 
+   * @access public
+   * @return void
+   */
+  public function numberOfItems()
+  {
+    $index = '_portfolioset_numitems_' . $this->id;
+
+    if ( !isset($this->_custom_vars[$index] ) )
+    {
+      $this->$index = $this->_ci->db->where('set_id = '.$this->id)->where('portfolio_items.deleted', 0)->where('portfolio_items.visible', 1)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->order_by('portfolio_items.sort_order', 'asc')->count_all_results('portfolio_sets');
       $this->_custom_vars[$index] = true;
     }
 

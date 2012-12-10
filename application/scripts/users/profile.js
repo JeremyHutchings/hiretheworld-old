@@ -79,8 +79,7 @@ function resizeChzn() {
 }
 
 function setupMasonry() {
-  $("#boxes-container").masonry({itemSelector:".set-wrapper", columnWidth:4, isAnimated:false});
-  $('#boxes-container').masonry('reload');
+  $("#boxes-container").masonry({itemSelector:".set-wrapper"});
 }
 
 function setupBinds() {
@@ -215,8 +214,6 @@ function setupBinds() {
 
 $(function(){
 
-  setupMasonry();
-
   // Set up fields to be editable on the fly
   setupBinds();
 
@@ -266,5 +263,11 @@ $(function(){
   var activeTab = $('[href=' + window.location.hash + ']');
   // TODO: jshint says 'expected an assignment or function call and instead saw an expression':
   activeTab && activeTab.tab('show');
+
+});
+
+$(window).load(function() {
+
+  setupMasonry();
 
 });
