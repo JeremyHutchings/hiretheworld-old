@@ -125,6 +125,13 @@ class Users extends CI_Controller {
         $this->subscribe(true, false);
       }
 
+      // is the user interested in receiving promotions??
+      if ($this->input->post('receive-promotions'))
+      {
+        $this->user->receive_promotions = 1;
+        $this->user->save();
+      }
+
     }
 
     if( !$ajax )

@@ -15,7 +15,7 @@
 <?= form_hidden('project_id', $project->id) ?>
 <?= form_hidden('code', $code) ?>
 
-<? if( isset($voter['vote_count']) && $voter['vote_count'] == 5 ) : ?>
+<? if (false && isset($voter['vote_count']) && ($voter['vote_count'] == 5)) : ?>
   <div id="email-fallr" class="hidden">
     <form id="email-form" action="<?= $next_link ?>" method="post">
       Please enter your email or <a class="register-btn" href="<?= site_url('users/signup') ?>">register</a> so we can keep track of your ratings:
@@ -35,21 +35,20 @@
 <div id="container" class="container hot-or-not-rating">
   <h1>Help rate the entries in <a href="<?= profileLink($project->owner()) ?>"><?= $project->owner()->displayName(false) ?></a>'s logo design contest!</h1>
   <div id="header-buttons">
-    <ul id="tabs" class="buttons append-bottom dark-grey light-grey expander">
-        <li class="first last" id="entries-button">
-          <a href="#">Show All Entries</a>
-        </li>
-    </ul>
-    <div class="right">
-      <span class="num-rated">You've rated <?= $vote_stats->cnt ?>/<?= $project->numberOfEntries($entry_rating, array('dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), true) ?> designs</span> <br />
-      <?= ($new_entries > 0) ? '<a class="action tiny yellow right last">' . $new_entries . ' new' . '</a>' : '' ?>
+    <div class="pull-right">
+      <div class="pull-rght">
+        <span class="num-rated">You've rated <?= $vote_stats->cnt ?>/<?= $project->numberOfEntries($entry_rating, array('dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), true) ?> designs</span>
+      </div>
+      <?= ($new_entries > 0) ? '<span class="label label-warning" id="entries-new">' . $new_entries . ' new' . '</span>' : '' ?>
+      <a class="" id="entries-button" href="#">Show All Entries</a>
     </div>
 
-    <div id="entries" class="span-24 frame light-grey clear hidden expander-content"></div>
-
-    <? if( !$this->auth_user->loggedIn() ) : ?>
-      <a href="<?= site_url('users/signup') ?>" class="multi-click action medium">Sign Up Now</a>
-    <? endif ?>
+    <div id="entries" class="frame light-grey clear hidden expander-content"></div>
+  </div>
+  <div class="tips">
+    <div class="please-rate handwriting arrow-right-down">
+      please rate between 1-10
+    </div>
   </div>
   <div id="prev-entry" class="<?= isset($prev_entry) ? '' : 'first-page' ?>">
     <? if( isset($prev_entry) ) : ?>
@@ -77,28 +76,22 @@
         <?= form_hidden('rating', '') ?>
         <?= form_hidden('next_id', (isset($next_entry) ? $next_entry->id : null)) ?>
         <?= form_hidden('entry_id', $rating_entry->id) ?>
+        <div class="icon-thumbs-down"></div>
+        <div class="icon-thumbs-up"></div>
       </form>
-      <? for($i = 1; $i <= 10; $i++) : ?>
-        <div class="rating-<?= $i ?> <?= $i == 1 ? 'first' : '' ?> <?= $i == 10 ? 'last' : '' ?> rate-btn <?= ($rating_entry->rated == 1 && isset($rating_entry->rating) && $rating_entry->rating == $i) ? 'selected' : '' ?>">
-          <?= form_hidden('rate-value', $i) ?>
-          <span class="rating-number">
-            <?= $i ?>
-          </span>
-        </div>
-      <? endfor ?>
+      <div class="btn-group">
+        <? for($i = 1; $i <= 10; $i++) : ?>
+          <div class="btn btn-primary rate-btn rating-<?= $i ?> <?= $i == 1 ? 'first' : '' ?> <?= $i == 10 ? 'last' : '' ?> <?= ($rating_entry->rated == 1 && isset($rating_entry->rating) && $rating_entry->rating == $i) ? 'active' : '' ?>">
+            <?= form_hidden('rate-value', $i) ?>
+            <span class="rating-number">
+              <?= $i ?>
+            </span>
+          </div>
+        <? endfor ?>
+      </div>
     </div>
     <? $entry->load($rating_entry) ?>
     <img src="<?= $entry->file()->link() ?>" />
-    <div class="rating-entry-buttons">
-      <?
-        $data['assets']['share_ref'] = 'hot-or-not-page';
-        $data['assets']['share_link'] = share_url( $entry );
-        $this->session->set_userdata('social_ref', 'hot-or-not-page');
-        $this->load->view('includes/social-widgets/social-widget-gallery', $data);
-      ?>
-      <br /><br />
-      <a href="<?= profileLink($entry->designer(), '?portfolio') ?>" class="multi-click action small silver">More From This Designer</a><a href="<?= profileLink($entry->designer(), '#hire-me') ?>" class="multi-click action small">Hire this Designer</a>
-    </div>
   </div>
 
   <? if( isset($next_entry) ) : ?>
