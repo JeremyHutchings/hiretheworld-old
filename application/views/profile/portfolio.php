@@ -61,7 +61,7 @@
           <? endif ?>
 
           <div class="thumb">
-            <img alt="<?= $set->_html->title ?>" src="<?= $cover->file()->thumb() ?>" class="portfolio-thumb" />
+            <img alt="<?= $set->_html->title ?>" src="" data-original="<?= $cover->file()->thumb() ?>" class="portfolio-thumb lazy" />
           </div>
 
           <div class="hidden-set-overlay<? if($set->isVisible()): ?> hide<? endif ?>"><p>This set is hidden from public</p></div>
