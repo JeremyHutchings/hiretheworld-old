@@ -74,11 +74,11 @@ MAILTO=""
 */1 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/welcomeEmail/
 # */3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/ceoEmail/
 # */17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestCheckin/
-3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestReminder/
-7 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestReminder/
-11 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestCheckin/
-13 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/thirdContestReminder/
-17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/fourthContestReminder/
+# 3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestReminder/
+# 7 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestReminder/
+# 11 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestCheckin/
+# 13 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/thirdContestReminder/
+# 17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/fourthContestReminder/
 
 # SEO Engine Updates
 0 23 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/revDesignContestsSEOEngine/
