@@ -9,7 +9,7 @@
     </div>
     <div class="modal-body">
       <form id="new-set-form" method="post" action="/portfolios/newSet">
-        <?= form_input('title','', 'class="input-xlarge"') ?>
+        <?= form_input('title','', 'class="input-xlarge" maxlength="255"') ?>
       </form>
     </div>
     <div class="modal-footer">
