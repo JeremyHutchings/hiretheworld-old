@@ -72,8 +72,8 @@ MAILTO=""
 
 # LEAD NURTURING
 */1 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/welcomeEmail/
-*/3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/ceoEmail/
-*/17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestCheckin/
+# */3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/ceoEmail/
+# */17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestCheckin/
 3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestReminder/
 7 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestReminder/
 11 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestCheckin/
