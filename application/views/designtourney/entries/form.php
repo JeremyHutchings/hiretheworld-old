@@ -36,7 +36,7 @@
       <? if (strtolower($project->projectType()->name) == 'logo' ): ?>
         <div class="row">
           <p class="span space-above">
-            <strong>No clipart or stock images may be used in logo design entries. <a href="https://help.hiretheworld.com/entries/472469-can-i-use-stock-art-or-other-peoples-royalty-free-designs-in-my-design">Learn More</a></strong>
+            <strong>No clipart or stock images may be used in logo design entries. <a href="http://help.hiretheworld.com/entries/472469-can-i-use-stock-art-or-other-peoples-royalty-free-designs-in-my-design">Learn More</a></strong>
           </p>
         </div>
         <div class="row">
