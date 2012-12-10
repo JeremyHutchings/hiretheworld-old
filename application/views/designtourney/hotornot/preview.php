@@ -16,20 +16,14 @@
   <div id ="start-fallr-div" class="hidden">
     <div id="start-fallr">
       <div id="login-div">
-        <h3>Already have an account?</h3>
-        <form id="login-form" action="<?= site_url('user/login') ?>" method="post">
-          <div id="login-error" class="hidden"></div>
-          <label for="user_name">Username: </label><input type="text" name="user_name" class="required" id="user_name" />
-          <label for="password">Password: </label><input type="password" name="password" class="required" id="password" />
-          <a class="fallr-button login-btn">Login and start rating!</a>
-        </form>
-        <h4>Have Facebook?</h4>
-        <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a><br />
-        <h3>Not Registered?</h3>
         <form id="email-form" action="<?= $rate_link ?>" method="post">
-          Please enter your email or <a class="register-btn" href="<?= site_url('users/signup') ?>">register</a> so we can keep track of your ratings:
+          Please enter your email
           <br /><br />
           <input type="text" name="email" class="required email" id="email" />
+          <label for="promotions">
+            <input type="checkbox" name="promotions" id="promotions" value="1" />
+            I want to receive HiretheWorld monthly promotions
+          </label>
         </form>
       </div>
       <div id="register-div" class="hidden">
@@ -38,6 +32,7 @@
           <label for="user_name">Username: </label><input type="text" name="user_name" class="required" id="user_name"  maxlength="20" value=""/>
           <label for="email_address">Email: </label><input type="text" name="email_address" class="required email" id="email_address" value="" />
           <label for="password">Password: </label><input type="password" name="password" class="required" id="password" value=""  autocomplete="off" />
+          <label for="receive-promotions">Receive Promotions: </label><input type="checkbox" name="receive-promotions" id="receive-promotions" checked />
         </form>
       </div>
     </div>

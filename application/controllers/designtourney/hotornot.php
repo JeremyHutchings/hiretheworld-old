@@ -58,18 +58,19 @@ class Hotornot extends CI_Controller
           $data['is_cookie'] = false;
         }
       }
-      else
+
+      if (!isset($user))
       {
         if( !$this->session->userdata('hon_' . $project->id) )
         {
-            $user = $this->session->userdata('original_session_id');
-            $vote_count = 0;
+          $user = $this->session->userdata('original_session_id');
+          $vote_count = 0;
 
-            $this->session->set_userdata('hon_' . $project->id, $user);
-            $this->session->set_userdata('hon_vote_count_' . $project->id, $vote_count);
+          $this->session->set_userdata('hon_' . $project->id, $user);
+          $this->session->set_userdata('hon_vote_count_' . $project->id, $vote_count);
 
-            $data['is_cookie'] = true;
-            $data['vote_count'] = $vote_count;
+          $data['is_cookie'] = true;
+          $data['vote_count'] = $vote_count;
         }
         else
         {
@@ -85,7 +86,9 @@ class Hotornot extends CI_Controller
           $data['is_cookie'] = true;
           $data['vote_count'] = $vote_count;
         }
+
       }
+
     }
     else
     {
@@ -471,9 +474,7 @@ class Hotornot extends CI_Controller
 
     $this->load->library('pagination');
 
-    $is_preview = false;
-
-    $_PER_PAGE = ($is_preview) ? 14 : 15;
+    $_PER_PAGE = 15;
     $entry_rating = $this->project->hot_or_not_entry_rating;
     $conditions['dt_entries.rating >='] = $entry_rating;
     $conditions['dt_entries.deleted'] = 0;
@@ -494,7 +495,7 @@ class Hotornot extends CI_Controller
     $data['page_number'] = $page_number;
     $data['voter'] = $voter;
     $data['code'] = $code;
-    $data['is_preview'] = $is_preview;
+    $data['is_preview'] = $this->input->get('preview');
 
     $this->load->view('hotornot/entries', $data);
   }
