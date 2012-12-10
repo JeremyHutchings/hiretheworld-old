@@ -15,7 +15,7 @@
 <?= form_hidden('project_id', $project->id) ?>
 <?= form_hidden('code', $code) ?>
 
-<? if( isset($voter['vote_count']) && $voter['vote_count'] == 5 ) : ?>
+<? if (false && isset($voter['vote_count']) && ($voter['vote_count'] == 5)) : ?>
   <div id="email-fallr" class="hidden">
     <form id="email-form" action="<?= $next_link ?>" method="post">
       Please enter your email or <a class="register-btn" href="<?= site_url('users/signup') ?>">register</a> so we can keep track of your ratings:
