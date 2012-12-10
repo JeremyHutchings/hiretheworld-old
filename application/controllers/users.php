@@ -857,7 +857,7 @@ class Users extends CI_Controller {
       $data['bodyedit'] = ($this->auth_user->about == '');
       $this->auth_user->about = '';
       $this->auth_user->populate($this->input);
-      $this->auth_user->about = strip_tags($this->auth_user_about)
+      $this->auth_user->about = strip_tags($this->auth_user_about);
 
       $this->auth_user->save();
       $data['section'] = 'about';
