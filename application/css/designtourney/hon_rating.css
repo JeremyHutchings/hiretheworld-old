@@ -335,3 +335,8 @@
   color: #0066CC;
   text-decoration: underline;
 }
+
+.hidden-phone
+{
+  display: none;
+}
