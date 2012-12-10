@@ -65,7 +65,7 @@ class PortfolioSet extends BaseProject
 
   /**
    * items returns all items in set, regardless of visibility
-   * 
+   *
    * @access public
    * @return void
    */
@@ -84,7 +84,7 @@ class PortfolioSet extends BaseProject
 
   /**
    * numberOfItems returns number of visible items in set
-   * 
+   *
    * @access public
    * @return void
    */
@@ -151,7 +151,7 @@ class PortfolioSet extends BaseProject
 
   public function isContest()
   {
-    return (is_numeric($this->contest_id));
+    return (is_numeric($this->contest_id) and $this->contest_id !== 0);
   }
 
   /**
@@ -164,7 +164,7 @@ class PortfolioSet extends BaseProject
   {
     $contest = null;
 
-    if (is_numeric($this->contest_id))
+    if ($this->isContest())
     {
       $contest = $this->getRelatedModel('project', 'contest_id');
     }
@@ -201,15 +201,11 @@ class PortfolioSet extends BaseProject
 
   }
 
-  public function setLastModified()
-  {
-  }
-
   // VISIBILITY FUNCTIONS
 
   public function isVisible()
   {
-    return $this->visible;
+    return $this->project_get_visible();
   }
 
   public function setVisible($visible = true)
@@ -282,7 +278,16 @@ class PortfolioSet extends BaseProject
    */
   public function project_get_visible()
   {
-    return ($this->visible) ? 1 : 0;
+    $visible = $this->visible;
+    if ($this->isContest())
+    {
+      $ci = &get_instance();
+      $ci->load->model('SystemProject', 'sp', true);
+
+      $ci->sp->read_job(SystemProject::type_id("designtourney"), $this->contest_id);
+      $visible = $visible && $ci->sp->project_visible;
+    }
+    return $visible;
   }
 
   /**
@@ -293,7 +298,7 @@ class PortfolioSet extends BaseProject
   public function project_get_global_status()
   {
     // status is not currently used
-    return 0;
+    return 16;
   }
 
   /**
