@@ -151,7 +151,7 @@ SELECT DISTINCT
   dt_projects.spid as global_key,
   2 as object_type,
   dt_projects.id as object_key,
-  2300 as message_type -- 
+  2300 as message_type -- 2300 is set-generated
 FROM dt_projects
   INNER JOIN portfolio_sets on portfolio_sets.contest_id = dt_projects.id;
 
