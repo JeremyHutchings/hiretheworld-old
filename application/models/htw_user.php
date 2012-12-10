@@ -536,7 +536,7 @@ class HTW_User extends BaseProject
     {
       $keyword = $conditions['skill'];
       if( !empty($keyword) )
-        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills_and_subcategories ss where us.skill_id=ss.id and us.user_id=users.id ss.name like '%$keyword%'))");
+        $conditions['search'] = array('sql' => "(CONCAT(COALESCE(first_name, ' '), ' ', COALESCE(last_name, ' '), ' ', COALESCE(user_name, ' ')) LIKE '%$keyword%' OR EXISTS (SELECT * FROM users_skills us, skills_and_subcategories ss WHERE us.skill_id=ss.id AND us.user_id=users.id ss.name LIKE '%$keyword%'))");
       unset($conditions['search']);
     }
 
