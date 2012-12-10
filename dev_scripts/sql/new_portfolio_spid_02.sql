@@ -58,5 +58,5 @@ UPDATE projects AS p
 -- mark not-interested entries as not visible
 
 UPDATE projects AS p
-  INNER JOIN dt_entries AS e ON p.project_id = e.spid AND e.id <= 1344 AND e.rating = -1 AND e.withdrawn = 0
+  INNER JOIN dt_entries AS e ON p.project_id = e.spid AND e.id <= 1360 AND e.rating = -1 AND e.withdrawn = 0
   SET p.project_visible = 0;
