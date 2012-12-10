@@ -13,7 +13,7 @@
             <div class="average-rating"><?= round($avg_votes->avg, 1) ?></div>
           </div>
         <? else : ?>
-          <div class="unrated"><strong>unrated</strong></div>
+          <div class="unrated">unrated</div>
         <? endif ?>
       </div>
     <? endforeach ?>
