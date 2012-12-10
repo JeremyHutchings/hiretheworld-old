@@ -14,8 +14,8 @@ function refreshItems() {
 function createItemWrapper(data) {
   var thing = '<div class="item-wrapper row" id="item_' + data.item.id + '">';
   thing += '<div class="handle hide"><i class="icon-arrow-up"></i><i class="icon-arrow-down"></i></div>';
-  thing += '<div class="thumb pull-left"><div class="hidden-item-overlay hide"><p>Hidden</p></div><img class="img-rounded" src="' + data.file.link + '" /></div>';
-  thing += '<div class="item-info"><div class="delete-hide-btns"><a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a> <a href="#" class="delete-item"><i class="icon-remove delete-item"></i></a></div></div>';
+  thing += '<div class="thumb pull-left span2"><div class="hidden-item-overlay hide"><p>Hidden</p></div><img class="img-rounded" src="' + data.file.link + '" /></div>';
+  thing += '<div class="item-info span5"><div class="delete-hide-btns"><a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a> <a href="#" class="delete-item"><i class="icon-remove delete-item"></i></a></div></div>';
   thing += '</div>';
 
   thing = $(thing);
