@@ -95,7 +95,7 @@ BEGIN
     AND e.designer_id = user_id
     AND f.type = 13
     AND e_sp.project_visible = 1
-    ORDER BY e.rating;
+    ORDER BY e.rating desc;
 
     #select ps.id, ps.user_id, ps.cover_item_id, ps.title, ps.last_modified from portfolio_sets ps where user_id = user_id and ps.contest_id is not null order by cover_item_id desc limit 10; -- uncomment this to watch the progress, but it will make things slower
 
