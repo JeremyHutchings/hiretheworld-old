@@ -241,7 +241,7 @@ class Job extends BaseProject
              ->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left')
              ->join('users', 'users.id = fr_jobs.owner_id');
       $keyword = $conditions['search'];
-      $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name, ' ', users.user_name, ' ', users.email_address) like"] = "%$keyword%";
+      $conditions["CONCAT(COALESCE(fr_jobs.title, ' '), ' ', COALESCE(fr_jobs.description, ' '), ' ', COALESCE(skills.name, ' '), ' ', COALESCE(users.user_name, ' '), ' ', COALESCE(users.email_address, ' ')) LIKE"] = "%$keyword%";
       unset($conditions['search']);
     }
 
