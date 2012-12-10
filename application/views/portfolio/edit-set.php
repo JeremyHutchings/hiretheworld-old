@@ -46,7 +46,7 @@
                     </div>
                   <? endif ?>
 
-                  <div class="thumb pull-left<? if ($item->isCover()): ?> set-cover<? endif ?>">
+                  <div class="thumb pull-left<? if ($item->isCover()): ?> set-cover<? endif ?> span2">
                     <div class="hidden-item-overlay<? if($item->isVisible()): ?> hide<? endif ?>"><p>Hidden</p></div>
                     <img class="img-rounded" src="<?= $item->file()->thumb() ?>" />
                   </div>
@@ -54,7 +54,7 @@
                     <span class="tooltip-content hide">This image is the cover for this set. You can't hide or delete this image.</span>
                   <? endif ?>
 
-                  <div class="item-info">
+                  <div class="item-info span5">
 
                     <div class="delete-hide-btns<? if ($item->isCover()): ?> hide<? endif ?>">
                       <a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a>
