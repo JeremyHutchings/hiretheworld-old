@@ -217,7 +217,7 @@ $(function(){
   // Set up fields to be editable on the fly
   setupBinds();
 
-  $("img.lazy").lazyload();
+  $("img.lazy").lazyload( {effect: 'fadeIn'} );
 
   // everything else is ready... show placeholder text for fields which are still blank
   showPlaceholders();
