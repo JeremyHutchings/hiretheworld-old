@@ -4,7 +4,7 @@ $(function(){
   $('.rate-btn').click(function(ev)
   {
     ev.preventDefault();
-	var rating = parseInt($(this).children('input[name="rate-value"]').val());
+    var rating = parseInt($(this).children('input[name="rate-value"]').val());
     pushEvent('Vote for Entry', {'Rating':rating});
     if( !rating_clicked )
     {
@@ -168,15 +168,14 @@ $(function(){
   var base_url = $('#base_url').val();
   getEntries(base_url + 'designtourney/hotornot/entries_ajax/' + project_id + '/' + code + '/' + page + '/', false);
 
-
   //Expander code
-  $('.expander-content').hide();
+  $('#entries-button').click(function(ev) {
+    ev.preventDefault();
+    $(this).toggleClass('closed');
+    $('.expander-content').slideToggle();
 
-  $('.expander li#entries-button').removeClass('current');
+    // We just changed it to closed, change classes, etc to match
+    $(this).html(($(this).hasClass('closed')) ? 'Hide All Entries' : 'Show All Entries');
 
-  $('.expander').removeClass('frame light-grey');
-  $('.expander').toggleClass('closed');
-
-  var handler = expanderHandler('Hide All Entries', 'Show All Entries');
-  $('.expander li#entries-button a').click(handler);
+  });
 });

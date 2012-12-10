@@ -191,16 +191,19 @@ function get_assets($path)
       $assets['category'] = 'examples';
       break;
     case 'hotornot/preview':
-      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_preview.css',  'HTW/pagination.css'));
-      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/preview.js');
+      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_preview.css'));
+      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/preview.js');
+      $assets['style_version'] = 2;
       break;
     case 'hotornot/rate':
-      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_rating.css', 'HTW/pagination.css'));
-      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/rating.js');
+      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_rating.css'));
+      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/rating.js');
+      $assets['style_version'] = 2;
       break;
     case 'hotornot/done':
-      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_done.css', 'HTW/pagination.css'));
-      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/done.js');
+      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_done.css'));
+      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/done.js');
+      $assets['style_version'] = 2;
       break;
     case 'projects/startNewContest':
       $assets['style_version'] = 2;
