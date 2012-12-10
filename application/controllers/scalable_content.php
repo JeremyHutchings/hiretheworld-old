@@ -63,7 +63,7 @@ class Scalable_content extends CI_Controller {
     // if ($doesnt_exist || $invisible || $needs_auth ) {
     if ($doesnt_exist || $needs_auth ) {
       // This contest doesn't exist, is private, redirected, search engine excluded or otherwise not supposed to be part of the seo system
-      header('HTTP/1.0 404 Page Not Found');
+      show_404();
       return;
     }
 
@@ -82,6 +82,7 @@ class Scalable_content extends CI_Controller {
     if ($page_count == 0) {
       // Assume that this contest is private, deleted or has been otherwise removed from the seo system
       header('HTTP/1.0 404 Page Not Found');
+      show_404();
       return;
     }
 
