@@ -4,7 +4,7 @@
 
       <?= form_hidden('id', $set->id) ?>
       <?= form_hidden('spid', $set->spid) ?>
-      <?= form_input(array('name' => 'title', 'value' => $set->_html->title, 'placeholder' => 'Set title', 'class' => 'required input-xxlarge span12')) ?>
+      <?= form_input(array('name' => 'title', 'value' => $set->_html->title, 'placeholder' => 'Set title', 'class' => 'required input-xxlarge span12', 'maxlength' => 255)) ?>
 
 <? // these are unused, hidden form elements for the convenience of cloning when a new item is added ?>
       <div class="product-type hide">
