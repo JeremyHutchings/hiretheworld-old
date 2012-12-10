@@ -497,6 +497,32 @@ class File extends BaseModel
   }
 
   /**
+   * fix mime type of object
+   *
+   * This should only be called if we have the physical file to detect
+   * on, locally.
+   *
+   * Directly updates the database with new mime type if necessary.
+   *
+   * @param string
+   */
+  protected function fix_mime($path)
+  {
+    $mime_type = $this->get_mime_by_info($path);
+    if ($this->mime_type != $mime_type)
+    {
+      // update object mime type
+      $this->mime_type = $mime_type;
+
+      // also directly update the database so that we don't save this
+      // object if we don't intend to do so
+      $ci = &get_instance();
+      $ci->db->set('mime_type', $mime_type)->where('id', $this->id)->update('files');
+    }
+
+  }
+
+  /**
    * Adds a watermark to the image
    *
    * @param string $type : Type of watermark to add to the image
@@ -588,10 +614,17 @@ class File extends BaseModel
     {
       $content = $ci->s3->getObject($this->hashed_name, $this->type()->bucket);
       $location = self::$_UPLOAD_PATH.$this->hashed_name;
+
+      mkdir_p(dirname($location));
       file_put_contents($location, $content);
     }
     else
+    {
       $location = self::$_UPLOAD_PATH.$this->hashed_name;
+    }
+
+    // fix mime type if necessary
+    $this->fix_mime($location);
 
     $file_info = pathinfo($this->hashed_name);
     $thumb = self::$_UPLOAD_PATH.$file_info['dirname'].'/thumb_'.$file_info['basename'];
@@ -642,12 +675,14 @@ class File extends BaseModel
         $success = true;
     }
 
-    if($success)
-      unlink($thumb);
-
-    if( $this->is('confirmed') )
+    if ($success)
     {
-      unlink($location);
+      unlink($thumb);
+    }
+
+    if ($this->is('confirmed'))
+    {
+      rmdir_p($location);
     }
 
     return $success;
