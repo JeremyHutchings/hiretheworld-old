@@ -1259,23 +1259,29 @@ class Users extends CI_Controller {
   /**
    *
    * Displays a users Profile
+   *
    * @param  string  $username            The user name who's profile you want to display
+   * @param  string  $page                The page type to display (portfolio, feedback, featured)
    * @param  string  $filter_by_tag_name  The name of the tag to filter by
    * @param  integer $filter_by_tag_type  The type of the tag to filter by
-   *
    */
-  function profile($username = '', $filter_by_tag_name = null, $filter_by_tag_type = null)
+  function profile($username = '', $page = null, $filter_by_tag_name = null, $filter_by_tag_type = null)
   {
+    $this->output->enable_profiler();
     ini_set('memory_limit', '40M');
-    if( !$username and !$this->auth_user->loggedIn() )
+    if (empty($username))
     {
-      $this->session->set_usermsg(9, 'Please log in to access your profile.');
-      redirect('users/login');
-      return;
-    }
-    if( !$username ) $username = $this->auth_user->user_name;
+      if (!$this->auth_user->loggedIn())
+      {
+        $this->session->set_usermsg(9, 'Please log in to access your profile.');
+        redirect('users/login');
+        return;
+      }
 
-    if( !$this->user->readFromUsernameOrEmail($username) || $this->user->banned )
+      $username = $this->auth_user->user_name;
+    }
+
+    if ((!$this->user->readFromUsernameOrEmail($username)) || $this->user->banned)
     {
       // handle user aliases with 301
       if ((!$this->user->banned) && $this->user->readCurrentAlias($username))
@@ -1301,36 +1307,14 @@ class Users extends CI_Controller {
       return;
     }
 
-    /*
-    if ($this->auth_user->id === $this->user->id)
-    {
-      if($viewPublic)
-        $data['edit'] = ($viewPublic == true) ? false : true;
-      else
-        $data['edit'] = true;
-    }
-    else
-      $data['edit'] = false;
-    */
-
     $data['owns'] = $this->auth_user->id === $this->user->id;
-    //$data['sections'] = $this->user->getProfileSectionOrder();
-    //$data['numberOfSections'] = count(htw_user::$_PROFILE_SECTIONS);
-    //$data['featuredSkills'] = $this->user->getFeaturedSkills();
-
-    $this->fr_user = $this->user->childModel('fr_user');
-    $this->dt_user = $this->user->childModel('dt_user');
 
     // models
     $this->load->model('project', 'project', true);
     $this->load->model('job', 'job', true);
-    //$this->load->model('category', 'category', true);
     $this->load->model('skill', 'skill', true);
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('projectwinner', 'projectwinner', true);
-    //$this->load->model('subcategory', 'subcategory', true);
-    //$this->load->model('employment', 'employment', true);
-    //$this->load->model('education', 'education', true);
     $this->load->model('users_links', 'users_links', true);
     $this->load->model('portfolioSet', 'portfolioSet', true);
     $this->load->model('portfolioItem', 'portfolioItem', true);
@@ -1347,14 +1331,11 @@ class Users extends CI_Controller {
     $this->load->helper('encoding_helper');
     $this->load->helper('session');
 
-    set_OG_data( $this->user, $data );
+    set_OG_data($this->user, $data);
+
     // Passing models to the view
-    //$data['categoryObject'] = $this->category;
-    //$data['subcategoryObject'] = $this->subcategory;
     $data['userObject'] = $this->htw_user;
     $data['skillObject'] = $this->skill;
-    //$data['employmentObject'] = $this->employment;
-    //$data['educationObject'] = $this->education;
     $data['users_links'] = $this->users_links->all($this->user->id);
     $data['systemProjectObj'] = $this->systemproject;
     $data['assignmentObject'] = $this->assignment;
@@ -1367,8 +1348,8 @@ class Users extends CI_Controller {
     $data['entryObj'] = $this->entry;
 
     $data['user'] = $this->user;
-    $data['fr_user'] = $this->fr_user;
-    $data['dt_user'] = $this->dt_user;
+    $data['fr_user'] = $this->user->childModel('fr_user');
+    $data['dt_user'] = $this->user->childModel('dt_user');
     $data['roles'] = $this->getRoles();
     $data['skills'] = $this->skill->all();
 
@@ -1377,66 +1358,43 @@ class Users extends CI_Controller {
       $data['filter_by_tag_id'] = $this->tag->id;
     }
 
-    $data = $this->hireMeData($data, $this->user, null);
-
-    if(!$data['owns'])
-    {
-      $openJobs = $this->auth_user->childModel('fr_user')->jobs(array('open', 'pending'), true);
-      $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id', 'Start a New Project', 0);
-      $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
-    }
-
-    $data['view'] = 'profile/view';
-
     $data = array_merge($data, $this->getUserFeedback($this->user));
 
-    //$data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
-    if (isset($data['filter_by_tag_id'])) {
-      $data['portfolio'] = $this->user->portfolio($data['filter_by_tag_id']);
-    } else {
-      $data['portfolio'] = $this->user->portfolio();
-    }
+    $data['portfolio'] = (isset($data['filter_by_tag_id'])) ? $this->user->portfolio($data['filter_by_tag_id']) : $this->user->portfolio();
     $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id);
     $data['featured'] = $this->user->featuredPortfolio();
-
-    $data['canonical'] = current_page();
-    $data['assets'] = get_assets('users/profile');
-    // TODO determine what these do, remove if unused
-    $data['update_data'] = $this->getUserFeedback($this->user);
-    $data['update_view'] = 'profile/update';
-    $data['filter_type'] = 'all';
-
-    $data['countries'] = $this->country->countryDropDownList();
-    if( $this->user->address()->country()->code == 'CA' or $this->user->address()->country()->code == 'US' )
-    {
-      $this->load->model('province', 'province', true);
-      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
-      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
-    }
-
-    $user = get_rating_user();
-    $project_id = $this->user->project_get_project_id();
-    $project_ids = extract_subelements_from_array($data['portfolio'], 'spid');
-
-    Project_View::add(null, $project_id);
-
-    $data['project_global_id'] = $project_id;
-    $data['loved'] = (Project_Love::statusByProject($user, $project_id)) ? 1 : 0;
-    $data['viewed'] = (Project_View::statusByProject($user, $project_id)) ? 1 : 0;
-    $data['love_count'] = Project_Love::countByProject($project_id);
-    $data['view_count'] = Project_View::countByProject($project_id);
-
-    $data['user_loves'] = Project_Love::statusByProject($user, $project_ids);
-    $data['user_views'] = Project_View::statusByProject($user, $project_ids);
-    $data['project_loves'] = Project_Love::countByProject($project_ids);
-    $data['project_views'] = Project_View::countByProject($project_ids);
-
-    $data['page_title'] = 'Profile of '.$this->user->displayName(true);
-    $data['page_description'] = $this->user->getPageDescription();
 
     $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
+
+    // user views and loves
+    $project_id = $this->user->spid;
+    $data['project_global_id'] = $project_id;  // this is the user record's project id
+
+    $data['loved'] = (Project_Love::statusByProject(null, $project_id)) ? 1 : 0;
+    $data['viewed'] = (Project_View::statusByProject(null, $project_id)) ? 1 : 0;
+    $data['love_count'] = Project_Love::countByProject($project_id);
+    $data['view_count'] = Project_View::countByProject($project_id);
+
+    // record that the current viewer has seen this project
+    Project_View::add(null, $project_id);
+
+    // project views and loves
+    $project_ids = extract_subelements_from_array($data['portfolio'], 'spid');
+    $data['user_loves'] = Project_Love::statusByProject(null, $project_ids);
+    $data['user_views'] = Project_View::statusByProject(null, $project_ids);
+    $data['project_loves'] = Project_Love::countByProject($project_ids);
+    $data['project_views'] = Project_View::countByProject($project_ids);
+
+    // standard view setup
+    $data['canonical'] = current_page();
+    $data['assets'] = get_assets('users/profile');
+    $data['view'] = 'profile/view';
+    $data['update_view'] = 'profile/update';
+
+    $data['page_title'] = 'Profile of '.$this->user->displayName(true);
+    $data['page_description'] = $this->user->getPageDescription();
 
     // destroy scache to give more memory to views
     BaseModel::scache_destroy();
