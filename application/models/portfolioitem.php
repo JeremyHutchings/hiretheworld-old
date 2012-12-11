@@ -77,7 +77,7 @@ class PortfolioItem extends BaseProject
    */
   public function parentSet()
   {
-    return $this->getRelatedModel('PortfolioSet', 'set_id');
+    return $this->getRelatedModelTemp('PortfolioSet', 'set_id');
   }
 
   /**
@@ -108,20 +108,23 @@ class PortfolioItem extends BaseProject
    * if the item was custom uploaded.
    *
    * @access public
-   * @return void
+   * @return object
    */
   public function entry()
   {
-    $index = '_portfolioitem_' . $this->id . '_entry';
-    if ($this->isEntry() && !isset($this->_custom_vars[$index]))
-    {
-      $this->$index = NULL;
+    $self = $this;
+    return $this->cache(__METHOD__, function($id) use ($self) {
+      if (!$self->isEntry())
+      {
+        return null;
+      }
+
       $ci = &get_instance();
-      $ci->load->model('entry', 'entry', true);
-      $this->$index = $ci->entry->read($this->file()->source_id);
-      $this->_custom_vars[$index] = $this->$index;
-    }
-    return $this->$index;
+      $entry = $ci->load->model_temp('entry', true);
+      $entry->read($self->file()->source_id);
+
+      return $entry;
+    }, array($this->id));
   }
 
   /**
@@ -150,20 +153,19 @@ class PortfolioItem extends BaseProject
    */
   public function getTags($type = null)
   {
-    $this->index = '_portfolioitem_tags_' . $this->id . '_tags_' . $type;
-
-    if ( !isset($this->_custom_vars[$this->index] ) )
-    {
+    $self = $this;
+    return $this->scache(__METHOD__, function($id, $type = null) use ($self) {
       $ci = &get_instance();
-      $ci->load->model('tag');
-      if ($type !== null) {
-        $this->index = $this->tag->getTagsForThing($this->spid, Tag::$_TYPES[$type]);
-      } else {
-        $this->index = $this->tag->getTagsForThing($this->spid);
+      $tag = $ci->load->model_temp('tag', true);
+      if ($type !== null)
+      {
+        return $tag->getTagsForThing($self->spid, Tag::$_TYPES[$type]);
       }
-    }
-
-    return $this->index;
+      else
+      {
+        return $tag->getTagsForThing($this->spid);
+      }
+    }, array($this->id, $type));
   }
 
   public function setTags($tags, $type)

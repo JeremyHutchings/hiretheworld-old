@@ -71,15 +71,10 @@ class PortfolioSet extends BaseProject
    */
   public function items()
   {
-    $index = '_portfolioset_items_' . $this->id;
-
-    if ( !isset($this->_custom_vars[$index] ) )
-    {
-      $this->$index = $this->_ci->db->where('set_id = '.$this->id)->where('portfolio_items.deleted', 0)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->order_by('portfolio_items.sort_order', 'asc')->get('portfolio_sets')->result();
-      $this->_custom_vars[$index] = true;
-    }
-
-    return $this->$index;
+    return $this->cache(__METHOD__, function($id) {
+      $ci = &get_instance();
+      return $ci->db->where('set_id', $id)->where('portfolio_items.deleted', 0)->join('portfolio_items', 'portfolio_sets.id = portfolio_items.set_id')->order_by('portfolio_items.sort_order', 'asc')->get('portfolio_sets')->result();
+    }, array($this->id));
   }
 
   /**
@@ -90,15 +85,10 @@ class PortfolioSet extends BaseProject
    */
   public function numberOfItems()
   {
-    $index = '_portfolioset_numitems_' . $this->id;
-
-    if ( !isset($this->_custom_vars[$index] ) )
-    {
-      $this->$index = $this->_ci->db->where('set_id = '.$this->id)->where('portfolio_items.deleted', 0)->where('portfolio_items.visible', 1)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->order_by('portfolio_items.sort_order', 'asc')->count_all_results('portfolio_sets');
-      $this->_custom_vars[$index] = true;
-    }
-
-    return $this->$index;
+    return $this->cache(__METHOD__, function($id) {
+      $ci = &get_instance();
+      return $ci->db->where('set_id', $id)->where('portfolio_items.deleted', 0)->where('portfolio_items.visible', 1)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->count_all_results('portfolio_sets');
+    }, array($this->id));
   }
 
   /**
@@ -115,18 +105,18 @@ class PortfolioSet extends BaseProject
 
   public function owner()
   {
-    return $this->getRelatedModel('htw_user', 'user_id');
+    return $this->getRelatedModelTemp('htw_user', 'user_id');
   }
 
   /**
    * coverItem retrieves cover item based on cover_item_id.
    *
    * @access public
-   * @return void
+   * @return object
    */
   public function coverItem()
   {
-    return $this->getRelatedModel('portfolioItem', 'cover_item_id');
+    return $this->getRelatedModelTemp('portfolioItem', 'cover_item_id');
   }
 
   public function setCoverItem($cover_item)
@@ -166,7 +156,7 @@ class PortfolioSet extends BaseProject
 
     if ($this->isContest())
     {
-      $contest = $this->getRelatedModel('project', 'contest_id');
+      $contest = $this->getRelatedModelTemp('project', 'contest_id');
     }
 
     return $contest;
@@ -181,19 +171,19 @@ class PortfolioSet extends BaseProject
    */
   public function getTags($type = null)
   {
-    $this->index = '_portfolioset_tags_' . $this->id . '_tags_' . $type;
-
-    if ( !isset($this->_custom_vars[$this->index] ) )
-    {
-      $this->_ci->load->model('tag');
-      if ($type !== null) {
-        $this->index = $this->tag->getTagsForThing($this->spid, Tag::$_TYPES[$type]);
-      } else {
-        $this->index = $this->tag->getTagsForThing($this->spid);
+    $self = $this;
+    return $this->scache(__METHOD__, function($id, $type = null) use ($self) {
+      $ci = &get_instance();
+      $tag = $ci->load->model_temp('tag', true);
+      if ($type !== null)
+      {
+        return $tag->getTagsForThing($self->spid, Tag::$_TYPES[$type]);
       }
-    }
-
-    return $this->index;
+      else
+      {
+        return $tag->getTagsForThing($this->spid);
+      }
+    }, array($this->id, $type));
   }
 
   public function setTags($tags)
@@ -243,15 +233,12 @@ class PortfolioSet extends BaseProject
    */
   public function comments($deleted = 0)
   {
-    $index = '_comments_' . $this->id;
-    if (!isset($this->_custom_vars[$index]))
-    {
-      $project_id = $this->project_get_project_id();
-
+    $self = $this;
+    return $this->scache(__METHOD__, function($id, $deleted = 0) use ($self) {
       $ci = &get_instance();
       $ci->db
         ->from('comments')
-        ->where('project_id', $project_id)
+        ->where('project_id', $self->spid)
         ->where('freelancer_id', null)
         ->where('feedback', 0)
         ->order_by('date', 'desc');
@@ -261,10 +248,8 @@ class PortfolioSet extends BaseProject
         $ci->db->where('deleted', 0);
       }
 
-      $this->_custom_vars[$index] = $ci->db->get()->result();
-    }
-
-    return $this->_custom_vars[$index];
+      return $ci->db->get()->result();
+    }, array($this->id, $deleted));
   }
 
   /****************************************************************
@@ -281,12 +266,9 @@ class PortfolioSet extends BaseProject
     $visible = $this->visible;
     if ($this->isContest())
     {
-      $ci = &get_instance();
-      $ci->load->model('SystemProject', 'sp', true);
-
-      $ci->sp->read_job(SystemProject::type_id("designtourney"), $this->contest_id);
-      $visible = $visible && $ci->sp->project_visible;
+      $visible = $visible && $this->systemProject()->project_visible;
     }
+
     return $visible;
   }
 

@@ -1266,7 +1266,7 @@ class Users extends CI_Controller {
    */
   function profile($username = '', $filter_by_tag_name = null, $filter_by_tag_type = null)
   {
-    ini_set('memory_limit', '48M');
+    ini_set('memory_limit', '40M');
     if( !$username and !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in to access your profile.');
@@ -1437,6 +1437,9 @@ class Users extends CI_Controller {
     $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
+
+    // destroy scache to give more memory to views
+    BaseModel::scache_destroy();
 
     $this->load->view('includes/main', $data);
   }
