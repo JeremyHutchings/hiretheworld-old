@@ -21,8 +21,13 @@ function createItemWrapper(data) {
   thing = $(thing);
 
   // cheat and clone the elements
-  $('.product-type:last').clone().children('select').attr('name', 'item-prod-type_' + data.item.id).appendTo(thing.find('.item-info'));
-  $('.image-description:last').clone().children('textarea').attr('name', 'item-desc_' + data.item.id).attr('id', 'item-desc_' + data.item.id).appendTo(thing.find('.item-info'));
+  prod_type_clone = $('.product-type:last').clone();
+  prod_type_clone.children('select').attr('name', 'item-prod-type_' + data.item.id);
+  prod_type_clone.appendTo(thing.find('.item-info'));
+
+  img_desc_clone = $('.image-description:last').clone();
+  img_desc_clone.children('textarea').attr('name', 'item-desc_' + data.item.id).attr('id', 'item-desc_' + data.item.id);
+  img_desc_clone.appendTo(thing.find('.item-info'));
 
   return thing;
 }
