@@ -87,8 +87,7 @@ class DT_User extends HTW_User {
       ->join('projects', 'dt_projects.spid=projects.project_id')
       ->where('dt_entries.designer_id', $this->id)
       ->where('dt_projects.deleted', 0)
-      ->where('projects.project_visible', 1)
-      ->order_by('dt_entries.rating', 'desc');
+      ->where('projects.project_visible', 1);
 
     if ($contest)
     {
@@ -124,6 +123,8 @@ class DT_User extends HTW_User {
     if( !isset($this->_custom_vars[$index]) )
     {
       $query = $this->buildQuery($contest, $includePrivate, $includeWithdrawn);
+      $query->order_by('dt_entries.rating', 'desc');
+
       $this->$index = $query->get()->result();
       $this->_custom_vars[$index] = true;
     }

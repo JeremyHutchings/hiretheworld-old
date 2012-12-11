@@ -1321,7 +1321,6 @@ class Users extends CI_Controller {
     $this->load->model('tag');
     $this->load->model('file');
     $this->load->model('users_links', 'users_links', true);
-    $this->load->model('rating', 'rating', true);
     $this->load->model('systemproject', 'systemproject', true);
     $this->load->model('entry', 'entry', true);
 
@@ -1397,13 +1396,6 @@ class Users extends CI_Controller {
     // record that the current viewer has seen this project
     Project_View::add(null, $project_id);
 
-    // project views and loves
-    $project_ids = extract_subelements_from_array($data['portfolio'], 'spid');
-    $data['user_loves'] = Project_Love::statusByProject(null, $project_ids);
-    $data['user_views'] = Project_View::statusByProject(null, $project_ids);
-    $data['project_loves'] = Project_Love::countByProject($project_ids);
-    $data['project_views'] = Project_View::countByProject($project_ids);
-
     // which tab are we on?
     $tab = (empty($tab)) ? 'portfolio' : $tab;
     switch ($tab)
@@ -1416,6 +1408,13 @@ class Users extends CI_Controller {
       case 'portfolio' :
         if ((!empty($data['portfolio'])) || ($data['owns']))
         {
+          // project views and loves
+          $project_ids = extract_subelements_from_array($data['portfolio'], 'spid');
+          $data['user_loves'] = Project_Love::statusByProject(null, $project_ids);
+          $data['user_views'] = Project_View::statusByProject(null, $project_ids);
+          $data['project_loves'] = Project_Love::countByProject($project_ids);
+          $data['project_views'] = Project_View::countByProject($project_ids);
+
           break;
         }
       case 'feedback' :

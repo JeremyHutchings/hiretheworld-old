@@ -262,7 +262,8 @@ class Tag extends BaseModel
       }
 
       $user_id = $this->db->escape($user_id);
-      $this->_ci->db->select('projects.project_owner_id, tag_id, tag_name, tag_type, tag_url, count(*) as tag_count
+      $this->_ci->db->select('
+        projects.project_owner_id, tag_id, tag_name, tag_type, tag_url, count(*) as tag_count
         from tag_links
         inner join tags on tags.id = tag_links.tag_id
         inner join projects on projects.project_job_id = tag_links.source_id
