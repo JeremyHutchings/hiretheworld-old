@@ -1,139 +1,228 @@
-var hash;
-if(window.location.hash == '#overview' || window.location.hash == '#feedback' || window.location.hash == '#portfolio' || window.location.hash == '#hire-me')
+/**
+ * Show the placeholder text in the spans when the field is blank when the page loads
+ */
+function showPlaceholders()
 {
-  hash = window.location.hash;
-  window.location.hash = '';
+  $('.editable').each( function() {
+    if ( $.trim($(this).html()) === '' )
+    {
+      var placeholder_text = $(this).next('form').children().first().attr('placeholder_html') || $(this).next('form').children().first().attr('placeholder');
+      $(this).addClass('placeholder').html(placeholder_text);
+    }
+  });
 }
 
-function showHireMe()
-{
-  if($('input[name="showFallr"]').val() == 'true')
-  {
-    $.fallr('show', {
-      content: "We've saved the last project description you were working on. Would you like to continue editing it?",
-      buttons : {
-        'edit-draft' : { text : 'No thanks!', onclick : clearDraft },
-        'clear-draft' : { text : "YES, that's awesome!", onclick : editDraft }
+/*
+ * saveField only saves the first field in the form. This limit is OK for the
+ * profile page because only one field should be editable at a time.
+ *
+ * @param ev event
+ * @access public
+ * @return void
+ */
+function saveField(ev) {
+  var form;
+  if ($(ev.target).is('form')) {
+    form = $(ev.target);
+  } else {
+    form = $(ev.target).parents('form');
+  }
+  var field = form.children('input:first, select:first, textarea:first');
+  var new_val = $.trim(field.val());
+  var placeholder_text = field.attr('placeholder_html') || field.attr('placeholder');
+  var orig_field = form.prev('.editable');
+  var orig_val = $.trim(orig_field.text());
+
+  // only save if the value has changed
+
+  // if new val is blank on a required field, we don't do anything
+  // if new val is blank and it was blank to begin with, we don't do anything
+  if ( new_val === '' && ( field.is('.required') || orig_val === placeholder_text) ) {
+  } else if ( new_val !== orig_val ) { // if new val has been changed
+
+    // if it's the skills select, wrap the items in spans
+    if ( form.is('#skill-form') ) {
+      var val_array = $('#skills').val();
+      if (val_array.length > 0) {
+        new_val = "";
+        for ( i=0; i < val_array.length; i++) {
+          new_val += '<span class="skill-item">' + val_array[i] + '</span>\n';
+        }
       }
+    // if it's any other select, get the option's text rather than the val
+    } else if ( field.is('select') ) {
+      new_val = field.children('option:selected').html();
+    }
+
+    form.ajaxSubmit(function(data) {
+      orig_field.empty().append(new_val).removeClass('placeholder').stop().effect('highlight');
+      showPlaceholders();
     });
   }
+  cancelField(ev);
+  return false; // return false to prevent normal browser submit
 }
 
-function editDraft()
-{
-  $('div#invite-box').hide();
-  $('div#post-a-job').show();
-  $.fallr('hide');
-  $('select[name="job_id"]').val('0');
+function cancelField(ev) {
+  var form;
+  if ($(ev.target).is('form')) {
+    form = $(ev.target);
+  } else {
+    form = $(ev.target).parents('form');
+  }
+  form.hide().siblings('.editable').show();
 }
 
-function clearDraft()
-{
-  $('div#post-a-job').find('input:not([type="hidden"],[type="submit"]), textarea, select').val('');
-  $('div#post-a-job input[name="job_skills"]').val('[]');
-  $('div#post-a-job').find('input[name="amount"], input[name="esitmated_start_date"], input[name="budget_type_id"], input[name="budget"]').val('');
-  $('div#post-a-job ').val('0');
-  $('div#post-a-job input[name="now_or_later"]#immediate').attr('checked', true);
-  $('div#post-a-job .hidden').hide();
-  $('div#post-a-job #skills').val('').trigger("liszt:updated");
-  $.fallr('hide');
-  $.get($('#base_url').val() + 'ajax/deleteCookie/' + $('input[name="cookie_name"]').val()) + '/';
-  $('#files-container .file .file-remover').click();
+function resizeChzn() {
+  // make the box as wide as the last textarea
+  $('#skills_chzn').css('width', $('#about-edit-box').width());
 }
 
-var page_title;
+function setupMasonry() {
+  $("#boxes-container").masonry({itemSelector:".set-wrapper"});
+}
+
+function setupBinds() {
+  var d = $(document);
+
+  // set up hover, unhover and click states
+  d.on({mouseenter: function() {
+    $(this).addClass('hoveredit');
+  }, mouseleave: function() {
+    $(this).removeClass('hoveredit');
+  }, click: function() { 
+    $(this).hide().next('form').show().children().first().focus().select();
+  }}, ".editable");
+
+  // read more, read less
+  d.on({click: function() {
+    if ($(this).hasClass("closed")) {
+      $(this).removeClass("closed").addClass("open").height('auto');
+    } else {
+      $(this).removeClass("open").addClass("closed").removeAttr('style');
+    }
+  }}, ".collapsible");
+
+  // set up chosen for skills
+  $('#skills').chosen({add_new_options: true, required: true, default_text: ''});
+
+  // Adjust the chosen's width
+  resizeChzn();
+  $(window).resize(resizeChzn);
+
+  // reroute most submits to saveField function, and bind escape to cancel the field
+  $('form').not('#avatar-form, #new-set-form').submit(function(ev) {
+    ev.preventDefault();
+    saveField(ev);
+  })
+  .keyup(function(ev) {
+    if (ev.keyCode === 27) { cancelField(ev); }
+  });
+
+  // save on blur
+  $('form.autosave').focusout(saveField);
+
+  // modal forms for avatar and new set
+  $('#avatar-form, #new-set-form').submit(function(ev) {
+    ev.preventDefault();
+  });
+  d.on({click: function(e) {
+    $('#avatar-form').ajaxSubmit({
+      dataType: 'json',
+      success: function(data) {
+        if(data.avatarlink !== '') {
+          $('img.avatar').attr("src", data.avatarlink);
+        }
+      },
+      error: function() {
+        alert('An error occurred!');
+      }
+    });
+    $('#avatar-modal').modal('hide');
+  }}, '#avatar-submit');
+
+  d.on({click: function(e) {
+    $('#new-set-form').ajaxSubmit({
+      dataType: 'json',
+      success: function(data) {
+        window.location.href = data.link;
+      },
+      error: function() {
+        alert('An error occurred!');
+      }
+    });
+    $('#new-set-modal').modal('hide');
+  }}, '#new-set-submit');
+
+  // if user's just switching between the input and select and div (fake
+  // select), don't autosave. this is necessary because the form's blur
+  // event is triggered when a field is blurred, even if the destination
+  // field are within the same form
+  /* doesn't work because of funky event bubbling
+  var onFormBlur;
+  $('#skill-form').on('blur', 'input, select, div, ul, li', function(ev) {
+    if (ev.target != this) return true;
+    onFormBlur = setTimeout(function() {
+      $('#skill-form').submit();
+    }, 1000);
+    ev.stopPropagation();
+  }).on('click', 'input, select, div, ul, li', function(ev) {
+    if (ev.target != this) return true;
+    clearTimeout(onFormBlur);
+    ev.stopPropagation();
+  });
+  */
+
+  // set-info overlay
+  d.on({mouseenter: function() {
+    $(this).find('.set-info-overlay, .edit-hide-wrapper').stop(true, true).fadeIn();
+  }, mouseleave: function() {
+    $(this).find('.set-info-overlay, .edit-hide-wrapper').stop(true, true).fadeOut();
+  }}, ".set-wrapper");
+
+  // edit, featured, hide
+  d.on({click: function() {
+    var that = $(this);
+    var id = $(this).parents('.set-info-overlay').siblings('input[name="set_id"]').val();
+    var url = '';
+    if ( $(this).children('i').hasClass('icon-eye-close') ) {
+      url = $('#base_url').val() + 'portfolios/hideSet/' + id;
+      $.getJSON(url, function() {
+        that.html('<i class="icon-eye-open"></i> Show');
+        that.parents('.set-info-overlay').siblings('.hidden-set-overlay').show();
+      });
+    } else {
+      url = $('#base_url').val() + 'portfolios/showSet/' + id;
+      $.getJSON(url, function() {
+        that.html('<i class="icon-eye-close"></i> Hide');
+        that.parents('.set-info-overlay').siblings('.hidden-set-overlay').hide();
+      });
+    }
+  }}, ".hide-btn");
+
+  // love button
+  d.on({click:function(ev) {
+    ev.preventDefault();
+    count_love(this);
+  }}, '.love-btn');
+
+  // change hash when a tab is clicked
+  d.on({click: function() {
+    document.location.hash = $(this).attr('href');
+  }}, "[data-toggle=tab]");
+}
 
 $(function(){
-  // Set the page title
-  page_title = $('title').html();
 
-  $('ul#tabs li#overview').addClass('current');
+  // Set up fields to be editable on the fly
+  setupBinds();
 
-  $('#hire-me.action-tab').live('click', function(ev){
-    ev.preventDefault();
-    var name = $(this).attr('id');
-    window.History.pushState({state:name}, null, '?'+name);
-  });
+  $("img.lazy").lazyload( {effect: 'fadeIn'} );
 
-  $('a.portfolio-detail').live('click', function(ev){
-    ev.preventDefault();
-    var id = $(this).parents('.portfolio-box').find('input[name="field_id"]').val();
-    var parent = $(this).parents('#section-container');
-    $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id+'/', function(data)
-    {
-      parent.hide();
-      parent.next('#portfolio-detail').html(data.view).show();
+  // everything else is ready... show placeholder text for fields which are still blank
+  showPlaceholders();
 
-      var image = $('div#image-container').find('img');
-      $('a#show-portfolio').click(function(ev){
-        ev.preventDefault();
-        parent.show();
-        parent.next('#portfolio-detail').html('').hide();
-      });
-    }).error(function(){alert('Sorry, the image you are trying to view does not exist.');})
-  });
-
-  $('ul#tabs li').live('click', function(ev){
-    ev.preventDefault();
-    var name = $(this).attr('id');
-    window.History.pushState({state:name}, null, '?'+name);
-  });
-
-  $('a.view-tabs').live('click', function(ev){
-    ev.preventDefault();
-    $('ul#tabs li#'+$(this).attr('id')).click();
-  });
-
-  $('a.invite-button').live('click', function(ev){
-    ev.preventDefault();
-    $(this).hide();
-    $('div#invite-box').show();
-  });
-
-  $('a.send-invitation').live('click', function(ev){
-    ev.preventDefault();
-    var job_id = $('select[name="job_id"]').val();
-    if($(this).hasClass('disabled') || job_id < 1)
-      return;
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    var candidate_name = $('input[name="candidate_name"]').val();
-    var candidate_id = $('input[name="candidate_id"]').val();
-    var invMsg = $('textarea[name="invite_msg"]').val();
-    var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + job_id+'/';
-    var job_name = $('select[name="job_id"] option:selected').text();
-    var self = $(this);
-    $.getJSON(url, {msg: invMsg}, function(data){
-        if( data === true )
-        {
-          var invite_msg = 'Congratulations! You\'ve invited ' + candidate_name + ' to \"<a href="'+$('#base_url').val()+'freelance/jobs/view/'+job_id+'/invited/#applicants">'+job_name+'</a>\"<br />';
-          $.fallr('show', {
-             content: invite_msg,
-             buttons: {
-                button1: {text: 'OK',
-                               onclick: function()  {
-                                window.history.back();
-                               }
-                             }
-             }
-          });
-          // remove option from dropdown menu to prevent employer from re-inviting freelancer without refreshing
-          $('select[name="job_id"] option:selected').remove();
-          $('select[name="job_id"]').val("");
-          // clear message text
-          $('textarea[name="invite_msg"]').val("");
-          $('#invite-box').slideUp();
-          // hides invite buttons (except for invited message) if no more jobs ("Select One ..." option always there)
-          if( $('select[name="job_id"] option').size() == 1 )
-          {
-            $('#jobSelector').slideUp();
-          }
-          $('#post-a-job').slideDown();
-        }
-        $.modal.close();
-      }
-    );
-  });
-
+  // qtips!
   $("img.approval_badge").each(function(){
     $(this).qtip({
       content: $(this).next('.approval_badge_tooltip').html(),
@@ -149,50 +238,36 @@ $(function(){
     });
   });
 
-  setRequired();
+  $('.set-type').each(function() {
+    $(this).qtip({
+      content: $(this).children('span').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'top center',
+        at: 'bottom center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
+  });
+  // Run the hearts and loves tooltip thing
+  count_setup_tips();
 
-  $(window).bind('statechange',
-    function()
-    {
+  /* TABS */
 
-      var name = History.getState().data.state;
-      $('a.add-info:not(.hidden)').show();
-      $('div#body:not(.hidden)').show();
-      $('ul#tabs').find('li').removeClass('current');
-      $('#hire-me.action-tab').removeClass('current');
-      if(name == 'hire-me')
-      {
-        pushEvent('Hire Me');
-        $('#hire-me.action-tab').addClass('current');
-        $('#portfolio-sidebar-container').hide();
-        showHireMe();
-      }
-      else
-      {
-        $('ul#tabs').find('li#'+name).addClass('current');
-        $('#portfolio-sidebar-container').show();
-      }
+  $('#profile-tabs a').click(function(e) {
+    e.preventDefault();
+    $(this).tab('show');
+  });
+  $('#profile-tabs a:first').tab('show');
+  var activeTab = $('[href=' + window.location.hash + ']');
+  // TODO: jshint says 'expected an assignment or function call and instead saw an expression':
+  activeTab && activeTab.tab('show');
 
-      if ((name != 'hire-me') && ($('#profile-tabs-' + name).length == 0))
-      {
-        name = $('#active-profile-tab').html();
-      }
+});
 
-      $('div.page-container').hide();
-      $('div#tabs-container').nextAll('div.page-container#'+name).show();
-
-      // Make sure that the page title is set correctly
-      $('title').html(page_title);
-    }
-  );
-
-  var re = /\?portfolio|\?feedback|\?hire-me/i;
-  if(re.test(window.location.search))
-    window.History.Adapter.trigger(window, 'statechange');
-  else if(hash)
-    window.History.replaceState({state:hash.substring(1)}, page_title, '?'+hash.substring(1));
-  else if(window.History.getState().data.state)
-    window.History.Adapter.trigger(window, 'statechange');
-  else
-    window.History.replaceState({state:'overview'}, page_title, '?overview');
-})
+$(window).load(function() {
+  setupMasonry();
+});

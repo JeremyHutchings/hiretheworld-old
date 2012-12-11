@@ -7,7 +7,7 @@
  * @package HTW
  * @subpackage users
  */
-class HTW_User extends BaseModel
+class HTW_User extends BaseProject
 {
   /**#@+
    * @access public
@@ -15,6 +15,8 @@ class HTW_User extends BaseModel
 
   /** @var integer users id */
   var $id;
+  /** @var integer system project id*/
+  var $spid;
   /** @var integer fb_id */
   var $fb_id;
   /** @var integer li_id */
@@ -236,6 +238,11 @@ class HTW_User extends BaseModel
   {
     parent::__construct();
     $this->_table = 'users';
+
+    $this->_project_type = 99; // arbitrary number
+    $this->_project_field_owner_id = 'id';
+    $this->_project_field_deleted = 'banned';
+    $this->_project_field_name = 'user_name';
   }
 
   /**
@@ -529,7 +536,7 @@ class HTW_User extends BaseModel
     {
       $keyword = $conditions['skill'];
       if( !empty($keyword) )
-        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills_and_subcategories ss where us.skill_id=ss.id and us.user_id=users.id ss.name like '%$keyword%'))");
+        $conditions['search'] = array('sql' => "(CONCAT(COALESCE(first_name, ' '), ' ', COALESCE(last_name, ' '), ' ', COALESCE(user_name, ' ')) LIKE '%$keyword%' OR EXISTS (SELECT * FROM users_skills us, skills_and_subcategories ss WHERE us.skill_id=ss.id AND us.user_id=users.id ss.name LIKE '%$keyword%'))");
       unset($conditions['search']);
     }
 
@@ -909,7 +916,7 @@ class HTW_User extends BaseModel
       // full names are split such that last word is last name, and rest is first name
       if(!empty($name) && empty($this->first_name) && empty($this->last_name))
       {
-        $this->first_name = implode(' ',explode(' ', $name, -1));
+        $this->first_name = implode(' ', explode(' ', $name, -1));
         $name = explode(' ', $name);
         $this->last_name = array_pop($name);
       }
@@ -2258,7 +2265,7 @@ class HTW_User extends BaseModel
       $ci->db->order_by('users_skills.level DESC, users_skills.featured DESC');
 
     if( !is_null($level) )
-      $ci->db->where('level',$level);
+      $ci->db->where('level', $level);
 
     $this->_skills = $ci->db->select('skills_and_subcategories.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills_and_subcategories.id')->where('users_skills.user_id = '.$this->id)->get('skills_and_subcategories')->result();
     $this->_custom_vars['_skills'] = true;
@@ -2347,14 +2354,19 @@ class HTW_User extends BaseModel
     return $this->_education;
   }
 
+  /********************************************************************
+   * PORTFOLIO FUNCTIONS
+   * *****************************************************************/
+
   /**
-   * Returns all the portfolio records of the user.
+   * Returns individual portfolio items of a user.
    *
    * If $this->id is not currently available, return the empty array.
    *
    * @return array : stdClass (portfolio)
+   * @deprecated user portfolio() instead
    */
-  public function portfolio()
+  public function oldPortfolio()
   {
     $ci = &get_instance();
 
@@ -2365,13 +2377,108 @@ class HTW_User extends BaseModel
 
     if( !isset($this->_custom_vars['_portfolio']) )
     {
-      $this->_portfolio = $ci->db->where('user_id = '.$this->id)->get('portfolio_item')->result();
+      $this->_portfolio = $ci->db->where('user_id = '.$this->id)->get('portfolio_items')->result();
       $this->_custom_vars['_portfolio'] = true;
     }
     return $this->_portfolio;
   }
 
-    /**
+  /**
+   * Returns all the portfolio set records for the user. Optionally filter by tag.
+   *
+   * If $this->id is not currently available, return the empty array.
+   *
+   * @param integer  $tag_id  Optional tag id to filter by
+   *
+   * @return array : stdClass (portfolio_sets)
+   */
+  public function portfolio($tag_id = null)
+  {
+    $ci = &get_instance();
+
+    if (empty($this->id))
+    {
+      return array();
+    }
+
+    if( !isset($this->_custom_vars['_portfolio']) )
+    {
+      $this->load->model('tag');
+      if (isset($tag_id) && $this->tag->read($tag_id)) {
+        // If we have a valid tag_id, filter by it
+        $user_id    = $this->db->escape($this->id);
+        $tag_id     = $this->db->escape($this->tag->id);
+
+        // Get all portfolioSets for a given user_id where the set has the given tag+type
+        // OR one of the sets items has the given tag+type
+        //
+        // First SELECT one gets the sets that have the given tag
+        // Second SELECT get the sets whos items have the given tag
+        $this->_portfolio = $ci->db->select('
+          distinct portfolio_sets.* from portfolio_sets
+          inner join tag_links on tag_links.source_id = portfolio_sets.spid
+          inner join tags on tag_links.tag_id = tags.id
+          where
+          portfolio_sets.user_id = '.$user_id.'
+          and portfolio_sets.deleted = 0
+          and portfolio_sets.visible = 1
+          and tags.id = '.$tag_id.'
+
+          union
+
+          select portfolio_sets.* from portfolio_items
+          inner join portfolio_sets on portfolio_items.set_id = portfolio_sets.id
+          inner join tag_links on tag_links.source_id = portfolio_items.spid
+          inner join tags on tag_links.tag_id = tags.id
+          where
+          portfolio_items.user_id = '.$user_id.'
+          and portfolio_items.deleted = 0
+          and portfolio_items.visible = 1
+          and tags.id = '.$tag_id.'
+
+          order by last_modified desc
+          ;', false)->get()->result();
+      } else {
+        // Don't filter by tag, just return all the users portfolio sets, by recency
+        $this->_portfolio = $ci->db->where('user_id = '.$this->id)->where('deleted', 0)->order_by('last_modified', 'desc')->get('portfolio_sets')->result();
+      }
+
+      $this->_custom_vars['_portfolio'] = true;
+    }
+    return $this->_portfolio;
+  }
+
+
+// -- Get all portfolioSets for a given user_id where the set has the given tag+type
+// -- OR one of the sets items has the given tag+type
+
+// -- This one get the sets that have the given tag
+// select distinct portfolio_sets.* from portfolio_sets
+// inner join tag_links on tag_links.source_id = portfolio_sets.spid
+// inner join tags on tag_links.tag_id = tags.id
+// where
+// portfolio_sets.user_id = 6867
+// and portfolio_sets.deleted = 0
+// and portfolio_sets.visible = 1
+// and tags.id = 51
+// and tags.tag_type = 2
+
+// union
+
+// -- This one get the sets who's items have the given tag
+
+// select portfolio_sets.* from portfolio_items
+// inner join portfolio_sets on portfolio_items.set_id = portfolio_sets.id
+// inner join tag_links on tag_links.source_id = portfolio_items.spid
+// inner join tags on tag_links.tag_id = tags.id
+// where
+// portfolio_items.user_id = 6867
+// and portfolio_items.deleted = 0
+// and portfolio_items.visible = 1
+// and tags.id = 36
+// and tags.tag_type = 4;
+
+  /**
    * Returns the number of portfolio records of the user.
    *
    * If $this->id is not currently available, return 0.
@@ -2389,10 +2496,27 @@ class HTW_User extends BaseModel
 
     if( !isset($this->_custom_vars['_portfolio_count']) )
     {
-      $this->_portfolio_count = $ci->db->select('count(*) AS cnt')->where('user_id = '.$this->id)->get('portfolio_item')->row()->cnt;
+      $this->_portfolio_count = $ci->db->select('count(*) AS cnt')->where('user_id = '.$this->id)->get('portfolio_sets')->row()->cnt;
       $this->_custom_vars['_portfolio_count'] = true;
     }
     return $this->_portfolio_count;
+  }
+
+  public function featuredPortfolio()
+  {
+    $ci = &get_instance();
+
+    if (empty($this->id))
+    {
+      return 0;
+    }
+
+    if( !isset($this->_custom_vars['_featured']) )
+    {
+      $this->_featured = $ci->db->where('user_id = '.$this->id)->where('featured','1')->get('portfolio_sets')->result();
+      $this->_custom_vars['_featured'] = true;
+    }
+    return $this->_featured;
   }
 
   /**
@@ -2968,6 +3092,7 @@ class HTW_User extends BaseModel
     );
     if ( !$includePrivate ) $filter['private'] = 0;
 
+
     $r = $job->count($filter);
     return $r;
   }
@@ -3518,7 +3643,7 @@ class HTW_User extends BaseModel
     // Try first name if there is no last name
     if( $this->first_name ) $baseUsername[] = substr( $this->first_name, 0, 20 );
     // Try email
-    if( $this->email_address ) $baseUsername[] = substr($this->email_address, 0, min(strpos($this->email_address, '@'),20));
+    if( $this->email_address ) $baseUsername[] = substr($this->email_address, 0, min(strpos($this->email_address, '@'), 20));
 
     // disallow characters
     $baseUsername = preg_replace('/[^\w._-]/', '', $baseUsername);
@@ -5204,7 +5329,7 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
     $payment_method = $ci->load->model_temp('paymentmethod', true);
 
-    $status = array(PaymentMethod::$_STATUSES['unverified'],PaymentMethod::$_STATUSES['inProgress'],PaymentMethod::$_STATUSES['active']);
+    $status = array(PaymentMethod::$_STATUSES['unverified'], PaymentMethod::$_STATUSES['inProgress'], PaymentMethod::$_STATUSES['active']);
 
     if($include_locked)
       $status[] = PaymentMethod::$_STATUSES['locked'];
@@ -6105,11 +6230,11 @@ class HTW_User extends BaseModel
         @fclose($urandom);
       }
 
-      $time_low = bin2hex(substr($rdata,0, 4));
-      $time_mid = bin2hex(substr($rdata,4, 2));
-      $time_hi_and_version = bin2hex(substr($rdata,6, 2));
-      $clock_seq_hi_and_reserved = bin2hex(substr($rdata,8, 2));
-      $node = bin2hex(substr($rdata,10, 6));
+      $time_low = bin2hex(substr($rdata, 0, 4));
+      $time_mid = bin2hex(substr($rdata, 4, 2));
+      $time_hi_and_version = bin2hex(substr($rdata, 6, 2));
+      $clock_seq_hi_and_reserved = bin2hex(substr($rdata, 8, 2));
+      $node = bin2hex(substr($rdata, 10, 6));
 
       /**
        * Set the four most significant bits (bits 12 through 15) of the
@@ -6149,9 +6274,79 @@ class HTW_User extends BaseModel
     return $this->save();
   }
 
-  /**********************************************
-   * FORM VALIDATION FUNCTIONALITY
-   **********************************************/
+  /****************************************************************
+   * BaseProject FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // entries should never be visible in browse
+    return ((!$this->private) && (!$this->banned));
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    // status is not currently used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    return $this->registration_date;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    // amount is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    // total is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    // return null so that we don't modify entries because we might want
+    // to count the number of entries this user has submitted
+    return null;
+  }
+
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;

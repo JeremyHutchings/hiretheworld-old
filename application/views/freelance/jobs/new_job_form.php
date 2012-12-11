@@ -23,7 +23,7 @@
       </div>
       <?
         // TODO: make the contact us thing better
-        $this->load->view('includes/new-contact-us');
+        $this->load->view('includes/contact-us');
       ?>
     </div>
     <div class="span-24">

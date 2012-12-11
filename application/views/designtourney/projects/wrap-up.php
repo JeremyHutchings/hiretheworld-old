@@ -349,23 +349,30 @@
                                   Did you know that HiretheWorld makes it easy to hire your designers for ongoing work? Our hiring tools, like our escrow system, are 100% free to use.
                                   <?= zenhelp(false, 'No fees for employers, ever. HiretheWorld makes money by charging our community of freelancers a small fee for using our site and having access to our job board. If you\'d like to learn more about hiring individual workers, click <a target="_blank" href="' . site_url('how-it-works/projects-employers') . '">here</a>.') ?>
                                 <? else: ?>
-                                    Remember, any payment for ongoing or maintenance work should be handled through HiretheWorld. Using our escrow service will help keep you secure and help us find more clients for you. It's also an important part of our <a target="_blank" href="https://help.hiretheworld.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">user guidelines</a>.
+                                    Remember, any payment for ongoing or maintenance work should be handled through HiretheWorld. Using our escrow service will help keep you secure and help us find more clients for you. It's also an important part of our <a target="_blank" href="http://help.hiretheworld.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">user guidelines</a>.
                                 <? endif ?>
                               </div>
                             </div>
-                            <div class="comments wrapup contest space-above">
-                              <?= $this->load->view('comments/form', array(
-                                'system_project_id' => $projectWinner->entry()->project_get_project_id(),
-                                'employer_id' => $project->owner_id,
-                                'freelancer_id' => $projectWinner->entry()->designer_id
-                              )); ?>
-                              <div class="comments">
-                                <div class="comment-thread">
-                                  <? $comments = $commentObject->entry($projectWinner->entry(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator()); ?>
-                                  <?= $this->load->view('comments/list', array('comments' => $comments)) ?>
+
+                            <div class="row contest wrapup comments-v2">
+                              <a name="comment-area"></a>
+                              <input type="hidden" id="current_sorter" value="desc"/>
+                              <div class="span-full">
+                                <?= $this->load->view('comments/form', array(
+                                      'assets' => $assets,
+                                      'system_project_id' => $projectWinner->entry()->project_get_project_id(),
+                                      'employer_id' => $project->owner_id,
+                                      'freelancer_id' => $projectWinner->entry()->designer_id
+                                )); ?>
+                                <div class="comments">
+                                  <div class="comment-thread comments-translate-you">
+                                    <? $comments = $commentObject->entry($projectWinner->entry(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator()); ?>
+                                    <?= $this->load->view('comments/list', array('comments' => $comments)) ?>
+                                  </div>
                                 </div>
                               </div>
                             </div>
+
                           </div>
                         </div>
                       </div>

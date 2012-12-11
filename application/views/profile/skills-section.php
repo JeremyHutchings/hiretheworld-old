@@ -1,69 +1,26 @@
 <?
-  $skills = $user->skills(null, 'desc');
-  $empty_skills = empty($skills);
-  $empty_linkedin_skills = 0;
-  $htw_skills = array();
-  $li_skills = array();
-  //If linkedin skills don't have a rating, then set a flag
-  foreach($skills as $skill)
-  {
-    if( $skill->in_li && $skill->level == 0 )
-    {
-      $empty_linkedin_skills = 1;
-      break;
-    }
-  }
+$user_skills = $user->skills(null, 'desc');
+$flat_user_skills = array();
+$edit = ($owns) ? "editable" : "";
 ?>
 
-<? if( $edit or (!$empty_skills and $user->sectionVisible('skills')) ): ?>
-  <div class = "span-17 append-bottom skills" id = "section-container">
-    <h3 class = "span-5 header-lg" id = "add-new-featured-skill">Skills</h3>
-    <?= $this->load->view_escaped('profile/icon-row', array('sort_order' => $order['sort_order'], 'section_name' => $section_name, 'addicon' => true)); ?>
-    <hr class = "section-divider span-16">
-    <div class = "span-17 bold <?= ($empty_skills)?'hidden':''?>" id="labels">
-      <h4 class = "span-4">Name</h4>
-      <h4 class = "span-4 spacing">Level</h4>
-      <h4 class = "span-4">Name</h4>
-      <h4 class = "span-4">Level</h4>
-    </div>
-    <div class = "span-16 skills-section" id = "sub-section">
-    <?= form_hidden('section_name', 'skills') ?>
-      <? if( $edit ): ?>
-        <div class = "span-16 highlight hidden" id = "body-add"></div>
-        <div id="add-message" <?= !$empty_skills ? 'class="hidden"' : ''?> ><?= $this->load->view_escaped('profile/skills-message'); ?></div>
-      <? endif ?>
-      <? $startRow = true; ?>
-      <? if ( !$empty_skills ): ?>
-        <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
-        <? if( $edit && $empty_linkedin_skills && $skill->level == 0 ): $empty_linkedin_skills = 0 ?>
-          <? if( !$startRow ): $startRow = !$startRow ?>
-            </div>
-          <? endif ?>
-        <? endif ?>
-        <? if($startRow): ?>
-          <div id="skills-table-row">
-        <? endif ?>
-          <div id="skills-holder">
-            <div class = "skills-container"  id = "body">
-              <?= form_hidden('field_id', $skill->id) ?>
-              <h5 class = "span-4 last"><?= $skill->_html->name ?></h5>
-              <div><?= skillRating(round($skill->level)) ?></div>
-            </div>
-            <? if( $edit ): ?>
-            <div class="span-16 highlight hidden" id="body-edit"></div>
-            <? endif ?>
-          </div>
-        <? if(!$startRow ): ?>
-          </div>
-        <? endif ?>
-        <? $startRow = !$startRow ?>
-        <? endforeach ?>
-        <? if(!$startRow ): ?>
-          </div>
-        <? endif ?>
-      <? endif ?>
-      <? if ( $edit ): ?>
-      <? endif ?>
-    </div>
+
+<? if( $owns or !empty($user_skills) ): ?>
+  <div class="sub-section <?= $edit ?>" id="skills-section">
+    <? foreach($user_skills as $skill): $skill = $skillObject->load($skill) ?>
+      <span class="skill-item"><?= $skill->_html->name ?></span>
+      <? $flat_user_skills[] = $skill->_html->name ?>
+    <? endforeach ?>
   </div>
+
+  <form method="post" id="skill-form" action="<?= site_url('users/processSkills') ?>" style="display:none;">
+    <select id="skills" class="skills-dropdown required desktop-hidden" multiple="multiple" name="skills[]" data-placeholder="Enter your top 5 skills">
+      <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
+        <option value="<?= $skill->_html->name ?>" <?= ( in_array($skill->_html->name, $flat_user_skills) ) ? 'selected' : '' ?> ><?= $skill->_html->name ?></option>
+      <? endforeach ?>
+    </select>
+    <button type="submit" class="btn btn-primary btn-small" value="Save Tags"><i class="icon-save"></i> Save Tags</button>
+  </form>
+
 <? endif ?>
+

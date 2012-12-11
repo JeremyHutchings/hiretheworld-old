@@ -88,7 +88,7 @@
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=3" type="image/x-icon" />
     <?= $this->htw_analytics->output_head_bottom($assets['site'], $assets['path']); ?>
   </head>
-  <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
+  <body class="word-wrap<?=(ENVIRONMENT == 'local' && strpos($_SERVER['QUERY_STRING'], 'debug-css') !== false) ? ' holmes-debug' : '' ;?>" itemscope="itemscope" itemType="http://schema.org/Corporation">
     <? include('social-widgets/init.php'); ?>
     <?= $this->htw_analytics->output_body_top($assets['site'], $assets['path']); ?>
     <? if( empty($blank) ): ?>

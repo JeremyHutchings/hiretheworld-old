@@ -177,6 +177,17 @@ abstract class BaseProject extends BaseModel
       {
         // back-synchronize project id (used for logging)
         $this->_project_id = $tempSystemProject->project_id;
+
+        if (!$exists)
+        {
+          // save the system project id back into the linked table
+          // - only applies to new records because spid is read-only
+          // - do a direct update for efficiency
+          // - assume the update succeeds
+          $this->spid = $this->_project_id;
+          $ci->db->set('spid', $this->spid)->where($this->_pk, $this->{$this->_pk})->update($this->_table);
+        }
+
         return $status;
       }
 
@@ -280,6 +291,11 @@ abstract class BaseProject extends BaseModel
    */
   public function project_get_project_id()
   {
+    if (!empty($this->spid))
+    {
+      return $this->spid;
+    }
+
     if (isset($this->_project_id))
     {
       return $this->_project_id;

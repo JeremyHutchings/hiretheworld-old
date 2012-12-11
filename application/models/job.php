@@ -7,16 +7,13 @@
  * @package Freelance
  * @subpackage Posting
  */
-
-// job model depends on the BaseProject model
-$ci = &get_instance();
-$ci->load->model_only('BaseProject');
-
 class Job extends BaseProject
 {
   // db attributes;
   /** @var integer fr_job id */
   public $id;
+  /** @var integer system project id*/
+  public $spid;
   /** @var int */
   public $budget_type_id;
   /** @var string */
@@ -241,7 +238,7 @@ class Job extends BaseProject
              ->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left')
              ->join('users', 'users.id = fr_jobs.owner_id');
       $keyword = $conditions['search'];
-      $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name, ' ', users.user_name, ' ', users.email_address) like"] = "%$keyword%";
+      $conditions["CONCAT(COALESCE(fr_jobs.title, ' '), ' ', COALESCE(fr_jobs.description, ' '), ' ', COALESCE(skills.name, ' '), ' ', COALESCE(users.user_name, ' '), ' ', COALESCE(users.email_address, ' ')) LIKE"] = "%$keyword%";
       unset($conditions['search']);
     }
 

@@ -129,6 +129,34 @@ function createProjectURL($projInput)
 }
 
 /**
+ * createPortsetURL  creates url for /profile/#/portfolio/#
+ *
+ * @param mixed $setInput
+ * @access public
+ * @return void
+ */
+function createPortfolioURL($setInput)
+{
+  if (is_numeric($setInput))
+  {
+    $ci = &get_instance();
+    $set = $ci->load->model_temp('portsetSet', true);
+    $set->read($setInput);
+  }
+  else
+  {
+    $set = $setInput;
+  }
+
+  $setName = empty($set->title)? 'untitled' : pre_ci_run_db_routing_helper_url_segment($set->title);
+  $setId = $set->id;
+  $setOwner = $set->owner()->user_name;
+
+  $url = "profile/$setOwner/portfolio/$setName/$setId";
+  return site_url($url);
+}
+
+/**
  * creates url for emails
  *
  * Function takes in either a complete URL, or a partial one,

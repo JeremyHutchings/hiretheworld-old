@@ -1504,9 +1504,9 @@ class Notification extends BaseModel
     }
   }
 
-//**************************************************
-// Event handlers
-//**************************************************
+  //**************************************************
+  // Event handlers
+  //**************************************************
   public function passwordChange($user, $new_password)
   {
     $data['user'] = $user;

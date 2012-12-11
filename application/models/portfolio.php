@@ -33,7 +33,7 @@ class Portfolio extends BaseModel
   function __construct()
   {
     parent::__construct();
-    $this->_table = 'portfolio_item';
+    $this->_table = 'portfolio_items';
   }
 
   /**
@@ -118,6 +118,21 @@ class Portfolio extends BaseModel
     $this->featured = 1;
     $this->save();
   }
+
+  /**
+   * getTags returns array of tags that belong to all the stuff in this portfoio.
+   *
+   * @param mixed $filter industry, product, adjective, or all
+   * @access public
+   * @return void
+   */
+  public function getTags($type = 'all')
+  {
+    // TODO: filters
+
+  }
+
+
 
   public function validateChild()
   {

@@ -1,14 +1,43 @@
 // setup qtips for counts
+// - don't set up qtips for this element if the parent already has a
+//   qtip
 function count_setup_tips()
 {
-  $(".count-loves").qtip({content:"Show some love", style:{classes:"ui-tooltip-htw-red ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
-  $(".count-loves.count-loved").qtip({content:"Loved", style:{classes:"ui-tooltip-htw-red ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
+  $(".count-loves").each(function() {
+    var blurb = ($(this).is('.count-loved')) ? 'Loved' : 'Click to show some Love';
+    if ($(this).parent().data('qtip'))
+    {
+      $(this).parent().qtip('option', 'content.text', blurb);
+    }
+    else
+    {
+      $(this).qtip({content : blurb, style : {classes : 'ui-tooltip-dark ui-tooltip-tipsy'}, position : {my : 'top center', at : 'bottom center', viewport : true}});
+    }
+  });
 
-  $(".count-views").qtip({content:"Number of views", style:{classes:"ui-tooltip-htw-yellow ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
-  $(".count-views.count-viewed").qtip({content:"Viewed", style:{classes:"ui-tooltip-htw-yellow ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}});
+  $('.count-views').each(function() {
+    var blurb = ($(this).is('.count-viewed')) ? 'Viewed' : 'Number of views';
+    if ($(this).parent().data('qtip'))
+    {
+      $(this).parent().qtip('option', 'content.text', blurb);
+    }
+    else
+    {
+      $(this).qtip({content : blurb, style : {classes : 'ui-tooltip-dark ui-tooltip-tipsy'}, position : {my : 'top center', at : 'bottom center', viewport : true}});
+    }
+  });
 
-  // comments is currently unused
-  $(".comments").qtip({content:"Number of comments", style:{classes:"ui-tooltip-htw-yellow ui-tooltip-rounded"}, position:{my:"left center", at:"right center", viewport:true}})
+  $('.count-comments').each(function() {
+    var blurb = ($(this).is('.count-commented')) ? 'Commented' : 'Number of comments';
+    if ($(this).parent().data('qtip'))
+    {
+      $(this).parent().qtip('option', 'content.text', blurb);
+    }
+    else
+    {
+      $(this).qtip({content : blurb, style : {classes : 'ui-tooltip-dark ui-tooltip-tipsy'}, position : {my : 'top center', at : 'bottom center', viewport : true}});
+    }
+  });
 }
 
 // count the number of loves given to a project
@@ -24,7 +53,7 @@ function count_love(element)
       if (data.success)
       {
         var count = (data.num_loves) ? data.num_loves : 0;
-        element.find('.count-count').html(count);
+        element.find('.count-count').text(count);
 
         if (data.unlove)
         {
@@ -57,7 +86,7 @@ function count_view(element, follow)
       if (data.success)
       {
         var count = (data.num_views) ? data.num_views : 0;
-        element.find('.count-count').html(data.num_views);
+        element.find('.count-count').text(data.num_views);
 
         if (!element.hasClass('count-viewed'))
         {
@@ -79,3 +108,10 @@ function count_view(element, follow)
     }
   });
 }
+
+$(function() {
+  // bind to .nolink classes and suppress action
+  $('.view-btn.nolink, .love-btn.nolink, .comment-btn.nolink').click(function(ev) {
+    ev.preventDefault();
+  });
+});

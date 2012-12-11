@@ -238,8 +238,11 @@ class BaseModel extends CI_Model
   /**
    * clear static cache
    */
-  public function scache_destroy()
+  public static function scache_destroy()
   {
+    // maybe setting to null will free some memory?
+    self::$_scache = null;
+
     self::$_scache = array();
     self::$_scache_key = 'NO CURRENT CACHE KEY';
   }
@@ -811,6 +814,27 @@ class BaseModel extends CI_Model
       $ci->$modelName->read( $this->$propertyName );
 
     return $ci->$modelName;
+  }
+
+  /**
+   * same semantics as getRelatedModel except we don't cache inside $ci,
+   * but instead a temporary object that will be destroyed when the
+   * containing object is cleared (stored in _custom_vars).
+   */
+  protected function getRelatedModelTemp($modelClass, $propertyName)
+  {
+    $model = $this->cache(__METHOD__, function($modelClass) {
+      $ci = &get_instance();
+      return $ci->load->model_temp($modelClass, true);
+    }, array($modelClass));
+
+    // Read the model object if it is not read or if it's id has been changed
+    if ((!$model->exists()) ||( $model->getPK() !== $this->$propertyName))
+    {
+      $model->read($this->$propertyName);
+    }
+
+    return $model;
   }
 
   /**

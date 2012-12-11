@@ -50,7 +50,7 @@ class Tasks extends CI_Controller {
    * Run through all jobs and put log entries in for all jobs that have expired,
    * and expire them
    */
- public function processJobsExpired($verification = null)
+  public function processJobsExpired($verification = null)
   {
     $this->load->model('job', 'job', true);
     $this->load->model_only('systemlog');
@@ -94,7 +94,7 @@ class Tasks extends CI_Controller {
    * @param  int $verification
    * @param  int $user_id
    */
- public function processJobActivity($verification = null)
+  public function processJobActivity($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
@@ -188,7 +188,7 @@ class Tasks extends CI_Controller {
    * @param  int $verification
    * @param  int $user_id
    */
- public function processDirectReply($verification = null)
+  public function processDirectReply($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'comment', 'notification', 'job'));
@@ -280,7 +280,7 @@ class Tasks extends CI_Controller {
    * @param  int $verification
    * @param  int $user_id
    */
- public function processFirstComment($verification = null)
+  public function processFirstComment($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification', 'comment'));
@@ -331,7 +331,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
- public function processDraftJobs($verification = null)
+  public function processDraftJobs($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
@@ -374,7 +374,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
- public function processFirstApplication($verification = null)
+  public function processFirstApplication($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'contract', 'notification'));
@@ -418,7 +418,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
- public function processApplicationReminder($verification = null)
+  public function processApplicationReminder($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
@@ -493,7 +493,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
- public function processExpiryReminder($verification = null)
+  public function processExpiryReminder($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
@@ -535,7 +535,7 @@ class Tasks extends CI_Controller {
    *
    * @param  int $verification
    */
- public function processExpiredReminder($verification = null)
+  public function processExpiredReminder($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));

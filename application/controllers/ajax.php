@@ -745,7 +745,7 @@ Email='.$this->auth_user->email_address;
 
     $data['success'] = false;
 
-    if($this->systemproject->exists() && ($freelancer->exists() || $freelancer_id == 0) && $this->auth_user->exists())
+    if ($this->systemproject->exists() && ($freelancer->exists() || $freelancer_id == 0) && $this->auth_user->exists())
     {
       $this->comment->clear();
 
@@ -754,7 +754,7 @@ Email='.$this->auth_user->email_address;
       $this->comment->user_id = $this->auth_user->id;
       $this->comment->body = $this->input->post('body');
 
-      if($this->comment->save())
+      if ($this->comment->save())
       {
         $commentID = $this->comment->id;
 
@@ -784,6 +784,47 @@ Email='.$this->auth_user->email_address;
 
         // support IE because it can't handle empty arrays?
         $data['files'] = (empty($data['files'])) ? false : $data['files'];
+      }
+
+    }
+
+    view_json_response($data);
+  }
+
+  /**
+   * Fallback method for deleting a comment.
+   * Use AJAX to submit a comment delete request to this function
+   *
+   * @return A JSON encoded object with the success of the operation and the commentID if the operation was successful
+   */
+  public function deleteComment($comment_id)
+  {
+    if (!$this->auth_user->exists())
+    {
+      // not logged in
+      return false;
+    }
+
+    $this->load->model('comment');
+    $this->comment->read($comment_id);
+    if (!$this->comment->exists())
+    {
+      // shouldn't get here
+      return false;
+    }
+
+    $systemProject = $this->comment->getSystemProject();
+    $owner_id = (empty($systemProject)) ? null : $systemProject->project_owner_id;
+
+    $data['success'] = false;
+    if ($this->auth_user->hasAdmin() || ($this->auth_user->id == $this->comment->user_id) || ($this->auth_user->id == $owner_id))
+    {
+      if ($this->comment->delete())
+      {
+        $data['success'] = true;
+
+        // compatibility with xmpp
+        $data['commentID'] = $this->comment->id;
       }
 
     }

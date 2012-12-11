@@ -7,16 +7,13 @@
  * @package Application
  * @subpackage Models
  */
-
-// project model depends on the BaseProject model
-$ci = &get_instance();
-$ci->load->model_only('BaseProject');
-
 class Entry extends BaseProject
 {
   // db attributes;
   /** @var integer dt_entries id */
   var $id;
+  /** @var integer system project id*/
+  var $spid;
   /** @var integer */
   var $project_id;
   /** @var integer */
@@ -715,8 +712,11 @@ class Entry extends BaseProject
    */
   public function project_get_visible()
   {
-    // entries should never be visible in browse
-    return 0;
+    // Entries may have the visibility flag set, but this flag may not
+    // be used indepently.  Always join with the parent and only show if
+    // all of this flag AND the parent's visiblity flag AND the parent's
+    // auth_required are not 0.
+    return ($this->deleted || $this->withdrawn || $this->old_withdrawn) ? 0 : 1;
   }
 
   /**

@@ -83,7 +83,7 @@ DELIMITER $$
 
 -- CREATE PROCEDURE parseAndStoreList(in context int, in i_list varchar (128), out returnCode smallInt)
 -- BEGIN
---   DECLARE v_loopIndex default 0;
+--   DECLARE v_loopIndex INT default 0;
 --   DECLARE EXIT HANDLER for SQLEXCEPTION
 --   BEGIN
 --     -- CALL saveAndLog(context, 'got exception parsing list');  -- save the logs if things go badly
@@ -95,9 +95,9 @@ DELIMITER $$
 --     set v_loopIndex = v_loopIndex + 1;
 --     -- CALL dolog(concat_wc(',', 'at loop iteration ',  v_loopIndex);  -- say we got to nth iteration
 --     -- actually do the parsing, or whatever
---   END LOOOP parse_loop;
+--   END LOOP parse_loop;
 --   -- set returnCode = 0;
---  END;
+-- END$$
 
 
 /*

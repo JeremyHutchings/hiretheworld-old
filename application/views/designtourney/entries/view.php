@@ -135,7 +135,9 @@
                   ((!$entry->project()->winnersSelected()) || $this->auth_user->isAdministrator())
                 ):
               ?>
-                <?= $this->load->view('designtourney/projects/entry_discussion') ?>
+                <?= $this->load->view('designtourney/projects/entry_discussion', array(
+                      'assets' => $assets
+                )) ?>
               <? endif ?>
             </div>
           </div>

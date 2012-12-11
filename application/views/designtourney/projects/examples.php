@@ -51,10 +51,10 @@
 
       $show_cta = ((mt_rand(0, 1000) / 10) > 70); // 30% chance, So we get a random position on each page
 
-      $love_count = $project_loves[$project_global_id];
-      $view_count = $project_views[$project_global_id];
       $loved = ($user_loves[$project_global_id]) ? 1 : 0;
       $viewed = ($user_views[$project_global_id]) ? 1 : 0;
+      $love_count = $project_loves[$project_global_id];
+      $view_count = $project_views[$project_global_id];
     ?>
     <? if( $show_cta && !$seen_cta) : ?>
       <? $seen_cta = true ?>
@@ -96,7 +96,7 @@
           <span class="extended hidden"><a class="title-view" href="#"><?= $project_type ?> design contest: <?= $numEntries ?> custom designs / <?= $project->designersCount() ?> designers / <?= $project->length ?> days - Only <?= money($cost, true) ?></a></span>
         </div>
         <div class="left clearfix views-loves">
-          <a class="count-views <?= $viewed ? 'count-viewed' : '' ?>" href="<?= createProjectURL($project) ?>" id="<?= "count:view:{$project_global_id}" ?>"><div class="icon-eye-open"></div><div class="count-count"><?= $view_count ?></div></a>
+          <a class="count-views <?= $viewed ? 'count-viewed' : '' ?> view-btn" href="<?= createProjectURL($project) ?>" id="<?= "count:view:{$project_global_id}" ?>"><div class="icon-eye-open"></div><div class="count-count"><?= $view_count ?></div></a>
           <a class="count-loves <?= $loved ? 'count-loved' : '' ?> love-btn" href="#" id="<?= "count:love:{$project_global_id}:{$loved}" ?>"><div class="icon-heart"></div><div class="count-count"><?= $love_count ?></div></a>
         </div>
       </div>

@@ -52,7 +52,7 @@ class Comments extends CI_Controller {
     $this->comment->read($id);
     if($this->auth_user->isModerator() && $this->comment->exists())
     {
-      $this->load->model('job','job',true);
+      $this->load->model('job', 'job', true);
       $this->load->model('notification', 'notification', true);
 
       $this->comment->approveJobComment();
@@ -79,7 +79,7 @@ class Comments extends CI_Controller {
   /**
    * When an admin rejects an anonymous comment
    */
-  function reject($id, $job_id)
+  function reject($id)
   {
     $this->history->exclude();
     $this->comment->read($id);
@@ -111,7 +111,7 @@ class Comments extends CI_Controller {
    */
   function add()
   {
-    $this->load->model('job','job',true);
+    $this->load->model('job', 'job', true);
     $this->job->read($this->input->post('job_id'));
     if(!$this->auth_user->loggedIn())
     {
@@ -144,10 +144,10 @@ class Comments extends CI_Controller {
         if(!$anonymous)
         {
           // This is a reply to a comment notify the poster
-          $this->load->model('comment','parent_comment', true);
+          $this->load->model('comment', 'parent_comment', true);
           $this->parent_comment->read($this->comment->parent_id);
 
-          $this->notification->jobCommentReply($this->comment,$this->parent_comment, $this->job);
+          $this->notification->jobCommentReply($this->comment, $this->parent_comment, $this->job);
         }
       }
       else

@@ -4,36 +4,17 @@
   $ci->load->model_only('ProjectType');
 
   $categories = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id');
+  $counter = 0;
 ?>
-<div class="span-15 append-bottom">
-  <div class="left append-small prepend-top1">Show</div>
-  <?= form_dropdown('entry_filter',array("all"=>"All Feedback","design_contests"=>"Design Contests", "design_projects"=>"Design Projects"), null, 'class = "span-4"') ?>
-  <div class="left append-small prepend-top1">By</div>
-  <?= form_dropdown('entry_sorter',array("desc"=>"Newest First","asc"=>"Oldest First"), null, 'class = "span-4 last"') ?>
-  <div class="prepend-third prepend-top1 span-5 align-right last">
-    <div class="pagination right"><?= $this->pagination->create_links() ?></div>
-  </div>
-</div>
-<? $counter = 1; ?>
 
-<? if ( $filteredActivities == 0): ?>
-  <hr class="span-14 activity-separator"/>
-  <div class="no-activity-message">
+<? if ( $numberOfActivities == 0): ?>
+  <div class="no-activity-message"><p>
   <?
-    echo ($user->id == $this->auth_user->id)?'You have ':$user->_html->displayName(). ' has ';
-    switch($filter_type)
-    {
-      case 'all':
-        echo 'not done any projects or entered any contests.'; break;
-      case 'design_contests':
-        echo 'not entered any design contests.'; break;
-      case 'design_projects':
-        echo 'not done any design projects.'; break;
+    echo (($user->id == $this->auth_user->id)?'You haven’t ':$user->_html->displayName(false). ' hasn’t') . ' recieved any feedback yet.';
+    if($user->id == $this->auth_user->id) {
+      echo ' To earn employer feedback, use the “Earn Money” menu to apply to projects and enter contests.';
     }
-
-    if($user->id == $this->auth_user->id)
-      echo '<br /><br />To earn employer feedback, use the "Earn Money" menu to apply to projects and enter contests.';
-  ?>
+  ?></p>
   </div>
 <? endif ?>
 
@@ -53,27 +34,70 @@
         break;
       case 2: // design contests
         $url = createProjectURL($project);
-      break;
+        break;
       case 4: // idea contest
         $url = "/idea-contests/project/".url_title($project->project_get_name())."/entries/".$project->id;
-      break;
+        break;
     }
 
     $ratings = $project->feedback($activity->user_id, $activity->project_id);
     $rating = $ratings[0];
+    $item_rating = null;
 
-    // have to get the entry id for design contests
-    if($project->project_get_type() == 2 and $activity->user_type == 'pr')
-    {
+    // If we've got no feedback rating - and this is a design contest we've won - fallback to displaying the entry rating instead
+    if (empty($rating->score) && ($project->project_get_type() == 2 and $activity->user_type == 'pr')) {
       $entry = $entryObj->read($activity->object_id);
-      $link = $entry->file()->thumb();
+      $item_rating = $entry->rating;
+    }
+
+    // Consider this feedback item to be private if it's marked as private AND the current visitor is NOT logged in
+    $private_project = ((!$this->auth_user->exists()) && $systemProject->project_auth_required)? true : false;
+
+    // If this is a public contest, show the winning thumbnail
+    if(!$private_project && $project->project_get_type() == 2) {
+
+      if ($activity->user_type == 'pr') {
+        // Designer - use only their winning entry, because there might be more than one winner
+        $winner = $project->winners(null, $user->id);
+        if (is_array($winner)) {
+          $winner = $winner[0];
+        }
+      } else {
+        // Contest Holder - show the 1st place entry
+        $winner = $project->winners(1);
+      }
+       $entry = $entryObj->read($winner->entry_id);
+       $link = $entry->thumbFile();
+     } else {
+       $entry = null;
+       $link = null;
+     }
+    $userObject->readFromUsername($rating->user_name);
+    $comment_author = ($activity->user_type == 'pr') ? $project->owner()->displayName(false) : $userObject->displayName(false);
+    $counter++;
+    if (($counter % 2 != 0)) {
+      echo '<div class="row">';
     }
   ?>
-  <hr class="span-14 activity-separator"/>
-  <div class="activity-instance span-13 append-bottom <?= $project->getTypeIcon() ?>">
-    <div itemscope="itemscope" itemtype="http://schema.org/Event" class="instance-info span-13">
-      <div itemprop="name" class="instance-title span-13 <?= (($this->auth_user->exists() || (!$systemProject->project_auth_required)) && $project->project_get_type() == 2 && $activity->user_type == 'pr') ? 'tooltip-hover':''?>">
-        <? if ((!$this->auth_user->exists()) && $systemProject->project_auth_required): ?>
+  <div class="media media-grid span6" itemscope="itemscope" itemtype="http://schema.org/Event">
+    <?
+      if (!$private_project && $link) {
+        echo '<a class="pull-left thumbnail" href="'.$url.'">';
+        echo '<img class="media-object" width="176" height="176" alt="" src="'.$link.'" />';
+        echo '</a>';
+      } elseif (!$private_project && !$link) {
+        echo '<a class="pull-left thumbnail" href="'.$url.'">';
+        echo '<img class="media-object" width="176" height="176" alt="" src="/application/images/profiles/freelance-project-thumbnail.png" />';
+        echo '</a>';
+      } else {
+        echo '<span class="pull-left thumbnail">';
+        echo '<img class="media-object" width="176" height="176" alt="" src="/application/images/profiles/private-project-thumbnail.png" />';
+        echo '</span>';
+      }
+    ?>
+    <div class="media-body">
+      <h4 itemprop="name" class="media-heading">
+        <? if ($private_project): ?>
           <? if ($systemProject->type_name('designtourney')): ?>
             Private <?= $categories[$systemProject->project_subcategory_id] ?> Design Contest
           <? else: ?>
@@ -82,61 +106,63 @@
         <? else: ?>
           <a href="<?=$url?>"><?= (($project->project_get_type() == 2 and $activity->user_type == 'pr')?'Winner - ':'').$project->project_get_name() ?></a>
         <? endif ?>
-      </div>
-      <? if($project->project_get_type() == 2 and $activity->user_type == 'pr'): ?>
-        <?= form_hidden('img_link', $link) ?>
-      <? endif ?>
-      <div class="span-15">
-        <div class = "left">
-          <?= $project->typeFull() == 'Freelance Job' ? 'Design Project' : $project->typeFull() ?>
-        </div>
-        <div class = "left divider"></div>
-        <div class = "left" itemprop="dtstart"><?= dateShort($activity->date)?></div>
-        <div class = "left divider"></div>
-        <div class = "left" itemprop="offers" itemscope="itemscope" itemtype="http://schema.org/Offer" itemprop="price"><?= $project->budget() ?></div>
-        <? if(!empty($rating->score)): ?>
-          <div class = "left divider"></div>
-          <div class = "left" itemscope="itemscope" itemtype="http://schema.org/AggregateRating" >
-            <? $stars = 0 ?>
-            <div class = "span-7 hidden star-ratings" >
-              <? foreach ($rating->score as $cur): ?>
-                <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
-                <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
-                <? $stars += $cur->value ?>
-                <meta itemprop="ratingValue" content="<?= round($cur->value) ?>" />
+      </h4>
+      <? if($item_rating !== null || count($rating->score) > 0): ?>
+        <div itemprop="aggregateRating" itemscope itemtype="http://schema.org/AggregateRating">
+          <?
+            $stars = 0;
+            if (count($rating->score) > 0) {
+              ?>
+              <div class = "hidden star-ratings" >
+                <? foreach ($rating->score as $cur): ?>
+                  <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
+                  <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
+                  <? $stars += $cur->value ?>
+                  <meta itemprop="ratingValue" content="<?= round($cur->value) ?>" />
+                  <meta itemprop="bestRating" content="5" />
+                  <meta itemprop="worstRating" content="0" />
+                  <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
+                <? endforeach ?>
+              </div>
+              <div class="detail-star-rating"><?= starRating($stars/5)?></div>
+              <?
+            } elseif ($item_rating > 0) {
+              ?>
+              <div class = "hidden star-ratings" >
+                <div itemprop="name" class="span-3 last">Rating</div>
+                <div class="span-3 align-right"><?= starRating($item_rating) ?></div>
+                <meta itemprop="ratingValue" content="<?= $item_rating ?>" />
                 <meta itemprop="bestRating" content="5" />
-                <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
-              <? endforeach ?>
-            </div>
-            <div class = "detail-star-rating"><?= starRating($stars/5)?></div>
-          </div>
-        <? endif ?>
-      </div>
-    </div>
-    <div class="instance-details span-13">
-      <?
-        if($activity->user_type == 'pr')
-          echo '<strong>Employer:</strong> '. $project->owner()->user_name;
-        else
-          if($project->project_get_type() == 2 and $activity->status == 4)
-            echo '<strong>Winner:</strong> '. $rating->user_name;
-          else if($project->project_get_type() == 3 or $project->project_get_type() == 101)
-              echo '<strong>Freelancer:</strong> '. $rating->user_name;
-      ?>
-      <? if(!empty($rating->score)): ?>
-        <div id="feedback-comment">
-          <?= ($rating->comment) ? _htmltransform($rating->comment): "No comment has been given" ?>
+                <meta itemprop="worstRating" content="0" />
+                <meta itemprop="reviewCount" content="1" />
+              </div>
+              <div class="detail-star-rating"><?= starRating($item_rating)?></div><?
+            } else {
+              echo '<div class="muted">Not Rated</div>';
+            }
+          ?>
+
         </div>
       <? else: ?>
-      <div id="feedback-comment">
-        Not rated yet
-      </div>
+        <div class="muted">Not Rated</div>
+      <? endif ?>
+      <? if ($rating->comment): ?>
+        <blockquote>
+        <p itemprop="description">"<?= trim(_htmltransform($rating->comment)) ?>"</p>
+          <small><cite itemprop="author">
+            <?= $comment_author ?>
+          </cite></small>
+        </blockquote>
+      <? else: ?>
+        <span class="muted">No comment was left for this project.</span>
       <? endif ?>
     </div>
   </div>
-  <? $counter++ ?>
-<? endforeach ?>
+  <?
 
-<div class="span-15 align-right last">
-  <div class="pagination right"><?= $this->pagination->create_links() ?></div>
-</div>
+  if ($counter % 2 === 0) {
+    echo '</div>';
+  }
+
+  ?>
+<? endforeach ?>

@@ -7,16 +7,13 @@
  * @package Application
  * @subpackage Models
  */
-
-// project model depends on the BaseProject model
-$ci = &get_instance();
-$ci->load->model_only('BaseProject');
-
 class Project extends BaseProject
 {
   // db attributes;
   /** @var integer dt_projects id */
   var $id;
+  /** @var integer system project id*/
+  var $spid;
   /** @var string */
   var $name;
   /** @var string */
@@ -132,29 +129,30 @@ class Project extends BaseProject
   // All log types for this model
   /** @var static array **/
   static $_LOG_TYPES = array(
-    'new_project'                 => 10,    //New Contest has been made
-    'first_project'               => 15,    //This is the users first project
-    'feature_upgrade'             => 100,   //Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
-    'paid_extension'              => 101,   //Contest owner has bought an extension (succeeds feature_upgrade)
-    'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
-    'created_draft_project'       => 108,   //User has created a draft project
-    'new_entries'                 => 110,   //Contest has received new entries
-    'first_entry'                 => 111,   //Contest has received its first entry
-    'feedback_reminder'           => 115,   //Contest has more than 15 entries after 48 hours and no feedback is given
-    'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
-    'contest_closed'              => 200,   //Contest has closed naturally
-    'contest_closed_early'        => 201,   //Contest owner has closed contest early
-    'all_winners_selected'        => 211,   //All winning entries have been selected (not used yet)
-    'files_uploaded'              => 220,   //The first files have been uploaded
-    'contest_complete'            => 240,   //Contest Complete.
-    'hot_or_not_unlocked'         => 260,    //Hot Or Not is unlocked.
-    'ceo_checkin'                 => 280,    // CEO checkin -- lead nurturing
-    'first_marketing_checkin'     => 281,    // Marketing checkin -- lead nurturing
-    'first_reminder'              => 282,    // System reminder for draft -- lead nurturing
-    'second_reminder'             => 283,    // System reminder for draft -- lead nurturing
-    'second_marketing_checkin'    => 284,    // Marketing checkin -- lead nurturing
-    'third_reminder'              => 285,    // System reminder for draft -- lead nurturing
-    'fourth_reminder'             => 286,    // System reminder for draft -- lead nurturing
+    'new_project'                 => 10,    // New Contest has been made
+    'first_project'               => 15,    // This is the users first project
+    'feature_upgrade'             => 100,   // Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
+    'paid_extension'              => 101,   // Contest owner has bought an extension (succeeds feature_upgrade)
+    'higher_total_prizes'         => 102,   // Contest owner has bought a prize increase (succeed feature_upgrade)
+    'created_draft_project'       => 108,   // User has created a draft project
+    'new_entries'                 => 110,   // Contest has received new entries
+    'first_entry'                 => 111,   // Contest has received its first entry
+    'feedback_reminder'           => 115,   // Contest has more than 15 entries after 48 hours and no feedback is given
+    'comment_on_contest'          => 120,   // Contest has a public comment (not used yet)
+    'contest_closed'              => 200,   // Contest has closed naturally
+    'contest_closed_early'        => 201,   // Contest owner has closed contest early
+    'all_winners_selected'        => 211,   // All winning entries have been selected (not used yet)
+    'files_uploaded'              => 220,   // The first files have been uploaded
+    'contest_complete'            => 240,   // Contest Complete.
+    'hot_or_not_unlocked'         => 260,   // Hot Or Not is unlocked.
+    'ceo_checkin'                 => 280,   // CEO checkin -- lead nurturing
+    'first_marketing_checkin'     => 281,   // Marketing checkin -- lead nurturing
+    'first_reminder'              => 282,   // System reminder for draft -- lead nurturing
+    'second_reminder'             => 283,   // System reminder for draft -- lead nurturing
+    'second_marketing_checkin'    => 284,   // Marketing checkin -- lead nurturing
+    'third_reminder'              => 285,   // System reminder for draft -- lead nurturing
+    'fourth_reminder'             => 286,   // System reminder for draft -- lead nurturing
+    'set_generated'               => 300,   // Portfolio sets generated from completed contest
   );
 
   static $_REFUND_PRIZE_PCT = 0.05;
@@ -1508,6 +1506,7 @@ class Project extends BaseProject
   public function countUserComments($user_id = null)
   {
     $ci = &get_instance();
+    $ci->load->model_temp('SystemProject', true);
 
     $project_id = $this->project_get_project_id();
 
@@ -1842,12 +1841,11 @@ class Project extends BaseProject
     $feature_tax = 0;
     $extension_tax = 0;
 
-    if( $this->published() )
-      $date = $this->start_date;
-    else
-      $date = dbtime();
+    $date = ($this->published()) ? $this->start_date : dbtime();
+
     if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
       $state = $this->owner()->address($date)->state;
+
     if( !empty( $state ) )
     {
       if( is_null($item) )
@@ -1866,6 +1864,7 @@ class Project extends BaseProject
         }
       }
     }
+
     return $tourney_tax + $feature_tax + $extension_tax;
   }
 
@@ -2035,18 +2034,24 @@ class Project extends BaseProject
   /**
    * Returns the winners of this project. Filters by $prize_rank if set.
    *
-   * @param integer $prize_rank
+   * @param integer $prize_rank   Optional. The prize_rank to filter by.
+   * @param integer $user_id      Optional. The user ise to filter by.
    *
    * @return array : stdClass (dt_projects_winners)
    */
-  public function winners($prize_rank = null)
+  public function winners($prize_rank = null, $user_id = null)
   {
     $ci = &get_instance();
 
-    $index = '_winners_'.$prize_rank.'_'.$this->id;
+    $index = '_winners_'.$prize_rank.'_'.$this->id.'_'.$user_id;
     if( !isset($_custom_vars[$index] ) )
     {
-      $result = $ci->db->select('dt_projects_winners.*')->from('dt_projects_winners');
+
+      $result = $ci->db->select('dt_projects_winners.*, users.id as user_id')->from('dt_projects_winners')->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->join('users', 'dt_entries.designer_id = users.id');
+      if (isset($user_id)) {
+        $result->where('users.id', $user_id);
+      }
+
       if( isset($prize_rank) )
       {
         $name = $index.'_model';
@@ -2742,6 +2747,7 @@ class Project extends BaseProject
     $this->status = self::$_STATUS['Complete'];
     $this->save();
     $this->updateEntriesRanks();
+    $this->logClassMessage(Project::$_LOG_TYPES['contest_complete']);
   }
 
   public function filesRequired()
@@ -3288,6 +3294,73 @@ class Project extends BaseProject
     $ci = &get_instance();
     $ci->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_type_id' => 1));
   }
+
+  /**
+   * generatePortfolioSets
+   *
+   * @access public
+   * @return void
+   */
+  public function generatePortfolioSets()
+  {
+    $ci = &get_instance();
+
+    $ci->load->model('portfolioSet', 'pSet', true);
+    $ci->load->model('portfolioItem', 'pItem', true);
+    $ci->load->model('dt_user', 'dt_user', true);
+    $ci->load->model('entry', 'entry', true);
+
+    $designers = $this->designers(); // returns objects containing designer_ids
+
+    foreach ($designers as $designer)
+    {
+      $ci->dt_user->read($designer->designer_id);
+      $designer = $ci->dt_user;
+      if ($designer->numberOfEntries($this, true, false) > 0)
+      {
+        $entries = $designer->entries($this, true, false);
+
+        $ci->pSet->clear();
+
+        // save some pSet fields first so it generates an ID
+        $ci->pSet->user_id = $designer->id;
+        $ci->pSet->contest_id = $this->id;
+        $ci->pSet->save();
+        $cover_item_id = null;
+
+        $sort_order = 1;
+        foreach($entries as $e)
+        {
+          $e = $ci->entry->load($e);
+
+          // save each entry as a portfolio item
+          $ci->pItem->clear();
+
+          $ci->pItem->user_id = $designer->id;
+          $ci->pItem->file_id = $e->file()->id;
+          $ci->pItem->set_id = $ci->pSet->id;
+          $ci->pItem->description = $e->description;
+          $ci->pItem->sort_order = $sort_order++;
+          $ci->pItem->save();
+
+          if (!isset($cover_item_id)) $cover_item_id = $ci->pItem->id;
+        }
+
+        $ci->pSet->cover_item_id = $cover_item_id;
+        $ci->pSet->title = $this->name;
+        $ci->pSet->description = $this->public_description;
+        $ci->pSet->url = createProjectURL($this);
+
+        $ci->pSet->last_modified = $this->end_date();
+
+        $ci->pSet->save();
+
+      }
+    }
+    // only log once per contest
+    $this->logClassMessage(Project::$_LOG_TYPES['set_generated']);
+  }
+
 
   /****************************************************************
    * BaseProject FUNCTIONALITY

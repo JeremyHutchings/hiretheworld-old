@@ -757,23 +757,6 @@ class Users extends CI_Controller {
 
   }
 
-  function edit_about()
-  {
-    if($this->auth_user->loggedIn())
-    {
-      $data['view'] = 'profile/about-edit';
-      $data['user'] = $this->auth_user;
-      $this->load->view($data['view'], $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in before editing your profile.');
-      redirect('users/login');
-      return;
-    }
-
-  }
-
   function edit_keywords()
   {
     if($this->auth_user->loggedIn())
@@ -790,6 +773,39 @@ class Users extends CI_Controller {
       return;
     }
 
+  }
+
+  function processLocation()
+  {
+    if($this->auth_user->loggedIn())
+    {
+      $this->address = $this->auth_user->address();
+      $this->address->populate($this->input);
+      $this->address->city = $this->input->post('city');
+      $this->address->state = $this->input->post('state');
+      $this->address->save();
+      $ret = array(
+        'success' => true,
+        'view' => 'profile/view'
+      );
+    }
+    view_json_response($ret);
+  }
+
+  function processOrganization()
+  {
+    if($this->auth_user->loggedIn())
+    {
+      $this->auth_user->populate($this->input);
+      $this->auth_user->company_name = $this->input->post('company_name');
+      $this->auth_user->save();
+      $ret = array(
+        'success' => true,
+        'empty' => empty($this->auth_user->company_name),
+        'view' => 'profile/view'
+      );
+    }
+    view_json_response($ret);
   }
 
   function processProfileKeyword()
@@ -841,6 +857,7 @@ class Users extends CI_Controller {
       $data['bodyedit'] = ($this->auth_user->about == '');
       $this->auth_user->about = '';
       $this->auth_user->populate($this->input);
+      $this->auth_user->about = strip_tags($this->auth_user_about);
 
       $this->auth_user->save();
       $data['section'] = 'about';
@@ -848,7 +865,7 @@ class Users extends CI_Controller {
       $ret = array(
         'success' => true,
         'empty' => empty($this->auth_user->about),
-        'view' => $this->load->view('profile/updateSection', $data, true)
+        'view' => 'profile/view'
       );
       $this->auth_user->updateProfileCompleteness();
     }
@@ -864,151 +881,13 @@ class Users extends CI_Controller {
     view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
-  function delete_about()
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->auth_user->about = '';
-      $this->auth_user->save();
-
-      $data['section'] = 'about';
-      $data['user'] = $this->auth_user;
-
-      $ret = array(
-          'success' => true,
-          'view' => ''
-      );
-      $this->auth_user->updateProfileCompleteness();
-    }
-    else
-    {
-      $ret = array(
-          'success' => false,
-          'action' => 'login'
-      );
-    }
-
-    view_json_response($ret);
-  }
-
-  function edit_skills($skillId = '')
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->model('skill', 'skill', true);
-      $data['skills'] = $this->skill->all();
-      $data['numberOfFeatured'] = $this->auth_user->numberOfFeaturedSkills();
-      if ($skillId)
-        $data['skillData'] = $this->auth_user->getSkill($skillId);
-
-      $data['view'] = 'profile/skills-edit';
-      $this->load->view($data['view'], $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in as a freelancer before editing your skills.');
-      redirect('users/login');
-      return;
-    }
-
-  }
-
-  function processSkill()
-  {
-    if($this->auth_user->loggedIn())
-    {
-      $skill_status = $this->auth_user->saveSkill(
-        $this->input->post('skill'),
-        array(
-          'skill_id'    => $this->input->post('skill_id'),
-          'level'       => $this->input->post('level'),
-          'featured'    => $this->input->post('featured')
-        )
-      );
-      $data['section'] = 'skills';
-      $data['level'] = $this->input->post('level');
-      $data['id'] = $skill_status['skill_id'];
-      $data['skill'] = $this->input->post('skill');
-      $data['new_skill'] = $skill_status['new_skill'];
-      $ret = array(
-        'success'       => true,
-        'new_skill'     => $skill_status['new_skill'],
-        'id'            => $data['id'],
-        'blank_skills'  => count( $this->auth_user->skills(null, null, 0) ),
-        'view'          => $this->load->view('profile/updateSection', $data, true)
-        );
-      $this->auth_user->updateProfileCompleteness();
-    }
-    else
-      $ret = array(
-          'success' => false,
-          'action' => 'login'
-      );
-
-    view_json_response($ret);
-  }
-
-  // use when user type a skill in the keyword description box
-  function addSkill($skill)
-  {
-    if($this->auth_user->loggedIn())
-    {
-     $skill_status = $this->auth_user->saveSkill(
-        $skill,
-        array(
-          'level'       => 0,
-          'featured'    => 0
-          )
-        );
-      if( $skill_status['new_skill'] )
-      {
-        $data['section'] = 'skills';
-        $data['level'] = 0;
-        $data['id'] = $skill_status['skill_id'];
-        $data['skill'] = $skill;
-        $ret = array(
-          'success' => true,
-          'view' => $this->load->view('profile/updateSection', $data, true)
-        );
-      }
-      else
-      {
-        $ret = array('success'=>false);
-      }
-    }
-    else
-    {
-      $ret = array(
-          'success' => false,
-          'action' => 'login'
-      );
-    }
-
-    view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-  }
-
-  function delete_skills($skill_id)
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->auth_user->deleteSkill($skill_id);
-      $ret = array(
-          'success' => true,
-          'count' => count($this->auth_user->skills())
-      );
-      $this->auth_user->updateProfileCompleteness();
-    }
-    else
-    {
-      $ret = array(
-          'success' => false,
-          'action' => 'login'
-      );
-    }
-
-    view_json_response($ret);
-  }
-
+  /**
+   * addFeaturedSkill
+   *
+   * @access public
+   * @return void
+   * @deprecated
+   */
   function addFeaturedSkill()
   {
     if( $this->auth_user->loggedIn() )
@@ -1025,6 +904,54 @@ class Users extends CI_Controller {
       return;
     }
 
+  }
+
+  /**
+   * processSkills used to process the new skill field on the portfolio page
+   *
+   * @access public
+   * @return void
+   */
+  function processSkills()
+  {
+    if($this->auth_user->loggedIn())
+    {
+      // check against existing skills list...
+      $skills = $this->auth_user->skills();
+      $new_skills = $this->input->post('skills');
+      $dead_skills = array();
+
+      foreach($skills as $skill)
+      {
+        if( !in_array($skill->name, $new_skills ))
+        {
+          $dead_skills[] = $skill->id;
+        }
+      }
+
+      // add new ones
+      foreach($new_skills as $skill)
+      {
+        $this->auth_user->saveSkill($skill);
+      }
+      // delete dead ones
+      foreach($dead_skills as $skill)
+      {
+        $this->auth_user->deleteSkill($skill);
+      }
+      $ret = array(
+        'success'     => true,
+        'new_skills'  => $new_skills,
+        'dead_skills' => $dead_skills,
+      );
+    }
+    else
+      $ret = array(
+          'success' => false,
+          'action'  => 'login'
+      );
+
+    view_json_response($ret);
   }
 
   function edit_employment($id = null)
@@ -1291,157 +1218,6 @@ class Users extends CI_Controller {
     view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
-  function edit_portfolio($portfolio_id = null)
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->model('portfolio', 'portfolio', true);
-      $this->load->model('file');
-      if ( is_numeric($portfolio_id) ) {
-        $this->portfolio->read($portfolio_id);
-      }
-      else {
-        $this->portfolio->file()->id = null;
-      }
-      $data['portfolio'] = $this->portfolio;
-
-      $this->load->model('category', 'category', true);
-      $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
-      $data['categoryObject'] = $this->category;
-
-      $data['months'] = prepare_for_dropdown(months());
-      $data['years'] = prepare_for_dropdown(years(1970));
-
-      $data['assets'] = get_assets('provider/portfolioItem');
-      $this->load->view('profile/portfolio-edit', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in as a freelancer before editing your portfolio.');
-      redirect('users/login');
-      return;
-    }
-
-  }
-
-  function processPortfolio()
-  {
-    if($this->auth_user->loggedIn())
-    {
-      $this->load->model('portfolio', 'portfolio', true);
-
-      // Updating portfolio record
-      $this->portfolio->populate($this->input);
-
-      if($this->portfolio->url == '')
-        $this->portfolio->url = '(null)';
-      if($this->portfolio->description == '')
-        $this->portfolio->description = '(null)';
-
-      $this->portfolio->user_id = $this->auth_user->id;
-      if ($this->input->post('featured')) $this->portfolio->makeFeatured();
-      $this->portfolio->save();
-
-      if( !empty( $_FILES ) and !empty($_FILES['image']['name']) )
-      {
-        $this->portfolio->file()->delete();
-        $this->load->model('file');
-        $ret = $this->file->upload('image', $this->portfolio, 'pf', '*', false);
-      }
-      else
-      {
-        $data['section'] = 'portfolio';
-        $data['portfolio'] = $this->portfolio;
-        $ret = array(
-          'success' => true,
-          'view' => $this->load->view('profile/updateSection', $data, true)
-        );
-
-
-        view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-        return;
-      }
-
-      if($ret['success'])
-      {
-        if($this->portfolio->file()->isImage())
-        {
-          $this->portfolio->file()->createThumb();
-        }
-        $this->file->release();
-      }
-      else
-      {
-        $this->portfolio->delete();
-        $ret = array(
-          'success' => false,
-          'action'  => 'error',
-          'message' => 'Error uploading file. Please try again.'
-        );
-
-        view_json_response($ret);
-        return;
-      }
-
-      $data['section'] = 'portfolio';
-      $data['portfolio'] = $this->portfolio;
-      $ret = array(
-        'success' => true,
-        'view' => $this->load->view('profile/updateSection', $data, true)
-      );
-      $this->auth_user->updateProfileCompleteness();
-    }
-    else
-    {
-      $ret = array(
-          'success' => false,
-          'action' => 'login'
-      );
-    }
-
-    view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-  }
-
-  function openPortfolioItem($id)
-  {
-    $this->load->model('portfolio', 'portfolio', true);
-    $this->load->model('category', 'category', true);
-    $this->portfolio->read($id);
-    $data['portfolio'] = $this->portfolio;
-    $data['category'] = $this->category;
-    $data['link'] = $this->portfolio->file()->link();
-    $ret = array(
-        'success' => true,
-        'view' => $this->load->view('profile/portfolio-item-detail', $data, true)
-      );
-
-    view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-  }
-
-  function delete_portfolio($id)
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->model('portfolio', 'portfolio', true);
-      $this->portfolio->read($id);
-      $this->portfolio->delete();
-      $ret = array(
-          'success' => true
-      );
-      $this->auth_user->updateProfileCompleteness();
-    }
-    else
-    {
-      $ret = array(
-          'success' => false,
-          'action' => 'login'
-      );
-    }
-
-    view_json_response($ret);
-    return;
-  }
-
   function avatarUpload()
   {
     if($this->auth_user->loggedIn())
@@ -1480,8 +1256,17 @@ class Users extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function profile($username = '', $viewPublic = null)
+  /**
+   *
+   * Displays a users Profile
+   * @param  string  $username            The user name who's profile you want to display
+   * @param  string  $filter_by_tag_name  The name of the tag to filter by
+   * @param  integer $filter_by_tag_type  The type of the tag to filter by
+   *
+   */
+  function profile($username = '', $filter_by_tag_name = null, $filter_by_tag_type = null)
   {
+    ini_set('memory_limit', '40M');
     if( !$username and !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in to access your profile.');
@@ -1516,6 +1301,7 @@ class Users extends CI_Controller {
       return;
     }
 
+    /*
     if ($this->auth_user->id === $this->user->id)
     {
       if($viewPublic)
@@ -1525,11 +1311,12 @@ class Users extends CI_Controller {
     }
     else
       $data['edit'] = false;
+    */
 
     $data['owns'] = $this->auth_user->id === $this->user->id;
-    $data['sections'] = $this->user->getProfileSectionOrder();
-    $data['numberOfSections'] = count(htw_user::$_PROFILE_SECTIONS);
-    $data['featuredSkills'] = $this->user->getFeaturedSkills();
+    //$data['sections'] = $this->user->getProfileSectionOrder();
+    //$data['numberOfSections'] = count(htw_user::$_PROFILE_SECTIONS);
+    //$data['featuredSkills'] = $this->user->getFeaturedSkills();
 
     $this->fr_user = $this->user->childModel('fr_user');
     $this->dt_user = $this->user->childModel('dt_user');
@@ -1537,30 +1324,37 @@ class Users extends CI_Controller {
     // models
     $this->load->model('project', 'project', true);
     $this->load->model('job', 'job', true);
-    $this->load->model('category', 'category', true);
+    //$this->load->model('category', 'category', true);
     $this->load->model('skill', 'skill', true);
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('projectwinner', 'projectwinner', true);
-    $this->load->model('subcategory', 'subcategory', true);
-    $this->load->model('employment', 'employment', true);
-    $this->load->model('education', 'education', true);
+    //$this->load->model('subcategory', 'subcategory', true);
+    //$this->load->model('employment', 'employment', true);
+    //$this->load->model('education', 'education', true);
     $this->load->model('users_links', 'users_links', true);
-    $this->load->model('portfolio', 'portfolio', true);
+    $this->load->model('portfolioSet', 'portfolioSet', true);
+    $this->load->model('portfolioItem', 'portfolioItem', true);
+    $this->load->model('tag');
     $this->load->model('file');
     $this->load->model('users_links', 'users_links', true);
     $this->load->model('rating', 'rating', true);
     $this->load->model('systemproject', 'systemproject', true);
     $this->load->model('entry', 'entry', true);
 
-    $this->load->helper( 'encoding_helper' );
+    $this->load->model_only('project_love');
+    $this->load->model_only('project_view');
+
+    $this->load->helper('encoding_helper');
+    $this->load->helper('session');
 
     set_OG_data( $this->user, $data );
     // Passing models to the view
-    $data['categoryObject'] = $this->category;
-    $data['subcategoryObject'] = $this->subcategory;
+    //$data['categoryObject'] = $this->category;
+    //$data['subcategoryObject'] = $this->subcategory;
+    $data['userObject'] = $this->htw_user;
     $data['skillObject'] = $this->skill;
-    $data['employmentObject'] = $this->employment;
-    $data['educationObject'] = $this->education;
+    //$data['employmentObject'] = $this->employment;
+    //$data['educationObject'] = $this->education;
     $data['users_links'] = $this->users_links->all($this->user->id);
     $data['systemProjectObj'] = $this->systemproject;
     $data['assignmentObject'] = $this->assignment;
@@ -1568,15 +1362,22 @@ class Users extends CI_Controller {
     $data['projectObject'] = $this->project;
     $data['jobObject'] = $this->job;
     $data['fileObj'] = $this->file;
-    $data['portfolioObj'] = $this->portfolio;
+    $data['portfolioSetObj'] = $this->portfolioSet;
+    $data['portfolioItemObj'] = $this->portfolioItem;
+    $data['entryObj'] = $this->entry;
+
     $data['user'] = $this->user;
     $data['fr_user'] = $this->fr_user;
     $data['dt_user'] = $this->dt_user;
     $data['roles'] = $this->getRoles();
     $data['skills'] = $this->skill->all();
-    $data['entryObj'] = $this->entry;
 
-    $data = $this->hireMeData($data, $this->user, $viewPublic);
+    $tag_exists = $this->tag->readByName($filter_by_tag_name, $filter_by_tag_type);
+    if ((isset($filter_by_tag_name) && isset($filter_by_tag_type)) && $tag_exists) {
+      $data['filter_by_tag_id'] = $this->tag->id;
+    }
+
+    $data = $this->hireMeData($data, $this->user, null);
 
     if(!$data['owns'])
     {
@@ -1589,6 +1390,47 @@ class Users extends CI_Controller {
 
     $data = array_merge($data, $this->getUserFeedback($this->user));
 
+    //$data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
+    if (isset($data['filter_by_tag_id'])) {
+      $data['portfolio'] = $this->user->portfolio($data['filter_by_tag_id']);
+    } else {
+      $data['portfolio'] = $this->user->portfolio();
+    }
+    $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id);
+    $data['featured'] = $this->user->featuredPortfolio();
+
+    $data['canonical'] = current_page();
+    $data['assets'] = get_assets('users/profile');
+    // TODO determine what these do, remove if unused
+    $data['update_data'] = $this->getUserFeedback($this->user);
+    $data['update_view'] = 'profile/update';
+    $data['filter_type'] = 'all';
+
+    $data['countries'] = $this->country->countryDropDownList();
+    if( $this->user->address()->country()->code == 'CA' or $this->user->address()->country()->code == 'US' )
+    {
+      $this->load->model('province', 'province', true);
+      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
+      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
+    }
+
+    $user = get_rating_user();
+    $project_id = $this->user->project_get_project_id();
+    $project_ids = extract_subelements_from_array($data['portfolio'], 'spid');
+
+    Project_View::add(null, $project_id);
+
+    $data['project_global_id'] = $project_id;
+    $data['loved'] = (Project_Love::statusByProject($user, $project_id)) ? 1 : 0;
+    $data['viewed'] = (Project_View::statusByProject($user, $project_id)) ? 1 : 0;
+    $data['love_count'] = Project_Love::countByProject($project_id);
+    $data['view_count'] = Project_View::countByProject($project_id);
+
+    $data['user_loves'] = Project_Love::statusByProject($user, $project_ids);
+    $data['user_views'] = Project_View::statusByProject($user, $project_ids);
+    $data['project_loves'] = Project_Love::countByProject($project_ids);
+    $data['project_views'] = Project_View::countByProject($project_ids);
+
     $data['page_title'] = 'Profile of '.$this->user->displayName(true);
     $data['page_description'] = $this->user->getPageDescription();
 
@@ -1596,14 +1438,9 @@ class Users extends CI_Controller {
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
 
-    $data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
-    $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
+    // destroy scache to give more memory to views
+    BaseModel::scache_destroy();
 
-    $data['canonical'] = current_page();
-    $data['assets'] = get_assets(($data['edit'])?'users/profileEdit':'users/profile');
-    $data['update_data'] = $this->getUserFeedback($this->user);
-    $data['update_view'] = 'profile/update';
-    $data['filter_type'] = 'all';
     $this->load->view('includes/main', $data);
   }
 
@@ -1725,24 +1562,6 @@ class Users extends CI_Controller {
     {
       $data['user'] = $this->auth_user;
       $this->load->view('profile/checklist', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in before editing your profile.');
-      redirect('users/login');
-      return;
-    }
-
-  }
-
-  public function updateFeaturedPortfolio()
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $data['user'] = $this->auth_user;
-      $this->load->model('portfolio', 'portfolio', true);
-      $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->auth_user->id, 'deleted' => 0), array('ddate' => 'DESC'));
-      $this->load->view('profile/featuredPortfolio', $data);
     }
     else
     {
@@ -1893,7 +1712,7 @@ class Users extends CI_Controller {
       $data['auth_user_owns_invoice'] = $this->auth_user->owns($this->invoice);
 
       $this->load->helper('pdf');
-      $this->load->model('SystemProject','systemproject', true);
+      $this->load->model('SystemProject', 'systemproject', true);
 
       $this->systemproject->read($this->invoice->project_id);
 
@@ -2632,7 +2451,7 @@ class Users extends CI_Controller {
         {
           $this->load->model('notification', 'notification', true);
           $this->notification->withdrawRequested($this->withdrawal);
-          $this->session->set_usermsg(2, "Your withdrawal request has been successfully submitted.  Your payment will be delivered to you, via the method you requested, according to HireTheWorld's <a href=\"https://help.hiretheworld.com/entries/20702071-deposit-schedule\">Deposit Schedule</a>.");
+          $this->session->set_usermsg(2, "Your withdrawal request has been successfully submitted.  Your payment will be delivered to you, via the method you requested, according to HireTheWorld's <a href=\"http://help.hiretheworld.com/entries/20702071-deposit-schedule\">Deposit Schedule</a>.");
         }
         else
         {
@@ -2832,7 +2651,8 @@ class Users extends CI_Controller {
   /**********************************************************
     AJAX SUPPORT
    ***********************************************************/
-  public function userConfirmed(){
+  public function userConfirmed()
+  {
     $data = $this->auth_user->confirmed;
     view_raw_response($data);
   }
@@ -3065,25 +2885,27 @@ class Users extends CI_Controller {
     // keep track of the page we're on to handle the 'back' button
     $this->session->set_userdata('current_filter_page', $per_page);
 
-    $data['activities'] = $user->activities(5, $begin_page * 5, $order_by, $conditions);
-    if (empty($data['activities']) && ($begin_page > 0))
-    {
-      $per_page = 1;
-      $begin_page = 0;
-      $data['activities'] = $user->activities(5, $begin_page * 5, $order_by, $conditions);
-    }
+    // $data['activities'] = $user->activities(10, $begin_page * 10, $order_by, $conditions);
+    $data['activities'] = $user->activities(null, null, $order_by, $conditions);
+    // if (empty($data['activities']) && ($begin_page > 0))
+    // {
+    //   $per_page = 1;
+    //   $begin_page = 0;
+    //   $data['activities'] = $user->activities(5, $begin_page * 5, $order_by, $conditions);
+    // }
     $this->load->model_only('rating');
     $data['numberOfActivities'] = rating::numberOfReviews($user);
-    $data['filteredActivities'] = $user->numberOfActivities($conditions);
-    $this->load->library('pagination');
-    $config['base_url'] = is_null($base_url)?site_url('users/updateFeedback/'.$user->user_name):site_url($base_url);
-    $config['total_rows'] = ceil( $data['filteredActivities'] / 5 );
-    $config['num_links'] = 3;
-    $config['per_page'] = 1;
-    $config['cur_page'] = $per_page;
-    $config['page_query_string'] = true;
-    $this->pagination->initialize($config);
-    $data['links'] = $this->pagination->create_links();
+    // $data['filteredActivities'] = $user->numberOfActivities($conditions);
+    // $this->load->library('pagination');
+    // $config['base_url'] = is_null($base_url)?site_url('users/updateFeedback/'.$user->user_name):site_url($base_url);
+    // $config['total_rows'] = ceil( $data['filteredActivities'] / 5 );
+    // $config['num_links'] = 3;
+    // $config['per_page'] = 1;
+    // $config['cur_page'] = $per_page;
+    // $config['page_query_string'] = true;
+    // $this->pagination->initialize($config);
+    // $this->pagination->use_bootstrap();
+    // $data['links'] = $this->pagination->create_links();
 
     return $data;
   }
@@ -3145,9 +2967,9 @@ class Users extends CI_Controller {
   // Called when a user agrees to the expectations page.
   function agreeToTerms($application_id = null)
   {
-    if ($this->auth_user->mustSee('expectations','confirm'))
+    if ($this->auth_user->mustSee('expectations', 'confirm'))
     {
-      $this->auth_user->recordSystemMessageAction('expectations','confirm');
+      $this->auth_user->recordSystemMessageAction('expectations', 'confirm');
       if (!empty($application_id))
       {
         redirect('/freelance/applications/finishApplication/' . $application_id);
@@ -3171,9 +2993,9 @@ class Users extends CI_Controller {
   // Called when a user disagrees to the expectations page.
   function disagreeToTerms($jobid = null)
   {
-    if ($this->auth_user->mustSee('expectations','confirm'))
+    if ($this->auth_user->mustSee('expectations', 'confirm'))
     {
-      $this->auth_user->recordSystemMessageAction('expectations','close');
+      $this->auth_user->recordSystemMessageAction('expectations', 'close');
       // If there's a jobid set, send them to the job page, otherwise, the dashboard.
       if (!empty($jobid))
       {
@@ -3296,11 +3118,11 @@ class Users extends CI_Controller {
       switch($button)
       {
         case 4:
-          $this->auth_user->recordSystemMessageAction('expectations','confirm');
+          $this->auth_user->recordSystemMessageAction('expectations', 'confirm');
           $ret = array('success' => true);
           break;
         case 5:
-          $this->auth_user->recordSystemMessageAction('expectations','close');
+          $this->auth_user->recordSystemMessageAction('expectations', 'close');
           $ret = array('success' => true);
           break;
       }

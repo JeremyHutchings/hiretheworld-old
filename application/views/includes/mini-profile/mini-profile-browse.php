@@ -9,7 +9,7 @@
   <? $public = !($user->private && !$this->auth_user->loggedIn() ) ?>
   <? if(empty($invite)): ?>
     <a href="<?=site_url('profile').$user->user_name.'/?hire=true#hire-me' ?>" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
-      <div class="hire-me"></div>
+      <!--<div class="hire-me"></div>-->
     </a>
   <? else: ?>
     <a href="<?=site_url('profile').$user->user_name.'/?hire=true#hire-me' ?>" class="action invite-button" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >

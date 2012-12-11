@@ -259,7 +259,7 @@ $(function() {
   $('#step-two-form').on('click', '.close-button', function(ev) {
     ev.preventDefault();
     var target = $(this).data('target');
-    if( $.browser.msie ) {
+    if( $.browser.msie && jQuery.browser.version < 9) {
       $(target).change();
     }
     $(target).click();

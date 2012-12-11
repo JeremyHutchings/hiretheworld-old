@@ -77,7 +77,7 @@ class SystemProject extends BaseModel
   var $_table;
 
   // classes associated with project type codes
-  // - mapping found in config[sites] in config.php
+  // - mapping found in config[sites] in config.php (below 10)
   static $_PROJECT_MODEL =
     array
     (
@@ -86,16 +86,26 @@ class SystemProject extends BaseModel
       'freelance'       => 3,
       'idea_contests'   => 4,
       'viral_contests'  => 5,
+
       'assignment'      => 101,
       'entry'           => 102,
+
+      'portfolio_sets'  => 81,
+      'portfolio_items' => 82,
+      'users'           => 99,
 
       // id --> string
       2   => 'project',
       3   => 'job',
       4   => 'project',
       5   => 'vt_contest',
+
       101 => 'assignment',
       102 => 'entry',
+
+      81  => 'portfolio_sets',
+      82  => 'portfolio_items',
+      99  => 'users',
     );
 
   // display bitfield values
@@ -370,7 +380,7 @@ class SystemProject extends BaseModel
   /**
    * Special function to update the number of entries for a job.  This
    * is because the job entry count is often changed outside of a job
-   * model (and inside of an entry mode).
+   * model (and inside of an entry model).
    *
    * Returns the save status, or false on read error.
    *

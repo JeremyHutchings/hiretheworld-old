@@ -31,7 +31,7 @@ $(function()
       var url = $('#base_url').val()+'ajax/recipients/'+$(this).val()+'/';
       $.getJSON(url,function(data,status)
       {
-        if( data != false )
+        if( data !== false )
         {
           for( var i = 0; i < data.length; i++ )
             drop_down.append('<option value="'+data[i].id+'">'+data[i].credentials+'</option>');
@@ -49,7 +49,7 @@ $(function()
     $('input[name="fee"][type="hidden"]').val(0);
     $.get(url,function(data,status)
     {
-      if( data != false && data > 0 )
+      if( data !== false && data > 0 )
       {
         var amount = parseFloat(data);
         var total_balance = parseFloat( $('input[name="total_balance"]').val() );
@@ -97,7 +97,7 @@ $(function()
     ev.preventDefault();
     $('div#withdrawal-box').hide('fast');
     $('a#withdraw-link').show('fast');
-  })
+  });
   $('a.confirm-withdrawal').click(function(ev)
   {
     ev.preventDefault();
@@ -105,6 +105,6 @@ $(function()
     if( isNaN( fee ) )
       $('input[name="fee"]').val(0);
     $('input[name="sub_amount"]').change();
-    setTimeout( function(){ $('form#withdraw-form').submit() }, 250 );
-  })
-})
+    setTimeout( function(){ $('form#withdraw-form').submit(); }, 250 );
+  });
+});

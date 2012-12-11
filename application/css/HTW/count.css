@@ -1,19 +1,41 @@
 .count-loves .icon-heart,
-.count-views .icon-eye-open
+.count-views .icon-eye-open,
+.count-views .icon-comments
 {
-  color: #84bbde;
+  color: #39aef1;
   text-decoration: none;
 }
 
 .count-loves:hover .icon-heart,
 .count-loved .icon-heart,
 .count-views:hover .icon-eye-open,
-.count-viewed .icon-eye-open
+.count-viewed .icon-eye-open,
+.count-comments:hover .icon-comments,
+.count-commented .icon-comments
 {
   color: #0978be;
 }
 
+.view-btn.nolink,
+.love-btn.nolink,
+.comment-btn.nolink
+{
+  cursor: default;
+}
+
 /*
+.count-comments
+{
+  background: url('/application/images/icon/comment_18x18.png') no-repeat left;
+  padding-left: 20px;
+}
+
+.count-commented,
+.count-comments:hover
+{
+  background: url('/application/images/icon/comment_18x18_hover.png') no-repeat left;
+}
+
 .count-loves
 {
   background: url('/application/images/icon/heart_18x18.png') no-repeat left;

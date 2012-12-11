@@ -856,18 +856,21 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'users/my-freelancers.js');
       break;
     case 'users/profile':
-      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/chosen.css', 'HTW/icons.css', 'HTW/headers.css', 'HTW/button-tabs.css','HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/relationship.css', 'users/profile-approval.css', 'HTW/pagination.css', 'path-to-x.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'forms/login.css');
-      $assets['scripts'] = array('jquery/chosen.jquery.js',  'jquery/modal.js', 'HTW/ip-auto-fill.js', 'HTW/form-helper.js', 'users/profile.js', 'users/activity-list.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'forms/registration.js', 'forms/login.js', 'freelance/jobs/create.js', 'users/hire-me.js', 'jquery/jquery.history.js');
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('HTW/social-widgets.css', 'HTW/chosen.css', 'HTW/count.css', 'users/profile.less');
+      $assets['scripts'] = array('jquery/jquery.history.js', 'jquery/jquery.masonry.min.js', 'jquery/jquery.lazyload.min.js', 'jquery/chosen.jquery.js', 'jquery/timeago.js', 'HTW/count.js', 'users/profile.js');
       $assets['category'] = 'settings';
       break;
-    case 'users/privateProfile':
-      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/icons.css', 'HTW/headers.css', 'users/profile.css');
-      $assets['scripts'] = array();
+    case 'users/portfolio':
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('HTW/social-widgets.css', 'HTW/comments.css', 'HTW/count.css', 'users/portfolio.less');
+      $assets['scripts'] = array_merge($xmppJS, array('HTW/count.js', 'users/portfolio-view-set.js'));
       $assets['category'] = 'settings';
       break;
-    case 'users/profileEdit':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/chosen.css', 'HTW/portal.css', 'HTW/pagination.css', 'users/profile.css', 'users/profile-approval.css'));
-      $assets['scripts'] = array('jquery/chosen.jquery.js', 'jquery/jquery.history.js', 'HTW/form-helper.js', 'users/profile-edit.js', 'users/profile.js', 'users/activity-list.js', 'jquery/modal.js');
+    case 'users/portfolio-edit':
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('HTW/chosen.css', 'users/portfolio-edit.less');
+      $assets['scripts'] = array('jquery/jquery.filedrop.js', 'jquery/chosen.jquery.js', 'users/portfolio-edit-set.js');
       $assets['category'] = 'settings';
       break;
     case 'users/setRole':
@@ -981,7 +984,7 @@ function get_assets($path)
       $assets['style_sheets_conditional'] = array('if IE 7'=>'path-to-x-ie7.css');
       break;
     case 'freelance/jobs/new_job':
-      $assets['style_sheets'] = array( 'HTW/new-contact-us.css', 'HTW/frames.css', 'HTW/chosen.css', 'HTW/modal.css', 'path-to-x-2.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'HTW/slider.css');
+      $assets['style_sheets'] = array( 'HTW/contact-us.css', 'HTW/frames.css', 'HTW/chosen.css', 'HTW/modal.css', 'path-to-x-2.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'HTW/slider.css');
       $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'jquery/charCount.jquery.js', 'HTW/form-helper.js', 'freelance/jobs/new_job_create.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'forms/registration.js', 'jquery/jquery.placeholder.js');
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('if IE 7'=>'path-to-x-ie7.css');

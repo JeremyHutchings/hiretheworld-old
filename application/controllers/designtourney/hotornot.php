@@ -126,7 +126,7 @@ class Hotornot extends CI_Controller
     $this->project->read($id);
     if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
-      if( $code === $this->project->code || $this->project->hot_or_not_public != NULL || ($this->project->hot_or_not_designers != NULL && $this->auth_user->designedFor($this->project)) )
+      if( $code === $this->project->code || $this->project->hot_or_not_public != null || ($this->project->hot_or_not_designers != null && $this->auth_user->designedFor($this->project)) )
       {
         $this->registerVoter($this->project);
         $data['response'] = true;
@@ -155,7 +155,7 @@ class Hotornot extends CI_Controller
     $this->project->read($id);
     if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
-      if( $code === $this->project->code || $this->project->hot_or_not_public != NULL || ($this->project->hot_or_not_designers != NULL && $this->auth_user->designedFor($this->project)) )
+      if( $code === $this->project->code || $this->project->hot_or_not_public != null || ($this->project->hot_or_not_designers != null && $this->auth_user->designedFor($this->project)) )
       {
         $this->load->model('entry');
 
@@ -219,7 +219,7 @@ class Hotornot extends CI_Controller
     $this->project->read($id);
     if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
-      if( $this->project->code === $code || $this->project->hot_or_not_public != NULL || ($this->project->hot_or_not_designers != NULL && $this->auth_user->designedFor($this->project)) )
+      if( $this->project->code === $code || $this->project->hot_or_not_public != null || ($this->project->hot_or_not_designers != null && $this->auth_user->designedFor($this->project)) )
       {
         if( $this->input->post('entry_id') && $this->input->post('rating') )
         {
@@ -277,7 +277,7 @@ class Hotornot extends CI_Controller
     $this->project->read($id);
     if( $this->project->exists() && $this->project->isHoNUnlocked() )
     {
-      if( $this->project->code === $code || $this->project->hot_or_not_public != NULL || ($this->project->hot_or_not_designers != NULL && $this->auth_user->designedFor($this->project)) )
+      if( $this->project->code === $code || $this->project->hot_or_not_public != null || ($this->project->hot_or_not_designers != null && $this->auth_user->designedFor($this->project)) )
       {
         $this->load->model('entry');
 
@@ -331,7 +331,7 @@ class Hotornot extends CI_Controller
         return;
       }
 
-      if( $this->project->code === $code || $this->project->hot_or_not_public != NULL || ($this->project->hot_or_not_designers != NULL && $this->auth_user->designedFor($this->project)) )
+      if( $this->project->code === $code || $this->project->hot_or_not_public != null || ($this->project->hot_or_not_designers != null && $this->auth_user->designedFor($this->project)) )
       {
         $voter = $this->registerVoter($this->project);
 

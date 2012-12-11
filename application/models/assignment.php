@@ -11,11 +11,6 @@
  * @package Freelance
  * @subpackage Contract
  */
-
-// project model depends on the BaseProject model
-$ci = &get_instance();
-$ci->load->model_only('BaseProject');
-
 class Assignment extends BaseProject
 {
   /**
@@ -23,6 +18,12 @@ class Assignment extends BaseProject
    * @access public
    */
   public $id;
+
+  /**
+   * @var {integer} system project id
+   * @access public
+   */
+  public $spid;
 
   /**
    * @var {string} assignment title. Reserved

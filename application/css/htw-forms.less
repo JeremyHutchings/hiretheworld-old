@@ -25,7 +25,18 @@ input[type="text"], input[type="password"], textarea, select
   }
   @media (min-width: 1200px) {
     padding: 12px;
-    line-height: @baseLineHeight + 22;
+    /* Setting the line height doesn't increase the height of the input box in IE10.
+    IE10 doesn't overlap the padding like other browsers and forces the top of the line to be at the bottom of the padding.
+    This causes the text to be pushed down below the start of the bottom padding causing the text to be cut off.
+    If you want a larger line-height, you also need to increase the height of the input by the same amount. */
+    line-height: @baseLineHeight;
+
+    /* Chrome (and other WebKit based browsers?) don't clear the placeholder until text is entered.
+    We need to use line-height or padding on the placeholder so it appears in the same place as the label overlay which is hidden. */
+    &::-webkit-input-placeholder {
+      line-height: @baseLineHeight + 10;
+    }
+
     .border-radius(6px);
     font-size: @baseFontSize + 8;
   }
@@ -83,4 +94,29 @@ form .chzn-container-multi .chzn-choices .search-choice {
   font-size: @baseFontSize + 4;
   font-weight: bold;
   color: @white;
+}
+
+/* Fix IE9/10 outline */
+// Everything else
+textarea,
+input[type="text"],
+input[type="password"],
+input[type="datetime"],
+input[type="datetime-local"],
+input[type="date"],
+input[type="month"],
+input[type="time"],
+input[type="week"],
+input[type="number"],
+input[type="email"],
+input[type="url"],
+input[type="search"],
+input[type="tel"],
+input[type="color"],
+.uneditable-input {
+  &:focus {
+    @media all and (min-width:0) {
+      outline: 0;  /* IE9-10 */
+    }
+  }
 }

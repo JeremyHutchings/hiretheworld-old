@@ -2,6 +2,7 @@ MAILTO=""
 3 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sessionGC/
 */30 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/contestEnded/
 */30 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processComplete/
+5/35 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/generateSetsFromContests/
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processNewEntries/
 */10 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processFirstEntry/
 0 */12 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processJobActivity/
@@ -72,13 +73,13 @@ MAILTO=""
 
 # LEAD NURTURING
 */1 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/welcomeEmail/
-*/3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/ceoEmail/
-*/17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestCheckin/
-3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestReminder/
-7 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestReminder/
-11 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestCheckin/
-13 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/thirdContestReminder/
-17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/fourthContestReminder/
+# */3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/ceoEmail/
+# */17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestCheckin/
+# 3 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/firstContestReminder/
+# 7 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestReminder/
+# 11 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/secondContestCheckin/
+# 13 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/thirdContestReminder/
+# 17 * * * * wget -O /dev/null https://www.hiretheworld.com/nurturing/fourthContestReminder/
 
 # SEO Engine Updates
 0 23 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/revDesignContestsSEOEngine/

@@ -1,45 +1,35 @@
-<div id="content" class="container prepend-top">
-  <div class="container" id = "profile">
+<div id="profile-container">
+  <div class="container">
     <?= form_hidden('user_id', $user->id) ?>
     <? $this->load->view_escaped('profile/header', array("user" => $user)) ?>
-    <div class="span-17">
-      <? $this->load->view_escaped('profile/tabBar') ?>
-      <? if(!$edit): ?>
-        <? if(!$user->overviewEmpty()): ?>
-          <div class = "span-17 page-container container <?= $user->overviewEmpty() ? 'hidden' :''  ?>" id = "overview">
-            <? $this->load->view_escaped('profile/overview') ?>
-          </div>
+    <div id="profile-tab-container" class="row">
+
+      <ul id="profile-tabs" class="nav nav-tabs">
+        <? //if(!empty($featured) or ($owns)): ?>
+          <!--li><a href="#featured" id="profile-tabs-featured" title="Featured Work" data-toggle="tab"><h2>Featured Work</h2></a></li-->
+        <? //endif ?>
+        <? if(!empty($portfolio) or ($owns)): ?>
+          <li><a href="#portfolio" id="profile-tabs-portfolio" title="Portfolio" data-toggle="tab"><h2>Portfolio</h2></a></li>
         <? endif ?>
-        <? if($numberOfActivities > 0): ?>
-          <div class = "span-17 page-container container <?= !$user->overviewEmpty() || $numberOfActivities == 0 ? 'hidden' :''  ?>" id = "feedback">
-            <? $this->load->view_escaped('profile/feedback') ?>
-          </div>
-        <? endif ?>
-        <? if(!empty($portfolio)): ?>
-          <div class = "span-17 page-container container <?= !$user->overviewEmpty() || $numberOfActivities != 0 || empty($portfolio) ? 'hidden' :''  ?>" id = "portfolio">
+        <li><a href="#feedback" id="profile-tabs-feedback" title="Feedback" data-toggle="tab"><h2>Feedback</h2></a></li>
+      </ul>
+
+      <div id="profile-tab-content" class="tab-content">
+        <? //if(!empty($featured) or ($owns)): ?>
+          <!--div class="tab-pane fade" id="featured">
+            <? /*$this->load->view_escaped('profile/featured')*/ ?>
+          </div-->
+        <? //endif ?>
+        <? if(!empty($portfolio) or ($owns)): ?>
+          <div class="tab-pane fade" id="portfolio">
             <? $this->load->view_escaped('profile/portfolio') ?>
           </div>
         <? endif ?>
-        <? if(!$owns): ?>
-          <div class = "span-17 page-container container <?= !$user->overviewEmpty() && $numberOfActivities != 0 && empty($portfolio) ? '' : 'hidden' ?>" id = "hire-me">
-            <? $this->load->view_escaped('profile/hire-me') ?>
-          </div>
-        <? endif ?>
-      <? else: ?>
-        <div class = "span-17 page-container container" id = "overview">
-          <? $this->load->view_escaped('profile/overview') ?>
-        </div>
-        <div class = "span-17 page-container container hidden" id = "feedback">
+        <div class="tab-pane fade" id="feedback">
           <? $this->load->view_escaped('profile/feedback') ?>
         </div>
-        <div class = "span-17 page-container container hidden" id = "portfolio">
-          <? $this->load->view_escaped('profile/portfolio') ?>
-        </div>
-      <? endif ?>
+      </div>
     </div>
-    <div class="span-7 last right" id = "sidebar">
-      <? $this->load->view_escaped('profile/sidebar') ?>
-    </div>
-    </div>
+
   </div>
 </div>

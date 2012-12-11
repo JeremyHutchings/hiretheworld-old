@@ -101,6 +101,65 @@ class Comment extends BaseModel
   }
 
   /**
+   * return a system project object or null
+   *
+   * @return object|null
+   */
+  public function getSystemProject()
+  {
+    if ((!$this->exists()) || empty($this->project_id))
+    {
+      return null;
+    }
+
+    $systemProject = $this->load->model_temp('SystemProject', true);
+    $systemProject->read($this->project_id);
+    return ($systemProject->exists()) ? $systemProject : null;
+  }
+
+  /**
+   * count the number of comments for a system project id
+   *
+   * Optionally count the number of comments to a project by a user.
+   * Specifically excludes feedback comments (just in case).
+   *
+   * Optionally specify a freelancer_id for those projects that define a
+   * freelancer_id.
+   *
+   * @param mixed (integer|object)
+   * @param mixed (integer|object)
+   * @param mixed (integer|object)
+   * @return integer
+   */
+  public static function countProjectComments($project_id, $user_id = null, $freelancer_id = null)
+  {
+    $ci = &get_instance();
+
+    $project_id = (is_object($project_id) && ($project_id instanceof BaseProject)) ? $project_id->project_get_project_id() : (int)$project_id;
+    $user_id = (is_object($user_id) && ($user_id instanceof HTW_User)) ? $user_id->id : (int)$user_id;
+    $freelancer_id = (is_object($freelancer_id) && ($freelancer_id instanceof HTW_User)) ? $freelancer_id->id : (int)$freelancer_id;
+
+    if (!empty($project_id))
+    {
+      $ci->db->where('project_id', $project_id);
+    }
+
+    if (!empty($user_id))
+    {
+      $ci->db->where('user_id', $user_id);
+    }
+
+    if (!empty($freelancer_id))
+    {
+      $ci->db->where('freelancer_id', $freelancer_id);
+    }
+
+    $ci->db->where('feedback', 0)->where('deleted', 0);
+    $count = $ci->db->count_all_results('comments');
+    return $count;
+  }
+
+  /**
    * returns an array (of objects by default) of comments with specified conditions in a specified order of dates
    *
    * @param array $conditions
@@ -523,11 +582,15 @@ class Comment extends BaseModel
 
   /**
    * deletes the object
+   *
+   * Returns the result of save()
+   *
+   * @return bool
    */
   public function delete()
   {
     $this->deleted = 1;
-    $this->save();
+    return $this->save();
   }
 
   /**
