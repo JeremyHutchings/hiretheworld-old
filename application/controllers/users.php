@@ -1261,11 +1261,11 @@ class Users extends CI_Controller {
    * Displays a users Profile
    *
    * @param  string  $username            The user name who's profile you want to display
-   * @param  string  $page                The page type to display (portfolio, feedback, featured)
+   * @param  string  $tab                 The page type to display (portfolio, feedback, featured)
    * @param  string  $filter_by_tag_name  The name of the tag to filter by
    * @param  integer $filter_by_tag_type  The type of the tag to filter by
    */
-  function profile($username = '', $page = null, $filter_by_tag_name = null, $filter_by_tag_type = null)
+  function profile($username = '', $tab = null, $filter_by_tag_name = null, $filter_by_tag_type = null)
   {
     $this->output->enable_profiler();
     ini_set('memory_limit', '40M');
@@ -1353,6 +1353,23 @@ class Users extends CI_Controller {
     $data['roles'] = $this->getRoles();
     $data['skills'] = $this->skill->all();
 
+    if ($this->auth_user->exists())
+    {
+      $this->load->model('country', 'country', true);
+      $data['countries'] = $this->country->countryDropDownList();
+      switch ($this->user->address()->country()->code)
+      {
+        case 'CA' :
+        case 'US' :
+          $this->load->model('province', 'province', true);
+          $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
+          $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
+
+          break;
+      }
+
+    }
+
     $tag_exists = $this->tag->readByName($filter_by_tag_name, $filter_by_tag_type);
     if ((isset($filter_by_tag_name) && isset($filter_by_tag_type)) && $tag_exists) {
       $data['filter_by_tag_id'] = $this->tag->id;
@@ -1386,6 +1403,28 @@ class Users extends CI_Controller {
     $data['user_views'] = Project_View::statusByProject(null, $project_ids);
     $data['project_loves'] = Project_Love::countByProject($project_ids);
     $data['project_views'] = Project_View::countByProject($project_ids);
+
+    // which tab are we on?
+    $tab = (empty($tab)) ? 'portfolio' : $tab;
+    switch ($tab)
+    {
+      case 'featured' :
+        if ((!empty($data['featured'])) || ($data['owns']))
+        {
+          break;
+        }
+      case 'portfolio' :
+        if ((!empty($data['portfolio'])) || ($data['owns']))
+        {
+          break;
+        }
+      case 'feedback' :
+      default :
+        // in case we have an invalid tab name
+        $tab = 'feedback';
+    }
+
+    $data['tab'] = $tab;
 
     // standard view setup
     $data['canonical'] = current_page();

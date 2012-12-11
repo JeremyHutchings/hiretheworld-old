@@ -6,27 +6,33 @@
 
       <ul id="profile-tabs" class="nav nav-tabs">
         <? //if(!empty($featured) or ($owns)): ?>
-          <!--li><a href="#featured" id="profile-tabs-featured" title="Featured Work" data-toggle="tab"><h2>Featured Work</h2></a></li-->
+          <!--li <?= ($tab == 'featured') ? 'class="active"' : '' ?>><a href="<?= site_url("profile/{$user->user_name}/featured") ?>" id="profile-tabs-featured" title="Featured Work"><h2>Featured Work</h2></a></li-->
         <? //endif ?>
         <? if(!empty($portfolio) or ($owns)): ?>
-          <li><a href="#portfolio" id="profile-tabs-portfolio" title="Portfolio" data-toggle="tab"><h2>Portfolio</h2></a></li>
+          <li <?= ($tab == 'portfolio') ? 'class="active"' : '' ?>><a href="<?= site_url("profile/{$user->user_name}") ?>" id="profile-tabs-portfolio" title="Portfolio"><h2>Portfolio</h2></a></li>
         <? endif ?>
-        <li><a href="#feedback" id="profile-tabs-feedback" title="Feedback" data-toggle="tab"><h2>Feedback</h2></a></li>
+        <li <?= ($tab == 'feedback') ? 'class="active"' : '' ?>><a href="<?= site_url("profile/{$user->user_name}/feedback") ?>" id="profile-tabs-feedback" title="Feedback"><h2>Feedback</h2></a></li>
       </ul>
 
       <div id="profile-tab-content" class="tab-content">
         <? //if(!empty($featured) or ($owns)): ?>
-          <!--div class="tab-pane fade" id="featured">
-            <? /*$this->load->view_escaped('profile/featured')*/ ?>
+          <!--div class="tab-pane <?= ($tab == 'featured') ? 'active' : 'fade' ?>" id="featured">
+            <? if ($tab == 'featured'): ?>
+              <? /*$this->load->view_escaped('profile/featured')*/ ?>
+            <? endif ?>
           </div-->
         <? //endif ?>
         <? if(!empty($portfolio) or ($owns)): ?>
-          <div class="tab-pane fade" id="portfolio">
-            <? $this->load->view_escaped('profile/portfolio') ?>
+          <div class="tab-pane <?= ($tab == 'portfolio') ? 'active' : 'fade' ?>" id="portfolio">
+            <? if ($tab == 'portfolio'): ?>
+              <? $this->load->view_escaped('profile/portfolio') ?>
+            <? endif ?>
           </div>
         <? endif ?>
-        <div class="tab-pane fade" id="feedback">
-          <? $this->load->view_escaped('profile/feedback') ?>
+        <div class="tab-pane <?= ($tab == 'feedback') ? 'active' : 'fade' ?>" id="feedback">
+          <? if ($tab == 'feedback'): ?>
+            <? $this->load->view_escaped('profile/feedback') ?>
+          <? endif ?>
         </div>
       </div>
     </div>

@@ -92,7 +92,7 @@
       <? endif ?>
 
     </div>
-    <?= $this->load->view_escaped('profile/about-section'); ?>
+    <? $this->load->view_escaped('profile/about-section'); ?>
     <? //$this->load->view_escaped('profile/skills-section'); ?>
     <?
       if( !$user->private )
@@ -106,7 +106,7 @@
   </div>
 
   <div class="span3 pull-right">
-    <?= $this->load->view_escaped('profile/feedback-header', array("user" => $user)) ?>
+    <? $this->load->view_escaped('profile/feedback-header', array("user" => $user)) ?>
 
     <p id="last-seen">Last Seen: <abbr class="timeago" title="<?= $user->last_active ?>"><?= $user->last_active ?></abbr></p>
     <p id="member-since">Member Since: <?= dateShort($user->registration_date) ?></p>
