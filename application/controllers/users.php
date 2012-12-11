@@ -1266,6 +1266,7 @@ class Users extends CI_Controller {
    */
   function profile($username = '', $filter_by_tag_name = null, $filter_by_tag_type = null)
   {
+    ini_set('memory_limit', '48M');
     if( !$username and !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in to access your profile.');
