@@ -123,7 +123,7 @@ class DT_User extends HTW_User {
     if( !isset($this->_custom_vars[$index]) )
     {
       $query = $this->buildQuery($contest, $includePrivate, $includeWithdrawn);
-      $query->order_by('dt_entries.rating', 'desc');
+      $query->order_by('dt_entries.winner_rank', 'asc')->order_by('dt_entries.rating', 'desc');
 
       $this->$index = $query->get()->result();
       $this->_custom_vars[$index] = true;
