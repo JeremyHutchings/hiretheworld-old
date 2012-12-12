@@ -40,8 +40,7 @@
         break;
     }
 
-    $ratings = $project->feedback($activity->user_id, $activity->project_id);
-    $rating = $ratings[0];
+    $rating = $batch_ratings[$activity->spid];
     $item_rating = null;
 
     // If we've got no feedback rating - and this is a design contest we've won - fallback to displaying the entry rating instead

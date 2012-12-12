@@ -1419,6 +1419,8 @@ class Users extends CI_Controller {
         }
       case 'feedback' :
       default :
+        $data['batch_ratings'] = Rating::batch_ratings($this->user->id, extract_subelements_from_array($data['activities'], 'spid'));
+
         // in case we have an invalid tab name
         $tab = 'feedback';
     }

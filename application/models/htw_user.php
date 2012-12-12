@@ -2971,12 +2971,12 @@ class HTW_User extends BaseProject
         $ci->db->order_by('date', 'desc');
 
       $ci->db->from('user_activity');
-      $ci->db->select('user_activity.*');
+      $ci->db->select('user_activity.*, projects.project_id AS spid');
+      $ci->db->join('projects', 'projects.project_job_id = user_activity.project_id AND projects.project_type = user_activity.project_type');
       if( !empty($conditions) )
       {
         if( isset($conditions['project_subcategory_id']) )
         {
-          $ci->db->join('projects', 'projects.project_job_id = user_activity.project_id AND projects.project_type = user_activity.project_type');
           $inString = is_array($conditions['project_subcategory_id']) ? implode($conditions['project_subcategory_id'], ',') : $conditions['project_subcategory_id'];
           $ci->db->where('projects.project_subcategory_id in ('.$inString.')');
         }

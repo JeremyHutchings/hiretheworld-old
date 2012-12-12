@@ -2605,17 +2605,23 @@ class Project extends BaseProject
    */
   public function getContestType()
   {
-    $ci = &get_instance();
-
-    if( !$this->exists() )
+    if (!$this->exists())
+    {
       return false;
+    }
 
-    $query = 'SELECT `type` FROM categories c
+    return $this->cache(__METHOD__, function($id) {
+      $id = (int)$id;
+      $query = "
+        SELECT `type` FROM categories c
         INNER JOIN dt_project_types pt ON pt.category_id = c.id
         INNER JOIN dt_projects p ON p.project_type_id = pt.id
-          WHERE p.id = ' . $this->id ;
+        WHERE p.id = {$id};
+      ";
 
-    return $ci->db->query($query)->row()->type;
+      $ci = &get_instance();
+      return $ci->db->query($query)->row()->type;
+    }, array($this->getPK()));
   }
 
   /**
