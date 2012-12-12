@@ -1408,6 +1408,8 @@ class Users extends CI_Controller {
       case 'portfolio' :
         if ((!empty($data['portfolio'])) || ($data['owns']))
         {
+          $data['set_counts'] = PortfolioSet::batchNumberOfItems(extract_subelements_from_array($data['portfolio'], 'id'));
+
           // project views and loves
           $project_ids = extract_subelements_from_array($data['portfolio'], 'spid');
           $data['user_loves'] = Project_Love::statusByProject(null, $project_ids);

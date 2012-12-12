@@ -92,6 +92,39 @@ class PortfolioSet extends BaseProject
   }
 
   /**
+   * batch version of numberOfItems
+   *
+   * Takes an array of set ids, and returns a hash array keyed by set id
+   * with count as value.
+   *
+   * @param array
+   * @return array
+   */
+  public static function batchNumberOfItems($set_ids)
+  {
+    if (empty($set_ids))
+    {
+      return array();
+    }
+
+    $set_ids = sanitize_integer_array($set_ids);
+    $set_id_str = implode(',', $set_ids);
+
+    $query = "
+      SELECT set_id, COUNT(*) AS count
+      FROM portfolio_sets
+      JOIN portfolio_items ON portfolio_sets.id = portfolio_items.set_id
+      WHERE set_id IN ({$set_id_str}) AND portfolio_items.deleted =  0 AND portfolio_items.visible =  1
+      GROUP BY set_id;
+    ";
+
+    $ci = &get_instance();
+    $data = $ci->db->query($query)->result();
+
+    return build_property_array_from_array($set_ids, $data, 'set_id', 'count', 0);
+  }
+
+  /**
    * getNextNumber returns the next number for use by portfolio_item->sort_order
    *
    * @access public
