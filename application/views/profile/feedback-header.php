@@ -6,7 +6,7 @@
     <div id="stars">
       <? if($score > 0): ?>
         <div><?= starRating($score) ?></div>
-        <a id="feedback-link" href="#feedback"><small><?= $numberOfActivities ?> customer review<? if ($numberOfActivities > 1): echo 's'; endif; ?></small></a>
+        <a id="feedback-link" href="<?= site_url("profile/{$user->user_name}/feedback") ?>"><small><?= $numberOfActivities ?> customer review<? if ($numberOfActivities > 1): echo 's'; endif; ?></small></a>
       <? else: ?>
         Unrated
       <? endif ?>
