@@ -140,7 +140,7 @@ function createPortfolioURL($setInput)
   if (is_numeric($setInput))
   {
     $ci = &get_instance();
-    $set = $ci->load->model_temp('portsetSet', true);
+    $set = $ci->load->model_temp('portfolioSet', true);
     $set->read($setInput);
   }
   else
