@@ -1397,12 +1397,20 @@ class Users extends CI_Controller {
     Project_View::add(null, $project_id);
 
     // which tab are we on?
-    $tab = (empty($tab)) ? 'portfolio' : $tab;
+    $tab = (empty($tab)) ? 'featured' : $tab;
     switch ($tab)
     {
       case 'featured' :
         if ((!empty($data['featured'])) || ($data['owns']))
         {
+          $data['set_counts'] = PortfolioSet::batchNumberOfItems(extract_subelements_from_array($data['featured'], 'id'));
+
+          // project views and loves
+          $project_ids = extract_subelements_from_array($data['portfolio'], 'spid');
+          $data['user_loves'] = Project_Love::statusByProject(null, $project_ids);
+          $data['user_views'] = Project_View::statusByProject(null, $project_ids);
+          $data['project_loves'] = Project_Love::countByProject($project_ids);
+          $data['project_views'] = Project_View::countByProject($project_ids); 
           break;
         }
       case 'portfolio' :
@@ -1416,7 +1424,6 @@ class Users extends CI_Controller {
           $data['user_views'] = Project_View::statusByProject(null, $project_ids);
           $data['project_loves'] = Project_Love::countByProject($project_ids);
           $data['project_views'] = Project_View::countByProject($project_ids);
-
           break;
         }
       case 'feedback' :

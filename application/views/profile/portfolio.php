@@ -75,7 +75,7 @@
             <? if ($owns): ?>
               <div class="edit-hide-wrapper">
                 <div class="edit-btn"><a href="<?= createPortfolioURL($set) . 'edit' ?>"><i class="icon-edit"></i> Edit</a></div>
-                <!--div class="feature-btn">Feature</div-->
+                <div class="feature-btn">Feature</div>
                 <div class="hide-btn">
                   <? if ($set->isVisible()): ?><i class="icon-eye-close"></i> Hide
                   <? else: ?><i class="icon-eye-open"></i> Show
