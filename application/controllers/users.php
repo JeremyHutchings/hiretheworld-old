@@ -1407,7 +1407,10 @@ class Users extends CI_Controller {
       case 'portfolio' :
         if ((!empty($data['portfolio'])) || ($data['owns']))
         {
-          $data['set_counts'] = PortfolioSet::batchNumberOfItems(extract_subelements_from_array($data['portfolio'], 'id'));
+          $set_ids = extract_subelements_from_array($data['portfolio'], 'id');
+
+          $this->portfolioSet->preloadCoverItems($set_ids);
+          $this->portfolioSet->preloadNumberOfItems($set_ids);
 
           // project views and loves
           $project_ids = extract_subelements_from_array($data['portfolio'], 'spid');
@@ -1436,9 +1439,6 @@ class Users extends CI_Controller {
 
     $data['page_title'] = 'Profile of '.$this->user->displayName(true);
     $data['page_description'] = $this->user->getPageDescription();
-
-    // destroy scache to give more memory to views
-    BaseModel::scache_destroy();
 
     $this->load->view('includes/main', $data);
   }

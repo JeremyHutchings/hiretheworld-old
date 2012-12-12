@@ -42,7 +42,7 @@
     <?
     $set = $portfolioSetObj->load($set);
     if ($set->isVisible() or $owns) {
-      $cover = $set->coverItem();
+      $cover = $set->coverItem($portfolioItemObj);
       $cover_is_winner = ($cover->isEntry()) ? ($cover->entry()->isWinner()) : false;
     ?>
 
@@ -70,7 +70,7 @@
             <a href="<?= createPortfolioURL($set) ?>"><?= ($set->_html->title) ? $set->_html->title : 'untitled' ?></a></h3>
             <div class="set-description"><?= $set->shortDescription() ?></div>
             <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
-            <? $set_number_of_items = $set_counts[$set->id] ?>
+            <? $set_number_of_items = $set->numberOfItems() ?>
             <div class="set-count"><?= $set_number_of_items ?> item<?= ($set_number_of_items != 1) ? 's' : '' ?> in set</div>
             <? if ($owns): ?>
               <div class="edit-hide-wrapper">
