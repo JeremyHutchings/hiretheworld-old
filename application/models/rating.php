@@ -546,6 +546,11 @@ class Rating extends BaseModel
    */
   public static function batch_ratings($user_id, $project_ids)
   {
+    if (empty($project_ids))
+    {
+      return array();
+    }
+
     $ci = &get_instance();
 
     $user_id = (int)$user_id;
@@ -575,7 +580,7 @@ class Rating extends BaseModel
 
     // ratings
     $query = "
-      SELECT p.project_id, e.designer_id, u.user_name, r.value, label.name, 'cl' AS left_by
+      SELECT p.project_id, e.designer_id, u.user_name, AVG(r.value) AS value, COUNT(*) AS rating_count, label.name, 'cl' AS left_by
       FROM projects AS p
       INNER JOIN dt_projects_winners AS w ON p.project_job_id = w.project_id AND p.project_type = 2
       INNER JOIN dt_entries AS e ON w.entry_id = e.id
@@ -583,10 +588,11 @@ class Rating extends BaseModel
       INNER JOIN client_ratings AS r ON w.id = r.source_id
       INNER JOIN ratings AS label ON r.rating_id = label.id
       WHERE p.project_id IN ({$project_id_str}) AND p.project_owner_id != {$user_id}
+      GROUP BY p.project_id, r.rating_id
 
       UNION
 
-      SELECT p.project_id, e.designer_id, u.user_name, r.value, label.name, 'pr' AS left_by
+      SELECT p.project_id, e.designer_id, u.user_name, AVG(r.value) AS value, COUNT(*) AS rating_count, label.name, 'pr' AS left_by
       FROM projects AS p
       INNER JOIN dt_projects_winners AS w ON p.project_job_id = w.project_id AND p.project_type = 2
       INNER JOIN dt_entries AS e ON w.entry_id = e.id
@@ -594,10 +600,11 @@ class Rating extends BaseModel
       INNER JOIN provider_ratings AS r ON w.id = r.source_id
       INNER JOIN ratings AS label ON r.rating_id = label.id
       WHERE p.project_id IN ({$project_id_str}) AND p.project_owner_id = {$user_id}
+      GROUP BY p.project_id, r.rating_id
 
       UNION
 
-      SELECT p.project_id, p.project_freelancer_id as designer_id, u.user_name, r.value, label.name, 'cl' AS left_by
+      SELECT p.project_id, p.project_freelancer_id as designer_id, u.user_name, r.value, 1 AS rating_count, label.name, 'cl' AS left_by
       FROM projects AS p
       INNER JOIN users AS u ON p.project_freelancer_id = u.id
       INNER JOIN client_ratings AS r ON p.project_job_id = r.source_id AND r.site = 3
@@ -606,7 +613,7 @@ class Rating extends BaseModel
 
       UNION
 
-      SELECT p.project_id, p.project_freelancer_id as designer_id, u.user_name, r.value, label.name, 'pr' AS left_by
+      SELECT p.project_id, p.project_freelancer_id as designer_id, u.user_name, r.value, 1 AS rating_count, label.name, 'pr' AS left_by
       FROM projects AS p
       INNER JOIN users AS u ON p.project_freelancer_id = u.id
       INNER JOIN provider_ratings AS r ON p.project_job_id = r.source_id AND r.site = 3
@@ -618,7 +625,6 @@ class Rating extends BaseModel
     $ratings = array();
     foreach ($batch_ratings as $rating)
     {
-      $rating->rating_count = 1;
       $ratings[$rating->project_id][] = $rating;
     }
 
