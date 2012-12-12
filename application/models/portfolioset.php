@@ -224,7 +224,9 @@ class PortfolioSet extends BaseProject
 
   }
 
-  // VISIBILITY FUNCTIONS
+  /****************************************************************
+   * VISIBILITY FUNCTIONALITY
+   ****************************************************************/
 
   public function isVisible()
   {
@@ -257,6 +259,21 @@ class PortfolioSet extends BaseProject
   public function show()
   {
     $this->setVisible(true);
+  }
+
+  /****************************************************************
+   * FEATURED FUNCTIONALITY
+   ****************************************************************/
+  public function featureMe()
+  {
+    $this->featured = 1;
+    $this->save();
+  }
+
+  public function unfeatureMe()
+  {
+    $this->featured = 0;
+    $this->save();
   }
 
   /**
