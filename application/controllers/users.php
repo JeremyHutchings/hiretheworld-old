@@ -1267,6 +1267,7 @@ class Users extends CI_Controller {
    */
   function profile($username = '', $tab = null, $filter_by_tag_name = null, $filter_by_tag_type = null)
   {
+    ini_set('memory_limit', '25M');
     enable_profiler(true);
     if (empty($username))
     {
@@ -1411,6 +1412,7 @@ class Users extends CI_Controller {
 
           $this->portfolioSet->preloadCoverItems($set_ids);
           $this->portfolioSet->preloadCoverItemFiles($set_ids);
+          $this->portfolioSet->preloadCoverItemEntries($set_ids);
           $this->portfolioSet->preloadNumberOfItems($set_ids);
 
           // project views and loves

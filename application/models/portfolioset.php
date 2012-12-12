@@ -184,6 +184,40 @@ class PortfolioSet extends BaseProject
   }
 
   /**
+   * preload entries of set covers
+   *
+   * The preloaded array of dt_entries is stored internally in the
+   * scache and is retrieved by method PortfolioItem::entry.
+   *
+   * @param array
+   */
+  public function preloadCoverItemEntries($set_ids)
+  {
+    if (empty($set_ids))
+    {
+      $this->scache_reset('PortfolioSet::preloadCoverItemEntries');
+      return;
+    }
+
+    $set_ids = sanitize_integer_array($set_ids);
+    $set_id_str = implode(',', $set_ids);
+
+    $query = "
+      SELECT e.*
+      FROM portfolio_sets AS s
+      INNER JOIN portfolio_items AS i ON s.cover_item_id = i.id AND s.deleted = 0 AND s.visible = 1 AND i.deleted = 0 AND i.visible = 1
+      INNER JOIN files AS f ON i.file_id = f.id AND f.deleted = 0
+      INNER JOIN dt_entries AS e ON f.source_id = e.id
+      WHERE s.id IN ({$set_id_str});
+    ";
+
+    $ci = &get_instance();
+    $data = $ci->db->query($query)->result();
+
+    $this->scache_set(index_array_by_subelement($data, 'id'), 'PortfolioSet::preloadCoverItemEntries');
+  }
+
+  /**
    * preload an array of cover items given an array of set ids
    *
    * The preloaded array of cover items is stored internally in the

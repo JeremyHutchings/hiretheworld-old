@@ -43,7 +43,16 @@
     $set = $portfolioSetObj->load($set);
     if ($set->isVisible() or $owns) {
       $cover = $set->coverItem($portfolioItemObj);
-      $cover_is_winner = ($cover->isEntry()) ? ($cover->entry()->isWinner()) : false;
+      if ($cover->isEntry())
+      {
+        $entry = $cover->entry($entryObj);
+        $cover_is_winner = $entry->isWinner();
+      }
+      else
+      {
+        $entry = null;
+        $cover_is_winner = false;
+      }
     ?>
 
       <div class="set-wrapper">
@@ -53,7 +62,7 @@
           <?= form_hidden('set_url', createPortfolioURL($set)); ?>
 
           <? if ($cover_is_winner): ?>
-            <? if ($cover->entry()->prizeRank() == '1'): ?>
+            <? if ($entry->prizeRank() == '1'): ?>
               <div class="winner-ribbon"></div>
             <? else: ?>
               <div class="runner-up-ribbon"></div>

@@ -114,21 +114,54 @@ class PortfolioItem extends BaseProject
    * entry returns the entry object from which this item originated, or null
    * if the item was custom uploaded.
    *
+   * Try to read data from scache::PortfolioSet::preloadCoverItemEntries
+   * first.
+   *
+   * If $obj is a dt_entry object, return that object loaded with data,
+   * or create a new temporary object if not.
+   *
    * @access public
+   * @param object
    * @return object
    */
-  public function entry()
+  public function entry($obj = null)
   {
-    $self = $this;
-    return $this->cache(__METHOD__, function($id) use ($self) {
-      if (!$self->isEntry())
+    if (!$this->isEntry())
+    {
+      return null;
+    }
+
+    static $temp_file = null;
+    if (empty($temp_file))
+    {
+      $ci = &get_instance();
+      $temp_file = $ci->load->model_temp('file', true);
+    }
+
+    // try prefetched data first
+    $source_id = $this->file($temp_file)->source_id;
+    if ($this->scache_get($data, 'PortfolioSet::preloadCoverItemEntries') && (!empty($source_id)) && isset($data[$source_id]))
+    {
+      if ((!empty($obj)) && is_object($obj) && ($obj instanceof entry))
       {
-        return null;
+        $load_obj = $obj;
+      }
+      else
+      {
+        $ci = &get_instance();
+        $load_obj = $ci->load->model_temp('entry', true);
       }
 
+      $load_obj->load($data[$source_id]);
+      return $load_obj;
+    }
+
+    // fall back to query
+    $self = $this;
+    return $this->cache(__METHOD__, function($id) use ($self, $temp_file) {
       $ci = &get_instance();
       $entry = $ci->load->model_temp('entry', true);
-      $entry->read($self->file()->source_id);
+      $entry->read($self->file($temp_file)->source_id);
 
       return $entry;
     }, array($this->id));
