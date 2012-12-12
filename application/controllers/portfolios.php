@@ -254,6 +254,14 @@ class Portfolios extends CI_Controller {
     view_json_response($data);
   }
 
+  public function featureSet($set_id)
+  {
+  }
+
+  public function unfeatureSet($set_id)
+  {
+  }
+
   public function uploadFile()
   {
     $this->checkOwnership();
