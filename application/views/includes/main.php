@@ -221,7 +221,7 @@
       var HTW = <?= (isset($this->jsData))?json_encode($this->jsData):"{}" ?>;
     </script>
     <?= $this->htw_analytics->output_body_bottom($assets['site'], $assets['path']); ?>
-    <? if( ENVIRONMENT !== 'local' && ENVIRONMENT !== 'testing' && ($this->auth_user->isClient() || (!empty($showOlark) && $showOlark)) ): ?>
+    <? if (0): // ((ENVIRONMENT !== 'local') && (ENVIRONMENT !== 'testing') && ($this->auth_user->isClient() || (!empty($showOlark) && $showOlark))): ?>
       <? include('application/views/includes/olark.php'); ?>
     <? endif ?>
   </body>
