@@ -145,9 +145,17 @@ class PortfolioSet extends BaseProject
     return ++$num;
   }
 
+  /**
+   * scache set owner
+   */
   public function owner()
   {
-    return $this->getRelatedModelTemp('htw_user', 'user_id');
+    if ($this->scache_get($data, __METHOD__, array($this->user_id)))
+    {
+      return $data;
+    }
+
+    return $this->scache_set($this->getRelatedModelTemp('htw_user', 'user_id'), __METHOD__, array($this->user_id));
   }
 
   /**
