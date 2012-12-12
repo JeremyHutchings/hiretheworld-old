@@ -159,6 +159,38 @@ class PortfolioSet extends BaseProject
   }
 
   /**
+   * preload system project visibility
+   *
+   * The preloaded array of values is stored internally in the scache
+   * and is retrieved by method project_get_visible.
+   *
+   * @param array
+   */
+  public function preloadSystemProjectVisible($set_ids)
+  {
+    if (empty($set_ids))
+    {
+      $this->scache_reset('PortfolioSet::preloadSystemProjectVisible');
+      return;
+    }
+
+    $set_ids = sanitize_integer_array($set_ids);
+    $set_id_str = implode(',', $set_ids);
+
+    $query = "
+      SELECT s.id, p.project_visible
+      FROM portfolio_sets AS s
+      INNER JOIN projects AS p ON s.spid = p.project_id
+      WHERE s.id IN ({$set_id_str});
+    ";
+
+    $ci = &get_instance();
+    $data = $ci->db->query($query)->result();
+
+    $this->scache_set(build_property_array_from_array($set_ids, $data, 'id', 'project_visible', 0), 'PortfolioSet::preloadSystemProjectVisible');
+  }
+
+  /**
    * preload files of set covers
    *
    * The preloaded array of files is stored internally in the scache and
@@ -439,9 +471,10 @@ class PortfolioSet extends BaseProject
   public function project_get_visible()
   {
     $visible = $this->visible;
-    if ($this->isContest())
+    if ($visible && $this->isContest())
     {
-      $visible = $visible && $this->systemProject()->project_visible;
+      $data_visible = ($this->scache_get($data, 'PortfolioSet::preloadSystemProjectVisible') && isset($data[$this->id])) ? $data[$this->id] : $this->systemProject()->project_visible;
+      $visible = $visible && $data_visible;
     }
 
     return $visible;
