@@ -12,7 +12,7 @@ function refreshItems() {
   });
 }
 function createItemWrapper(data) {
-  var thing = '<div class="item-wrapper row" id="item_' + data.item.id + '">';
+  var thing = '<div class="item-wrapper row" id="item_' + data.file.id + '">';
   thing += '<div class="handle hide"><i class="icon-arrow-up"></i><i class="icon-arrow-down"></i></div>';
   thing += '<div class="thumb pull-left span2"><div class="hidden-item-overlay hide"><p>Hidden</p></div><img class="img-rounded" src="' + data.file.link + '" /></div>';
   thing += '<div class="item-info span5"><div class="delete-hide-btns"><a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a> <a href="#" class="delete-item"><i class="icon-remove delete-item"></i></a></div></div>';
@@ -21,13 +21,8 @@ function createItemWrapper(data) {
   thing = $(thing);
 
   // cheat and clone the elements
-  prod_type_clone = $('.product-type:last').clone();
-  prod_type_clone.children('select').attr('name', 'item-prod-type_' + data.item.id);
-  prod_type_clone.appendTo(thing.find('.item-info'));
-
-  img_desc_clone = $('.image-description:last').clone();
-  img_desc_clone.children('textarea').attr('name', 'item-desc_' + data.item.id).attr('id', 'item-desc_' + data.item.id);
-  img_desc_clone.appendTo(thing.find('.item-info'));
+  $('.product-type:last').clone().appendTo(thing.find('.item-info')).children('select').attr('name', 'item-prod-type_' + data.file.id);
+  $('.image-description:last').clone().appendTo(thing.find('.item-info')).children('textarea').attr('name', 'item-desc_' + data.file.id).attr('id', 'item-desc_' + data.file.id);
 
   return thing;
 }
