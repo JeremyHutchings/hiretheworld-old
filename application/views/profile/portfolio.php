@@ -41,7 +41,8 @@
   <? foreach($portfolio as $set): ?>
     <?
     $set = $portfolioSetObj->load($set);
-    if ($set->isVisible() or $owns) {
+    $visible = $set->isVisible();
+    if ($visible || $owns) {
       $cover = $set->coverItem($portfolioItemObj);
       if ($cover->isEntry())
       {
@@ -73,7 +74,7 @@
             <img alt="<?= $set->_html->title ?>" src="/application/images/profiles/bl.png" data-original="<?= $cover->file()->thumb() ?>" class="portfolio-thumb lazy" />
           </div>
 
-          <div class="hidden-set-overlay<? if($set->isVisible()): ?> hide<? endif ?>"><p>This set is hidden from public</p></div>
+          <div class="hidden-set-overlay<?= ($visible) ? ' hide' : '' ?>"><p>This set is hidden from public</p></div>
           <div class="set-info-overlay hide">
           <h3 class="set-title<? if ($cover_is_winner): ?> is-winner<? endif ?>">
             <a href="<?= createPortfolioURL($set) ?>"><?= ($set->_html->title) ? $set->_html->title : 'untitled' ?></a></h3>
@@ -86,8 +87,10 @@
                 <div class="edit-btn"><a href="<?= createPortfolioURL($set) . 'edit' ?>"><i class="icon-edit"></i> Edit</a></div>
                 <!--div class="feature-btn">Feature</div-->
                 <div class="hide-btn">
-                  <? if ($set->isVisible()): ?><i class="icon-eye-close"></i> Hide
-                  <? else: ?><i class="icon-eye-open"></i> Show
+                  <? if ($visible): ?>
+                    <i class="icon-eye-close"></i> Hide
+                  <? else: ?>
+                    <i class="icon-eye-open"></i> Show
                   <? endif ?>
                 </div>
               </div>
