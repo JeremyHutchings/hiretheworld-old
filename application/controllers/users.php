@@ -1267,7 +1267,6 @@ class Users extends CI_Controller {
    */
   function profile($username = '', $tab = null, $filter_by_tag_name = null, $filter_by_tag_type = null)
   {
-    $this->output->enable_profiler();
     ini_set('memory_limit', '40M');
     if (empty($username))
     {
