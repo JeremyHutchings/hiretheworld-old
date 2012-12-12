@@ -1,3 +1,19 @@
+<?
+  // final check for supressing private contests
+  if ($set->isContest() && $set->originContest()->systemProject()->project_auth_required)
+  {
+?>
+<div id="portfolio-container">
+  <div class="container">
+    Sets are not available for private contests.
+  </div>
+</div>
+<?
+    return;
+  }
+
+  // everything below this line is for normal set rendering
+?>
 <div id="portfolio-container">
   <div class="container">
     <h1><?= $set->title ?></h1>
@@ -7,6 +23,13 @@
 <?
   foreach($set->items() as $item) {
     $item = $pItemObj->load($item);
+
+    // final check: don't show entries that belong to private contests
+    if ($pItemObj->isEntry() && $pItemObj->entry()->project()->systemProject()->project_auth_required)
+    {
+      continue;
+    }
+
     if ($item->isVisible()) {
       $f = $item->file()->link();
 ?>
