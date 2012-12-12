@@ -1397,7 +1397,7 @@ class Users extends CI_Controller {
     Project_View::add(null, $project_id);
 
     // which tab are we on?
-    $tab = (empty($tab)) ? 'featured' : $tab;
+    $tab = (!empty($tab)) ? $tab : ( (!empty($data['featured'])) ? 'featured' : ( (!empty($data['portfolio'])) ? 'portfolio' : 'feedback' ));
     switch ($tab)
     {
       case 'featured' :
