@@ -1410,6 +1410,7 @@ class Users extends CI_Controller {
           $set_ids = extract_subelements_from_array($data['portfolio'], 'id');
 
           $this->portfolioSet->preloadCoverItems($set_ids);
+          $this->portfolioSet->preloadCoverItemFiles($set_ids);
           $this->portfolioSet->preloadNumberOfItems($set_ids);
 
           // project views and loves

@@ -99,7 +99,14 @@ class PortfolioItem extends BaseProject
    */
   public function isEntry()
   {
-    $file = $this->file();
+    static $temp_file = null;
+    if (empty($temp_file))
+    {
+      $ci = &get_instance();
+      $temp_file = $ci->load->model_temp('file', true);
+    }
+
+    $file = $this->file($temp_file);
     return ($file->exists()) ? ($this->file()->type()->code == 'dce') : false;
   }
 
@@ -130,10 +137,35 @@ class PortfolioItem extends BaseProject
   /**
    * Returns the file corresponding to the current entry item.
    *
+   * Try to read data from scache::PortfolioSet::preloadCoverItemFiles
+   * first.
+   *
+   * If $obj is a file object, return that object loaded with data, or
+   * create a new temporary object if not.
+   *
+   * @param object
    * @return {object} file model object
    */
-  public function file()
+  public function file($obj = null)
   {
+    // try prefetched data first
+    if ($this->scache_get($data, 'PortfolioSet::preloadCoverItemFiles') && isset($data[$this->file_id]))
+    {
+      if ((!empty($obj)) && is_object($obj) && ($obj instanceof file))
+      {
+        $load_obj = $obj;
+      }
+      else
+      {
+        $ci = &get_instance();
+        $load_obj = $ci->load->model_temp('file', true);
+      }
+
+      $load_obj->load($data[$this->file_id]);
+      return $load_obj;
+    }
+
+    // fall back to query
     $self = $this;
     return $this->scache(__METHOD__, function($id) use ($self) {
       $ci = &get_instance();
