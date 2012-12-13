@@ -122,7 +122,9 @@ function setupBinds() {
   $(window).resize(resizeChzn);
 
   // File Drag and Drop with regular upload fallback
-  if( !( $.browser.msie ) ) {
+  // First check for FormData which says HTML5 upload is supported
+  // http://stackoverflow.com/questions/7296426/how-can-i-check-if-the-browser-support-html5-file-upload-formdata-object
+  if( window.FormData !== undefined ) {
     $('#upload-file-box').filedrop({
       fallback_id : 'upload_button',
       url: '/portfolios/uploadFile',
@@ -184,7 +186,6 @@ function setupBinds() {
       maxfiles: 10,
       maxfilesize: 50
     });
-  // If we're using IE < 9
   } else {
     $('#upload_button').show();
     $('#file-open-link').hide();
