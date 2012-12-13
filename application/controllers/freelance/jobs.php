@@ -1244,6 +1244,78 @@ class Jobs extends CI_Controller {
 
   }
 
+  /**
+   * simplified job posting page to support hire-me
+   *
+   * A currently logged in user is required.
+   * There is only one step and no autosave.
+   *
+   * $freelancer_id is the freelancer to be hired.
+   * $project_id is the system project id of the reference we came from:
+   * if null, then we're posting a general invite-only job.  If it is a
+   * set or portfolio item, or entry id, the employer wants to hire the
+   * freelancer to design a logo like the one referenced.
+   *
+   * @param integer
+   * @param integer
+   */
+  public function hire($freelancer_id, $project_id = null)
+  {
+    if (empty($freelancer_id))
+    {
+      // links to this page must specify a freelancer id
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    $this->load->model('htw_user', 'user', true);
+    $this->user->read($freelancer_id);
+    if (!$this->user->exists())
+    {
+      // user doesn't exist
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    $freelancer_id = $this->user->id;
+    $project_id = (int)$project_id;
+    if (!$this->auth_user->exists())
+    {
+      $this->history->push("freelance/jobs/hire/{$freelancer_id}/{$project_id}");
+
+      $this->session->set_usermsg(9, 'Please log in before hiring a designer.');
+      redirect('users/login');
+      return;
+    }
+
+    // try to load a project if it exists
+    // todo
+
+    $data['freelancer_id'] = $this->user->id;
+    $data['project_id'] = $project_id;
+
+    $data['user'] = $this->user;
+    $data['skills'] = $this->skills();
+
+    $data['view'] = 'jobs/hire';
+
+    $data['assets'] = get_assets('freelance/jobs/hire');
+    $data['page_title'] ='Hire a Designer' ;
+    $data['page_description'] = '';
+
+    $this->load->view('includes/main', $data);
+  }
+
+  /**
+   * processor for hire
+   *
+   * Same parameters as hire
+   */
+  public function hire_post($freelancer_id, $project_id = null)
+  {
+    var_dump($_REQUEST);
+  }
+
   public function deleteFile($id, $file_id)
   {
     $this->job->read($job_id);

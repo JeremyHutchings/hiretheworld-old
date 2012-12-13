@@ -994,10 +994,11 @@ function get_assets($path)
       $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/modal.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'jquery/jquery.placeholder.js', 'forms/payment_verification.js', 'forms/new_job_new_credit_card.js', 'forms/new_job_registration.js');
       $assets['category'] = 'freelance';
       break;
-    case 'freelance/jobs/hireme':
-      $assets['style_sheets'] = array( 'HTW/contact-us.css', 'HTW/frames.css', 'HTW/chosen.css', 'HTW/modal.css', 'path-to-x-2.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'HTW/slider.css');
-      $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'jquery/charCount.jquery.js', 'HTW/form-helper.js', 'freelance/jobs/new_job_create.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'forms/registration.js', 'jquery/jquery.placeholder.js');
+    case 'freelance/jobs/hire':
+      $assets['style_sheets'] = array('htw-forms.less', 'HTW/chosen.css', 'HTW/slider.css', 'freelance/hire.less');
+      $assets['scripts'] = array('jquery/chosen.jquery.js', 'freelance/jobs/hire.js');
       $assets['category'] = 'freelance';
+      $assets['style_version'] = 2;
       break;
     case 'freelance/jobs/view':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/view.css', 'freelance/discussion-board.css', 'scalable-content/skills-lists.css'));
