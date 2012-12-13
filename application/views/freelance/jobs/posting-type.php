@@ -4,7 +4,7 @@
 
     <div class="span-22">
       <div class="span-22 append-bottom">
-        <h2 class="center">Supercharge Your Project Posting &amp; Get More Applications</h2>
+        <h2 class="center hidden">Supercharge Your Project Posting &amp; Get More Applications</h2>
       </div>
       <ul id="posting-levels">
         <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
@@ -30,9 +30,9 @@
         <li id="verified" class="span-7 <?= $class ?>">
         <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
           <div class="posting-type">
-			Verified
-			<?= zenhelp('verified', 'A verified posting uses a $10 deposit towards your project to verify your payment method immediately. This allows you to hire faster and shows designers you are committed to this project.') ?>
-		  </div>
+      Verified
+      <?= zenhelp('verified', 'A verified posting uses a $10 deposit towards your project to verify your payment method immediately. This allows you to hire faster and shows designers you are committed to this project.') ?>
+      </div>
           <div class="posting-level-top">
               $10 deposit
               <p class="fine-print">$10 is credited towards your project</p>
@@ -62,7 +62,7 @@
           </div>
         </li>
 
-        <li id="highlighted" class="span-7 last append-bottom">
+        <li id="highlighted" class="span-7 hidden last append-bottom">
           <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
           <div class="posting-type">
               Highlighted
