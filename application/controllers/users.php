@@ -1375,10 +1375,6 @@ class Users extends CI_Controller {
 
     $data = array_merge($data, $this->getUserFeedback($this->user));
 
-    $data['portfolio'] = (isset($data['filter_by_tag_id'])) ? $this->user->portfolio($data['filter_by_tag_id']) : $this->user->portfolio();
-    $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id);
-    $data['featured'] = $this->user->featuredPortfolio();
-
     $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
@@ -1402,11 +1398,16 @@ class Users extends CI_Controller {
       case 'featured' :
         if ((!empty($data['featured'])) || ($data['owns']))
         {
+          $data['featured'] = $this->user->featuredPortfolio();
+
           break;
         }
       case 'portfolio' :
         if ((!empty($data['portfolio'])) || ($data['owns']))
         {
+          $data['portfolio'] = (isset($data['filter_by_tag_id'])) ? $this->user->portfolio($data['filter_by_tag_id']) : $this->user->portfolio();
+          $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id);
+
           $set_ids = extract_subelements_from_array($data['portfolio'], 'id');
 
           $this->portfolioSet->preloadCoverItems($set_ids);
