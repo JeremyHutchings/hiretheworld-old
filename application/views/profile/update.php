@@ -24,7 +24,7 @@
     $project = systemproject::factory($activity->project_type, $activity->project_id);
     $systemProject = $project->systemProject();
 
-    switch ($project->project_get_type())
+    switch ($systemProject->project_type)
     {
       case 3 :
         // ignore jobs
@@ -44,7 +44,7 @@
     $item_rating = null;
 
     // If we've got no feedback rating - and this is a design contest we've won - fallback to displaying the entry rating instead
-    if (empty($rating->score) && ($project->project_get_type() == 2 and $activity->user_type == 'pr'))
+    if (empty($rating->score) && ($systemProject->project_type == 2) && ($activity->user_type == 'pr'))
     {
       $entry = $entryObj->read($activity->object_id);
       $item_rating = $entry->rating;
@@ -54,7 +54,7 @@
     $private_project = ((!$this->auth_user->exists()) && $systemProject->project_auth_required)? true : false;
 
     // If this is a public contest, show the winning thumbnail
-    if(!$private_project && $project->project_get_type() == 2) {
+    if((!$private_project) && ($systemProject->project_type == 2)) {
 
       if ($activity->user_type == 'pr')
       {
@@ -117,7 +117,7 @@
             Private Project
           <? endif ?>
         <? else: ?>
-          <a href="<?=$url?>"><?= (($project->project_get_type() == 2 and $activity->user_type == 'pr')?'Winner - ':'').$project->project_get_name() ?></a>
+          <a href="<?=$url?>"><?= ((($systemProject->project_type == 2) && ($activity->user_type == 'pr')) ? 'Winner - ' : '') . $project->project_get_name() ?></a>
         <? endif ?>
       </h4>
       <? if($item_rating !== null || count($rating->score) > 0): ?>
