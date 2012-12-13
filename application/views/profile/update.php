@@ -46,12 +46,11 @@
     // If we've got no feedback rating - and this is a design contest we've won - fallback to displaying the entry rating instead
     if (empty($rating->score) && ($systemProject->project_type == 2) && ($activity->user_type == 'pr'))
     {
-      $entry = $entryObj->read($activity->object_id);
-      $item_rating = $entry->rating;
+      $item_rating = $activity->item_rating;
     }
 
     // Consider this feedback item to be private if it's marked as private AND the current visitor is NOT logged in
-    $private_project = ((!$this->auth_user->exists()) && $systemProject->project_auth_required)? true : false;
+    $private_project = ((!$this->auth_user->exists()) && $systemProject->project_auth_required);
 
     // If this is a public contest, show the winning thumbnail
     if((!$private_project) && ($systemProject->project_type == 2)) {
@@ -89,13 +88,13 @@
   ?>
   <div class="media media-grid span6" itemscope="itemscope" itemtype="http://schema.org/Event">
     <?
-      if (!$private_project && $link)
+      if ((!$private_project) && $link)
       {
         echo '<a class="pull-left thumbnail" href="'.$url.'">';
         echo '<img class="media-object" width="176" height="176" alt="" src="'.$link.'" />';
         echo '</a>';
       }
-      elseif (!$private_project && !$link)
+      elseif ((!$private_project) && !$link)
       {
         echo '<a class="pull-left thumbnail" href="'.$url.'">';
         echo '<img class="media-object" width="176" height="176" alt="" src="/application/images/profiles/freelance-project-thumbnail.png" />';
