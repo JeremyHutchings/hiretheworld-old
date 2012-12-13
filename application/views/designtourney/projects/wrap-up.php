@@ -167,7 +167,7 @@
                                         <div class="space-above">
                                           <label class="checkbox">
                                             <?= form_checkbox(array('name'=>'accept','id'=>'accept-' . $winner->prize_rank,'value'=>'1','checked'=>false,'class'=>'required')) ?>
-                                            Accept the transfer of rights <a href="'.$projectWinner->entry()->contract()->link().'" target="_blank">contract</a>
+                                            Accept the transfer of rights <a href="<?=$projectWinner->entry()->contract()->link()?>" target="_blank">contract</a>
                                           </label>
                                         </div>
                                       <div>
