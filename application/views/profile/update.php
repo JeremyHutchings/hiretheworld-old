@@ -124,7 +124,8 @@
         <div itemprop="aggregateRating" itemscope itemtype="http://schema.org/AggregateRating">
           <?
             $stars = 0;
-            if (count($rating->score) > 0) {
+            if (count($rating->score) > 0)
+            {
               ?>
               <div class = "hidden star-ratings" >
                 <? foreach ($rating->score as $cur): ?>
@@ -139,7 +140,9 @@
               </div>
               <div class="detail-star-rating"><?= starRating($stars/5)?></div>
               <?
-            } elseif ($item_rating > 0) {
+            }
+            elseif ($item_rating > 0)
+            {
               ?>
               <div class = "hidden star-ratings" >
                 <div itemprop="name" class="span-3 last">Rating</div>
@@ -150,7 +153,9 @@
                 <meta itemprop="reviewCount" content="1" />
               </div>
               <div class="detail-star-rating"><?= starRating($item_rating)?></div><?
-            } else {
+            }
+            else
+            {
               echo '<div class="muted">Not Rated</div>';
             }
           ?>
