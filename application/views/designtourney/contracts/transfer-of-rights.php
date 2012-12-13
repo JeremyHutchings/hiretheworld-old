@@ -7,7 +7,7 @@
 <p>For good and valuable consideration, the receipt of which is hereby acknowledged:</p>
 <ol>
   <li>
-    A “<strong>Design Concept</strong>” is any Design made by a Designer in a Design Contest prior to execution of this Assignment and for which the Employer pays to the Designer (or has in good faith made available for payment pending the Designer’s completion of HTW’s payment requirements) a fee that is delivered by HTW.  A “<strong>Design</strong>” means any and all designs (including, but not limited to, designs for logos, websites, business cards, book covers, and packaging), drawings, sketches, graphics, images, photographs, video, technical data, notes, know how, firmware, software, source code, data, suggestions, works of authorship, material, information, work, or product submitted by the Designer via the Site in connection with a Design Contest, and any ideas, improvements, or inventions that are embodied in them.
+    A "<strong>Design Concept</strong>" is any Design made by a Designer in a Design Contest prior to execution of this Assignment and for which the Employer pays to the Designer (or has in good faith made available for payment pending the Designer’s completion of HTW’s payment requirements) a fee that is delivered by HTW.  A "<strong>Design</strong>" means any and all designs (including, but not limited to, designs for logos, websites, business cards, book covers, and packaging), drawings, sketches, graphics, images, photographs, video, technical data, notes, know how, firmware, software, source code, data, suggestions, works of authorship, material, information, work, or product submitted by the Designer via the Site in connection with a Design Contest, and any ideas, improvements, or inventions that are embodied in them.
   </li>
   <li>
     The Designer hereby agrees that all rights in the Design Concepts shall be the sole and exclusive property of the Employer. The Designer hereby assigns, grants, transfers, and sets over to, and agrees to assign, grant, transfer, and set over to the Employer any and all intellectual property rights recognized by law (including any intellectual property rights protected through legislation such as that governing patents, copyrights and industrial designs) and includes, without limitation, all rights in any mark, design, trade mark, trade secret, trade dress, logo, slogan, invention, discovery, improvement, utility, copyright or industrial design and all rights of whatsoever nature in electronic data and software, in the Design Concepts. To the extent any rights in a Design Concept are not assignable, the Designer hereby grants all interest and agrees to grant all interest to the Employer under any and all such rights an irrevocable, paid-up, royalty free, perpetual, exclusive, sub-licensable (directly or indirectly through multiple tiers), transferable, and worldwide license to use and permit others to use such Design in any manner desired by the Employer without restriction or accounting to the Designer, including, without limitation, the right to make, have made, sell, offer for sale, use, rent, lease, import, copy, prepare derivative works, publicly display, publicly perform, and distribute all or any part of such Design and modifications and combinations thereof and to sublicense (directly or indirectly through multiple tiers) or transfer any and all such rights. Further, the Designer hereby waives and agrees to waive in favor of the Employer any moral right or other right of attribution that is contrary to the intent of a complete transfer of rights to the Employer in each Design Concept.
@@ -27,32 +27,24 @@
 </ol>
 
 <p>
-  This agreement is made on <?= date('M j, Y') ?> between <?= $project->owner()->_html->displayName() ?> ("The Employer") and <?= $project->winners($prize_rank)->entry()->designer()->_html->displayName(true, false) ?> ("The Designer").
+  This agreement is made on <?= date('M j, Y') ?> between <?= $project->owner()->displayName() ?> ("The Employer") and <?= $project->winners($prize_rank)->entry()->designer()->displayName(true, false) ?> ("The Designer").
 </p>
 
 <h3>Designer Contact Information:</h3>
 <p>
-  <?= $project->winners($prize_rank)->entry()->designer()->_html->displayName(true, false) ?>
+  <?= $project->winners($prize_rank)->entry()->designer()->displayName(true, false) ?>
   <br />
-  <?= $project->winners($prize_rank)->entry()->designer()->_html->email_address ?>
+  <?= $project->winners($prize_rank)->entry()->designer()->email_address ?>
   <br />
-  <?= $project->winners($prize_rank)->entry()->designer()->address()->country()->_html->name ?>
+  <?= $project->winners($prize_rank)->entry()->designer()->address()->country()->name ?>
 </p>
 
 <h3>Employer Contact Information:</h3>
 <p>
-  <?= $project->owner()->_html->displayName(true, false) ?>
+  <?= $project->owner()->displayName(true, false) ?>
   <br />
-  <?= $project->owner()->_html->email_address ?>
+  <?= $project->owner()->email_address ?>
   <br />
-  <?= $project->owner()->address()->country()->_html->name ?>
+  <?= $project->owner()->address()->country()->name ?>
 </p>
-
-<? if( isset($file) ): ?>
-  <p>
-    Graphical Representation of The Design is below:
-    <br /><br />
-    <img src="<?= $file ?>" />
-  </p>
-<? endif ?>
 </div>
