@@ -1392,20 +1392,21 @@ class Users extends CI_Controller {
     Project_View::add(null, $project_id);
 
     // which tab are we on?
+    $data['featured'] = $this->user->featuredPortfolio();
+    $data['portfolio'] = (isset($data['filter_by_tag_id'])) ? $this->user->portfolio($data['filter_by_tag_id']) : $this->user->portfolio();
+
     $tab = (empty($tab)) ? 'portfolio' : $tab;
     switch ($tab)
     {
       case 'featured' :
         if ((!empty($data['featured'])) || ($data['owns']))
         {
-          $data['featured'] = $this->user->featuredPortfolio();
 
           break;
         }
       case 'portfolio' :
         if ((!empty($data['portfolio'])) || ($data['owns']))
         {
-          $data['portfolio'] = (isset($data['filter_by_tag_id'])) ? $this->user->portfolio($data['filter_by_tag_id']) : $this->user->portfolio();
           $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id);
 
           $set_ids = extract_subelements_from_array($data['portfolio'], 'id');
