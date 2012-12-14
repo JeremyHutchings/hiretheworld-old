@@ -27,7 +27,7 @@
   <div class="span-9 align-center">
     <a class="action align-right medium center" href="<?= site_url('start-a-design-contest') ?>">Start a Contest Today</a>
   </div>
-  <div class="span-9 prepend-left align-center last">
+  <div class="hidden span-9 prepend-left align-center last">
     <a class="action-right medium center" href="<?= site_url('start-a-design-project') ?>">Start a Design Project</a>
   </div>
 </div>
@@ -62,8 +62,8 @@
         </div>
       </div>
     </div>
-  <div class="span-9 align-center prepend-left last">
-     <h3 class="space-image">Why would I Hire a Designer?</h3>
+    <div class="hidden span-9 align-center prepend-left last">
+      <h3 class="space-image">Why would I Hire a Designer?</h3>
       <div class="span-9 prepend-top last">
         <div class="span-2 spacing-image last">
           <img src="/mkt/images/contests-vs-freelance/icons-precise.png" alt="" />
