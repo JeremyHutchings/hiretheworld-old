@@ -1349,6 +1349,7 @@ class Jobs extends CI_Controller {
     $this->job->initialize();
     $this->job->populate($this->input);
     $this->job->budget_type_id = $this->job->budgetType('basic')->id;
+    $this->job->category_id = 25; // we only have graphic design jobs
     $this->job->estimated_start_date = dbdate();
     $this->job->owner_id = $this->auth_user->id;
     $this->job->publish_date = dbdate();

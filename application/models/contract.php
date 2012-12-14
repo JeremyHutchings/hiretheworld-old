@@ -716,15 +716,15 @@ class Contract extends BaseModel
 
     if( $this->status == self::$_STATUS['draft'] ) return false;
 
-    if( is_object($user) ) $userId = $user->id;
-    else $userId = $user;
-
-    if( $this->provider_id ==  $userId )
+    $userId = (is_object($user)) ? $user->id : $user;
+    if( $this->provider_id == $userId )
+    {
       return ($this->status != self::$_STATUS['withdrawn']
           and (($this->status != self::$_STATUS['applied']) or ($this->terms(0, 'employer', true)->exists()))
           and $this->status != self::$_STATUS['rejected']);
-    else
-      return false;
+    }
+
+    return false;
   }
 
   public function newMessages($user_id)

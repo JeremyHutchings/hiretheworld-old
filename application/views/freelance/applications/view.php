@@ -1,7 +1,7 @@
 <div id="content" class="container application">
-  <? $this->load->view('jobs/header') ?>
-
   <?
+    $this->load->view('jobs/header');
+
     $employer = $job->owner();
     $freelancer_terms = $application->terms(0,'freelancer');
     $employer_terms = $application->terms(0,'employer');
@@ -138,16 +138,28 @@
           <?
             $comments = $this->comment->application( $application );
 
-            if (count($comments) != 0)
+            if ($application->invited || count($comments))
             {
               $this->load->view('comments/list', array('isCoverletter' => true));
             }
 
-            if (count($comments) == 0 || (count($comments) == 1 && $comments[0]->user_id != $application->employer_id))
+            if
+            (
+              (count($comments) == 0) ||
+              ((count($comments) == 1) && ($comments[0]->user_id != $application->employer_id))
+            )
             {
               if ($this->auth_user->id == $application->provider_id)
               {
-                echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
+                if ($application->invited && (count($comments) == 0))
+                {
+                  echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+                }
+                elseif (!$application->invited)
+                {
+                  echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
+                }
+
               }
               elseif ($this->auth_user->isAdministrator())
               {
@@ -191,7 +203,7 @@
           <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
         </div>
       <? else: ?>
-        <? $classes = count($comments) > 1 ? 'interview' : 'interview hidden' ?>
+        <? $classes = ($application->invited || (count($comments) >= 1)) ? 'interview' : 'interview hidden' ?>
         <?= $this->load->view('comments/form', array(
           'system_project_id' => $job->project_get_project_id(),
           'employer_id' => $application->employer_id,
