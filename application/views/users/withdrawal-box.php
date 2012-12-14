@@ -38,7 +38,7 @@
           <?= form_label('Method','type') ?>
         </div>
         <div class="span-7 last">
-          <?= form_dropdown('type',$withdrawal_methods,'','class="required popup"') ?>
+          <?= form_dropdown('type', $withdrawal_methods, '', 'class="required popup"') ?>
         </div>
       </div>
 
