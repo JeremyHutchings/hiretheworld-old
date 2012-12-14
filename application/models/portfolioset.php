@@ -78,33 +78,19 @@ class PortfolioSet extends BaseProject
   }
 
   /**
-   * numberOfItems returns number of visible items in set
-   *
-   * @access public
-   * @return void
-   */
-  public function numberOfItems()
-  {
-    return $this->cache(__METHOD__, function($id) {
-      $ci = &get_instance();
-      return $ci->db->where('set_id', $id)->where('portfolio_items.deleted', 0)->where('portfolio_items.visible', 1)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->count_all_results('portfolio_sets');
-    }, array($this->id));
-  }
-
-  /**
-   * batch version of numberOfItems
+   * preload data for method numberOfItems
    *
    * Takes an array of set ids, and returns a hash array keyed by set id
    * with count as value.
    *
    * @param array
-   * @return array
    */
-  public static function batchNumberOfItems($set_ids)
+  public function preloadNumberOfItems($set_ids)
   {
     if (empty($set_ids))
     {
-      return array();
+      $this->scache_reset('PortfolioSet::preloadNumberOfItems');
+      return;
     }
 
     $set_ids = sanitize_integer_array($set_ids);
@@ -121,7 +107,30 @@ class PortfolioSet extends BaseProject
     $ci = &get_instance();
     $data = $ci->db->query($query)->result();
 
-    return build_property_array_from_array($set_ids, $data, 'set_id', 'count', 0);
+    $this->scache_set(build_property_array_from_array($set_ids, $data, 'set_id', 'count', 0), 'PortfolioSet::preloadNumberOfItems');
+  }
+
+  /**
+   * numberOfItems returns number of visible items in set
+   *
+   * Load from the prefetched data, or fall back to loading by query.
+   *
+   * @access public
+   * @return integer
+   */
+  public function numberOfItems()
+  {
+    // try prefetched data first
+    if ($this->scache_get($data, 'PortfolioSet::preloadNumberOfItems') && isset($data[$this->id]))
+    {
+      return $data[$this->id];
+    }
+
+    // fall back to query
+    return $this->cache(__METHOD__, function($id) {
+      $ci = &get_instance();
+      return $ci->db->where('set_id', $id)->where('portfolio_items.deleted', 0)->where('portfolio_items.visible', 1)->join('portfolio_items','portfolio_sets.id = portfolio_items.set_id')->count_all_results('portfolio_sets');
+    }, array($this->id));
   }
 
   /**
@@ -136,20 +145,185 @@ class PortfolioSet extends BaseProject
     return ++$num;
   }
 
+  /**
+   * scache set owner
+   */
   public function owner()
   {
-    return $this->getRelatedModelTemp('htw_user', 'user_id');
+    if ($this->scache_get($data, __METHOD__, array($this->user_id)))
+    {
+      return $data;
+    }
+
+    return $this->scache_set($this->getRelatedModelTemp('htw_user', 'user_id'), __METHOD__, array($this->user_id));
+  }
+
+  /**
+   * preload system project visibility
+   *
+   * The preloaded array of values is stored internally in the scache
+   * and is retrieved by method project_get_visible.
+   *
+   * @param array
+   */
+  public function preloadSystemProjectVisible($set_ids)
+  {
+    if (empty($set_ids))
+    {
+      $this->scache_reset('PortfolioSet::preloadSystemProjectVisible');
+      return;
+    }
+
+    $set_ids = sanitize_integer_array($set_ids);
+    $set_id_str = implode(',', $set_ids);
+
+    $query = "
+      SELECT s.id, p.project_visible
+      FROM portfolio_sets AS s
+      INNER JOIN projects AS p ON s.spid = p.project_id
+      WHERE s.id IN ({$set_id_str});
+    ";
+
+    $ci = &get_instance();
+    $data = $ci->db->query($query)->result();
+
+    $this->scache_set(build_property_array_from_array($set_ids, $data, 'id', 'project_visible', 0), 'PortfolioSet::preloadSystemProjectVisible');
+  }
+
+  /**
+   * preload files of set covers
+   *
+   * The preloaded array of files is stored internally in the scache and
+   * is retrieved by method PortfolioItem::file.
+   *
+   * @param array
+   */
+  public function preloadCoverItemFiles($set_ids)
+  {
+    if (empty($set_ids))
+    {
+      $this->scache_reset('PortfolioSet::preloadCoverItemFiles');
+      return;
+    }
+
+    $set_ids = sanitize_integer_array($set_ids);
+    $set_id_str = implode(',', $set_ids);
+
+    $query = "
+      SELECT f.*
+      FROM portfolio_sets AS s
+      INNER JOIN portfolio_items AS i ON s.cover_item_id = i.id AND s.deleted = 0 AND s.visible = 1 AND i.deleted = 0 AND i.visible = 1
+      INNER JOIN files AS f ON i.file_id = f.id AND f.deleted = 0
+      WHERE s.id IN ({$set_id_str});
+    ";
+
+    $ci = &get_instance();
+    $data = $ci->db->query($query)->result();
+
+    $this->scache_set(index_array_by_subelement($data, 'id'), 'PortfolioSet::preloadCoverItemFiles');
+  }
+
+  /**
+   * preload entries of set covers
+   *
+   * The preloaded array of dt_entries is stored internally in the
+   * scache and is retrieved by method PortfolioItem::entry.
+   *
+   * @param array
+   */
+  public function preloadCoverItemEntries($set_ids)
+  {
+    if (empty($set_ids))
+    {
+      $this->scache_reset('PortfolioSet::preloadCoverItemEntries');
+      return;
+    }
+
+    $set_ids = sanitize_integer_array($set_ids);
+    $set_id_str = implode(',', $set_ids);
+
+    $query = "
+      SELECT e.*
+      FROM portfolio_sets AS s
+      INNER JOIN portfolio_items AS i ON s.cover_item_id = i.id AND s.deleted = 0 AND s.visible = 1 AND i.deleted = 0 AND i.visible = 1
+      INNER JOIN files AS f ON i.file_id = f.id AND f.deleted = 0
+      INNER JOIN dt_entries AS e ON f.source_id = e.id
+      WHERE s.id IN ({$set_id_str});
+    ";
+
+    $ci = &get_instance();
+    $data = $ci->db->query($query)->result();
+
+    $this->scache_set(index_array_by_subelement($data, 'id'), 'PortfolioSet::preloadCoverItemEntries');
+  }
+
+  /**
+   * preload an array of cover items given an array of set ids
+   *
+   * The preloaded array of cover items is stored internally in the
+   * scache, and is retrieved by method coverItem.
+   *
+   * @param array
+   */
+  public function preloadCoverItems($set_ids)
+  {
+    if (empty($set_ids))
+    {
+      $this->scache_reset('PortfolioSet::preloadCoverItems');
+      return;
+    }
+
+    $ci = &get_instance();
+    $ci->db
+      ->select('portfolio_items.*')
+      ->from('portfolio_sets')
+      ->join('portfolio_items', 'portfolio_sets.cover_item_id = portfolio_items.id')
+      ->where_in('portfolio_sets.id', $set_ids)
+      ->where('portfolio_sets.visible', 1)
+      ->where('portfolio_sets.deleted', 0)
+      ->where('portfolio_items.visible', 1)
+      ->where('portfolio_items.deleted', 0);
+
+    $data = $ci->db->get()->result();
+    $this->scache_set(index_array_by_subelement($data, 'id'), 'PortfolioSet::preloadCoverItems');
   }
 
   /**
    * coverItem retrieves cover item based on cover_item_id.
    *
-   * @access public
+   * Load from the prefetched list of cover items, or fall back to
+   * loading by getReloadedModel if not preloaded.
+   *
+   * If $obj is a portfolioItem object, return that object loaded with
+   * data, or create a new temporary object if not.
+   *
+   * @param object
    * @return object
    */
-  public function coverItem()
+  public function coverItem($obj = null)
   {
-    return $this->getRelatedModelTemp('portfolioItem', 'cover_item_id');
+    if (!$this->scache_get($data, 'PortfolioSet::preloadCoverItems'))
+    {
+      return $this->getRelatedModelTemp('portfolioItem', 'cover_item_id');
+    }
+
+    if (!isset($data[$this->cover_item_id]))
+    {
+      return $this->getRelatedModelTemp('portfolioItem', 'cover_item_id');
+    }
+
+    if ((!empty($obj)) && is_object($obj) && ($obj instanceof PortfolioItem))
+    {
+      $load_obj = $obj;
+    }
+    else
+    {
+      $ci = &get_instance();
+      $load_obj = $ci->load->model_temp('PortfolioItem', true);
+    }
+
+    $load_obj->load($data[$this->cover_item_id]);
+    return $load_obj;
   }
 
   public function setCoverItem($cover_item)
@@ -314,9 +488,10 @@ class PortfolioSet extends BaseProject
   public function project_get_visible()
   {
     $visible = $this->visible;
-    if ($this->isContest())
+    if ($visible && $this->isContest())
     {
-      $visible = $visible && $this->systemProject()->project_visible;
+      $data_visible = ($this->scache_get($data, 'PortfolioSet::preloadSystemProjectVisible') && isset($data[$this->id])) ? $data[$this->id] : $this->systemProject()->project_visible;
+      $visible = $visible && $data_visible;
     }
 
     return $visible;

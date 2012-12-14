@@ -18,8 +18,8 @@
   <div class="footer-bottom-bg">
     <div class="container" style="position: relative;">
       <div id="copyright" class="span-24 last footer-mid-bottom" style="padding-top: 2em;">
-        <span class="span-21">&copy; Copyright 2012 HiretheWorld</span>
-        <a style="display: inline;" href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a> |
+        <span class="span-21">&copy; Copyright <?=date('Y')?> HiretheWorld</span>
+        <a style="display: inline;" href="http://help.hiretheworld.com/forums/20766019-legal" target="_blank">Legal</a> |
         <a style="display: inline;" href="http://hiretheworld.zendesk.com/" target="_blank">Help</a>
       </div>
     </div>

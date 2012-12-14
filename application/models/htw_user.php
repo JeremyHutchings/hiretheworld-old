@@ -2403,10 +2403,12 @@ class HTW_User extends BaseProject
 
     if( !isset($this->_custom_vars['_portfolio']) )
     {
+      $user_id    = $this->db->escape($this->id);
+
       $this->load->model('tag');
-      if (isset($tag_id) && $this->tag->read($tag_id)) {
+      if (isset($tag_id) && $this->tag->read($tag_id))
+      {
         // If we have a valid tag_id, filter by it
-        $user_id    = $this->db->escape($this->id);
         $tag_id     = $this->db->escape($this->tag->id);
 
         // Get all portfolioSets for a given user_id where the set has the given tag+type
@@ -2438,13 +2440,40 @@ class HTW_User extends BaseProject
 
           order by last_modified desc
           ;', false)->get()->result();
-      } else {
+
+          // TODO!  filter out auth_required projects!
+      }
+      else
+      {
         // Don't filter by tag, just return all the users portfolio sets, by recency
-        $this->_portfolio = $ci->db->where('user_id = '.$this->id)->where('deleted', 0)->order_by('last_modified', 'desc')->get('portfolio_sets')->result();
+        $query = "
+          SELECT
+            s.*,
+            IF(c.spid IS NULL, 0, p2.project_auth_required) as auth_required
+
+          FROM portfolio_sets AS s
+
+          -- detect for covers belonging to private contests
+          INNER JOIN portfolio_items AS i ON s.cover_item_id = i.id AND i.deleted = 0 AND i.visible = 1
+          INNER JOIN files AS f ON i.file_id = f.id AND f.deleted = 0
+          INNER JOIN dt_entries AS e ON f.source_id = e.id
+          INNER JOIN projects AS p1 ON e.project_id = p1.project_job_id AND p1.project_type = 2 AND p1.project_auth_required = 0
+
+          -- detect for private contests
+          LEFT JOIN dt_projects AS c ON s.contest_id = c.id
+          LEFT JOIN projects AS p2 ON c.spid = p2.project_id
+
+          WHERE s.deleted = 0 AND s.visible = 1 AND s.user_id = {$user_id}
+          HAVING auth_required = 0
+          ORDER BY s.last_modified DESC;
+        ";
+
+        $this->_portfolio = $ci->db->query($query)->result();
       }
 
       $this->_custom_vars['_portfolio'] = true;
     }
+
     return $this->_portfolio;
   }
 

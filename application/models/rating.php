@@ -531,7 +531,7 @@ class Rating extends BaseModel
    * $user_id is the id of the user we want to get ratings for.
    *
    * Takes an array of project ids.  Returns an array of objects keyed
-   * by project id:
+   * by system project id:
    * - designer_id
    * - user_name
    * - score
@@ -566,7 +566,7 @@ class Rating extends BaseModel
         c.body AS comment
 
       FROM projects AS p
-      INNER JOIN comments AS c ON p.project_id = c.project_id AND c.feedback IN (3, 5) AND c.freelancer_id = {$user_id} AND c.user_id != {$user_id}
+      INNER JOIN comments AS c ON p.project_id = c.project_id AND c.feedback IN (3, 5) AND (p.project_owner_id = {$user_id} OR c.freelancer_id = {$user_id}) AND c.user_id != {$user_id}
       INNER JOIN users AS u ON c.freelancer_id = u.id
       WHERE p.project_id IN ({$project_id_str});
     ";

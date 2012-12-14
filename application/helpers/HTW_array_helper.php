@@ -67,6 +67,34 @@
   }
 
   /**
+   * index an array of elements by using an element value as a key
+   *
+   * Overwrites on duplicate keys.
+   *
+   * @param array
+   * @param string
+   * @return array
+   */
+  function index_array_by_subelement($data, $subelement)
+  {
+    $ret = array();
+    foreach ($data as $val)
+    {
+      if (is_object($val) && property_exists($val, $subelement) && (!is_null($val->$subelement)))
+      {
+        $ret[$val->$subelement] = $val;
+      }
+      elseif (is_array($val) && array_key_exists($subelement, $val) && (!is_null($val[$subelement])))
+      {
+        $ret[$val[$subelement]] = $val;
+      }
+
+    }
+
+    return $ret;
+  }
+
+  /**
    * extract subelement from array
    *
    * If we have an array of objects (or of arrays) ($data), build an

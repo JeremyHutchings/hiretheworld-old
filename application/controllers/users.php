@@ -1268,7 +1268,6 @@ class Users extends CI_Controller {
   function profile($username = '', $tab = null, $filter_by_tag_name = null, $filter_by_tag_type = null)
   {
     enable_profiler(true);
-    ini_set('memory_limit', '40M');
     if (empty($username))
     {
       if (!$this->auth_user->loggedIn())
@@ -1326,6 +1325,7 @@ class Users extends CI_Controller {
 
     $this->load->model_only('project_love');
     $this->load->model_only('project_view');
+    $this->load->model_only('rating');
 
     $this->load->helper('encoding_helper');
     $this->load->helper('session');
@@ -1374,11 +1374,9 @@ class Users extends CI_Controller {
       $data['filter_by_tag_id'] = $this->tag->id;
     }
 
-    $data = array_merge($data, $this->getUserFeedback($this->user));
-
-    $data['portfolio'] = (isset($data['filter_by_tag_id'])) ? $this->user->portfolio($data['filter_by_tag_id']) : $this->user->portfolio();
-    $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id);
-    $data['featured'] = $this->user->featuredPortfolio();
+    $data['activities'] = $this->user->activities();
+    $data['batch_ratings'] = Rating::batch_ratings($this->user->id, extract_subelements_from_array($data['activities'], 'spid'));
+    $data['numberOfActivities'] = $this->countNumberOfReviews($data['activities'], $data['batch_ratings']);
 
     $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
@@ -1397,7 +1395,10 @@ class Users extends CI_Controller {
     Project_View::add(null, $project_id);
 
     // which tab are we on?
+    $data['featured'] = $this->user->featuredPortfolio();
+    $data['portfolio'] = (isset($data['filter_by_tag_id'])) ? $this->user->portfolio($data['filter_by_tag_id']) : $this->user->portfolio();
     $tab = (!empty($tab)) ? $tab : ( (!empty($data['featured'])) ? 'featured' : ( (!empty($data['portfolio'])) ? 'portfolio' : 'feedback' ));
+
     switch ($tab)
     {
       case 'featured' :
@@ -1416,7 +1417,15 @@ class Users extends CI_Controller {
       case 'portfolio' :
         if ((!empty($data['portfolio'])) || ($data['owns']))
         {
-          $data['set_counts'] = PortfolioSet::batchNumberOfItems(extract_subelements_from_array($data['portfolio'], 'id'));
+          $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id);
+
+          $set_ids = extract_subelements_from_array($data['portfolio'], 'id');
+
+          $this->portfolioSet->preloadCoverItems($set_ids);
+          $this->portfolioSet->preloadCoverItemFiles($set_ids);
+          $this->portfolioSet->preloadCoverItemEntries($set_ids);
+          $this->portfolioSet->preloadNumberOfItems($set_ids);
+          $this->portfolioSet->preloadSystemProjectVisible($set_ids);
 
           // project views and loves
           $project_ids = extract_subelements_from_array($data['portfolio'], 'spid');
@@ -1428,8 +1437,6 @@ class Users extends CI_Controller {
         }
       case 'feedback' :
       default :
-        $data['batch_ratings'] = Rating::batch_ratings($this->user->id, extract_subelements_from_array($data['activities'], 'spid'));
-
         // in case we have an invalid tab name
         $tab = 'feedback';
     }
@@ -1444,9 +1451,6 @@ class Users extends CI_Controller {
 
     $data['page_title'] = 'Profile of '.$this->user->displayName(true);
     $data['page_description'] = $this->user->getPageDescription();
-
-    // destroy scache to give more memory to views
-    BaseModel::scache_destroy();
 
     $this->load->view('includes/main', $data);
   }
@@ -1797,7 +1801,7 @@ class Users extends CI_Controller {
         $end_date = $this->input->post('end_date');
 
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
-      $withdrawal_methods = $this->auth_user->trustedWithdrawalMethods(true);
+      $withdrawal_methods = ($this->auth_user->hasAdmin()) ? $this->auth_user->withdrawalMethods() : $this->auth_user->trustedWithdrawalMethods(true);
       foreach( $withdrawal_methods as &$method)
       {
         $method->name = withdrawalMethod::$_TYPES[$method->type]['name'];
@@ -2876,6 +2880,60 @@ class Users extends CI_Controller {
     foreach( $this->role->all() as $role)
       $temp[$role->id] = $role->name;
     return $temp;
+  }
+
+  /**
+   * count the number of feedback ratings that we should display taking
+   * the entry rating fallback into account
+   *
+   * $activities is the result of $user->activities.  $batch_ratings is
+   * the result of Rating::batch_ratings.
+   *
+   * Add a new field 'item_rating' to contest fields.
+   *
+   * @param array
+   * @param array
+   * @return integer
+   */
+  private function countNumberOfReviews(&$activities, $batch_ratings)
+  {
+    if (empty($activities))
+    {
+      return 0;
+    }
+
+    // get user id from activities
+    $user_id = $activities[0]->user_id;
+
+    // get project winner ratings
+    $this->db
+      ->select('w.entry_id, e.rating')
+      ->from('dt_projects_winners AS w')
+      ->join('dt_entries AS e', 'w.entry_id = e.id AND e.rating > 0')
+      ->where('e.designer_id', $user_id);
+
+    $data = $this->db->get()->result();
+    $data = extract_array_from_array($data, 'entry_id', 'rating');
+
+    // count all activities that either have a rating of some kind, or
+    // a comment
+    $count = 0;
+    foreach ($activities as $activity)
+    {
+      if (($activity->project_type == 2) && ($activity->user_type == 'pr') && (!empty($activity->object_id)) && isset($data[$activity->object_id]))
+      {
+        $activity->item_rating = $data[$activity->object_id];
+      }
+
+      $rating = $batch_ratings[$activity->spid];
+      if ((!empty($rating->score)) || (!empty($rating->comment)) || isset($activity->item_rating))
+      {
+        $count++;
+      }
+
+    }
+
+    return $count;
   }
 
   private function getUserFeedback( $user, $page = null, $conditions = null, $order_by = null, $base_url = null)

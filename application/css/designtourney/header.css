@@ -361,6 +361,9 @@ a.locked
 #page-header #share_link {
   font-size: 13px;
 }
+#page-header input#share_link {
+  cursor: text;
+}
 #page-header #read-brief {
   font-size: 17px;
 }

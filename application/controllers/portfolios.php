@@ -34,6 +34,15 @@ class Portfolios extends CI_Controller {
     $this->load->model('campaign', 'campaign', true);
 
     $data['set'] = $this->pSet->read($setId);
+
+    // 404 sets to private contests (in case google gets here after a
+    // contest is made private after it ends)
+    if ($data['set']->isContest() && $data['set']->originContest()->systemProject()->project_auth_required)
+    {
+      show_404();
+      return;
+    }
+
     $data['owner'] = $this->pSet->owner();
     $data['owns'] = ($this->auth_user->exists()) && ($this->pSet->owner()->id == $this->auth_user->id);
 

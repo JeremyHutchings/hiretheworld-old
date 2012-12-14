@@ -41,9 +41,19 @@
   <? foreach($portfolio as $set): ?>
     <?
     $set = $portfolioSetObj->load($set);
-    if ($set->isVisible() or $owns) {
-      $cover = $set->coverItem();
-      $cover_is_winner = ($cover->isEntry()) ? ($cover->entry()->isWinner()) : false;
+    $visible = $set->isVisible();
+    if ($visible || $owns) {
+      $cover = $set->coverItem($portfolioItemObj);
+      if ($cover->isEntry())
+      {
+        $entry = $cover->entry($entryObj);
+        $cover_is_winner = $entry->isWinner();
+      }
+      else
+      {
+        $entry = null;
+        $cover_is_winner = false;
+      }
     ?>
 
       <div class="set-wrapper">
@@ -53,7 +63,7 @@
           <?= form_hidden('set_url', createPortfolioURL($set)); ?>
 
           <? if ($cover_is_winner): ?>
-            <? if ($cover->entry()->prizeRank() == '1'): ?>
+            <? if ($entry->prizeRank() == '1'): ?>
               <div class="winner-ribbon"></div>
             <? else: ?>
               <div class="runner-up-ribbon"></div>
@@ -64,21 +74,23 @@
             <img alt="<?= $set->_html->title ?>" src="/application/images/profiles/bl.png" data-original="<?= $cover->file()->thumb() ?>" class="portfolio-thumb lazy" />
           </div>
 
-          <div class="hidden-set-overlay<? if($set->isVisible()): ?> hide<? endif ?>"><p>This set is hidden from public</p></div>
+          <div class="hidden-set-overlay<?= ($visible) ? ' hide' : '' ?>"><p>This set is hidden from public</p></div>
           <div class="set-info-overlay hide">
           <h3 class="set-title<? if ($cover_is_winner): ?> is-winner<? endif ?>">
             <a href="<?= createPortfolioURL($set) ?>"><?= ($set->_html->title) ? $set->_html->title : 'untitled' ?></a></h3>
             <div class="set-description"><?= $set->shortDescription() ?></div>
             <div class="last-modified"><?= dateShort($set->last_modified) ?></div>
-            <? $set_number_of_items = $set_counts[$set->id] ?>
+            <? $set_number_of_items = $set->numberOfItems() ?>
             <div class="set-count"><?= $set_number_of_items ?> item<?= ($set_number_of_items != 1) ? 's' : '' ?> in set</div>
             <? if ($owns): ?>
               <div class="edit-hide-wrapper">
                 <div class="edit-btn"><a href="<?= createPortfolioURL($set) . 'edit' ?>"><i class="icon-edit"></i> Edit</a></div>
                 <div class="feature-btn">Feature</div>
                 <div class="hide-btn">
-                  <? if ($set->isVisible()): ?><i class="icon-eye-close"></i> Hide
-                  <? else: ?><i class="icon-eye-open"></i> Show
+                  <? if ($visible): ?>
+                    <i class="icon-eye-close"></i> Hide
+                  <? else: ?>
+                    <i class="icon-eye-open"></i> Show
                   <? endif ?>
                 </div>
               </div>
