@@ -95,71 +95,8 @@
             </div>
             <div class="span11">
               <div class="row">
-                <div class="span10" id="selection-boxes">
-                  <? $basic = $project->budgetType( 'budget' ); ?>
-                  <a href="#" id="basic-package" data-package-type="Basic" data-price="<?= money( $project->minimumPrize() * $basic->prize_multiplier + $basic->fee, true ) ?>" data-budget-type-id="<?= $basic->id ?>" class="select-package span3">
-                    <div class="selection-box">
-                      <div class="row">
-                        <div class="span3">
-                          <h1>Budget</h1>
-                          <p class="small">Great designs at an unbeatable price</p>
-                          <hr />
-                          <p class="details">40+ Designs</p>
-                          <hr />
-                          <p class="details">Some Professional and Elite designers</p>
-                        </div>
-                      </div>
-                      <div class="row">
-                        <div class="span3 bottom">
-                          <p><?= money( $project->minimumPrize() * $basic->prize_multiplier + $basic->fee, true ) ?></p>
-                        </div>
-                      </div>
-                    </div>
-                  </a>
-
-                  <? $standard = $project->budgetType( 'Standard' ); ?>
-                  <a href="#" id="standard-package" data-package-type="Standard" data-price="<?= money( $project->minimumPrize() * $standard->prize_multiplier + $standard->fee, true ) ?>" data-budget-type-id="<?= $standard->id ?>" class="select-package span3">
-                    <div class="selection-box most-popular">
-                      <div class="row">
-                        <div class="span3">
-                          <h1>Professional</h1>
-                          <p class="small">Attract better designers without breaking the bank</p>
-                          <hr />
-                          <p class="details">85+ Designs</p>
-                          <hr />
-                          <p class="details">Professional and Elite Designers only</p>
-                        </div>
-                      </div>
-                      <div class="row">
-                        <div class="span3 bottom">
-                          <p><?= money( $project->minimumPrize() * $standard->prize_multiplier + $standard->fee, true ) ?></p>
-                        </div>
-                      </div>
-                    </div>
-                  </a>
-
-                  <? $pro = $project->budgetType( 'pro' ); ?>
-                  <a href="#" id="pro-package" data-package-type="Pro" data-price="<?= money( $project->minimumPrize() * $pro->prize_multiplier + $pro->fee, true ) ?>" data-budget-type-id="<?= $pro->id ?>" class="select-package span3">
-                    <div class="selection-box">
-                      <div class="row">
-                        <div class="span3">
-                          <h1>Elite</h1>
-                          <p class="small">An exclusive contest with only our best designers</p>
-                          <hr />
-                          <p class="details">Unlimited revisions</p>
-                          <hr />
-                          <p class="details">Elite Designers only</p>
-                          <hr />
-                          <p class="details">Free upgrades</p>
-                        </div>
-                      </div>
-                      <div class="row">
-                        <div class="span3 bottom">
-                          <p><?= money( $project->minimumPrize() * $pro->prize_multiplier + $pro->fee, true ) ?></p>
-                        </div>
-                      </div>
-                    </div>
-                  </a>
+                <div class="span9" id="selection-boxes">
+                  <? $this->load->view('designtourney\projects\pricing-small') ?>
                 </div>
               </div>
             </div>

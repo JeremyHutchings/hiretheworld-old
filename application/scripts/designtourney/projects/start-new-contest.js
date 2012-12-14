@@ -701,6 +701,9 @@ function projectData()
         obj[name] = $(element).val();
     }
   });
+
+  // Set up help tips for question marks
+  $('.icon-question-sign').popover({placement: 'right', trigger: 'hover', html: true, animation: true, delay: 100});
 }
 
 // Grab user address data
