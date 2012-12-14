@@ -195,7 +195,7 @@
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>
   <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Project</a>
-  <a class="action link small" href="<?= site_url('start-a-design-project') ?>">Post Your Own Design Project</a>
+  <? if (0): ?><a class="action link small" href="<?= site_url('start-a-design-project') ?>">Post Your Own Design Project</a><? endif ?>
 <? endif ?>
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>
