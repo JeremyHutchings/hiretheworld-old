@@ -73,11 +73,6 @@ function cancelField(ev) {
   form.hide().siblings('.editable').show();
 }
 
-function resizeChzn() {
-  // make the box as wide as the last textarea
-  $('#skills_chzn').css('width', $('#about-edit-box').width());
-}
-
 function setupMasonry() {
   $("#boxes-container").masonry({itemSelector:".set-wrapper"});
 }
@@ -102,13 +97,6 @@ function setupBinds() {
       $(this).removeClass("open").addClass("closed").removeAttr('style');
     }
   }}, ".collapsible");
-
-  // set up chosen for skills
-  $('#skills').chosen({add_new_options: true, required: true, default_text: ''});
-
-  // Adjust the chosen's width
-  resizeChzn();
-  $(window).resize(resizeChzn);
 
   // reroute most submits to saveField function, and bind escape to cancel the field
   $('form').not('#avatar-form, #new-set-form').submit(function(ev) {
@@ -153,25 +141,6 @@ function setupBinds() {
     });
     $('#new-set-modal').modal('hide');
   }}, '#new-set-submit');
-
-  // if user's just switching between the input and select and div (fake
-  // select), don't autosave. this is necessary because the form's blur
-  // event is triggered when a field is blurred, even if the destination
-  // field are within the same form
-  /* doesn't work because of funky event bubbling
-  var onFormBlur;
-  $('#skill-form').on('blur', 'input, select, div, ul, li', function(ev) {
-    if (ev.target != this) return true;
-    onFormBlur = setTimeout(function() {
-      $('#skill-form').submit();
-    }, 1000);
-    ev.stopPropagation();
-  }).on('click', 'input, select, div, ul, li', function(ev) {
-    if (ev.target != this) return true;
-    clearTimeout(onFormBlur);
-    ev.stopPropagation();
-  });
-  */
 
   // set-info overlay
   d.on({mouseenter: function() {
