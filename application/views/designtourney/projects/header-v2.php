@@ -4,6 +4,8 @@
   {
     $data = array();
   }
+
+  $project_date = (empty($project->start_date)) ? dbtime() : $project->start_date;
 ?>
 
 <? // PAGE HEADER ?>
@@ -428,21 +430,24 @@
           <div class="row">
             <div class="span offset2 space-above">
               <label class="checkbox">
-                <input type="checkbox" class="feature-checkbox" name="highlight" value="<?= $project->feature('hl', true)->id ?>" <?= $project->has('hl') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Highlight ( <?= $project->has('hl') ? 'Highlighted' : '$19' ?> )</strong>
+                <? $feature = BaseProject::getFeatureObj('hl', $project_date) ?>
+                <input type="checkbox" class="feature-checkbox" name="highlight" value="<?= ($feature) ? $feature->id : 0 ?>" <?= $project->has('hl') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Highlight ( <?= $project->has('hl') ? 'Highlighted' : '$19' ?> )</strong>
               </label>
               Need to stand out? This option highlights your contest to our community.<br />
               (20% more entries on average)
             </div>
             <div class="span offset2 space-above">
               <label class="checkbox">
-                <input type="checkbox" class="feature-checkbox" name="feature" value="<?= $project->feature('f', true)->id ?>" <?= $project->has('f') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Feature ( <?= $project->has('f') ? 'Featured' : '$29' ?> )</strong>
+                <? $feature = BaseProject::getFeatureObj('f', $project_date) ?>
+                <input type="checkbox" class="feature-checkbox" name="feature" value="<?= ($feature) ? $feature->id : 0 ?>" <?= $project->has('f') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Feature ( <?= $project->has('f') ? 'Featured' : '$29' ?> )</strong>
               </label>
               Want to be on top? Featured contests appear at the top of all contest lists<br />
               (30% more entries on average)
             </div>
             <div class="span offset2 space-above">
               <label class="checkbox">
-                <input type="checkbox" class="feature-checkbox" name="email-designers" value="<?= $project->feature('ptd', true)->id ?>" <?= $project->has('ptd') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Email Elite Designers ( <?= $project->has('ptd') ? 'Email Sent' : '$99' ?> )</strong>
+                <? $feature = BaseProject::getFeatureObj('ptd', $project_date) ?>
+                <input type="checkbox" class="feature-checkbox" name="email-designers" value="<?= ($feature) ? $feature->id : 0 ?>" <?= $project->has('ptd') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Email Elite Designers ( <?= $project->has('ptd') ? 'Email Sent' : '$99' ?> )</strong>
               </label>
               Want quality over quantity? This option will send a private email to our top<br />
               performing designers requesting them to specifically work on your contest.<br />
@@ -450,7 +455,8 @@
             </div>
             <div class="span offset2 space-above">
               <label class="checkbox">
-                <input type="checkbox" class="feature-checkbox" name="twitter-announcement" value="<?= $project->feature('tp', true)->id ?>" <?= $project->has('tp') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Twitter Announcement ( <?= $project->has('tp') ? 'Tweeted' : '$15' ?> )</strong>
+                <? $feature = BaseProject::getFeatureObj('tp', $project_date) ?>
+                <input type="checkbox" class="feature-checkbox" name="twitter-announcement" value="<?= ($feature) ? $feature->id : 0 ?>" <?= $project->has('tp') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Twitter Announcement ( <?= $project->has('tp') ? 'Tweeted' : '$15' ?> )</strong>
               </label>
               Want a louder voice? Select this option to put a promotional message out on<br />
               HiretheWorld's main twitter feed. (followed by our design community)
@@ -632,13 +638,15 @@
           <div class="row">
             <div class="span offset2 space-above">
               <label class="checkbox">
-                <input type="checkbox" class="feature-checkbox" name="blind" value="<?= $project->feature('ps', true)->id ?>" <?= $project->has('ps') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Make Contest Blind ( <?= $project->has('ps') ? 'Your contest is blind' : '$49' ?> )</strong>
+                <? $feature = BaseProject::getFeatureObj('ps', $project_date) ?>
+                <input type="checkbox" class="feature-checkbox" name="blind" value="<?= ($feature) ? $feature->id : 0 ?>" <?= $project->has('ps') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Make Contest Blind ( <?= $project->has('ps') ? 'Your contest is blind' : '$49' ?> )</strong>
               </label>
               Blind contests hide design entries from other designers during the length of the contest. This can work to give you more original designs.
             </div>
             <div class="span offset2 space-above">
               <label class="checkbox">
-                <input type="checkbox" class="feature-checkbox" name="private" value="<?= $project->feature('nda', true)->id ?>" <?= $project->has('nda') || $project->has('see') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Make Contest Private ( <?= $project->has('nda') || $project->has('see') ? 'Your contest is private' : '$49' ?> )</strong>
+                <? $feature = BaseProject::getFeatureObj('nda', $project_date) ?>
+                <input type="checkbox" class="feature-checkbox" name="private" value="<?= ($feature) ? $feature->id : 0 ?>" <?= $project->has('nda') || $project->has('see') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Make Contest Private ( <?= $project->has('nda') || $project->has('see') ? 'Your contest is private' : '$49' ?> )</strong>
               </label>
               Need to keep things quiet? Private contests are not used in <br />
               HiretheWorld's marketing material and are kept out of search engines<br />
