@@ -196,7 +196,11 @@
               $this->load->view('comments/list', array('comments' => $comments));
             }
 
-            if( count($comments) <= 1 && !$hired && !$application->allowMessage($application->provider()) )
+            if ($application->invited && count($comments))
+            {
+              // don't need to show a message...
+            }
+            elseif ((count($comments) <= 1) && (!$hired) && (!$application->allowMessage($application->provider())))
             {
               if( $this->auth_user->owns($job) )
               {
@@ -206,6 +210,7 @@
               {
                 echo '<b>There has been no messages sent</b>';
               }
+
             }
           ?>
 
