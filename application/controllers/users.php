@@ -1259,23 +1259,28 @@ class Users extends CI_Controller {
   /**
    *
    * Displays a users Profile
+   *
    * @param  string  $username            The user name who's profile you want to display
+   * @param  string  $tab                 The page type to display (portfolio, feedback, featured)
    * @param  string  $filter_by_tag_name  The name of the tag to filter by
    * @param  integer $filter_by_tag_type  The type of the tag to filter by
-   *
    */
-  function profile($username = '', $filter_by_tag_name = null, $filter_by_tag_type = null)
+  function profile($username = '', $tab = null, $filter_by_tag_name = null, $filter_by_tag_type = null)
   {
-    ini_set('memory_limit', '40M');
-    if( !$username and !$this->auth_user->loggedIn() )
+    enable_profiler(true);
+    if (empty($username))
     {
-      $this->session->set_usermsg(9, 'Please log in to access your profile.');
-      redirect('users/login');
-      return;
-    }
-    if( !$username ) $username = $this->auth_user->user_name;
+      if (!$this->auth_user->loggedIn())
+      {
+        $this->session->set_usermsg(9, 'Please log in to access your profile.');
+        redirect('users/login');
+        return;
+      }
 
-    if( !$this->user->readFromUsernameOrEmail($username) || $this->user->banned )
+      $username = $this->auth_user->user_name;
+    }
+
+    if ((!$this->user->readFromUsernameOrEmail($username)) || $this->user->banned)
     {
       // handle user aliases with 301
       if ((!$this->user->banned) && $this->user->readCurrentAlias($username))
@@ -1301,60 +1306,35 @@ class Users extends CI_Controller {
       return;
     }
 
-    /*
-    if ($this->auth_user->id === $this->user->id)
-    {
-      if($viewPublic)
-        $data['edit'] = ($viewPublic == true) ? false : true;
-      else
-        $data['edit'] = true;
-    }
-    else
-      $data['edit'] = false;
-    */
-
     $data['owns'] = $this->auth_user->id === $this->user->id;
-    //$data['sections'] = $this->user->getProfileSectionOrder();
-    //$data['numberOfSections'] = count(htw_user::$_PROFILE_SECTIONS);
-    //$data['featuredSkills'] = $this->user->getFeaturedSkills();
-
-    $this->fr_user = $this->user->childModel('fr_user');
-    $this->dt_user = $this->user->childModel('dt_user');
 
     // models
     $this->load->model('project', 'project', true);
     $this->load->model('job', 'job', true);
-    //$this->load->model('category', 'category', true);
     $this->load->model('skill', 'skill', true);
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('projectwinner', 'projectwinner', true);
-    //$this->load->model('subcategory', 'subcategory', true);
-    //$this->load->model('employment', 'employment', true);
-    //$this->load->model('education', 'education', true);
     $this->load->model('users_links', 'users_links', true);
     $this->load->model('portfolioSet', 'portfolioSet', true);
     $this->load->model('portfolioItem', 'portfolioItem', true);
     $this->load->model('tag');
     $this->load->model('file');
     $this->load->model('users_links', 'users_links', true);
-    $this->load->model('rating', 'rating', true);
     $this->load->model('systemproject', 'systemproject', true);
     $this->load->model('entry', 'entry', true);
 
     $this->load->model_only('project_love');
     $this->load->model_only('project_view');
+    $this->load->model_only('rating');
 
     $this->load->helper('encoding_helper');
     $this->load->helper('session');
 
-    set_OG_data( $this->user, $data );
+    set_OG_data($this->user, $data);
+
     // Passing models to the view
-    //$data['categoryObject'] = $this->category;
-    //$data['subcategoryObject'] = $this->subcategory;
     $data['userObject'] = $this->htw_user;
     $data['skillObject'] = $this->skill;
-    //$data['employmentObject'] = $this->employment;
-    //$data['educationObject'] = $this->education;
     $data['users_links'] = $this->users_links->all($this->user->id);
     $data['systemProjectObj'] = $this->systemproject;
     $data['assignmentObject'] = $this->assignment;
@@ -1367,79 +1347,104 @@ class Users extends CI_Controller {
     $data['entryObj'] = $this->entry;
 
     $data['user'] = $this->user;
-    $data['fr_user'] = $this->fr_user;
-    $data['dt_user'] = $this->dt_user;
+    $data['fr_user'] = $this->user->childModel('fr_user');
+    $data['dt_user'] = $this->user->childModel('dt_user');
     $data['roles'] = $this->getRoles();
     $data['skills'] = $this->skill->all();
+
+    if ($this->auth_user->exists())
+    {
+      $this->load->model('country', 'country', true);
+      $data['countries'] = $this->country->countryDropDownList();
+      switch ($this->user->address()->country()->code)
+      {
+        case 'CA' :
+        case 'US' :
+          $this->load->model('province', 'province', true);
+          $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
+          $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
+
+          break;
+      }
+
+    }
 
     $tag_exists = $this->tag->readByName($filter_by_tag_name, $filter_by_tag_type);
     if ((isset($filter_by_tag_name) && isset($filter_by_tag_type)) && $tag_exists) {
       $data['filter_by_tag_id'] = $this->tag->id;
     }
 
-    $data = $this->hireMeData($data, $this->user, null);
-
-    if(!$data['owns'])
-    {
-      $openJobs = $this->auth_user->childModel('fr_user')->jobs(array('open', 'pending'), true);
-      $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id', 'Start a New Project', 0);
-      $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
-    }
-
-    $data['view'] = 'profile/view';
-
-    $data = array_merge($data, $this->getUserFeedback($this->user));
-
-    //$data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
-    if (isset($data['filter_by_tag_id'])) {
-      $data['portfolio'] = $this->user->portfolio($data['filter_by_tag_id']);
-    } else {
-      $data['portfolio'] = $this->user->portfolio();
-    }
-    $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id);
-    $data['featured'] = $this->user->featuredPortfolio();
-
-    $data['canonical'] = current_page();
-    $data['assets'] = get_assets('users/profile');
-    // TODO determine what these do, remove if unused
-    $data['update_data'] = $this->getUserFeedback($this->user);
-    $data['update_view'] = 'profile/update';
-    $data['filter_type'] = 'all';
-
-    $data['countries'] = $this->country->countryDropDownList();
-    if( $this->user->address()->country()->code == 'CA' or $this->user->address()->country()->code == 'US' )
-    {
-      $this->load->model('province', 'province', true);
-      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
-      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
-    }
-
-    $user = get_rating_user();
-    $project_id = $this->user->project_get_project_id();
-    $project_ids = extract_subelements_from_array($data['portfolio'], 'spid');
-
-    Project_View::add(null, $project_id);
-
-    $data['project_global_id'] = $project_id;
-    $data['loved'] = (Project_Love::statusByProject($user, $project_id)) ? 1 : 0;
-    $data['viewed'] = (Project_View::statusByProject($user, $project_id)) ? 1 : 0;
-    $data['love_count'] = Project_Love::countByProject($project_id);
-    $data['view_count'] = Project_View::countByProject($project_id);
-
-    $data['user_loves'] = Project_Love::statusByProject($user, $project_ids);
-    $data['user_views'] = Project_View::statusByProject($user, $project_ids);
-    $data['project_loves'] = Project_Love::countByProject($project_ids);
-    $data['project_views'] = Project_View::countByProject($project_ids);
-
-    $data['page_title'] = 'Profile of '.$this->user->displayName(true);
-    $data['page_description'] = $this->user->getPageDescription();
+    $data['activities'] = $this->user->activities();
+    $data['batch_ratings'] = Rating::batch_ratings($this->user->id, extract_subelements_from_array($data['activities'], 'spid'));
+    $data['numberOfActivities'] = $this->countNumberOfReviews($data['activities'], $data['batch_ratings']);
 
     $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
 
-    // destroy scache to give more memory to views
-    BaseModel::scache_destroy();
+    // user views and loves
+    $project_id = $this->user->spid;
+    $data['project_global_id'] = $project_id;  // this is the user record's project id
+
+    $data['loved'] = (Project_Love::statusByProject(null, $project_id)) ? 1 : 0;
+    $data['viewed'] = (Project_View::statusByProject(null, $project_id)) ? 1 : 0;
+    $data['love_count'] = Project_Love::countByProject($project_id);
+    $data['view_count'] = Project_View::countByProject($project_id);
+
+    // record that the current viewer has seen this project
+    Project_View::add(null, $project_id);
+
+    // which tab are we on?
+    $data['featured'] = $this->user->featuredPortfolio();
+    $data['portfolio'] = (isset($data['filter_by_tag_id'])) ? $this->user->portfolio($data['filter_by_tag_id']) : $this->user->portfolio();
+
+    $tab = (empty($tab)) ? 'portfolio' : $tab;
+    switch ($tab)
+    {
+      case 'featured' :
+        if ((!empty($data['featured'])) || ($data['owns']))
+        {
+
+          break;
+        }
+      case 'portfolio' :
+        if ((!empty($data['portfolio'])) || ($data['owns']))
+        {
+          $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id);
+
+          $set_ids = extract_subelements_from_array($data['portfolio'], 'id');
+
+          $this->portfolioSet->preloadCoverItems($set_ids);
+          $this->portfolioSet->preloadCoverItemFiles($set_ids);
+          $this->portfolioSet->preloadCoverItemEntries($set_ids);
+          $this->portfolioSet->preloadNumberOfItems($set_ids);
+          $this->portfolioSet->preloadSystemProjectVisible($set_ids);
+
+          // project views and loves
+          $project_ids = extract_subelements_from_array($data['portfolio'], 'spid');
+          $data['user_loves'] = Project_Love::statusByProject(null, $project_ids);
+          $data['user_views'] = Project_View::statusByProject(null, $project_ids);
+          $data['project_loves'] = Project_Love::countByProject($project_ids);
+          $data['project_views'] = Project_View::countByProject($project_ids);
+
+          break;
+        }
+      case 'feedback' :
+      default :
+        // in case we have an invalid tab name
+        $tab = 'feedback';
+    }
+
+    $data['tab'] = $tab;
+
+    // standard view setup
+    $data['canonical'] = current_page();
+    $data['assets'] = get_assets('users/profile');
+    $data['view'] = 'profile/view';
+    $data['update_view'] = 'profile/update';
+
+    $data['page_title'] = 'Profile of '.$this->user->displayName(true);
+    $data['page_description'] = $this->user->getPageDescription();
 
     $this->load->view('includes/main', $data);
   }
@@ -2869,6 +2874,60 @@ class Users extends CI_Controller {
     foreach( $this->role->all() as $role)
       $temp[$role->id] = $role->name;
     return $temp;
+  }
+
+  /**
+   * count the number of feedback ratings that we should display taking
+   * the entry rating fallback into account
+   *
+   * $activities is the result of $user->activities.  $batch_ratings is
+   * the result of Rating::batch_ratings.
+   *
+   * Add a new field 'item_rating' to contest fields.
+   *
+   * @param array
+   * @param array
+   * @return integer
+   */
+  private function countNumberOfReviews(&$activities, $batch_ratings)
+  {
+    if (empty($activities))
+    {
+      return 0;
+    }
+
+    // get user id from activities
+    $user_id = $activities[0]->user_id;
+
+    // get project winner ratings
+    $this->db
+      ->select('w.entry_id, e.rating')
+      ->from('dt_projects_winners AS w')
+      ->join('dt_entries AS e', 'w.entry_id = e.id AND e.rating > 0')
+      ->where('e.designer_id', $user_id);
+
+    $data = $this->db->get()->result();
+    $data = extract_array_from_array($data, 'entry_id', 'rating');
+
+    // count all activities that either have a rating of some kind, or
+    // a comment
+    $count = 0;
+    foreach ($activities as $activity)
+    {
+      if (($activity->project_type == 2) && ($activity->user_type == 'pr') && (!empty($activity->object_id)) && isset($data[$activity->object_id]))
+      {
+        $activity->item_rating = $data[$activity->object_id];
+      }
+
+      $rating = $batch_ratings[$activity->spid];
+      if ((!empty($rating->score)) || (!empty($rating->comment)) || isset($activity->item_rating))
+      {
+        $count++;
+      }
+
+    }
+
+    return $count;
   }
 
   private function getUserFeedback( $user, $page = null, $conditions = null, $order_by = null, $base_url = null)

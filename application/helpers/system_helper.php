@@ -1,4 +1,21 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+/**
+ * don't allow profiler to be enabled for production unless user has
+ * admin
+ */
+function enable_profiler($state = true)
+{
+  $ci = &get_instance();
+
+  if ((ENVIRONMENT == 'production') && (!$ci->auth_user->hasAdmin()))
+  {
+    return;
+  }
+
+  $ci->output->enable_profiler($state);
+}
+
 /**
  * recursively make directory including all required parents
  *

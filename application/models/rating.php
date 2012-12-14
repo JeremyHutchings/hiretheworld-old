@@ -525,6 +525,139 @@ class Rating extends BaseModel
     }, func_get_args());
   }
 
+  /**
+   * batch rating query
+   *
+   * $user_id is the id of the user we want to get ratings for.
+   *
+   * Takes an array of project ids.  Returns an array of objects keyed
+   * by system project id:
+   * - designer_id
+   * - user_name
+   * - score
+   *   - name
+   *   - value
+   *   - rating count
+   * - comment
+   *
+   * @param integer
+   * @param array
+   * @return array
+   */
+  public static function batch_ratings($user_id, $project_ids)
+  {
+    if (empty($project_ids))
+    {
+      return array();
+    }
+
+    $ci = &get_instance();
+
+    $user_id = (int)$user_id;
+    $project_ids = sanitize_integer_array($project_ids);
+    $project_id_str = implode(',', $project_ids);
+
+    // comments
+    $query = "
+      SELECT
+        p.project_id,
+        c.freelancer_id AS designer_id,
+        u.user_name,
+        c.body AS comment
+
+      FROM projects AS p
+      INNER JOIN comments AS c ON p.project_id = c.project_id AND c.feedback IN (3, 5) AND (p.project_owner_id = {$user_id} OR c.freelancer_id = {$user_id}) AND c.user_id != {$user_id}
+      INNER JOIN users AS u ON c.freelancer_id = u.id
+      WHERE p.project_id IN ({$project_id_str});
+    ";
+
+    $batch_comments = $ci->db->query($query)->result();
+    $comments = array();
+    foreach ($batch_comments as $comment)
+    {
+      $comments[$comment->project_id] = $comment;
+    }
+
+    // ratings
+    $query = "
+      SELECT p.project_id, e.designer_id, u.user_name, AVG(r.value) AS value, COUNT(*) AS rating_count, label.name, 'cl' AS left_by
+      FROM projects AS p
+      INNER JOIN dt_projects_winners AS w ON p.project_job_id = w.project_id AND p.project_type = 2
+      INNER JOIN dt_entries AS e ON w.entry_id = e.id
+      INNER JOIN users AS u ON e.designer_id = u.id
+      INNER JOIN client_ratings AS r ON w.id = r.source_id
+      INNER JOIN ratings AS label ON r.rating_id = label.id
+      WHERE p.project_id IN ({$project_id_str}) AND p.project_owner_id != {$user_id}
+      GROUP BY p.project_id, r.rating_id
+
+      UNION
+
+      SELECT p.project_id, e.designer_id, u.user_name, AVG(r.value) AS value, COUNT(*) AS rating_count, label.name, 'pr' AS left_by
+      FROM projects AS p
+      INNER JOIN dt_projects_winners AS w ON p.project_job_id = w.project_id AND p.project_type = 2
+      INNER JOIN dt_entries AS e ON w.entry_id = e.id
+      INNER JOIN users AS u ON e.designer_id = u.id
+      INNER JOIN provider_ratings AS r ON w.id = r.source_id
+      INNER JOIN ratings AS label ON r.rating_id = label.id
+      WHERE p.project_id IN ({$project_id_str}) AND p.project_owner_id = {$user_id}
+      GROUP BY p.project_id, r.rating_id
+
+      UNION
+
+      SELECT p.project_id, p.project_freelancer_id as designer_id, u.user_name, r.value, 1 AS rating_count, label.name, 'cl' AS left_by
+      FROM projects AS p
+      INNER JOIN users AS u ON p.project_freelancer_id = u.id
+      INNER JOIN client_ratings AS r ON p.project_job_id = r.source_id AND r.site = 3
+      INNER JOIN ratings AS label ON r.rating_id = label.id
+      WHERE p.project_id IN ({$project_id_str}) AND p.project_owner_id != {$user_id}
+
+      UNION
+
+      SELECT p.project_id, p.project_freelancer_id as designer_id, u.user_name, r.value, 1 AS rating_count, label.name, 'pr' AS left_by
+      FROM projects AS p
+      INNER JOIN users AS u ON p.project_freelancer_id = u.id
+      INNER JOIN provider_ratings AS r ON p.project_job_id = r.source_id AND r.site = 3
+      INNER JOIN ratings AS label ON r.rating_id = label.id
+      WHERE p.project_id IN ({$project_id_str}) AND p.project_owner_id = {$user_id};
+    ";
+
+    $batch_ratings = $ci->db->query($query)->result();
+    $ratings = array();
+    foreach ($batch_ratings as $rating)
+    {
+      $ratings[$rating->project_id][] = $rating;
+    }
+
+    // assemble return object
+    $ret = array();
+    foreach ($project_ids as $project_id)
+    {
+      $ret[$project_id] = (object)array(
+        'designer_id' => 0,
+        'user_name' => '',
+        'score' => array(),
+        'comment' => '',
+      );
+
+      if (isset($comments[$project_id]))
+      {
+        $ret[$project_id]->designer_id = $comments[$project_id]->designer_id;
+        $ret[$project_id]->user_name = $comments[$project_id]->user_name;
+        $ret[$project_id]->comment = $comments[$project_id]->comment;
+      }
+
+      if (isset($ratings[$project_id]))
+      {
+        $ret[$project_id]->designer_id = $ratings[$project_id][0]->designer_id;
+        $ret[$project_id]->user_name = $ratings[$project_id][0]->user_name;
+        $ret[$project_id]->score = $ratings[$project_id];
+      }
+
+    }
+
+    return $ret;
+  }
+
   public function validateChild()
   {
     $valid = true;

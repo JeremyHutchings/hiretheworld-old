@@ -24,7 +24,7 @@
     $project = systemproject::factory($activity->project_type, $activity->project_id);
     $systemProject = $project->systemProject();
 
-    switch($project->project_get_type())
+    switch ($systemProject->project_type)
     {
       case 3 :
         // ignore jobs
@@ -40,56 +40,68 @@
         break;
     }
 
-    $ratings = $project->feedback($activity->user_id, $activity->project_id);
-    $rating = $ratings[0];
+    $rating = $batch_ratings[$activity->spid];
     $item_rating = null;
 
     // If we've got no feedback rating - and this is a design contest we've won - fallback to displaying the entry rating instead
-    if (empty($rating->score) && ($project->project_get_type() == 2 and $activity->user_type == 'pr')) {
-      $entry = $entryObj->read($activity->object_id);
-      $item_rating = $entry->rating;
+    if (empty($rating->score) && ($systemProject->project_type == 2) && ($activity->user_type == 'pr'))
+    {
+      $item_rating = $activity->item_rating;
     }
 
     // Consider this feedback item to be private if it's marked as private AND the current visitor is NOT logged in
-    $private_project = ((!$this->auth_user->exists()) && $systemProject->project_auth_required)? true : false;
+    $private_project = ((!$this->auth_user->exists()) && $systemProject->project_auth_required);
 
     // If this is a public contest, show the winning thumbnail
-    if(!$private_project && $project->project_get_type() == 2) {
+    if((!$private_project) && ($systemProject->project_type == 2)) {
 
-      if ($activity->user_type == 'pr') {
+      if ($activity->user_type == 'pr')
+      {
         // Designer - use only their winning entry, because there might be more than one winner
         $winner = $project->winners(null, $user->id);
-        if (is_array($winner)) {
+        if (is_array($winner))
+        {
           $winner = $winner[0];
         }
-      } else {
+
+      }
+      else
+      {
         // Contest Holder - show the 1st place entry
         $winner = $project->winners(1);
       }
-       $entry = $entryObj->read($winner->entry_id);
-       $link = $entry->thumbFile();
-     } else {
-       $entry = null;
-       $link = null;
-     }
-    $userObject->readFromUsername($rating->user_name);
-    $comment_author = ($activity->user_type == 'pr') ? $project->owner()->displayName(false) : $userObject->displayName(false);
+
+      $entry = $entryObj->read($winner->entry_id);
+      $link = $entry->thumbFile();
+    }
+    else
+    {
+      $entry = null;
+      $link = null;
+    }
+
     $counter++;
-    if (($counter % 2 != 0)) {
+    if (($counter % 2 != 0))
+    {
       echo '<div class="row">';
     }
   ?>
   <div class="media media-grid span6" itemscope="itemscope" itemtype="http://schema.org/Event">
     <?
-      if (!$private_project && $link) {
+      if ((!$private_project) && $link)
+      {
         echo '<a class="pull-left thumbnail" href="'.$url.'">';
         echo '<img class="media-object" width="176" height="176" alt="" src="'.$link.'" />';
         echo '</a>';
-      } elseif (!$private_project && !$link) {
+      }
+      elseif ((!$private_project) && !$link)
+      {
         echo '<a class="pull-left thumbnail" href="'.$url.'">';
         echo '<img class="media-object" width="176" height="176" alt="" src="/application/images/profiles/freelance-project-thumbnail.png" />';
         echo '</a>';
-      } else {
+      }
+      else
+      {
         echo '<span class="pull-left thumbnail">';
         echo '<img class="media-object" width="176" height="176" alt="" src="/application/images/profiles/private-project-thumbnail.png" />';
         echo '</span>';
@@ -104,14 +116,15 @@
             Private Project
           <? endif ?>
         <? else: ?>
-          <a href="<?=$url?>"><?= (($project->project_get_type() == 2 and $activity->user_type == 'pr')?'Winner - ':'').$project->project_get_name() ?></a>
+          <a href="<?=$url?>"><?= ((($systemProject->project_type == 2) && ($activity->user_type == 'pr')) ? 'Winner - ' : '') . $project->project_get_name() ?></a>
         <? endif ?>
       </h4>
       <? if($item_rating !== null || count($rating->score) > 0): ?>
         <div itemprop="aggregateRating" itemscope itemtype="http://schema.org/AggregateRating">
           <?
             $stars = 0;
-            if (count($rating->score) > 0) {
+            if (count($rating->score) > 0)
+            {
               ?>
               <div class = "hidden star-ratings" >
                 <? foreach ($rating->score as $cur): ?>
@@ -126,7 +139,9 @@
               </div>
               <div class="detail-star-rating"><?= starRating($stars/5)?></div>
               <?
-            } elseif ($item_rating > 0) {
+            }
+            elseif ($item_rating > 0)
+            {
               ?>
               <div class = "hidden star-ratings" >
                 <div itemprop="name" class="span-3 last">Rating</div>
@@ -137,7 +152,9 @@
                 <meta itemprop="reviewCount" content="1" />
               </div>
               <div class="detail-star-rating"><?= starRating($item_rating)?></div><?
-            } else {
+            }
+            else
+            {
               echo '<div class="muted">Not Rated</div>';
             }
           ?>
@@ -147,6 +164,17 @@
         <div class="muted">Not Rated</div>
       <? endif ?>
       <? if ($rating->comment): ?>
+        <?
+          if ($activity->user_type == 'pr')
+          {
+            $comment_author = $project->owner()->displayName(false);
+          }
+          else
+          {
+            $userObject->readFromUsername($rating->user_name);
+            $comment_author = (empty($rating->user_name)) ? '' : $userObject->displayName(false);
+          }
+        ?>
         <blockquote>
         <p itemprop="description">"<?= trim(_htmltransform($rating->comment)) ?>"</p>
           <small><cite itemprop="author">
@@ -159,10 +187,9 @@
     </div>
   </div>
   <?
-
-  if ($counter % 2 === 0) {
-    echo '</div>';
-  }
-
+    if ($counter % 2 === 0)
+    {
+      echo '</div>';
+    }
   ?>
 <? endforeach ?>

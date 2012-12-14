@@ -269,10 +269,18 @@ abstract class BaseProject extends BaseModel
    */
   public function systemProject()
   {
+    static $prevSystemProject = null;
+    if (!empty($prevSystemProject) && (!empty($prevSystemProject->project_id)) && ($prevSystemProject->project_id == $this->spid))
+    {
+      return $prevSystemProject;
+    }
+
     $ci = &get_instance();
     $systemProject = $ci->load->model_temp('SystemProject', true);
 
-    $systemProject->read_job($this->project_get_type(), $this->project_get_job_id());
+    $systemProject->read($this->spid);
+    $prevSystemProject = $systemProject;
+
     return ($systemProject->exists()) ? $systemProject : false;
   }
 
