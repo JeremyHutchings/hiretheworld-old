@@ -1,0 +1,55 @@
+.hire-container
+{
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
+
+  .well-white
+  {
+    margin-top: 12px;
+    margin-bottom: 96px;
+  }
+
+  form
+  {
+    margin-top: 20px;
+    margin-bottom: 20px;
+
+    legend
+    {
+      width: 90%;
+    }
+
+    .btn
+    {
+      margin-top: 12px;
+      margin-bottom: 24px;
+    }
+
+    textarea[name="description"] + label
+    {
+      line-height: 30px;
+    }
+
+    #skills_chzn input[type=text] {
+      font-size: 24px;
+      font-family: ProximaNovaRegular, Helvetica, Arial, sans-serif;
+      color: @grayLight;
+    }
+
+    #slider.ui-slider-horizontal
+    {
+      background: #efefef;
+      border-color: #cccccc;
+      border-top: 1px solid #878787;
+    }
+
+    #fixed_budget_hint,
+    #hourly_budget_hint
+    {
+      display: none;
+    }
+
+  }
+
+}
+
+@import "../htw-responsive.less";

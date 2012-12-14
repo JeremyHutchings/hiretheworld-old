@@ -8,7 +8,7 @@
 
   <div id="page-content" class="span-18 last">
     <? // PAGE HEADER ?>
-    <? if(!$deleted && $usersCount == 0): ?>
+    <? if ((!$deleted) && (($usersCount + $deletedUsersCount) == 0)): ?>
       <? $myFreelancers = true ?>
       <? $this->load->view('users/employer-roadmap') ?>
     <? else: ?>
@@ -27,7 +27,7 @@
      </ul>
     </div>
     <div class ="span-16 prepend-top">
-    <? if($deletedUsersCount > 0 || !$deleted): ?>
+    <? if (($deleted && ($deletedUsersCount > 0)) || ((!$deleted) && ($usersCount > 0))): ?>
       <?= form_label('Sort By:','filter') ?>
       <?= form_dropdown('filter', $filter, $currentFilter, 'id = "filter"')?>
     <? endif ?>
@@ -36,7 +36,9 @@
       <?= $this->pagination->create_links(); ?>
     </div>
     <div id="my-freelancers">
-      <? if($deleted && $deletedUsersCount == 0): ?>
+      <? if ((!$deleted) && ($usersCount == 0)): ?>
+        <? $this->load->view('users/employer-roadmap') ?>
+      <? elseif ($deleted && ($deletedUsersCount == 0)): ?>
         <hr class="space"/>
         <h2>You have no removed designers</h2><br/>
             When you remove a designer from your My Design Team list they will be kept here so you can always re-add them or keep track of who you worked with.
@@ -78,9 +80,9 @@
             <div class="span-5 last right hire-button align-right">
             <? if($user->active_projects): ?>
               <strong class="working">Currently Working</strong>
-              <a href="<?= profileLink($frUserObject, '#hire-me') ?>" class="right hire-another">Hire for another project?</a>
+              <a href="<?= site_url('freelance/jobs/hire/' . $frUserObject->id) ?>" class="right hire-another">Hire for another project?</a>
             <? else: ?>
-                <a href="<?= profileLink($frUserObject, '#hire-me') ?>" class="action align-right">Hire</a>
+              <a href="<?= site_url('freelance/jobs/hire/' . $frUserObject->id) ?>" class="action align-right">Hire</a>
             <? endif ?>
             </div>
 

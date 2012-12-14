@@ -206,19 +206,19 @@ function get_assets($path)
       $assets['style_version'] = 2;
       break;
     case 'projects/startNewContest':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('htw-forms.less', 'designtourney/start-design-contest.less', 'HTW/chosen.css', 'HTW/slider.css');
       $assets['scripts'] = array('designtourney/projects/start-new-contest.js', 'jquery/chosen.jquery.js', 'jquery/jquery.filedrop.js', 'HTW/ip-auto-fill.js');
+      $assets['style_version'] = 2;
       break;
     case 'projects/registerComplaint':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('htw-forms.less', 'designtourney/register-complaint.less');
       $assets['scripts'] = array('designtourney/projects/register-complaint.js');
+      $assets['style_version'] = 2;
       break;
     case 'projects/showComplaint':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('htw-forms.less', 'designtourney/register-complaint.less');
       $assets['scripts'] = array('designtourney/projects/register-complaint.js');
+      $assets['style_version'] = 2;
       break;
     }
   }
@@ -617,9 +617,9 @@ function get_assets($path)
     switch($path)
     {
     case 'projects/browseContests':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('htw-forms.less', 'projects/browse-contests.less');
       $assets['scripts'] = array('projects/browse-contests.js', 'jquery/jquery.infinitescroll.min.js');
+      $assets['style_version'] = 2;
       break;
     case 'projects/newBrowse':
       $assets['style_sheets'] = array('users/announcement-widget.css', 'HTW/project-posting.css', 'users/relationship.css', 'HTW/modal.css', 'HTW/chosen.css', 'HTW/slider.css', 'HTW/frames.css', 'HTW/mini-profiles.css', 'projects/new-browse.css', 'HTW/portal.css', 'HTW/pagination.css');
@@ -780,19 +780,19 @@ function get_assets($path)
       $assets['feedback_widget'] = true;
       break;
     case 'home/pricing':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('htw-forms.less', 'home/pricing.less');
       $assets['scripts'] = array('home/pricing.js');
+      $assets['style_version'] = 2;
       break;
     case 'home/careers':
       $assets['style_sheets'] = array('home/careers.css');
       $assets['category'] = 'home';
       break;
     case 'home/contactUs':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('htw-forms.less', 'home/contact-us.less');
       $assets['scripts'] = array('home/contact.js');
       $assets['category'] = 'contact';
+      $assets['style_version'] = 2;
       break;
     case 'home/help':
       $assets['scripts'] = array('home/help.js');
@@ -825,19 +825,19 @@ function get_assets($path)
       $assets['scripts'] = array('users/path-freelance.js', 'jquery/tristatecheck.min.js');
       break;
     case 'users/register':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('htw-forms.less', 'home/login-registration.less');
       $assets['scripts'] = array('users/register.js');
+      $assets['style_version'] = 2;
       break;
     case 'users/login':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('htw-forms.less', 'home/login-registration.less');
       $assets['scripts'] = array('users/login.js');
+      $assets['style_version'] = 2;
       break;
     case 'users/forgot':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('htw-forms.less', 'home/login-registration.less');
       $assets['scripts'] = array('users/forgot.js');
+      $assets['style_version'] = 2;
       break;
     case 'users/expectations-page':
       $assets['style_sheets'] = array('users/expectations-page.css');
@@ -856,30 +856,30 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'users/my-freelancers.js');
       break;
     case 'users/profile':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('HTW/social-widgets.css', 'HTW/chosen.css', 'HTW/count.css', 'users/profile.less');
       $assets['scripts'] = array('jquery/jquery.masonry.min.js', 'jquery/jquery.lazyload.min.js', 'jquery/chosen.jquery.js', 'jquery/timeago.js', 'HTW/count.js', 'users/profile.js');
       $assets['category'] = 'settings';
+      $assets['style_version'] = 2;
       break;
     case 'users/portfolio':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('HTW/social-widgets.css', 'HTW/comments.css', 'HTW/count.css', 'users/portfolio.less');
       $assets['scripts'] = array_merge($xmppJS, array('HTW/count.js', 'users/portfolio-view-set.js'));
       $assets['category'] = 'settings';
+      $assets['style_version'] = 2;
       break;
     case 'users/portfolio-edit':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('HTW/chosen.css', 'users/portfolio-edit.less');
       $assets['scripts'] = array('jquery/jquery.filedrop.js', 'jquery/chosen.jquery.js', 'users/portfolio-edit-set.js');
       $assets['category'] = 'settings';
+      $assets['style_version'] = 2;
       break;
     case 'users/setRole':
       $assets['style_version'] = 2;
       break;
     case 'users/setProfile':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('HTW/chosen.css', 'htw-forms.less', 'users/set-profile.less');
       $assets['scripts'] = array('jquery/chosen.jquery.js', 'jquery/jquery.filedrop.js', 'HTW/ip-auto-fill.js', 'users/set-profile.js');
+      $assets['style_version'] = 2;
       break;
 
     /* assets for settings controller */
@@ -994,6 +994,12 @@ function get_assets($path)
       $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/modal.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'jquery/jquery.placeholder.js', 'forms/payment_verification.js', 'forms/new_job_new_credit_card.js', 'forms/new_job_registration.js');
       $assets['category'] = 'freelance';
       break;
+    case 'freelance/jobs/hire':
+      $assets['style_sheets'] = array('htw-forms.less', 'HTW/chosen.css', 'HTW/slider.css', 'freelance/hire.less');
+      $assets['scripts'] = array('jquery/chosen.jquery.js', 'HTW/form-helper.js', 'freelance/jobs/hire.js');
+      $assets['category'] = 'freelance';
+      $assets['style_version'] = 2;
+      break;
     case 'freelance/jobs/view':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/view.css', 'freelance/discussion-board.css', 'scalable-content/skills-lists.css'));
       $assets['scripts'] = array('jquery/jquery.fancybox-1.3.4.pack.js', 'HTW/screencast.js', 'freelance/jobs/view.js');
@@ -1070,9 +1076,9 @@ function get_assets($path)
       break;
 
     case 'referrals/invite-your-friends':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array_merge(array('htw-forms.less', 'HTW/widget.css', 'HTW/frames.css', 'HTW/bootstrap.css', 'referrals/invite-your-friends.less'), $viewCSS);
       $assets['scripts'] = array('HTW/form-helper.js', 'jquery/bootstrap-collapse.js', 'jquery/bootstrap-transition.js', 'referrals/invite-your-friends.js');
+      $assets['style_version'] = 2;
       break;
 
     case 'referrals/contest-contest':
@@ -1100,8 +1106,8 @@ function get_assets($path)
       $assets['scripts'] = array('HTW/contest-posting.js', 'jquery/jquery.flip.min.js', 'HTW/map.js', 'HTW/counter.js');
       break;
     case 'landing-pages/layout-4':
-      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('landing-pages/layout-4.less');
+      $assets['style_version'] = 2;
     }
 
   }
