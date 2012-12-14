@@ -1,4 +1,16 @@
-<? $score = $user->feedbackScore('provider') ?>
+<?
+  $review_word = ($numberOfActivities > 1) ? 'reviews' : 'review';
+
+  $score = $user->feedbackScore('provider');
+  $review_type = "customer $review_word";
+
+  // if there is no provider score, try to get score as employer
+  if (empty($score))
+  {
+    $score = $user->feedbackScore('client');
+    $review_type = "project $review_word";
+  }
+?>
 <div id="profile-feedback-infobox">
 
   <div class="info-container" id="avg-rating">
@@ -6,7 +18,7 @@
     <div id="stars">
       <? if($score > 0): ?>
         <div><?= starRating($score) ?></div>
-        <a id="feedback-link" href="<?= site_url("profile/{$user->user_name}/feedback") ?>"><small><?= $numberOfActivities ?> customer review<? if ($numberOfActivities > 1): echo 's'; endif; ?></small></a>
+        <a id="feedback-link" href="<?= site_url("profile/{$user->user_name}/feedback") ?>"><small><?= $numberOfActivities ?> <?= $review_type ?></small></a>
       <? else: ?>
         Unrated
       <? endif ?>

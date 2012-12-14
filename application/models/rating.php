@@ -531,7 +531,7 @@ class Rating extends BaseModel
    * $user_id is the id of the user we want to get ratings for.
    *
    * Takes an array of project ids.  Returns an array of objects keyed
-   * by project id:
+   * by system project id:
    * - designer_id
    * - user_name
    * - score
