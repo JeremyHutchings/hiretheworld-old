@@ -7,14 +7,16 @@
   <? $miniDescription = (!empty($user->keyword_description) ? $user->keyword_description : $user->about)?>
   <? set_OG_data($user, $social) ?>
   <? $public = !($user->private && !$this->auth_user->loggedIn() ) ?>
-  <? if(empty($invite)): ?>
-    <a href="<?=site_url('profile').$user->user_name.'/?hire=true#hire-me' ?>" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
-      <!--<div class="hire-me"></div>-->
-    </a>
-  <? else: ?>
-    <a href="<?=site_url('profile').$user->user_name.'/?hire=true#hire-me' ?>" class="action invite-button" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
-      Invite
-    </a>
+  <? if (0): // no more invite buttons ?>
+    <? if (empty($invite)): ?>
+      <a href="<?=site_url('profile').$user->user_name.'/?hire=true#hire-me' ?>" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
+        <!--<div class="hire-me"></div>-->
+      </a>
+    <? else: ?>
+      <a href="<?=site_url('profile').$user->user_name.'/?hire=true#hire-me' ?>" class="action invite-button" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
+        Invite
+      </a>
+    <? endif ?>
   <? endif ?>
   <div class="profile-head span-17-5">
     <a href="<?=site_url('profile/'.$user->user_name) ?>" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
