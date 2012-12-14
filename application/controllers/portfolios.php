@@ -202,8 +202,6 @@ class Portfolios extends CI_Controller {
     redirect(createPortfolioURL($this->pSet));
   }
 
-
-
   public function hideSet($set_id)
   {
     $this->pSet->read($set_id);
@@ -265,10 +263,14 @@ class Portfolios extends CI_Controller {
 
   public function featureSet($set_id)
   {
+    $this->pSet->read($set_id);
+    $this->pSet->featuredMe();
   }
 
   public function unfeatureSet($set_id)
   {
+    $this->pSet->read($set_id);
+    $this->pSet->unfeaturedMe();
   }
 
   public function uploadFile()
