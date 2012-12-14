@@ -3,7 +3,7 @@
 
     <div class="row">
       <div class="page-header">
-        <h1 class="span12">Hire a Designer</h1>
+        <h1 class="span12">Hire <?= $user->displayName() ?></h1>
       </div>
     </div>
 
