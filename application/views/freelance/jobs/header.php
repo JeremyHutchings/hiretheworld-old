@@ -103,10 +103,12 @@
                 $locked = 'unlocked';
                 $title = '';
               endif ?>
-          <? if( $job->private ): ?>
-          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" title="<?= $title ?>" class="icon-unlock <?= $locked ?>">Make Public</a></li>
-          <? else: ?>
-          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" title="<?= $title ?>" class="icon-lock <?= $locked ?>">Make Private</a></li>
+          <? if (0): ?>
+            <? if($job->private): ?>
+              <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" title="<?= $title ?>" class="icon-unlock <?= $locked ?>">Make Public</a></li>
+            <? else: ?>
+              <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" title="<?= $title ?>" class="icon-lock <?= $locked ?>">Make Private</a></li>
+            <? endif ?>
           <? endif ?>
         <? endif ?>
         <? if( !$job->is('closed') ): ?>
@@ -187,7 +189,7 @@
     <?=form_open('browse/people/'.$job->category()->category_url.'/') ?>
       <?= form_hidden('invite',true) ?>
       <?= form_hidden('skills',json_encode($job->browseSkills())) ?>
-      <a href = "#" class = "action-tab invite">Invite Designers</a>
+      <? //<a href="#" class="action-tab invite">Invite Designers</a> ?>
     <?=form_close() ?>
   <? endif ?>
 

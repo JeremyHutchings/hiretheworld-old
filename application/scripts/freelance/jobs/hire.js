@@ -44,6 +44,17 @@ function updateBudgetSlider(amount)
 }
 
 $(function() {
+  // submit button needs to add jscheck
+  $('#hire-link').click(function(ev) {
+    $('#hire-form').validate();
+    if (!$('#hire-form').valid())
+    {
+      ev.preventDefault();
+    }
+
+    $('#hire-form').append($('<input type="hidden" name="jscheck" />').val('something'));
+  });
+
   // Set up chosen for skills
   $('#skills').chosen({add_new_options: true, required: true, default_text: ''});
 
@@ -101,5 +112,6 @@ $(function() {
     updateBudgetSlider(valMap[$('#slider').slider('value')]);
   });
 
+  // initialize slider
   $('select[id="choose_job_type"]').change();
 });

@@ -1272,6 +1272,12 @@ class Jobs extends CI_Controller {
     $this->user->read($freelancer_id);
     if (!$this->user->exists())
     {
+      // fall back to username
+      $this->user->readFromUsernameOrEmail($freelancer_id);
+    }
+
+    if (!$this->user->exists())
+    {
       // user doesn't exist
       redirect(site_url('freelance/jobs/new_job'));
       return;
@@ -1313,7 +1319,90 @@ class Jobs extends CI_Controller {
    */
   public function hire_post($freelancer_id, $project_id = null)
   {
-    var_dump($_REQUEST);
+    if (empty($freelancer_id))
+    {
+      // links to this page must specify a freelancer id
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    $this->load->model('htw_user', 'user', true);
+    $this->user->read($freelancer_id);
+    if (!$this->user->exists())
+    {
+      // user doesn't exist
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    if(!$this->auth_user->exists())
+    {
+      $this->session->set_usermsg(4, "You are not logged in.");
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    // Running validation in order to strip ,'s and $'s from budget input
+    $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 50000]|abs');
+    $this->form_validation->run();
+
+    $this->job->initialize();
+    $this->job->populate($this->input);
+    $this->job->budget_type_id = $this->job->budgetType('basic')->id;
+    $this->job->estimated_start_date = dbdate();
+    $this->job->owner_id = $this->auth_user->id;
+    $this->job->publish_date = dbdate();
+    $this->job->status = Job::$_STATUS['draft'];
+    $this->job->private = 1;
+    $this->job->hire_me_user_to_invite = $this->user->id;
+    $this->job->reviewed = 1;
+    $this->job->P2H1_version = 2;
+
+    $flexible = $this->input->post('flexible');
+    if( $flexible == 'y' )
+    {
+      $this->job->budget = '(null)';
+    }
+
+    $this->job->postJob();
+    if (!$this->job->save())
+    {
+      // job posting error
+      $this->session->set_usermsg(4, "There was an error posting your job.");
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    // save skills after job is created
+    if ($this->input->post('skills'))
+    {
+      $this->job->saveSkills($this->input->post('skills'));
+    }
+
+    // make the job open
+    $this->job->status = Job::$_STATUS['open'];
+
+    // forced to not use timeline
+    $this->job->project_timeline = 0;
+    $this->job->interval = 0;
+
+    $this->job->save();
+
+    // invite the freelancer to this job
+    $this->load->model('contract', 'application', true);
+    $this->load->model('notification', 'notification', true);
+    $this->load->model('fr_user', 'fr_user', true);
+
+    $message = null;
+    $this->application->invite($this->job->id, $this->user->id, $message);
+
+    $this->fr_user->read($this->user->id);
+    $this->fr_user->addInterest(); // Adds user to the fr_users table if not there
+
+    $this->notification->jobInvitation($this->job, $this->application);
+
+    // go to applicants view
+    redirect('freelance/jobs/applicants/' . $this->job->id);
   }
 
   public function deleteFile($id, $file_id)

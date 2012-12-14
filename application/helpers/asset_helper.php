@@ -996,7 +996,7 @@ function get_assets($path)
       break;
     case 'freelance/jobs/hire':
       $assets['style_sheets'] = array('htw-forms.less', 'HTW/chosen.css', 'HTW/slider.css', 'freelance/hire.less');
-      $assets['scripts'] = array('jquery/chosen.jquery.js', 'freelance/jobs/hire.js');
+      $assets['scripts'] = array('jquery/chosen.jquery.js', 'HTW/form-helper.js', 'freelance/jobs/hire.js');
       $assets['category'] = 'freelance';
       $assets['style_version'] = 2;
       break;
