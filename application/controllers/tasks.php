@@ -685,9 +685,13 @@ class Tasks extends CI_Controller {
       $resize_config['quality'] = 100;
       $resize_config['source_image'] = $thumb;
       $resize_config['new_image'] = $thumb;
-      $resize_config['width'] = 130;
-      $resize_config['height'] = 130;
+      $resize_config['width'] = 250;
+      $resize_config['height'] = 250;
       $resize_config['maintain_ratio'] = true;
+
+      // remember that the watermark image size determines the size of
+      // the final image!  ($resize_config width and height should be
+      // the dimensions of the watermark image)
 
       unset($watermark_config);
       $watermark_config['quality'] = 100;

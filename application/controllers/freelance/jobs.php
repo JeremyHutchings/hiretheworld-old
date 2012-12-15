@@ -1383,6 +1383,9 @@ class Jobs extends CI_Controller {
     // make the job open
     $this->job->status = Job::$_STATUS['open'];
 
+    // force to 'fixed'
+    $this->job->type = 'f';
+
     // forced to not use timeline
     $this->job->project_timeline = 0;
     $this->job->interval = 0;
