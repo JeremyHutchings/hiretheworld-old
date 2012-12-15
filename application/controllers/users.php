@@ -1795,7 +1795,7 @@ class Users extends CI_Controller {
         $end_date = $this->input->post('end_date');
 
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
-      $withdrawal_methods = $this->auth_user->trustedWithdrawalMethods(true);
+      $withdrawal_methods = ($this->auth_user->hasAdmin()) ? $this->auth_user->withdrawalMethods() : $this->auth_user->trustedWithdrawalMethods(true);
       foreach( $withdrawal_methods as &$method)
       {
         $method->name = withdrawalMethod::$_TYPES[$method->type]['name'];

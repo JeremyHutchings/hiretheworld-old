@@ -212,7 +212,7 @@ class ProjectWinner extends BaseModel
   {
     $budgetType = $this->project()->budgetType();
     $min_prize = round( $budgetType['prize_multiplier'] * $this->project()->minimumPrize() );
-    
+
     // REMOVE THE || $this->id == 593 after a couple of weeks. This is a hack
     return ( $this->prize_rank == 1 || $this->project()->prize($this->prize_rank)->amount >= $min_prize) || $this->id == 593 || $this->id == 597 || $this->id == 606;
   }
