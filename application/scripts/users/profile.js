@@ -154,6 +154,22 @@ function setupBinds() {
     var that = $(this);
     var id = $(this).parents('.set-info-overlay').siblings('input[name="set_id"]').val();
     var url = '';
+    if ( $(this).children('i').hasClass('icon-bookmark-empty') ) {
+      url = $('#base_url').val() + 'portfolios/featureSet/' + id;
+      $.getJSON(url, function() {
+        that.html('<i class="icon-bookmark"></i> Featured');
+      });
+    } else {
+      url = $('#base_url').val() + 'portfolios/unfeatureSet/' + id;
+      $.getJSON(url, function() {
+        that.html('<i class="icon-bookmark-empty"></i> Feature');
+      });
+    }
+  }}, ".feature-btn");
+  d.on({click: function() {
+    var that = $(this);
+    var id = $(this).parents('.set-info-overlay').siblings('input[name="set_id"]').val();
+    var url = '';
     if ( $(this).children('i').hasClass('icon-eye-close') ) {
       url = $('#base_url').val() + 'portfolios/hideSet/' + id;
       $.getJSON(url, function() {

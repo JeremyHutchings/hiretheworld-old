@@ -264,13 +264,13 @@ class Portfolios extends CI_Controller {
   public function featureSet($set_id)
   {
     $this->pSet->read($set_id);
-    $this->pSet->featuredMe();
+    $this->pSet->featureMe();
   }
 
   public function unfeatureSet($set_id)
   {
     $this->pSet->read($set_id);
-    $this->pSet->unfeaturedMe();
+    $this->pSet->unfeatureMe();
   }
 
   public function uploadFile()

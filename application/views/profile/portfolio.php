@@ -85,7 +85,13 @@
             <? if ($owns): ?>
               <div class="edit-hide-wrapper">
                 <div class="edit-btn"><a href="<?= createPortfolioURL($set) . 'edit' ?>"><i class="icon-edit"></i> Edit</a></div>
-                <div class="feature-btn">Feature</div>
+                <div class="feature-btn">
+                  <? if ($set->featured): ?>
+                    <i class="icon-bookmark"></i> Featured
+                  <? else: ?>
+                    <i class="icon-bookmark-empty"></i> Feature
+                  <? endif ?>
+                </div>
                 <div class="hide-btn">
                   <? if ($visible): ?>
                     <i class="icon-eye-close"></i> Hide
