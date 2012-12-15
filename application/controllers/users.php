@@ -1378,9 +1378,9 @@ class Users extends CI_Controller {
     $data['batch_ratings'] = Rating::batch_ratings($this->user->id, extract_subelements_from_array($data['activities'], 'spid'));
     $data['numberOfActivities'] = $this->countNumberOfReviews($data['activities'], $data['batch_ratings']);
 
-    $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
-    $data['keyword_description'] = remove_symbol($this->user->keyword_description);
-    $data['input_keyword'] = get_keywords($this->user->keyword_description);
+    //$data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
+    //$data['keyword_description'] = remove_symbol($this->user->keyword_description);
+    //$data['input_keyword'] = get_keywords($this->user->keyword_description);
 
     // user views and loves
     $project_id = $this->user->spid;
@@ -1397,6 +1397,7 @@ class Users extends CI_Controller {
     // which tab are we on?
     $data['featured'] = $this->user->featuredPortfolio();
     $data['portfolio'] = (isset($data['filter_by_tag_id'])) ? $this->user->portfolio($data['filter_by_tag_id']) : $this->user->portfolio();
+
     $tab = (!empty($tab)) ? $tab : ( (!empty($data['featured'])) ? 'featured' : ( (!empty($data['portfolio'])) ? 'portfolio' : 'feedback' ));
 
     switch ($tab)
