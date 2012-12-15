@@ -238,5 +238,5 @@ $(function(){
 });
 
 $(window).load(function() {
-  setupMasonry();
+  // setupMasonry(); // this doesn't do much now because all thumbnails are the same size
 });

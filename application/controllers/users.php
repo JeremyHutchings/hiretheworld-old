@@ -1405,15 +1405,8 @@ class Users extends CI_Controller {
       case 'featured' :
         if ((!empty($data['featured'])) || ($data['owns']))
         {
-          $data['set_counts'] = PortfolioSet::batchNumberOfItems(extract_subelements_from_array($data['featured'], 'id'));
-
-          // project views and loves
-          $project_ids = extract_subelements_from_array($data['portfolio'], 'spid');
-          $data['user_loves'] = Project_Love::statusByProject(null, $project_ids);
-          $data['user_views'] = Project_View::statusByProject(null, $project_ids);
-          $data['project_loves'] = Project_Love::countByProject($project_ids);
-          $data['project_views'] = Project_View::countByProject($project_ids); 
-          break;
+          // steamroll the portfolio data but we want everything else the same
+          $data['portfolio'] = $data['featured'];
         }
       case 'portfolio' :
         if ((!empty($data['portfolio'])) || ($data['owns']))
