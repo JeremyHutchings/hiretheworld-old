@@ -152,11 +152,16 @@
           <div class="term-row">
             <div class="term-title header-xlg">Project Type:</div>
             <div class="term-value">
-              <select name="job_type"  class="required">
-                <? foreach( contract_terms::$_JOB_TYPES as $val=>$type ) : ?>
-                  <option <?= $job->type == $val ? 'selected' : ''?> value="<?=$val?>"><?= $type ?></option>
-                <? endforeach ?>
-              </select>
+              <? if ($job->P2H1_version <= 1): ?>
+                <select name="job_type"  class="required">
+                  <? foreach( contract_terms::$_JOB_TYPES as $val=>$type ) : ?>
+                    <option <?= $job->type == $val ? 'selected' : ''?> value="<?=$val?>"><?= $type ?></option>
+                  <? endforeach ?>
+                </select>
+              <? else: ?>
+                Fixed Budget
+                <?= form_hidden('job_type', 'f') ?>
+              <? endif ?>
             </div>
           </div>
           <? if( $job->isHourly() ) : ?>
