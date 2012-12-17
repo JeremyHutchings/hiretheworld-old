@@ -14,4 +14,20 @@ $(function() {
     items: ".set-wrapper",
     update: updateSetOrder
   });
+
+  // qtips
+  $('#featured-boxes-container.active').each(function(){
+    $(this).qtip({
+      content: $(this).next('.tooltip-content').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'bottom center',
+        at: 'top center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
+  });
 });
