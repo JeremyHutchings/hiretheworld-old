@@ -2423,7 +2423,6 @@ class HTW_User extends BaseProject
           where
           portfolio_sets.user_id = '.$user_id.'
           and portfolio_sets.deleted = 0
-          and portfolio_sets.visible = 1
           and tags.id = '.$tag_id.'
 
           union
@@ -2463,7 +2462,7 @@ class HTW_User extends BaseProject
           LEFT JOIN dt_projects AS c ON s.contest_id = c.id
           LEFT JOIN projects AS p2 ON c.spid = p2.project_id
 
-          WHERE s.deleted = 0 AND s.visible = 1 AND s.user_id = {$user_id}
+          WHERE s.deleted = 0 AND s.user_id = {$user_id}
           HAVING auth_required = 0
           ORDER BY s.last_modified DESC;
         ";
