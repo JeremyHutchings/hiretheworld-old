@@ -1,4 +1,4 @@
   $(document).ready(function() {
     designCounter();
-    setInterval(function() { designCounter() }, 10000);
+    setInterval(function() { designCounter(); }, 10000);
   });
