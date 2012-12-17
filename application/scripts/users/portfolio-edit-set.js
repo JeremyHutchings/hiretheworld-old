@@ -121,8 +121,16 @@ function setupBinds() {
   resizeChzn();
   $(window).resize(resizeChzn);
 
+  // clunky js to check for safari, which doesn't work with filedrop despite safari's claim that it supports html5 drag/drop
+  var ua = navigator.userAgent.toLowerCase();
+  is_safari = false;
+  if (ua.indexOf('safari') != -1 && ua.indexOf('chrome') == -1) {
+    is_safari = true;
+  }
   // File Drag and Drop with regular upload fallback
-  if( !( $.browser.msie ) ) {
+  // First check for FormData which says HTML5 upload is supported
+  // http://stackoverflow.com/questions/7296426/how-can-i-check-if-the-browser-support-html5-file-upload-formdata-object
+  if( !is_safari && window.FormData !== undefined ) {
     $('#upload-file-box').filedrop({
       fallback_id : 'upload_button',
       url: '/portfolios/uploadFile',
@@ -184,7 +192,6 @@ function setupBinds() {
       maxfiles: 10,
       maxfilesize: 50
     });
-  // If we're using IE < 9
   } else {
     $('#upload_button').show();
     $('#file-open-link').hide();
