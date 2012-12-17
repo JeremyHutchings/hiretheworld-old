@@ -19,3 +19,9 @@
   position: absolute;
   z-index: 99;
 }
+
+.inset-shadows (@colour: rgba(0,0,0,0.2)) {
+  -moz-box-shadow:    inset 2px 2px 8px @colour;
+  -webkit-box-shadow: inset 2px 2px 8px @colour;
+  box-shadow:         inset 2px 2px 8px @colour;
+}

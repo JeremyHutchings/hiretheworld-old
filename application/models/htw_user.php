@@ -2531,12 +2531,12 @@ class HTW_User extends BaseProject
       return 0;
     }
 
-    if( !isset($this->_custom_vars['_featured']) )
+    if( !isset($this->_custom_vars['_featured_sets']) )
     {
-      $this->_featured = $ci->db->where('user_id = '.$this->id)->where('featured','1')->get('portfolio_sets')->result();
+      $this->_featured_sets = $ci->db->where('user_id = '.$this->id)->where('featured','1')->order_by('sort_order', 'desc')->get('portfolio_sets')->result();
       $this->_custom_vars['_featured'] = true;
     }
-    return $this->_featured;
+    return $this->_featured_sets;
   }
 
   /**

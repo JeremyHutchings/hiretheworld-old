@@ -37,9 +37,26 @@ class PortfolioSet extends BaseProject
     $this->_project_field_name = 'title';
   }
 
+  /**
+   * save touches the timestamp before saving
+   * 
+   * @access public
+   * @return void
+   */
   public function save()
   {
     $this->last_modified = dbtime();
+    parent::save();
+  }
+
+  /**
+   * saveWithoutTimestamp saves without touching timestamp; used for modifying set visibility and featuredness
+   * 
+   * @access public
+   * @return void
+   */
+  public function saveWithoutTimestamp()
+  {
     parent::save();
   }
 
@@ -134,14 +151,14 @@ class PortfolioSet extends BaseProject
   }
 
   /**
-   * getNextNumber returns the next number for use by portfolio_item->sort_order
+   * getNextItemNumber returns the next number for use by portfolio_item->sort_order
    *
    * @access public
    * @return void
    */
-  public function getNextNumber()
+  public function getNextItemNumber()
   {
-    $num = $this->_ci->db->select('MAX(sort_order)')->from('portfolio_items')->where('set_id', $this->id)->get()->result();
+    $num = $this->_ci->db->select('MAX(sort_order) as num')->from('portfolio_items')->where('set_id', $this->id)->get()->row()->num;
     return ++$num;
   }
 
@@ -159,7 +176,7 @@ class PortfolioSet extends BaseProject
   }
 
   /**
-   * preload system project visibility
+   * preload system project visibility of origin contests
    *
    * The preloaded array of values is stored internally in the scache
    * and is retrieved by method project_get_visible.
@@ -394,45 +411,6 @@ class PortfolioSet extends BaseProject
     }, array($this->id, $type));
   }
 
-  public function setTags($tags)
-  {
-
-  }
-
-  // VISIBILITY FUNCTIONS
-
-  public function isVisible()
-  {
-    return $this->project_get_visible();
-  }
-
-  public function setVisible($visible = true)
-  {
-    $this->visible = $visible;
-    $this->save();
-  }
-
-  /**
-   * hide shorthand function for setVisible(false)
-   *
-   * @access public
-   * @return void
-   */
-  public function hide()
-  {
-    $this->setVisible(false);
-  }
-
-  /**
-   * show shorthand function for setVisible(true)
-   *
-   * @access public
-   * @return void
-   */
-  public function show()
-  {
-    $this->setVisible(true);
-  }
 
   /**
    * Return all undeleted comments for this project.
@@ -458,6 +436,99 @@ class PortfolioSet extends BaseProject
 
       return $ci->db->get()->result();
     }, array($this->id, $deleted));
+  }
+
+
+  /****************************************************************
+   * VISIBILITY FUNCTIONALITY
+   ****************************************************************/
+
+  public function isVisible()
+  {
+    return $this->project_get_visible();
+  }
+
+  public function setVisible($visible = true)
+  {
+    $this->visible = $visible;
+    $this->saveWithoutTimestamp();
+  }
+
+  /**
+   * hide shorthand function for setVisible(false)
+   *
+   * @access public
+   * @return void
+   */
+  public function hide()
+  {
+    $this->setVisible(false);
+  }
+
+  /**
+   * show shorthand function for setVisible(true)
+   *
+   * @access public
+   * @return void
+   */
+  public function show()
+  {
+    $this->setVisible(true);
+  }
+
+  /****************************************************************
+   * FEATURED FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * featureMe flips the featured flag and sets the sort_order to the highest number so it floats to the top
+   * 
+   * @access public
+   * @return void
+   */
+  public function featureMe()
+  {
+    $this->featured = 1;
+    $this->sort_order = $this->getNextSetNumber();
+    $this->saveWithoutTimestamp();
+  }
+
+  /**
+   * unfeatureMe flips the featured flag and sets the sort_order to 0
+   * 
+   * @access public
+   * @return void
+   */
+  public function unfeatureMe()
+  {
+    $this->featured = 0;
+    $this->sort_order = 0;
+    $this->saveWithoutTimestamp();
+  }
+
+  /**
+   * changeFeaturedSetsOrder batch updates the sort_order column in porfolio_sets
+   * 
+   * @param array $sets 
+   * @access public
+   * @return void
+   */
+  public function changeFeaturedSetsOrder($sets = array())
+  {
+    $ci = &get_instance();
+    $ci->db->update_batch('portfolio_sets', $sets, 'id');
+  }
+
+  /**
+   * getNextSetNumber returns the next number for use by portfolio_sets->sort_order
+   *
+   * @access public
+   * @return void
+   */
+  public function getNextSetNumber()
+  {
+    $num = $this->_ci->db->select('MAX(sort_order) as num')->from('portfolio_sets')->where('user_id', $this->auth_user->id)->get()->row()->num;
+    return ++$num;
   }
 
   /****************************************************************

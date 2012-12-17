@@ -5,11 +5,11 @@
     <div id="profile-tab-container" class="row">
 
       <ul id="profile-tabs" class="nav nav-tabs">
-        <? //if (!empty($featured) || ($owns)): ?>
-          <!--li <?= ($tab == 'featured') ? 'class="active"' : '' ?>><a href="<?= site_url("profile/{$user->user_name}/featured") ?>" id="profile-tabs-featured" title="Featured Work"><h2>Featured Work</h2></a></li-->
-        <? //endif ?>
+        <? if (!empty($featured) || ($owns)): ?>
+          <li <?= ($tab == 'featured') ? 'class="active"' : '' ?>><a href="<?= site_url("profile/{$user->user_name}/featured") ?>" id="profile-tabs-featured" title="Featured Work"><h2>Featured Work</h2></a></li>
+        <? endif ?>
         <? if (!empty($portfolio) || ($owns)): ?>
-          <li <?= ($tab == 'portfolio') ? 'class="active"' : '' ?>><a href="<?= site_url("profile/{$user->user_name}") ?>" id="profile-tabs-portfolio" title="Portfolio"><h2>Portfolio</h2></a></li>
+          <li <?= ($tab == 'portfolio') ? 'class="active"' : '' ?>><a href="<?= site_url("profile/{$user->user_name}/portfolio") ?>" id="profile-tabs-portfolio" title="Portfolio"><h2>Portfolio</h2></a></li>
         <? endif ?>
         <? if (!empty($activities) || ($owns)): ?>
           <li <?= ($tab == 'feedback') ? 'class="active"' : '' ?>><a href="<?= site_url("profile/{$user->user_name}/feedback") ?>" id="profile-tabs-feedback" title="Feedback"><h2>Feedback</h2></a></li>
@@ -17,13 +17,13 @@
       </ul>
 
       <div id="profile-tab-content" class="tab-content">
-        <? //if (!empty($featured) || ($owns)): ?>
-          <!--div class="tab-pane <?= ($tab == 'featured') ? 'active' : 'fade' ?>" id="featured">
+        <? if (!empty($featured) || ($owns)): ?>
+          <div class="tab-pane <?= ($tab == 'featured') ? 'active' : 'fade' ?>" id="featured">
             <? if ($tab == 'featured'): ?>
-              <? /*$this->load->view_escaped('profile/featured')*/ ?>
+              <? $this->load->view_escaped('profile/featured') ?>
             <? endif ?>
-          </div-->
-        <? //endif ?>
+          </div>
+        <? endif ?>
         <? if (!empty($portfolio) || ($owns)): ?>
           <div class="tab-pane <?= ($tab == 'portfolio') ? 'active' : 'fade' ?>" id="portfolio">
             <? if ($tab == 'portfolio'): ?>
