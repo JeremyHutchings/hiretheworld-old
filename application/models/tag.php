@@ -241,7 +241,7 @@ class Tag extends BaseModel
   }
 
   /**
-   * Returns a list of tags for a given persons entire portfolio
+   * Returns a list of tags for a given person's entire portfolio
    *
    * @param  int   $user_id The user_id that owns the portfolio sets to get tags for
    * @param  int   $type    Which type of tag do you want? Optional.
