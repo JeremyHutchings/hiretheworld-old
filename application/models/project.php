@@ -3315,7 +3315,9 @@ class Project extends BaseProject
     $ci->load->model('portfolioItem', 'pItem', true);
     $ci->load->model('dt_user', 'dt_user', true);
     $ci->load->model('entry', 'entry', true);
+    $ci->load->model_temp('tag', true);
 
+    $project_type_name = $this->getContestTypeName();
     $designers = $this->designers(); // returns objects containing designer_ids
 
     foreach ($designers as $designer)
@@ -3348,6 +3350,7 @@ class Project extends BaseProject
           $ci->pItem->description = $e->description;
           $ci->pItem->sort_order = $sort_order++;
           $ci->pItem->save();
+          $ci->pItem->setTags(array($project_type_name), Tag::$_TYPES['project_type']);
 
           if (!isset($cover_item_id)) $cover_item_id = $ci->pItem->id;
         }
