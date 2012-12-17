@@ -1315,7 +1315,8 @@ class Jobs extends CI_Controller {
   /**
    * processor for hire
    *
-   * Same parameters as hire
+   * Same parameters as hire except that freelancer_id is expected to be
+   * an id instead of either an id or user_name.
    */
   public function hire_post($freelancer_id, $project_id = null)
   {
