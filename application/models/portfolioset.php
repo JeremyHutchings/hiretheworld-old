@@ -37,9 +37,26 @@ class PortfolioSet extends BaseProject
     $this->_project_field_name = 'title';
   }
 
+  /**
+   * save by default, touch the timestamp before saving
+   * 
+   * @access public
+   * @return void
+   */
   public function save()
   {
     $this->last_modified = dbtime();
+    parent::save();
+  }
+
+  /**
+   * saveWithoutTimestamp saves without touching timestamp; useful for modifying set visibility and featuredness
+   * 
+   * @access public
+   * @return void
+   */
+  public function saveWithoutTimestamp()
+  {
     parent::save();
   }
 
@@ -410,7 +427,7 @@ class PortfolioSet extends BaseProject
   public function setVisible($visible = true)
   {
     $this->visible = $visible;
-    $this->save();
+    $this->saveWithoutTimestamp();
   }
 
   /**
@@ -441,13 +458,13 @@ class PortfolioSet extends BaseProject
   public function featureMe()
   {
     $this->featured = 1;
-    $this->save();
+    $this->saveWithoutTimestamp();
   }
 
   public function unfeatureMe()
   {
     $this->featured = 0;
-    $this->save();
+    $this->saveWithoutTimestamp();
   }
 
   /**
