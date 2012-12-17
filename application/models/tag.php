@@ -258,18 +258,64 @@ class Tag extends BaseModel
 
       $query = "
         SELECT
-          p.project_owner_id,
-          t.id AS tag_id,
-          t.tag_name,
-          t.tag_type,
-          t.tag_url,
-          COUNT(*) AS tag_count
+          project_owner_id,
+          tag_id,
+          tag_name,
+          tag_type,
+          tag_url,
+          SUM(tag_count) AS tag_count
 
-        FROM tag_links AS tl
-        INNER JOIN projects AS p ON tl.project_id = p.project_id AND p.project_type IN (81, 82) AND p.project_owner_id = {$user_id}
-        INNER JOIN tags AS t ON tl.tag_id = t.id {$type_filter}
+        FROM
+        (
+          -- visible portfolio sets
+          SELECT
+            p.project_owner_id,
+            t.id AS tag_id,
+            t.tag_name,
+            t.tag_type,
+            t.tag_url,
+            COUNT(*) AS tag_count,
+            IF(c.spid IS NULL, 0, p2.project_auth_required) as auth_required
 
-        GROUP BY p.project_owner_id, t.id, t.tag_name, t.tag_type, t.tag_url;
+          FROM tag_links AS tl
+          INNER JOIN tags AS t ON tl.tag_id = t.id {$type_filter}
+          INNER JOIN projects AS p ON tl.project_id = p.project_id AND p.project_auth_required = 0 AND p.project_visible = 1 AND p.project_deleted = 0 AND p.project_type = 81 AND p.project_owner_id = {$user_id}
+
+          -- detect for private contests
+          INNER JOIN portfolio_sets AS s ON p.project_id = s.spid
+          LEFT JOIN dt_projects AS c ON s.contest_id = c.id
+          LEFT JOIN projects AS p2 ON c.spid = p2.project_id
+
+          GROUP BY p.project_owner_id, t.id, t.tag_name, t.tag_type, t.tag_url
+
+          HAVING auth_required = 0
+
+          UNION
+
+          -- visible portfolio items
+          SELECT
+            p.project_owner_id,
+            t.id AS tag_id,
+            t.tag_name,
+            t.tag_type,
+            t.tag_url,
+            COUNT(*) AS tag_count,
+            0 as auth_required
+
+          FROM tag_links AS tl
+          INNER JOIN tags AS t ON tl.tag_id = t.id {$type_filter}
+          INNER JOIN projects AS p ON tl.project_id = p.project_id AND p.project_auth_required = 0 AND p.project_visible = 1 AND p.project_deleted = 0 AND p.project_type = 82 AND p.project_owner_id = {$user_id}
+
+          INNER JOIN portfolio_items as ps on p.project_id = ps.spid
+          INNER JOIN files as f on ps.file_id = f.id
+          INNER JOIN dt_entries as e on f.source_id = e.id
+          INNER JOIN projects AS pe on e.spid = pe.project_id AND pe.project_auth_required = 0 AND pe.project_visible = 1 AND pe.project_deleted = 0
+          INNER JOIN dt_projects AS c ON e.project_id = c.id
+          INNER JOIN projects AS pc ON c.spid = pc.project_id AND pc.project_auth_required = 0 AND pc.project_visible = 1 AND pc.project_deleted = 0
+
+          GROUP BY p.project_owner_id, t.id, t.tag_name, t.tag_type, t.tag_url
+        ) AS t
+        GROUP BY project_owner_id, tag_id, tag_name, tag_type, tag_url;
       ";
 
       $ci = &get_instance();
