@@ -29,6 +29,40 @@
     .rounded-corners;
     border: 1px solid @grayLight;
     margin-bottom: 2em;
+    padding: 30px;
+  }
+
+  .item-wrapper {
+    position: relative;
+    background: @grayLighter;
+    border: 1px solid @grayLight;
+    .rounded-corners(6px);
+    .box-shadows(rgba(0,0,0,0.2));
+    margin: 16px 0;
+    padding: 1.5em 2em;
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  .handle {
+    float: left;
+    position: absolute;
+    left: 110px;
+    top: 50%;
+    margin-top: -32px;
+    background: white;
+    .rounded-corners;
+    padding: 10px;
+    width: 15px;
+    border: 1px solid @grayLight;
+    .box-shadows;
+    z-index: 100;
+  }
+
+  .delete-hide-btns {
+    float: right; text-align: right;
+    a {text-decoration: none; color: inherit; }
   }
 
   .thumb {
@@ -59,36 +93,6 @@
     p { width: 100%; position: absolute; top: 50%; margin-top: -10px; }
   }
 
-  .item-wrapper {
-    position: relative;
-    background: @grayLighter;
-    border: 1px solid @grayLight;
-    .rounded-corners(6px);
-    .box-shadows(rgba(0,0,0,0.2));
-    margin: 1em;
-    padding: 1.5em 2em;
-  }
-
-  .handle {
-    float: left;
-    position: absolute;
-    left: 110px;
-    top: 50%;
-    margin-top: -32px;
-    background: white;
-    .rounded-corners;
-    padding: 10px;
-    width: 15px;
-    border: 1px solid @grayLight;
-    .box-shadows;
-    z-index: 100;
-  }
-
-  .delete-hide-btns {
-    float: right; text-align: right;
-    a {text-decoration: none; color: inherit; }
-  }
-
   .section {
     padding: 1em 0; border-bottom: 1px solid @grayLight; .clearfix;
     h2 { font-size: @baseFontSize; font-weight: bold; line-height: 1em; }
@@ -102,7 +106,7 @@
     background-color: @grayLighter;
     .rounded-corners(6px);
     color: @grayBlueDark;
-    margin: 1em;
+    margin: 16px 0;
     #file-open-link {
       font-weight: bold;
       text-decoration: none;

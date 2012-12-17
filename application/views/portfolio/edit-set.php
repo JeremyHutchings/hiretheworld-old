@@ -32,7 +32,7 @@
 
         <div class="span9" id="set-content">
 
-          <div id="items-container">
+          <div id="items-container" class="<?= (!$set->isContest())?'active':'' ?>">
 
             <? if (!empty($items)): ?>
               <? foreach ($items as $item): ?>
@@ -116,6 +116,7 @@
               </div>
             <? endif ?>
           </div>
+          <span class="tooltip-content hide">Click and drag on the up/down arrows to reorder your items!</span>
 
         </div>
 

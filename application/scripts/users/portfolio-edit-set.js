@@ -253,4 +253,19 @@ $(function() {
       hide: 'mouseout'
     });
   });
+  $('#items-container.active').each( function() {
+    var content = $(this).next('span.tooltip-content');
+    $(this).qtip({
+      content: content,
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'bottom center',
+        at: 'top center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
+  });
 });

@@ -18,7 +18,7 @@ $(function() {
   // qtips
   $('#featured-boxes-container.active').each(function(){
     $(this).qtip({
-      content: $(this).next('.tooltip-content').html(),
+      content: $(this).next('.tooltip-content'),
       style: {
         classes: 'ui-tooltip-dark ui-tooltip-tipsy'
       },
