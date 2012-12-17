@@ -1,17 +1,18 @@
 function updateCounter(num) {
   num = num < 0 ? 0 : num;
-  var oldValue = $('input[name="counter"]').val().toString().split("").map(function(t){return parseInt(t)});
-  var newValue = num.toString().split("").map(function(t){return parseInt(t)});
+  var i = 0;
+  var oldValue = $('input[name="counter"]').val().toString().split("").map(function(t){return parseInt(t, 10);});
+  var newValue = num.toString().split("").map(function(t){return parseInt(t, 10);});
   var lengthDiff = oldValue.length - newValue.length;
 
-  //if new number is too short, add some zeros, if too long, make everything a 9
+  // if new number is too short, add some zeros, if too long, make everything a 9
   if(lengthDiff > 0) {
-    for(var i = 0; i < lengthDiff; i++) {
+    for(i = 0; i < lengthDiff; i++) {
       newValue.unshift(0);
     }
   } else if(lengthDiff < 0) {
     newValue = [];
-    for(var i = 0; i< (oldValue.length); i++) {
+    for(i = 0; i< (oldValue.length); i++) {
       newValue.push(9);
     }
   }
@@ -44,7 +45,7 @@ function flipNumbers(index, oldValue, newValue, total) {
   });
 }
 
-//The counter can count anything, make more functions like this to count different things
+// The counter can count anything, make more functions like this to count different things
 function designCounter() {
   $.get($('#base_url').val() + 'ajax/designCount', function(data) {
     updateCounter(data.count);
