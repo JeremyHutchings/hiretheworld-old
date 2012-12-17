@@ -36,15 +36,19 @@ class Tag extends BaseModel
    */
   public function readByName($name, $type)
   {
-    $tmp = $this->_ci->db->where( array('tag_name' => $this->fixTagName($name), 'tag_type' => $type) )->get($this->_table)->row();
-
-    if ($tmp) {
-      $this->load($tmp);
-      return true;
-    } else {
+    if (empty($name) || empty($type))
+    {
       return false;
     }
 
+    $tmp = $this->_ci->db->where( array('tag_name' => $this->fixTagName($name), 'tag_type' => $type) )->get($this->_table)->row();
+    if ($tmp)
+    {
+      $this->load($tmp);
+      return true;
+    }
+
+    return false;
   }
 
   /**
@@ -189,9 +193,6 @@ class Tag extends BaseModel
     }
   }
 
-
-
-
   ////////////////////////////////////////////////////////////////////
   //
   // Portfolio specific stuff
@@ -240,57 +241,41 @@ class Tag extends BaseModel
   }
 
   /**
-   *
    * Returns a list of tags for a given persons entire portfolio
    *
-   * @param  int   $id      The system project id of the portfolioSet you want the tags for
+   * @param  int   $user_id The user_id that owns the portfolio sets to get tags for
    * @param  int   $type    Which type of tag do you want? Optional.
    *
    * @return [type] [description]
    *
    */
-  public function getTagsForPortfolio($user_id, $type = null) {
-    $index = '_tags_for_portfolio_'.$user_id.'_type_'.$type;
+  public static function getTagsForPortfolio($user_id, $type = null) {
+    return self::scache(__METHOD__, function($user_id, $type = null) {
+      $user_id = (int)$user_id;
+      $type = (int)$type;
 
-    if ( !isset($this->_custom_vars[$index] ) )
-    {
-      if ($type !== null) {
-        $type = $this->db->escape($type);
-        $where_tag_type = ' and tag.tag_type = '.$type;
-      } else {
-        $where_tag_type = '';
-      }
+      $type_filter = (empty($type)) ? '' : "AND tag_type = {$type}";
 
-      $user_id = $this->db->escape($user_id);
-      $this->_ci->db->select('
-        projects.project_owner_id, tag_id, tag_name, tag_type, tag_url, count(*) as tag_count
-        from tag_links
-        inner join tags on tags.id = tag_links.tag_id
-        inner join projects on projects.project_job_id = tag_links.source_id
-        where
-        projects.project_owner_id = '.$user_id.$where_tag_type.'
-        group by project_owner_id, tag_id, tag_name, tag_type, tag_url
+      $query = "
+        SELECT
+          p.project_owner_id,
+          t.id AS tag_id,
+          t.tag_name,
+          t.tag_type,
+          t.tag_url,
+          COUNT(*) AS tag_count
 
-        union
+        FROM tag_links AS tl
+        INNER JOIN projects AS p ON tl.project_id = p.project_id AND p.project_type IN (81, 82) AND p.project_owner_id = {$user_id}
+        INNER JOIN tags AS t ON tl.tag_id = t.id {$type_filter}
 
-        select projects.project_owner_id, tag_id, tag_name, tag_type, tag_url, count(*) as tag_count
-        from tag_links
-        inner join tags on tags.id = tag_links.tag_id
-        inner join projects on projects.project_id = tag_links.source_id
-        where
-        projects.project_owner_id = '.$user_id.$where_tag_type.'
-        group by project_owner_id, tag_id, tag_name, tag_type, tag_url;
-        ', false);
-      $this->$index = $this->_ci->db->get()->result();
+        GROUP BY p.project_owner_id, t.id, t.tag_name, t.tag_type, t.tag_url;
+      ";
 
-      $this->_custom_vars[$index] = true;
-    }
-
-    return $this->$index;
+      $ci = &get_instance();
+      return $ci->db->query($query)->result();
+    }, func_get_args());
   }
-
-
-
 
   private function fixTagName($name) {
     // Convert to lowercase
