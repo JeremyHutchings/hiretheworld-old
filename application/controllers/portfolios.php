@@ -18,6 +18,10 @@ class Portfolios extends CI_Controller {
     $this->load->model('entry', 'entry', true);
   }
 
+  /****************************************************************
+   * SET FUNCTIONALITY
+   ****************************************************************/
+
   /**
    * viewSet loads a portfolio set
    *
@@ -214,6 +218,43 @@ class Portfolios extends CI_Controller {
     $this->pSet->show();
   }
 
+  public function processFeaturedSetsOrder()
+  {
+    $sets = $this->input->post('set');
+    $sets_order = array();
+    // we want to order them in reverse because the display function sorts them in desc order
+    $index = count($sets);
+    foreach($sets as $set)
+    {
+      $sets_order[] = array('id' => $set, 'sort_order' => $index--);
+    }
+    PortfolioSet::changeFeaturedSetsOrder($sets_order);
+  }
+
+  public function deleteSet($set_id)
+  {
+    $this->pSet->read($set_id);
+    $this->pSet->delete();
+    $this->session->set_usermsg(2, 'Set successfully deleted.');
+    redirect(site_url('profile/' . $this->pSet->owner()->user_name));
+  }
+
+  public function featureSet($set_id)
+  {
+    $this->pSet->read($set_id);
+    $this->pSet->featureMe();
+  }
+
+  public function unfeatureSet($set_id)
+  {
+    $this->pSet->read($set_id);
+    $this->pSet->unfeatureMe();
+  }
+
+  /****************************************************************
+   * ITEM FUNCTIONALITY
+   ****************************************************************/
+
   public function hideItem($item_id)
   {
     $this->pItem->read($item_id);
@@ -242,14 +283,6 @@ class Portfolios extends CI_Controller {
     $this->pItem->parentSet()->setCoverItem($items[0]);
   }
 
-  public function deleteSet($set_id)
-  {
-    $this->pSet->read($set_id);
-    $this->pSet->delete();
-    $this->session->set_usermsg(2, 'Set successfully deleted.');
-    redirect(site_url('profile/' . $this->pSet->owner()->user_name));
-  }
-
   public function deleteItem($item_id)
   {
     $this->pItem->read($item_id);
@@ -259,18 +292,6 @@ class Portfolios extends CI_Controller {
     $data['id'] = $this->pItem->id;
 
     view_json_response($data);
-  }
-
-  public function featureSet($set_id)
-  {
-    $this->pSet->read($set_id);
-    $this->pSet->featureMe();
-  }
-
-  public function unfeatureSet($set_id)
-  {
-    $this->pSet->read($set_id);
-    $this->pSet->unfeatureMe();
   }
 
   public function uploadFile()
@@ -299,7 +320,7 @@ class Portfolios extends CI_Controller {
         {
           $this->file->createThumb();
           $this->pItem->file_id = $ret['file']['id'];
-          $this->pItem->sort_order = $this->pSet->getNextNumber();
+          $this->pItem->sort_order = $this->pSet->getNextItemNumber();
           $this->pItem->save();
 
           $data['file'] = $ret['file'];

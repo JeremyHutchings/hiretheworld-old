@@ -15,7 +15,7 @@
       }
     ?>
 
-      <div class="set-wrapper">
+      <div class="set-wrapper" id="set_<?= $set->id ?>">
 
         <div class="set">
           <?= form_hidden('set_id', $set->id); ?>
