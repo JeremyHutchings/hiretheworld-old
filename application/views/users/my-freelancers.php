@@ -80,9 +80,9 @@
             <div class="span-5 last right hire-button align-right">
             <? if($user->active_projects): ?>
               <strong class="working">Currently Working</strong>
-              <a href="<?= site_url('freelance/jobs/hire/' . $frUserObject->id) ?>" class="right hire-another">Hire for another project?</a>
+              <a href="<?= site_url('freelance/jobs/hire/' . $frUserObject->user_name) ?>" class="right hire-another">Hire for another project?</a>
             <? else: ?>
-              <a href="<?= site_url('freelance/jobs/hire/' . $frUserObject->id) ?>" class="action align-right">Hire</a>
+              <a href="<?= site_url('freelance/jobs/hire/' . $frUserObject->user_name) ?>" class="action align-right">Hire</a>
             <? endif ?>
             </div>
 

@@ -1269,11 +1269,11 @@ class Jobs extends CI_Controller {
     }
 
     $this->load->model('htw_user', 'user', true);
-    $this->user->read($freelancer_id);
+    $this->user->readFromUsernameOrEmail($freelancer_id);
     if (!$this->user->exists())
     {
-      // fall back to username
-      $this->user->readFromUsernameOrEmail($freelancer_id);
+      // fall back to id
+      $this->user->read($freelancer_id);
     }
 
     if (!$this->user->exists())
@@ -1315,7 +1315,8 @@ class Jobs extends CI_Controller {
   /**
    * processor for hire
    *
-   * Same parameters as hire
+   * Same parameters as hire except that freelancer_id is expected to be
+   * an id instead of either an id or user_name.
    */
   public function hire_post($freelancer_id, $project_id = null)
   {
