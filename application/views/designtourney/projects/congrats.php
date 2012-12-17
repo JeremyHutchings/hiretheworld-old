@@ -20,7 +20,7 @@
                   This code can be used for multiple contests, but it does expire on <strong><?= date('F d Y', strtotime($promo->expiry)) ?></strong>
                   so be sure to act fast!
                 </div>
-                <a href="<?= site_url('designtourney/projects/wrap-up/'.$this->project->id) ?>" class="action cnt-btn btn btn-success">Yes, I've saved my code</a>
+                <a href="<?= site_url('home') ?>" class="action cnt-btn btn btn-success">Yes, I've saved my code</a>
               </div>
 
               <p class="span-full examples-note">
