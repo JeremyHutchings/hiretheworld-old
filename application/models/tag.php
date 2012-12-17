@@ -78,10 +78,10 @@ class Tag extends BaseModel
 
       // Load the system_projects that have been tagged with the current tag
       $ids = array();
-      $r = $this->_ci->db->select('source_id')->from('tag_links')->where('tag_id', $this->id)->get();
+      $r = $this->_ci->db->select('project_id')->from('tag_links')->where('tag_id', $this->id)->get();
       foreach ($r->result() as $row)
       {
-         $ids[] = $row->source_id;
+         $ids[] = $row->project_id;
       }
       // TODO: not finished
       return $ids;
@@ -107,9 +107,9 @@ class Tag extends BaseModel
     if ( !isset($this->_custom_vars[$index] ) )
     {
       if ($type !== null) {
-        $where = array('source_id' => $id, 'tag_type' => $type);
+        $where = array('project_id' => $id, 'tag_type' => $type);
       } else {
-        $where = array('source_id' => $id);
+        $where = array('project_id' => $id);
       }
       // return $where;
       $this->$index = $this->_ci->db->where($where)->join('tags','tags.id = tag_links.tag_id')->get('tag_links')->result();
@@ -132,9 +132,9 @@ class Tag extends BaseModel
    */
   public function deleteTagsForThing($id, $type = null) {
     if ($type !== null) {
-      $where = array('source_id' => $id, 'tag_type' => $type);
+      $where = array('project_id' => $id, 'tag_type' => $type);
     } else {
-      $where = array('source_id' => $id);
+      $where = array('project_id' => $id);
     }
     return $this->_ci->db->where($where)->delete('tag_links');
   }
@@ -170,7 +170,7 @@ class Tag extends BaseModel
         // Accumulate into data array
         $data[] = array(
           'tag_id' => $this->id,
-          'source_id' => $id
+          'project_id' => $id
         );
       }
 
@@ -178,7 +178,7 @@ class Tag extends BaseModel
       //   die(var_export($data));
       // }
       // Remove any existing tag of this type for this thing
-      $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.source_id = '.$id.';');
+      $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.project_id = '.$id.';');
 
       // Link the current tags to the Thing specified by $id
       return $this->db->insert_batch('tag_links', $data);
@@ -186,7 +186,7 @@ class Tag extends BaseModel
     } elseif (is_numeric($id) && is_null($tags) && is_numeric($type)) {
       // Shortcut! We're got a null tags array, so we asusme we're deleting all the tags
       // for this thing, for the given type.
-      return $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.source_id = '.$id.';');
+      return $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.project_id = '.$id.';');
     } else {
       // wrong params, bail
       return false;
@@ -229,7 +229,7 @@ class Tag extends BaseModel
       } else {
         $this->_ci->db->select('tag_id, tag_name, tag_type, tag_url, 1 as tag_count');
       }
-      $this->_ci->db->join('tag_links','tag_links.source_id = projects.project_id');
+      $this->_ci->db->join('tag_links','tag_links.project_id = projects.project_id');
       $this->_ci->db->join('tags', 'tag_links.tag_id = tags.id');
       $this->_ci->db->where($where);
       $this->$index = $this->_ci->db->get('projects')->result();
