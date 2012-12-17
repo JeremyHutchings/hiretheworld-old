@@ -1269,11 +1269,11 @@ class Jobs extends CI_Controller {
     }
 
     $this->load->model('htw_user', 'user', true);
-    $this->user->read($freelancer_id);
+    $this->user->readFromUsernameOrEmail($freelancer_id);
     if (!$this->user->exists())
     {
-      // fall back to username
-      $this->user->readFromUsernameOrEmail($freelancer_id);
+      // fall back to id
+      $this->user->read($freelancer_id);
     }
 
     if (!$this->user->exists())
