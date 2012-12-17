@@ -22,7 +22,7 @@
 
       <div id="set-action-btns">
         <? if (!$set->isContest()): ?><a href="#upload-file-box" id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
-        <a id="delete-set" class="btn btn-large"><i class="icon-trash"></i> Delete Set</a><? endif ?>
+        <a id="delete-set" class="btn btn-large btn-danger"><i class="icon-trash"></i> Delete Set</a><? endif ?>
         <a id="hide-set" class="btn btn-large">
           <? if ($set->isVisible()): ?><i class="icon-eye-open"></i> Hide Set<? else: ?><i class="icon-eye-close"></i> Show Set<? endif ?>
           </a>
@@ -32,19 +32,12 @@
 
         <div class="span9" id="set-content">
 
-          <div id="items-container">
+          <div id="items-container" class="<?= (!$set->isContest())?'active':'' ?>">
 
             <? if (!empty($items)): ?>
               <? foreach ($items as $item): ?>
                 <? $item = $pItemObj->load($item); ?>
                 <div class="item-wrapper row" id="item_<?= $item->id ?>">
-
-                  <? if (!$set->isContest()): ?>
-                    <div class="handle hide">
-                      <i class="icon-arrow-up"></i>
-                      <i class="icon-arrow-down"></i>
-                    </div>
-                  <? endif ?>
 
                   <div class="thumb pull-left<? if ($item->isCover()): ?> set-cover<? endif ?> span2">
                     <div class="hidden-item-overlay<? if($item->isVisible()): ?> hide<? endif ?>"><p>Hidden</p></div>
@@ -111,11 +104,12 @@
               </div>
               <div id="upload-file-box">
                 <p class="text-center"><a href="#" id="file-open-link"><i class="icon-upload-alt icon-large"></i> Click here to Upload an Item</a>
-                <p> (jpg, gif, png allowed)</p>
+                <p class="text-center"> (jpg, gif, png allowed)</p>
                 <input type="file" id="upload_button" class="hide" name="file" />
               </div>
             <? endif ?>
           </div>
+          <span class="tooltip-content hide">Click and drag to reorder your items!</span>
 
         </div>
 

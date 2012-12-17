@@ -231,9 +231,8 @@ function setupBinds() {
 $(function() {
   setupBinds();
   // make items sortable
-  $('#items-container').sortable({
+  $('#items-container.active').sortable({
     cursor: "move",
-    handle: ".handle",
     items: ".item-wrapper",
     update: refreshItems
   });
@@ -249,6 +248,21 @@ $(function() {
       position: {
         my: 'top center',
         at: 'bottom center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
+  });
+  $('#items-container.active').each( function() {
+    var content = $(this).next('span.tooltip-content');
+    $(this).qtip({
+      content: content,
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'bottom center',
+        at: 'top center'
       },
       show: 'mouseover',
       hide: 'mouseout'

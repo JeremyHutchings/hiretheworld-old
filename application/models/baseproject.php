@@ -660,6 +660,44 @@ abstract class BaseProject extends BaseModel
   }
 
   /**
+   * returns the named feature object
+   *
+   * $date is in dbdate format.  $code is the name of the featyre code
+   * in the features_available table.
+   *
+   * Return null if a feature is not available.
+   *
+   * This method shouldn't be here.  It is only here because other
+   * 'feature' methods are here...
+   *
+   * @param string
+   * @return object
+   */
+  public static function getFeatureObj($code, $date = null)
+  {
+    $ci = &get_instance();
+
+    if (is_numeric($code))
+    {
+      $ci->db->where('id', $code);
+    }
+    else
+    {
+      $ci->db->where('code', $code);
+    }
+
+    $date = (empty($date)) ? dbtime() : $date;
+    $date = (is_numeric($date)) ? dbtime($date) : $date;
+
+    $ci->db->where('start_date <=', $date);
+    $ci->db->order_by('start_date', 'desc');
+    $ci->db->limit(1);
+
+    $data = $ci->db->get('features_available')->result();
+    return (count($data)) ? $data[0] : null;
+  }
+
+  /**
    * Returns the feature array of the project.
    * On failure (no feature match the project) the function returns 'false'.
    *
@@ -670,17 +708,28 @@ abstract class BaseProject extends BaseModel
   public function feature($feature_param, $return_object = false)
   {
     $return = false;
-    foreach( $this->_features as $feature )
+    foreach ($this->_features as $feature)
     {
-      if( is_numeric($feature_param) and $feature_param == $feature['id'] )
+      if (is_numeric($feature_param) && ($feature_param == $feature['id']))
+      {
         $return = $feature;
-      elseif( $feature_param == $feature['code'] )
+      }
+      elseif ($feature_param == $feature['code'])
+      {
         $return = $feature;
+      }
+
     }
-    if( $return and $return_object )
+
+    if ($return && $return_object)
+    {
       return (object)$return;
+    }
     else
+    {
       return $return;
+    }
+
   }
 
   /**

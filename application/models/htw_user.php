@@ -2423,7 +2423,6 @@ class HTW_User extends BaseProject
           where
           portfolio_sets.user_id = '.$user_id.'
           and portfolio_sets.deleted = 0
-          and portfolio_sets.visible = 1
           and tags.id = '.$tag_id.'
 
           union
@@ -2463,7 +2462,7 @@ class HTW_User extends BaseProject
           LEFT JOIN dt_projects AS c ON s.contest_id = c.id
           LEFT JOIN projects AS p2 ON c.spid = p2.project_id
 
-          WHERE s.deleted = 0 AND s.visible = 1 AND s.user_id = {$user_id}
+          WHERE s.deleted = 0 AND s.user_id = {$user_id}
           HAVING auth_required = 0
           ORDER BY s.last_modified DESC;
         ";
@@ -2540,12 +2539,12 @@ class HTW_User extends BaseProject
       return 0;
     }
 
-    if( !isset($this->_custom_vars['_featured']) )
+    if( !isset($this->_custom_vars['_featured_sets']) )
     {
-      $this->_featured = $ci->db->where('user_id = '.$this->id)->where('featured','1')->get('portfolio_sets')->result();
+      $this->_featured_sets = $ci->db->where('user_id = '.$this->id)->where('featured','1')->order_by('sort_order', 'desc')->get('portfolio_sets')->result();
       $this->_custom_vars['_featured'] = true;
     }
-    return $this->_featured;
+    return $this->_featured_sets;
   }
 
   /**

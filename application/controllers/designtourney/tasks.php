@@ -44,7 +44,8 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * Process contests in wrapup and set them to complete if everything is complete
+   * Process contests in wrapup and set them to complete if everything
+   * is complete
    */
   function processComplete($verification = null)
   {
@@ -52,38 +53,50 @@ class Tasks extends CI_Controller {
     $this->load->model('ProjectWinner', 'projectWinner', true);
     $this->load->model('dt_user', 'user', true);
 
-    $projects = $this->project->get( array('status'=>project::$_STATUS['Wrap Up']) );
+    $projects = $this->project->get(array('status'=>project::$_STATUS['Wrap Up']));
+
     $processed_objects = 0;
-    foreach( $projects as $project )
+    foreach ($projects as $project)
     {
-      $this->project->read($project->id);
-      foreach( $this->project->winners() as $winner )
+      $this->project->load($project);
+
+      // stay in wrapup if not all prizes are given out
+      if (count($this->project->prizes(true)))
+      {
+        continue;
+      }
+
+      // get a list of all winners that require rating
+      $requires_rating = array();
+      foreach ($this->project->winners() as $winner)
       {
         $this->projectWinner->load($winner);
-        // If this winner has a prize greater than minimum but one or
-        // both parties has not completed wrapup, or not all prizes are
-        // given out, stay in wrapup.
-        if
-        (
-          (
-            $this->projectWinner->requiresRating() &&
-            (!(
-              $this->projectWinner->rating()->ratedBy($this->project->owner()) &&
-              $this->projectWinner->rating()->ratedBy($this->projectWinner->entry()->designer())
-            ))
-          ) ||
-          (count($this->project->prizes(true)) > 0)
-        )
+        if ($this->projectWinner->mustConfirm())
         {
-          $this->project->status = project::$_STATUS['Wrap Up'];
-          break;
-        }
-        else
-        {
-          $this->project->complete();
-          $processed_objects++;
+          $freelancer_id = $this->projectWinner->entry()->designer()->id;
+          if (!isset($requires_rating[$freelancer_id]))
+          {
+            $requires_rating[$freelancer_id] = array(
+              'freelancer_rated' => false,
+              'employer_rated' => false
+            );
+          }
+
+          $requires_rating[$freelancer_id]['freelancer_rated'] |= $this->projectWinner->rating()->ratedBy($this->projectWinner->entry()->designer());
+          $requires_rating[$freelancer_id]['employer_rated'] |= $this->projectWinner->rating()->ratedBy($this->project->owner());
         }
 
+      }
+
+      // stay in wrapup until all project winners that must confirm
+      // have given feedback AND the project owner has also given
+      // feedback
+      foreach ($requires_rating as $rated)
+      {
+        if ((!$rated['freelancer_rated']) || (!$rated['employer_rated']))
+        {
+          continue 2;
+        }
       }
 
       // Only log completion once per project
@@ -93,7 +106,8 @@ class Tasks extends CI_Controller {
       //   $this->project->logClassMessage(Project::$_LOG_TYPES['contest_complete']);
       // }
 
-      $this->project->save();
+      $this->project->complete();
+      $processed_objects++;
     }
 
     sendCronEmail(__FUNCTION__, $processed_objects);

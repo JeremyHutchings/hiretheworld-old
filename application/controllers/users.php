@@ -1378,9 +1378,9 @@ class Users extends CI_Controller {
     $data['batch_ratings'] = Rating::batch_ratings($this->user->id, extract_subelements_from_array($data['activities'], 'spid'));
     $data['numberOfActivities'] = $this->countNumberOfReviews($data['activities'], $data['batch_ratings']);
 
-    $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
-    $data['keyword_description'] = remove_symbol($this->user->keyword_description);
-    $data['input_keyword'] = get_keywords($this->user->keyword_description);
+    //$data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
+    //$data['keyword_description'] = remove_symbol($this->user->keyword_description);
+    //$data['input_keyword'] = get_keywords($this->user->keyword_description);
 
     // user views and loves
     $project_id = $this->user->spid;
@@ -1398,14 +1398,15 @@ class Users extends CI_Controller {
     $data['featured'] = $this->user->featuredPortfolio();
     $data['portfolio'] = (isset($data['filter_by_tag_id'])) ? $this->user->portfolio($data['filter_by_tag_id']) : $this->user->portfolio();
 
-    $tab = (empty($tab)) ? 'portfolio' : $tab;
+    $tab = (!empty($tab)) ? $tab : ( (!empty($data['featured'])) ? 'featured' : ( (!empty($data['portfolio'])) ? 'portfolio' : 'feedback' ));
+
     switch ($tab)
     {
       case 'featured' :
         if ((!empty($data['featured'])) || ($data['owns']))
         {
-
-          break;
+          // steamroll the portfolio data but we want everything else the same
+          $data['portfolio'] = $data['featured'];
         }
       case 'portfolio' :
         if ((!empty($data['portfolio'])) || ($data['owns']))
@@ -1426,7 +1427,6 @@ class Users extends CI_Controller {
           $data['user_views'] = Project_View::statusByProject(null, $project_ids);
           $data['project_loves'] = Project_Love::countByProject($project_ids);
           $data['project_views'] = Project_View::countByProject($project_ids);
-
           break;
         }
       case 'feedback' :
@@ -1795,7 +1795,7 @@ class Users extends CI_Controller {
         $end_date = $this->input->post('end_date');
 
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
-      $withdrawal_methods = $this->auth_user->trustedWithdrawalMethods(true);
+      $withdrawal_methods = ($this->auth_user->hasAdmin()) ? $this->auth_user->withdrawalMethods() : $this->auth_user->trustedWithdrawalMethods(true);
       foreach( $withdrawal_methods as &$method)
       {
         $method->name = withdrawalMethod::$_TYPES[$method->type]['name'];

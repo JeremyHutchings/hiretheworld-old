@@ -1,11 +1,5 @@
 @import "users-mixins.less";
 
-.inset-shadows (@colour: rgba(0,0,0,0.2)) {
-  -moz-box-shadow:    inset 2px 2px 8px @colour;
-  -webkit-box-shadow: inset 2px 2px 8px @colour;
-  box-shadow:         inset 2px 2px 8px @colour;
-}
-
 #portfolio-container {
   background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
   padding: 30px;
@@ -30,11 +24,30 @@
     a { margin: .5em 0; }
   }
 
-  #items-container {
+  #items-container.active {
     .inset-shadows;
     .rounded-corners;
     border: 1px solid @grayLight;
     margin-bottom: 2em;
+    padding: 30px;
+  }
+
+  .item-wrapper {
+    position: relative;
+    background: @grayLighter;
+    border: 1px solid @grayLight;
+    .rounded-corners(6px);
+    .box-shadows(rgba(0,0,0,0.2));
+    margin: 16px 0;
+    padding: 1.5em 2em;
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  .delete-hide-btns {
+    float: right; text-align: right;
+    a {text-decoration: none; color: inherit; }
   }
 
   .thumb {
@@ -65,34 +78,8 @@
     p { width: 100%; position: absolute; top: 50%; margin-top: -10px; }
   }
 
-  .item-wrapper {
-    position: relative;
-    background: @grayLighter;
-    border: 1px solid @grayLight;
-    .rounded-corners(6px);
-    .box-shadows(rgba(0,0,0,0.2));
-    margin: 1em;
-    padding: 1.5em 2em;
-  }
-
-  .handle {
-    float: left;
-    position: absolute;
-    left: 110px;
-    top: 50%;
-    margin-top: -32px;
-    background: white;
-    .rounded-corners;
-    padding: 10px;
-    width: 15px;
-    border: 1px solid @grayLight;
-    .box-shadows;
-    z-index: 100;
-  }
-
-  .delete-hide-btns {
-    float: right; text-align: right;
-    a {text-decoration: none; color: inherit; }
+  .product-type {
+    margin-bottom: 1em;
   }
 
   .section {
@@ -108,13 +95,12 @@
     background-color: @grayLighter;
     .rounded-corners(6px);
     color: @grayBlueDark;
-    margin: 1em;
+    margin: 16px 0;
     #file-open-link {
       font-weight: bold;
       text-decoration: none;
       i { color: @htwGray; }
     }
-    p { text-align: center;}
   }
 
   #hints { .fine-print; }
