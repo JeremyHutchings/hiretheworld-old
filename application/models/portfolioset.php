@@ -180,7 +180,8 @@ class PortfolioSet extends BaseProject
     $query = "
       SELECT s.id, p.project_visible
       FROM portfolio_sets AS s
-      INNER JOIN projects AS p ON s.spid = p.project_id
+      INNER JOIN dt_projects AS dtp ON s.contest_id = dtp.id
+      INNER JOIN projects AS p ON dtp.spid = p.project_id
       WHERE s.id IN ({$set_id_str});
     ";
 
@@ -473,7 +474,7 @@ class PortfolioSet extends BaseProject
     $visible = $this->visible;
     if ($visible && $this->isContest())
     {
-      $data_visible = ($this->scache_get($data, 'PortfolioSet::preloadSystemProjectVisible') && isset($data[$this->id])) ? $data[$this->id] : $this->systemProject()->project_visible;
+      $data_visible = ($this->scache_get($data, 'PortfolioSet::preloadSystemProjectVisible') && isset($data[$this->id])) ? $data[$this->id] : $this->originContest()->systemProject()->project_visible;
       $visible = $visible && $data_visible;
     }
 
