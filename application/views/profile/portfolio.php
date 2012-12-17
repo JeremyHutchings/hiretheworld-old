@@ -42,7 +42,7 @@
     <? $thing['set'] = $set; ?>
     <? $this->load->view('portfolio/set-meat', $thing) ?>
   <? endforeach ?>
-  <? if (count($featured) == 0): ?>
+  <? if (count($portfolio) == 0): ?>
     <div id="empty-portfolio">
       <p class="text-center">You don't have any portfolio sets yet. <a href="<?= site_url("browse/projects/OPEN/") ?>">Enter some contests</a> and have them automatically generated when the contest completes, or create your own sets!</p>
     </div>
