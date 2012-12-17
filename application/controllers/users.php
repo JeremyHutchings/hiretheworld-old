@@ -1369,8 +1369,8 @@ class Users extends CI_Controller {
 
     }
 
-    $tag_exists = $this->tag->readByName($filter_by_tag_name, $filter_by_tag_type);
-    if ((isset($filter_by_tag_name) && isset($filter_by_tag_type)) && $tag_exists) {
+    if ($this->tag->readByName($filter_by_tag_name, $filter_by_tag_type))
+    {
       $data['filter_by_tag_id'] = $this->tag->id;
     }
 
@@ -1408,6 +1408,7 @@ class Users extends CI_Controller {
           // steamroll the portfolio data but we want everything else the same
           $data['portfolio'] = $data['featured'];
         }
+      case 'tag' :
       case 'portfolio' :
         if ((!empty($data['portfolio'])) || ($data['owns']))
         {
@@ -1427,6 +1428,10 @@ class Users extends CI_Controller {
           $data['user_views'] = Project_View::statusByProject(null, $project_ids);
           $data['project_loves'] = Project_Love::countByProject($project_ids);
           $data['project_views'] = Project_View::countByProject($project_ids);
+
+          // tags are for portfolios
+          $tab = 'portfolio';
+
           break;
         }
       case 'feedback' :
