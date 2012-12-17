@@ -24,7 +24,7 @@
     a { margin: .5em 0; }
   }
 
-  #items-container {
+  #items-container.active {
     .inset-shadows;
     .rounded-corners;
     border: 1px solid @grayLight;
@@ -43,21 +43,6 @@
     &:first-child {
       margin-top: 0;
     }
-  }
-
-  .handle {
-    float: left;
-    position: absolute;
-    left: 110px;
-    top: 50%;
-    margin-top: -32px;
-    background: white;
-    .rounded-corners;
-    padding: 10px;
-    width: 15px;
-    border: 1px solid @grayLight;
-    .box-shadows;
-    z-index: 100;
   }
 
   .delete-hide-btns {

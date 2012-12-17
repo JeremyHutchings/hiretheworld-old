@@ -39,13 +39,6 @@
                 <? $item = $pItemObj->load($item); ?>
                 <div class="item-wrapper row" id="item_<?= $item->id ?>">
 
-                  <? if (!$set->isContest()): ?>
-                    <div class="handle hide">
-                      <i class="icon-arrow-up"></i>
-                      <i class="icon-arrow-down"></i>
-                    </div>
-                  <? endif ?>
-
                   <div class="thumb pull-left<? if ($item->isCover()): ?> set-cover<? endif ?> span2">
                     <div class="hidden-item-overlay<? if($item->isVisible()): ?> hide<? endif ?>"><p>Hidden</p></div>
                     <img class="img-rounded" src="<?= $item->file()->thumb() ?>" />
@@ -116,7 +109,7 @@
               </div>
             <? endif ?>
           </div>
-          <span class="tooltip-content hide">Click and drag on the up/down arrows to reorder your items!</span>
+          <span class="tooltip-content hide">Click and drag to reorder your items!</span>
 
         </div>
 

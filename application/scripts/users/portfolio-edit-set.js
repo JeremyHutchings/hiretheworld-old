@@ -230,9 +230,8 @@ function setupBinds() {
 $(function() {
   setupBinds();
   // make items sortable
-  $('#items-container').sortable({
+  $('#items-container.active').sortable({
     cursor: "move",
-    handle: ".handle",
     items: ".item-wrapper",
     update: refreshItems
   });
