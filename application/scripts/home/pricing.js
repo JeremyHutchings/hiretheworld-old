@@ -130,4 +130,4 @@ var pricing =
         'pro': 395,
         'elite': 895
       }
-  }
+  };
