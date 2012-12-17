@@ -38,7 +38,7 @@ class PortfolioSet extends BaseProject
   }
 
   /**
-   * save by default, touch the timestamp before saving
+   * save touches the timestamp before saving
    * 
    * @access public
    * @return void
@@ -50,7 +50,7 @@ class PortfolioSet extends BaseProject
   }
 
   /**
-   * saveWithoutTimestamp saves without touching timestamp; useful for modifying set visibility and featuredness
+   * saveWithoutTimestamp saves without touching timestamp; used for modifying set visibility and featuredness
    * 
    * @access public
    * @return void

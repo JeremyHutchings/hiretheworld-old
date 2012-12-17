@@ -1,6 +1,6 @@
 <? if ($owns): ?>
   <div class="portfolio-action-btns">
-   <a href="#new-set-modal" class="btn btn-large btn-primary" data-toggle="modal"><i class="icon-plus"></i> Create a Set</a>
+    <a href="#new-set-modal" class="btn btn-large btn-primary" data-toggle="modal"><i class="icon-plus"></i> Create a Set</a>
   </div>
   <div id="new-set-modal" class="modal hide fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
     <div class="modal-header">

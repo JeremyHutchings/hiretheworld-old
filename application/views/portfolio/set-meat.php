@@ -33,7 +33,7 @@
             <img alt="<?= $set->_html->title ?>" src="/application/images/profiles/bl.png" data-original="<?= $cover->file()->thumb() ?>" class="portfolio-thumb lazy" />
           </div>
 
-          <div class="hidden-set-overlay<?= ($visible) ? ' hide' : '' ?>"><p>This set is hidden from public</p></div>
+          <div class="hidden-set-overlay<?= ($visible) ? ' hide' : '' ?>"><p>This set is not visible to others</p></div>
           <div class="set-info-overlay hide">
           <h3 class="set-title<? if ($cover_is_winner): ?> is-winner<? endif ?>">
             <a href="<?= createPortfolioURL($set) ?>"><?= ($set->_html->title) ? $set->_html->title : 'untitled' ?></a></h3>
