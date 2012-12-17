@@ -36,15 +36,19 @@ class Tag extends BaseModel
    */
   public function readByName($name, $type)
   {
-    $tmp = $this->_ci->db->where( array('tag_name' => $this->fixTagName($name), 'tag_type' => $type) )->get($this->_table)->row();
-
-    if ($tmp) {
-      $this->load($tmp);
-      return true;
-    } else {
+    if (empty($name) || empty($type))
+    {
       return false;
     }
 
+    $tmp = $this->_ci->db->where( array('tag_name' => $this->fixTagName($name), 'tag_type' => $type) )->get($this->_table)->row();
+    if ($tmp)
+    {
+      $this->load($tmp);
+      return true;
+    }
+
+    return false;
   }
 
   /**
@@ -74,10 +78,10 @@ class Tag extends BaseModel
 
       // Load the system_projects that have been tagged with the current tag
       $ids = array();
-      $r = $this->_ci->db->select('source_id')->from('tag_links')->where('tag_id', $this->id)->get();
+      $r = $this->_ci->db->select('project_id')->from('tag_links')->where('tag_id', $this->id)->get();
       foreach ($r->result() as $row)
       {
-         $ids[] = $row->source_id;
+         $ids[] = $row->project_id;
       }
       // TODO: not finished
       return $ids;
@@ -103,9 +107,9 @@ class Tag extends BaseModel
     if ( !isset($this->_custom_vars[$index] ) )
     {
       if ($type !== null) {
-        $where = array('source_id' => $id, 'tag_type' => $type);
+        $where = array('project_id' => $id, 'tag_type' => $type);
       } else {
-        $where = array('source_id' => $id);
+        $where = array('project_id' => $id);
       }
       // return $where;
       $this->$index = $this->_ci->db->where($where)->join('tags','tags.id = tag_links.tag_id')->get('tag_links')->result();
@@ -128,9 +132,9 @@ class Tag extends BaseModel
    */
   public function deleteTagsForThing($id, $type = null) {
     if ($type !== null) {
-      $where = array('source_id' => $id, 'tag_type' => $type);
+      $where = array('project_id' => $id, 'tag_type' => $type);
     } else {
-      $where = array('source_id' => $id);
+      $where = array('project_id' => $id);
     }
     return $this->_ci->db->where($where)->delete('tag_links');
   }
@@ -166,7 +170,7 @@ class Tag extends BaseModel
         // Accumulate into data array
         $data[] = array(
           'tag_id' => $this->id,
-          'source_id' => $id
+          'project_id' => $id
         );
       }
 
@@ -174,7 +178,7 @@ class Tag extends BaseModel
       //   die(var_export($data));
       // }
       // Remove any existing tag of this type for this thing
-      $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.source_id = '.$id.';');
+      $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.project_id = '.$id.';');
 
       // Link the current tags to the Thing specified by $id
       return $this->db->insert_batch('tag_links', $data);
@@ -182,15 +186,12 @@ class Tag extends BaseModel
     } elseif (is_numeric($id) && is_null($tags) && is_numeric($type)) {
       // Shortcut! We're got a null tags array, so we asusme we're deleting all the tags
       // for this thing, for the given type.
-      return $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.source_id = '.$id.';');
+      return $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.project_id = '.$id.';');
     } else {
       // wrong params, bail
       return false;
     }
   }
-
-
-
 
   ////////////////////////////////////////////////////////////////////
   //
@@ -228,7 +229,7 @@ class Tag extends BaseModel
       } else {
         $this->_ci->db->select('tag_id, tag_name, tag_type, tag_url, 1 as tag_count');
       }
-      $this->_ci->db->join('tag_links','tag_links.source_id = projects.project_id');
+      $this->_ci->db->join('tag_links','tag_links.project_id = projects.project_id');
       $this->_ci->db->join('tags', 'tag_links.tag_id = tags.id');
       $this->_ci->db->where($where);
       $this->$index = $this->_ci->db->get('projects')->result();
@@ -240,57 +241,87 @@ class Tag extends BaseModel
   }
 
   /**
+   * Returns a list of tags for a given person's entire portfolio
    *
-   * Returns a list of tags for a given persons entire portfolio
-   *
-   * @param  int   $id      The system project id of the portfolioSet you want the tags for
+   * @param  int   $user_id The user_id that owns the portfolio sets to get tags for
    * @param  int   $type    Which type of tag do you want? Optional.
    *
    * @return [type] [description]
    *
    */
-  public function getTagsForPortfolio($user_id, $type = null) {
-    $index = '_tags_for_portfolio_'.$user_id.'_type_'.$type;
+  public static function getTagsForPortfolio($user_id, $type = null) {
+    return self::scache(__METHOD__, function($user_id, $type = null) {
+      $user_id = (int)$user_id;
+      $type = (int)$type;
 
-    if ( !isset($this->_custom_vars[$index] ) )
-    {
-      if ($type !== null) {
-        $type = $this->db->escape($type);
-        $where_tag_type = ' and tag.tag_type = '.$type;
-      } else {
-        $where_tag_type = '';
-      }
+      $type_filter = (empty($type)) ? '' : "AND tag_type = {$type}";
 
-      $user_id = $this->db->escape($user_id);
-      $this->_ci->db->select('
-        projects.project_owner_id, tag_id, tag_name, tag_type, tag_url, count(*) as tag_count
-        from tag_links
-        inner join tags on tags.id = tag_links.tag_id
-        inner join projects on projects.project_job_id = tag_links.source_id
-        where
-        projects.project_owner_id = '.$user_id.$where_tag_type.'
-        group by project_owner_id, tag_id, tag_name, tag_type, tag_url
+      $query = "
+        SELECT
+          project_owner_id,
+          tag_id,
+          tag_name,
+          tag_type,
+          tag_url,
+          SUM(tag_count) AS tag_count
 
-        union
+        FROM
+        (
+          -- visible portfolio sets
+          SELECT
+            p.project_owner_id,
+            t.id AS tag_id,
+            t.tag_name,
+            t.tag_type,
+            t.tag_url,
+            COUNT(*) AS tag_count,
+            IF(c.spid IS NULL, 0, p2.project_auth_required) as auth_required
 
-        select projects.project_owner_id, tag_id, tag_name, tag_type, tag_url, count(*) as tag_count
-        from tag_links
-        inner join tags on tags.id = tag_links.tag_id
-        inner join projects on projects.project_id = tag_links.source_id
-        where
-        projects.project_owner_id = '.$user_id.$where_tag_type.'
-        group by project_owner_id, tag_id, tag_name, tag_type, tag_url;
-        ', false);
-      $this->$index = $this->_ci->db->get()->result();
+          FROM tag_links AS tl
+          INNER JOIN tags AS t ON tl.tag_id = t.id {$type_filter}
+          INNER JOIN projects AS p ON tl.project_id = p.project_id AND p.project_auth_required = 0 AND p.project_visible = 1 AND p.project_deleted = 0 AND p.project_type = 81 AND p.project_owner_id = {$user_id}
 
-      $this->_custom_vars[$index] = true;
-    }
+          -- detect for private contests
+          INNER JOIN portfolio_sets AS s ON p.project_id = s.spid
+          LEFT JOIN dt_projects AS c ON s.contest_id = c.id
+          LEFT JOIN projects AS p2 ON c.spid = p2.project_id
 
-    return $this->$index;
+          GROUP BY p.project_owner_id, t.id, t.tag_name, t.tag_type, t.tag_url
+
+          HAVING auth_required = 0
+
+          UNION
+
+          -- visible portfolio items
+          SELECT
+            p.project_owner_id,
+            t.id AS tag_id,
+            t.tag_name,
+            t.tag_type,
+            t.tag_url,
+            COUNT(*) AS tag_count,
+            0 as auth_required
+
+          FROM tag_links AS tl
+          INNER JOIN tags AS t ON tl.tag_id = t.id {$type_filter}
+          INNER JOIN projects AS p ON tl.project_id = p.project_id AND p.project_auth_required = 0 AND p.project_visible = 1 AND p.project_deleted = 0 AND p.project_type = 82 AND p.project_owner_id = {$user_id}
+
+          INNER JOIN portfolio_items as ps on p.project_id = ps.spid
+          INNER JOIN files as f on ps.file_id = f.id
+          INNER JOIN dt_entries as e on f.source_id = e.id
+          INNER JOIN projects AS pe on e.spid = pe.project_id AND pe.project_auth_required = 0 AND pe.project_visible = 1 AND pe.project_deleted = 0
+          INNER JOIN dt_projects AS c ON e.project_id = c.id
+          INNER JOIN projects AS pc ON c.spid = pc.project_id AND pc.project_auth_required = 0 AND pc.project_visible = 1 AND pc.project_deleted = 0
+
+          GROUP BY p.project_owner_id, t.id, t.tag_name, t.tag_type, t.tag_url
+        ) AS t
+        GROUP BY project_owner_id, tag_id, tag_name, tag_type, tag_url;
+      ";
+
+      $ci = &get_instance();
+      return $ci->db->query($query)->result();
+    }, func_get_args());
   }
-
-
-
 
   private function fixTagName($name) {
     // Convert to lowercase

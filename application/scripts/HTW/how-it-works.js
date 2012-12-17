@@ -61,7 +61,7 @@ $(function(){
   $('.play-video').click(function (ev){
     ev.preventDefault();
 
-   $.fancybox({    
+   $.fancybox({
     'autoScale' : true,
     'content' : '<div id="player"></div>',
     'overlayColor' : '#000',

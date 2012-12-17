@@ -318,7 +318,7 @@ class PortfolioItem extends BaseProject
   public function project_get_parent_id()
   {
     $parent = $this->parentSet();
-    return (empty($parent) || (!$parent->exists())) ? '(null)' : $parent->project_get_project_id();
+    return (empty($parent) || (!$parent->exists())) ? '(null)' : $parent->spid;
   }
 
   /**
