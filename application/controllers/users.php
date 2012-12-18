@@ -1429,7 +1429,7 @@ class Users extends CI_Controller {
           $data['project_views'] = Project_View::countByProject($project_ids);
 
           // tags are for portfolios
-          $tab = 'portfolio';
+          if ($tab == 'tag') $tab = 'portfolio';
 
           break;
         }
