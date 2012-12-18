@@ -116,18 +116,6 @@ class Entry extends BaseProject
   }
 
   /**
-   * save tags to entry
-   *
-   * @param array
-   */
-  public function saveTags($tags)
-  {
-    $ci = &get_instance();
-    $ci->load->model_only('Tag');
-    Tag::saveTagsForThing($this->spid, $tags, null, 'custom');
-  }
-
-  /**
    * Gets the dt_entries, filtered by $conditions.
    *
    * @param string $conditions

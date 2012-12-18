@@ -3024,42 +3024,36 @@ class Project extends BaseProject
   }
 
   /**
-   * get the lastest entry by a designer
+   * get the last entry submitted by $freelancer_id
    *
-   * Get the latest non-deleted entry by $designer_id.  If all the
-   * entries are deleted, return the latest deleted entry.
-   *
-   * @param integer
-   * @param bool
-   * @return object
+   * @return object|null
    */
-  public function latestEntryByDesigner($designer_id, $include_deleted = false)
+  public function getLastEntry($freelancer)
   {
-    $designer_id = ((!empty($designer_id)) && is_object($designer_id) && ($designer_id instanceof HTW_User)) ? $designer_id->id : $designer_id;
-    $include_deleted = ($include_deleted) ? 1 : 0;
+    $freelancer_id = (is_object($freelancer)) ? $freelancer->id : $freelancer;
 
     $ci = &get_instance();
 
     $ci->db->where('project_id', $this->id);
-    $ci->db->where('designer_id', $designer_id);
-    $ci->db->where('deleted', $include_deleted);
-    $ci->db->order_by('id', 'DESC');
-    $ci->db->limit(1);
-    $result = $ci->db->get('dt_entries')->row();
+    $ci->db->where('designer_id', $freelancer_id);
+    $ci->db->where('deleted', 0);
+    $ci->db->select_max('id');
+    $id = $ci->db->get('dt_entries')->row()->id;
 
-    if (count($result))
+    $entryObj = null;
+    if (!empty($id))
     {
       $entryObj = $ci->load->model_temp('entry', true);
-      $entryObj->load($result);
+      $entryObj->read($id);
 
-      return $entryObj;
-    }
-    elseif (!$include_deleted)
-    {
-      return $this->latestEntryByDesigner($designer_id, true);
+      if (!$entryObj->exists())
+      {
+        $entryObj = null;
+      }
+
     }
 
-    return null;
+    return $entryObj;
   }
 
   /**
@@ -3099,6 +3093,43 @@ class Project extends BaseProject
     $ci = &get_instance();
 
     return (empty($entry_numbers)) ? array() : $ci->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
+  }
+
+  /**
+   * get the lastest entry by a designer
+   *
+   * Get the latest non-deleted entry by $designer_id.  If all the
+   * entries are deleted, return the latest deleted entry.
+   *
+   * @param integer
+   * @param bool
+   * @return object
+   */
+  public function latestEntryByDesigner($designer_id, $include_deleted = false)
+  {
+    $include_deleted = ($include_deleted) ? 1 : 0;
+
+    $ci = &get_instance();
+    $entryObj = $ci->load->model_temp('entry', true);
+
+    $ci->db->where('project_id', $this->id);
+    $ci->db->where('designer_id', $designer_id);
+    $ci->db->where('deleted', $include_deleted);
+    $ci->db->order_by('id', 'DESC');
+    $ci->db->limit(1);
+    $result = $ci->db->get('dt_entries')->row();
+
+    if (count($result) > 0)
+    {
+      $entryObj->load($result);
+      return $entryObj;
+    }
+    elseif (!$include_deleted)
+    {
+      return $this->latestEntryByDesigner($designer_id, true);
+    }
+
+    return null;
   }
 
   /**
@@ -3336,25 +3367,25 @@ class Project extends BaseProject
           // make with the product type tag
           $ci->pItem->setTags(array($product_tag), Tag::$_TYPES['project_type']);
 
+          // convert niches to tags, if there are any
+          // getNiches() returns an array containing '0' if no niches are found
+          if (!empty($niches))
+          {
+            $ci->pItem->setTags($niches, Tag::$_TYPES['industry']);
+          }
+
+          $adjectives = array();
+          // add a winning-entry tag to winners
+          if ($e->isWinner())
+          {
+            $adjectives[] = "winning-entry";
+          }
+          if (!empty($adjectives))
+          {
+            $ci->pItem->setTags($adjectives, Tag::$_TYPES['adjective']);
+          }
+
           if (!isset($cover_item_id)) $cover_item_id = $ci->pItem->id;
-        }
-
-        // convert niches to tags, if there are any
-        if (!empty($niches))
-        {
-          $ci->pSet->setTags($niches, Tag::$_TYPES['industry']);
-        }
-
-        // set adjective tags
-        $adjectives = array();
-        // add a winning-entry tag to winners
-        if ($e->isWinner())
-        {
-          $adjectives[] = "contest-winner";
-        }
-        if (!empty($adjectives))
-        {
-          $ci->pItem->setTags($adjectives, Tag::$_TYPES['adjective']);
         }
 
         $ci->pSet->cover_item_id = $cover_item_id;

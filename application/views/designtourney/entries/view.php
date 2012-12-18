@@ -60,15 +60,6 @@
                 <p class="span"><span itemprop="description"><?= $entry->_html->description ?></span></p>
               <? endif ?>
 
-              <? if (!empty($tags)): ?>
-                <h2 id="tags-title" class="span">Tags:</h2>
-                <div id="tag-cloud">
-                  <? foreach ($tags as $tag): ?>
-                    <a class="tag"><?= $tag ?></a>
-                  <? endforeach ?>
-                </div>
-              <? endif ?>
-
               <? if(!empty($entry->disclaimer)): ?>
                 <h2 id="disc-title" class="span">Disclaimer:</h2>
                 <p class="span" style="word-break: break-all"><?= nl2br(auto_link($entry->_html->disclaimer, 'both', true)) ?></p>
