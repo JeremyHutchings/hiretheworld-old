@@ -22,6 +22,7 @@ MAILTO=""
 5 */6 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processUpcomingJobExpiry/
 10 */6 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processJobsExpired/
 20 */6 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processExpiryReminder/
+30 */6 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processInvitationsExpired/
 0 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processExpiredReminder/
 15 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processApplicationReminder/
 20 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processFirstApplication/

@@ -1244,6 +1244,172 @@ class Jobs extends CI_Controller {
 
   }
 
+  /**
+   * simplified job posting page to support hire-me
+   *
+   * A currently logged in user is required.
+   * There is only one step and no autosave.
+   *
+   * $freelancer_id is the freelancer to be hired.
+   * $project_id is the system project id of the reference we came from:
+   * if null, then we're posting a general invite-only job.  If it is a
+   * set or portfolio item, or entry id, the employer wants to hire the
+   * freelancer to design a logo like the one referenced.
+   *
+   * @param integer
+   * @param integer
+   */
+  public function hire($freelancer_id, $project_id = null)
+  {
+    if (empty($freelancer_id))
+    {
+      // links to this page must specify a freelancer id
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    $this->load->model('htw_user', 'user', true);
+    $this->user->readFromUsernameOrEmail($freelancer_id);
+    if (!$this->user->exists())
+    {
+      // fall back to id
+      $this->user->read($freelancer_id);
+    }
+
+    if (!$this->user->exists())
+    {
+      // user doesn't exist
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    $freelancer_id = $this->user->id;
+    $project_id = (int)$project_id;
+    if (!$this->auth_user->exists())
+    {
+      $this->history->push("freelance/jobs/hire/{$freelancer_id}/{$project_id}");
+
+      $this->session->set_usermsg(9, 'Please log in before hiring a designer.');
+      redirect('users/login');
+      return;
+    }
+
+    // try to load a project if it exists
+    // todo
+
+    $data['freelancer_id'] = $this->user->id;
+    $data['project_id'] = $project_id;
+
+    $data['user'] = $this->user;
+    $data['skills'] = $this->skills();
+
+    $data['view'] = 'jobs/hire';
+
+    $data['assets'] = get_assets('freelance/jobs/hire');
+    $data['page_title'] ='Hire a Designer' ;
+    $data['page_description'] = '';
+
+    $this->load->view('includes/main', $data);
+  }
+
+  /**
+   * processor for hire
+   *
+   * Same parameters as hire except that freelancer_id is expected to be
+   * an id instead of either an id or user_name.
+   */
+  public function hire_post($freelancer_id, $project_id = null)
+  {
+    if (empty($freelancer_id))
+    {
+      // links to this page must specify a freelancer id
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    $this->load->model('htw_user', 'user', true);
+    $this->user->read($freelancer_id);
+    if (!$this->user->exists())
+    {
+      // user doesn't exist
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    if(!$this->auth_user->exists())
+    {
+      $this->session->set_usermsg(4, "You are not logged in.");
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    // Running validation in order to strip ,'s and $'s from budget input
+    $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 50000]|abs');
+    $this->form_validation->run();
+
+    $this->job->initialize();
+    $this->job->populate($this->input);
+    $this->job->budget_type_id = $this->job->budgetType('basic')->id;
+    $this->job->category_id = 25; // we only have graphic design jobs
+    $this->job->estimated_start_date = dbdate();
+    $this->job->owner_id = $this->auth_user->id;
+    $this->job->publish_date = dbdate();
+    $this->job->status = Job::$_STATUS['draft'];
+    $this->job->private = 1;
+    $this->job->hire_me_user_to_invite = $this->user->id;
+    $this->job->reviewed = 1;
+    $this->job->P2H1_version = 2;
+
+    $flexible = $this->input->post('flexible');
+    if( $flexible == 'y' )
+    {
+      $this->job->budget = '(null)';
+    }
+
+    $this->job->postJob();
+    if (!$this->job->save())
+    {
+      // job posting error
+      $this->session->set_usermsg(4, "There was an error posting your job.");
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    // save skills after job is created
+    if ($this->input->post('skills'))
+    {
+      $this->job->saveSkills($this->input->post('skills'));
+    }
+
+    // make the job open
+    $this->job->status = Job::$_STATUS['open'];
+
+    // force to 'fixed'
+    $this->job->type = 'f';
+
+    // forced to not use timeline
+    $this->job->project_timeline = 0;
+    $this->job->interval = 0;
+
+    $this->job->save();
+
+    // invite the freelancer to this job
+    $this->load->model('contract', 'application', true);
+    $this->load->model('notification', 'notification', true);
+    $this->load->model('fr_user', 'fr_user', true);
+
+    $message = null;
+    $this->application->invite($this->job->id, $this->user->id, $message);
+
+    $this->fr_user->read($this->user->id);
+    $this->fr_user->addInterest(); // Adds user to the fr_users table if not there
+
+    $this->notification->jobInvitation($this->job, $this->application);
+
+    // go to applicants view
+    redirect('freelance/jobs/applicants/' . $this->job->id);
+  }
+
   public function deleteFile($id, $file_id)
   {
     $this->job->read($job_id);

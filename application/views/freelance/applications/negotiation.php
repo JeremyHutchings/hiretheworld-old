@@ -97,14 +97,19 @@
         <div class="term-row <?= $changed['job_type'] ? $changed_by : '' ?>">
           <div class="term-title">Job Type:</div>
           <div class="term-value">
-            <? if( $editting ) : ?>
-              <select name="job_type">
-                <? foreach( contract_terms::$_JOB_TYPES as $val=>$type ) : ?>
-                  <option <?= $latest_terms->job_type == $val ? 'selected' : ''?> value="<?=$val?>"><?= $type ?></option>
-                <? endforeach ?>
-              </select>
-            <? else : ?>
-              <?= $latest_terms->type() ?>
+            <? if ($job->P2H1_version <= 1): ?>
+              <? if( $editting ) : ?>
+                <select name="job_type">
+                  <? foreach( contract_terms::$_JOB_TYPES as $val=>$type ) : ?>
+                    <option <?= $latest_terms->job_type == $val ? 'selected' : ''?> value="<?=$val?>"><?= $type ?></option>
+                  <? endforeach ?>
+                </select>
+              <? else : ?>
+                <?= $latest_terms->type() ?>
+              <? endif ?>
+            <? else: ?>
+              Fixed Budget
+              <?= form_hidden('job_type', 'f') ?>
             <? endif ?>
           </div>
           <?= $changed['job_type'] ? $changed_text : '' ?>

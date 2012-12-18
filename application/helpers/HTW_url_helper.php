@@ -85,6 +85,9 @@ function createFreelanceJobURL($jobInput)
   $job_title = $job->title;
   $job_id = $job->id;
 
+  // maybe we have an unkown category?
+  $category_name = (empty($category_name)) ? 'graphic-design' : $category_name;
+
   $job_title = pre_ci_run_db_routing_helper_url_segment($job_title);
   $category_name = pre_ci_run_db_routing_helper_url_segment($category_name);
 

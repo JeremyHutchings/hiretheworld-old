@@ -79,6 +79,36 @@ class Tasks extends CI_Controller {
       $this->job->closePosting();
       $processed_jobs++;
     }
+
+    sendCronEmail(__FUNCTION__, $processed_jobs);
+  }
+
+  /**
+   * reject invitations for all jobs that have been closed
+   *
+   * @param  int $verification
+   */
+  public function processInvitationsExpired($verification = null)
+  {
+    $this->load->model('job', 'job', true);
+    $this->load->model('contract', 'contract', true);
+
+    $processed_jobs = 0;
+
+    $invited_list = $this->contract->get(array('status' => Contract::$_STATUS['invited']));
+    foreach ($invited_list as $invited)
+    {
+      $this->contract->load($invited);
+      if ($this->contract->job()->is('closed'))
+      {
+        $this->contract->status = Contract::$_STATUS['rejected'];
+        $this->contract->save();
+
+        $processed_jobs++;
+      }
+
+    }
+
     sendCronEmail(__FUNCTION__, $processed_jobs);
   }
 
@@ -89,7 +119,7 @@ class Tasks extends CI_Controller {
    * checks to see if the user wants emails for clarification board activity
    * counts number of comments made on a job from the previous process time of
    * the subscription
-   * sneds an email to each user if there is any activity on the board.
+   * sends an email to each user if there is any activity on the board.
    *
    * @param  int $verification
    * @param  int $user_id
@@ -880,4 +910,3 @@ class Tasks extends CI_Controller {
   }
 
 }
-?>

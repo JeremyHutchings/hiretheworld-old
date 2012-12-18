@@ -1267,7 +1267,6 @@ class Users extends CI_Controller {
    */
   function profile($username = '', $tab = null, $filter_by_tag_name = null, $filter_by_tag_type = null)
   {
-    enable_profiler(true);
     if (empty($username))
     {
       if (!$this->auth_user->loggedIn())

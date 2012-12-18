@@ -152,11 +152,16 @@
           <div class="term-row">
             <div class="term-title header-xlg">Project Type:</div>
             <div class="term-value">
-              <select name="job_type"  class="required">
-                <? foreach( contract_terms::$_JOB_TYPES as $val=>$type ) : ?>
-                  <option <?= $job->type == $val ? 'selected' : ''?> value="<?=$val?>"><?= $type ?></option>
-                <? endforeach ?>
-              </select>
+              <? if ($job->P2H1_version <= 1): ?>
+                <select name="job_type"  class="required">
+                  <? foreach( contract_terms::$_JOB_TYPES as $val=>$type ) : ?>
+                    <option <?= $job->type == $val ? 'selected' : ''?> value="<?=$val?>"><?= $type ?></option>
+                  <? endforeach ?>
+                </select>
+              <? else: ?>
+                Fixed Budget
+                <?= form_hidden('job_type', 'f') ?>
+              <? endif ?>
             </div>
           </div>
           <? if( $job->isHourly() ) : ?>
@@ -256,19 +261,27 @@
             </div>
           </div>
           <div class="term-row">
-            <div class="term-title header-xlg">
-              <?= form_label('Cover Letter:<br/><div class="hint"> Tell the employer why you are the right person for this job. </div><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
-                <div id="screencast" class="prepend-top">
-                  <a href="#" class="play-video" video-id="BfABlSrsyWE"><img src="<?=site_url('application/images/screencasts/').'2.png' ?>" /></a>
-                </div>
-            </div>
+            <? if ($job->P2H1_version <= 1): ?>
+              <? // old applications have cover letters ?>
+              <div class="term-title header-xlg">
+                <?= form_label('Cover Letter:<br/><div class="hint">Tell the employer why you are the right person for this job. </div><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
+                  <div id="screencast" class="prepend-top">
+                    <a href="#" class="play-video" video-id="BfABlSrsyWE"><img src="<?=site_url('application/images/screencasts/').'2.png' ?>" /></a>
+                  </div>
+              </div>
+            <? else: ?>
+              <? // hire me sends a message instead ?>
+              <div class="term-title header-xlg">
+                <?= form_label('Message to Employer:<br/><div class="hint">Your response to the employer\'s inviation. </div><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
+              </div>
+            <? endif ?>
             <div class="term-value not-bold">
               <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count" maxlength="1500"') ?>
-              <div class="span-18 last">
+              <div class="span-18 last <?= ($job->P2H1_version <= 1) ? '' : 'hidden' ?>">
                 Important: <span class="red" >Do not</span> post contact information in your cover letter.
                 <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="http://help.hiretheworld.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
               </div>
-              <div class="last prepend-top">
+              <div class="last prepend-top <?= ($job->P2H1_version <= 1) ? '' : 'hidden' ?>">
                 <div class="files span-11 last prepend-top">
                   <?= form_label('Attached File(s):') ?>
                   <?= zenhelp('attachment', 'Be sure to attach any documents, designs, or other files that demonstrate your abilities. Our employers are used to looking at applicant profiles, so there is no need to send a resume.') ?>
