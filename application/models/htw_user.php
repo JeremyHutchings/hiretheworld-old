@@ -2521,7 +2521,7 @@ class HTW_User extends BaseProject
 
     if( !isset($this->_custom_vars['_featured_sets']) )
     {
-      $this->_featured_sets = $ci->db->where('user_id = '.$this->id)->where('featured','1')->order_by('sort_order', 'desc')->get('portfolio_sets')->result();
+      $this->_featured_sets = $ci->db->where('user_id = '.$this->id)->where('featured','1')->where('deleted', 0)->order_by('sort_order', 'desc')->get('portfolio_sets')->result();
       $this->_custom_vars['_featured'] = true;
     }
     return $this->_featured_sets;
