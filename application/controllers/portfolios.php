@@ -166,13 +166,14 @@ class Portfolios extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in to make changes to this set.');
       redirect(site_url(createPortfolioURL($this->pSet) . 'edit'));
-      return;
+
+      // need to exit because this method is called from another method
+      exit_cleanup();
     }
   }
 
   public function saveSet()
   {
-
     $this->checkOwnership();
 
     if ( !empty( $_FILES ) )
