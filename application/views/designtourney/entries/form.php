@@ -21,7 +21,7 @@
         <div class="span space-above">
           <?= form_label('<strong>Description</strong> ' . zenhelp('description', 'Add a note for the contest holder under your design') . '<br />( <span class="char-count">500</span> characters remaining )', 'description') ?>
           <br />
-          <?= form_textarea( array('name'=>'description', 'value'=>set_value('description'), 'class'=>'char-count help input-xxlarge', 'maxlength'=>'500', 'rows'=>3) ) ?>
+          <?= form_textarea( array('name' => 'description', 'value' => set_value('description'), 'class' => 'char-count help input-xxlarge', 'maxlength' => '500', 'rows' => 3, 'placeholder' => 'Describe your entry') ) ?>
         </div>
       </div>
 
