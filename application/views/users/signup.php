@@ -3,7 +3,7 @@
 
     <div class="row">
       <div class="page-header">
-        <h1 class="span12">Sign In</h1>
+        <h1 class="span12">Sign Up</h1>
       </div>
     </div>
 
@@ -58,20 +58,24 @@
               </div>
             </div>
 
-            <div class="row">
-              <div class="span5 offset3">
-                <div class="row">
-                  <div class="span5">
-                    <?= form_label(form_radio(array('name'=>'user_type_id', 'id'=>'user_type_id_1', 'value'=>'1', 'checked'=>true)) . 'I need something designed', 'user_type_id_1') ?>
+            <? if ($this->session->userdata('hire_id')): ?>
+              <?= form_hidden('user_type_id', 1) ?>
+            <? else: ?>
+              <div class="row">
+                <div class="span5 offset3">
+                  <div class="row">
+                    <div class="span5">
+                      <?= form_label(form_radio(array('name'=>'user_type_id', 'id'=>'user_type_id_1', 'value'=>'1', 'checked'=>true)) . 'I need something designed', 'user_type_id_1') ?>
+                    </div>
                   </div>
-                </div>
-                <div class="row">
-                  <div class="span5">
-                    <?= form_label(form_radio(array('name'=>'user_type_id', 'id'=>'user_type_id_2', 'value'=>'2', 'checked'=>false)) . 'I am a designer', 'user_type_id_2') ?>
+                  <div class="row">
+                    <div class="span5">
+                      <?= form_label(form_radio(array('name'=>'user_type_id', 'id'=>'user_type_id_2', 'value'=>'2', 'checked'=>false)) . 'I am a designer', 'user_type_id_2') ?>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            <? endif ?>
 
             <div class="row">
               <div class="span3 tips visible-desktop">
