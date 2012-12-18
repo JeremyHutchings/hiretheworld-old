@@ -3195,6 +3195,18 @@ class Project extends BaseProject
     return $niche_array;
   }
 
+  public function getNicheNames()
+  {
+    $ci = &get_instance();
+
+    $niches = $ci->db->select('niche_name')->join('mkt_metadata_niches', 'mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
+    $niche_array = array();
+    foreach ($niches as $row) {
+      $niche_array[] = $row->niche_name;
+    }
+    return $niche_array;
+  }
+
   /**
    * generateKeywords
    * Generate adwords keywords for this contest
@@ -3317,7 +3329,8 @@ class Project extends BaseProject
     $ci->load->model('entry', 'entry', true);
     $ci->load->model_temp('tag', true);
 
-    $project_type_name = $this->getContestTypeName();
+    $product_tag = $this->getContestTypeName();
+    $niches = $this->getNicheNames();
     $designers = $this->designers(); // returns objects containing designer_ids
 
     foreach ($designers as $designer)
@@ -3350,7 +3363,27 @@ class Project extends BaseProject
           $ci->pItem->description = $e->description;
           $ci->pItem->sort_order = $sort_order++;
           $ci->pItem->save();
-          $ci->pItem->setTags(array($project_type_name), Tag::$_TYPES['project_type']);
+
+          // make with the product type tag
+          $ci->pItem->setTags(array($product_tag), Tag::$_TYPES['project_type']);
+
+          // convert niches to tags, if there are any
+          // getNiches() returns an array containing '0' if no niches are found
+          if (!empty($niches))
+          {
+            $ci->pItem->setTags($niches, Tag::$_TYPES['industry']);
+          }
+
+          $adjectives = array();
+          // add a winning-entry tag to winners
+          if ($e->isWinner())
+          {
+            $adjectives[] = "winning-entry";
+          }
+          if (!empty($adjectives))
+          {
+            $ci->pItem->setTags($adjectives, Tag::$_TYPES['adjective']);
+          }
 
           if (!isset($cover_item_id)) $cover_item_id = $ci->pItem->id;
         }
@@ -3367,7 +3400,7 @@ class Project extends BaseProject
       }
     }
     // only log once per contest
-    $this->logClassMessage(Project::$_LOG_TYPES['set_generated']);
+    //$this->logClassMessage(Project::$_LOG_TYPES['set_generated']);
   }
 
 
