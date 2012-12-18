@@ -231,19 +231,18 @@ class Tag extends BaseModel
   /**
    * Deletes the tags for a given system_project id
    *
-   * @param  int   $id      The system project id of the thing you want to delete the tags for
-   * @param  int   $type    Which type of tag do you want? Optional.
+   * @param  int   $project_id  The system project id of the thing you want to delete the tags for
+   * @param  int   $tagType     Which type of tag do you want? Optional.
    *
    * @return boolean        Did it work?
-   *
    */
-  public function deleteTagsForThing($id, $type = null) {
-    if ($type !== null) {
-      $where = array('project_id' => $id, 'tag_type' => $type);
-    } else {
-      $where = array('project_id' => $id);
-    }
-    return $this->_ci->db->where($where)->delete('tag_links');
+  public static function deleteTagsForThing($project_id, $tagType = null)
+  {
+    $tagType = Tag::mapType($tagType);
+    $where = (empty($tagType)) ? array('project_id' => $project_id) : array('project_id' => $project_id, 'tag_type' => $tagType);
+
+    $ci = &get_instance();
+    return $ci->db->where($where)->delete('tag_links');
   }
 
   /**
@@ -258,7 +257,7 @@ class Tag extends BaseModel
    * @return boolean          Did it work?
    *
    */
-  public function setAllTagsForThing($id, $tags, $type) {
+  public function setAllTagsForThingByType($id, $tags, $type) {
     if (is_numeric($id) && is_array($tags) && is_numeric($type)) {
       // Make sure each tag exists
       $data = array();

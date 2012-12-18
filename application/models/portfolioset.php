@@ -39,7 +39,7 @@ class PortfolioSet extends BaseProject
 
   /**
    * save touches the timestamp before saving
-   * 
+   *
    * @access public
    * @return void
    */
@@ -51,7 +51,7 @@ class PortfolioSet extends BaseProject
 
   /**
    * saveWithoutTimestamp saves without touching timestamp; used for modifying set visibility and featuredness
-   * 
+   *
    * @access public
    * @return void
    */
@@ -72,7 +72,7 @@ class PortfolioSet extends BaseProject
         $item->delete();
       }
       $this->_ci->load->model('tag');
-      $this->tag->deleteTagsForThing($this->spid);
+      Tag::deleteTagsForThing($this->spid);
     }
     else
     {
@@ -482,7 +482,7 @@ class PortfolioSet extends BaseProject
 
   /**
    * isFeatured returns featured status
-   * 
+   *
    * @access public
    * @return void
    */
@@ -493,7 +493,7 @@ class PortfolioSet extends BaseProject
 
   /**
    * featureMe flips the featured flag and sets the sort_order to the highest number so it floats to the top
-   * 
+   *
    * @access public
    * @return void
    */
@@ -506,7 +506,7 @@ class PortfolioSet extends BaseProject
 
   /**
    * unfeatureMe flips the featured flag and sets the sort_order to 0
-   * 
+   *
    * @access public
    * @return void
    */
@@ -519,8 +519,8 @@ class PortfolioSet extends BaseProject
 
   /**
    * changeFeaturedSetsOrder batch updates the sort_order column in porfolio_sets
-   * 
-   * @param array $sets 
+   *
+   * @param array $sets
    * @access public
    * @return void
    */
