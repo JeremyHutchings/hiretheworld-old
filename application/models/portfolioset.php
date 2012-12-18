@@ -78,6 +78,7 @@ class PortfolioSet extends BaseProject
     {
       header('HTTP/1.0 500 Can\'t delete a contest set');
     }
+
   }
 
   /**

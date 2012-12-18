@@ -123,41 +123,8 @@ class Entry extends BaseProject
   public function saveTags($tags)
   {
     $ci = &get_instance();
-
-    $ci->db->delete('tag_links', array('project_id' => $this->spid));
-    if(!count($tags))
-    {
-      return;
-    }
-
-    $ci = &get_instance();
-    $tagObj = $ci->load->model_temp('tag', true);
-
-    $processedTags = array();
-    $addedTags = array();
-    foreach ($tags as $tag)
-    {
-      $tagUrl = Tag::createTagURL($tag);
-      if (isset($processedTags[$tagUrl]))
-      {
-        continue;
-      }
-
-      $processedTags[$tagUrl] = true;
-
-      $tagId = Tag::getTagId($tag, 'custom');
-      if (!Tag::getTagExistsForThing($this->spid, $tagId))
-      {
-        $addedTags[$tagId] = array('tag_id' => $tagId, 'project_id' => $this->spid);
-      }
-
-    }
-
-    if (count($addedTags))
-    {
-      $ci->db->insert_batch('tag_links', $addedTags);
-    }
-
+    $ci->load->model_only('Tag');
+    Tag::saveTagsForThing($this->spid, $tags, null, 'custom');
   }
 
   /**
