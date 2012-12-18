@@ -21,11 +21,14 @@
 
 
       <div id="set-action-btns">
-        <? if (!$set->isContest()): ?><a href="#upload-file-box" id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
-        <a id="delete-set" class="btn btn-large btn-danger"><i class="icon-trash"></i> Delete Set</a><? endif ?>
+        <? if (!$set->isContest()): ?><a href="#upload-file-box" id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a><? endif ?>
+        <a id="feature-set" class="btn btn-large btn-warning">
+          <? if ($set->isFeatured()): ?><i class="icon-bookmark"></i> Unfeature<? else: ?><i class="icon-bookmark-empty"></i> Feature<? endif ?>
+        </a>
+        <? if (!$set->isContest()): ?><a id="delete-set" class="btn btn-large"><i class="icon-trash"></i> Delete</a><? endif ?>
         <a id="hide-set" class="btn btn-large">
-          <? if ($set->isVisible()): ?><i class="icon-eye-open"></i> Hide Set<? else: ?><i class="icon-eye-close"></i> Show Set<? endif ?>
-          </a>
+          <? if ($set->isVisible()): ?><i class="icon-eye-open"></i> Hide<? else: ?><i class="icon-eye-close"></i> Show<? endif ?>
+        </a>
       </div>
 
       <div class="row">
@@ -44,7 +47,7 @@
                     <img class="img-rounded" src="<?= $item->file()->thumb() ?>" />
                   </div>
                   <? if ($item->isCover()): ?>
-                    <span class="tooltip-content hide">This image is the cover for this set. You can't hide or delete this image. To change the cover, drag another image into the top spot!</span>
+                    <span class="tooltip-content hide">This image is the cover for this set. You can't hide or delete this image. <? if(!$set->isContest()): ?>To change the cover, drag another image into the top spot!<? endif ?></span>
                   <? endif ?>
 
                   <div class="item-info span5">
@@ -120,6 +123,7 @@
               <div id="contest-hint"><i class="icon-trophy"></i> Generated from contest</div>
               <span class="tooltip-content hide">Since this set was generated from a completed contest, you can't reorder or delete images. The images are ordered according to how the contest-holder ranked them. You also can't delete the set, but you can hide it from public view.</span>
             <? endif ?>
+            <div id="featured-hint"><? if($set->isFeatured()): ?><i class="icon-bookmark"></i> This set is featured<? endif ?></div>
             <? if($set->isVisible()): ?>
               <div id="visibility-hint"><i class="icon-eye-open"></i> Visible to others</div>
             <? else: ?>

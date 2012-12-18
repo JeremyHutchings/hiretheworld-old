@@ -12,8 +12,7 @@ function refreshItems() {
   });
 }
 function createItemWrapper(data) {
-  var thing = '<div class="item-wrapper row" id="item_' + data.file.id + '">';
-  thing += '<div class="handle hide"><i class="icon-arrow-up"></i><i class="icon-arrow-down"></i></div>';
+  var thing = '<div class="item-wrapper row" id="item_' + data.item_id + '">';
   thing += '<div class="thumb pull-left span2"><div class="hidden-item-overlay hide"><p>Hidden</p></div><img class="img-rounded" src="' + data.file.link + '" /></div>';
   thing += '<div class="item-info span5"><div class="delete-hide-btns"><a href="#" class="show-hide-item"><i class="icon-eye-open"></i></a> <a href="#" class="delete-item"><i class="icon-remove delete-item"></i></a></div></div>';
   thing += '</div>';
@@ -21,8 +20,8 @@ function createItemWrapper(data) {
   thing = $(thing);
 
   // cheat and clone the elements
-  $('.product-type:last').clone().appendTo(thing.find('.item-info')).children('select').attr('name', 'item-prod-type_' + data.file.id);
-  $('.image-description:last').clone().appendTo(thing.find('.item-info')).children('textarea').attr('name', 'item-desc_' + data.file.id).attr('id', 'item-desc_' + data.file.id);
+  $('.product-type:last').clone().appendTo(thing.find('.item-info')).children('select').attr('name', 'item-prod-type_' + data.item_id);
+  $('.image-description:last').clone().appendTo(thing.find('.item-info')).children('textarea').attr('name', 'item-desc_' + data.item_id).attr('id', 'item-desc_' + data.item_id);
 
   return thing;
 }
@@ -51,17 +50,36 @@ function setupBinds() {
     if ( $(this).children('i').hasClass('icon-eye-close') ) {
       url = '/portfolios/showSet/' + id;
       $.getJSON(url, function() {
-        that.html('<i class="icon-eye-open"></i> Hide Set');
+        that.html('<i class="icon-eye-open"></i> Hide');
         $('#visibility-hint').stop().effect('highlight').html('<i class="icon-eye-open"></i> Visible to others');
       });
     } else {
       url = '/portfolios/hideSet/' + id;
       $.getJSON(url, function() {
-        that.html('<i class="icon-eye-close"></i> Show Set');
+        that.html('<i class="icon-eye-close"></i> Show');
         $('#visibility-hint').stop().effect('highlight').html('<i class="icon-eye-close"></i> Not visible to others');
       });
     }
   }}, "#hide-set");
+  // feature set
+  d.on({click: function(e) {
+    var that = $(this);
+    var id = $('input[name="id"]').val();
+    var url = '';
+    if ( $(this).children('i').hasClass('icon-bookmark') ) {
+      url = '/portfolios/unfeatureSet/' + id;
+      $.getJSON(url, function() {
+        that.html('<i class="icon-bookmark-empty"></i> Feature');
+        $('#featured-hint').stop().effect('highlight').html('');
+      });
+    } else {
+      url = '/portfolios/featureSet/' + id;
+      $.getJSON(url, function() {
+        that.html('<i class="icon-bookmark"></i> Unfeature');
+        $('#featured-hint').stop().effect('highlight').html('<i class="icon-bookmark"></i> This set is featured');
+      });
+    }
+  }}, "#feature-set");
   // hide item
   d.on({click: function(e) {
     e.preventDefault();
@@ -121,8 +139,16 @@ function setupBinds() {
   resizeChzn();
   $(window).resize(resizeChzn);
 
+  // clunky js to check for safari, which doesn't work with filedrop despite safari's claim that it supports html5 drag/drop
+  var ua = navigator.userAgent.toLowerCase();
+  is_safari = false;
+  if (ua.indexOf('safari') != -1 && ua.indexOf('chrome') == -1) {
+    is_safari = true;
+  }
   // File Drag and Drop with regular upload fallback
-  if( !( $.browser.msie ) ) {
+  // First check for FormData which says HTML5 upload is supported
+  // http://stackoverflow.com/questions/7296426/how-can-i-check-if-the-browser-support-html5-file-upload-formdata-object
+  if( !is_safari && window.FormData !== undefined ) {
     $('#upload-file-box').filedrop({
       fallback_id : 'upload_button',
       url: '/portfolios/uploadFile',
@@ -184,7 +210,6 @@ function setupBinds() {
       maxfiles: 10,
       maxfilesize: 50
     });
-  // If we're using IE < 9
   } else {
     $('#upload_button').show();
     $('#file-open-link').hide();

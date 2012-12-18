@@ -481,6 +481,17 @@ class PortfolioSet extends BaseProject
    ****************************************************************/
 
   /**
+   * isFeatured returns featured status
+   * 
+   * @access public
+   * @return void
+   */
+  public function isFeatured()
+  {
+    return $this->featured;
+  }
+
+  /**
    * featureMe flips the featured flag and sets the sort_order to the highest number so it floats to the top
    * 
    * @access public
