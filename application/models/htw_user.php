@@ -2417,15 +2417,9 @@ class HTW_User extends BaseProject
 
           FROM portfolio_sets AS s
 
-          -- detect for covers belonging to private contests
-          INNER JOIN portfolio_items AS i ON s.cover_item_id = i.id AND i.deleted = 0 AND i.visible = 1
-          INNER JOIN files AS f ON i.file_id = f.id AND f.deleted = 0
-          INNER JOIN dt_entries AS e ON f.source_id = e.id
-          INNER JOIN projects AS p1 ON e.project_id = p1.project_job_id AND p1.project_type = 2 AND p1.project_auth_required = 0
-
           -- detect for private contests
           LEFT JOIN dt_projects AS c ON s.contest_id = c.id
-          LEFT JOIN projects AS p2 ON c.spid = p2.project_id
+          LEFT JOIN projects AS p2 ON c.spid = p2.project_id AND p2.project_visible = 1 AND p2.project_deleted = 0
 
           WHERE s.deleted = 0 AND s.user_id = {$user_id}
           HAVING auth_required = 0
@@ -2456,15 +2450,9 @@ class HTW_User extends BaseProject
             INNER JOIN tag_links AS tl ON tl.project_id = s.spid
             INNER JOIN tags AS t ON tl.tag_id = t.id AND t.id = {$tag_id}
 
-            -- detect for covers belonging to private contests
-            INNER JOIN portfolio_items AS i ON s.cover_item_id = i.id AND i.deleted = 0 AND i.visible = 1
-            INNER JOIN files AS f ON i.file_id = f.id AND f.deleted = 0
-            INNER JOIN dt_entries AS e ON f.source_id = e.id
-            INNER JOIN projects AS p1 ON e.project_id = p1.project_job_id AND p1.project_type = 2 AND p1.project_auth_required = 0
-
             -- detect for private contests
             LEFT JOIN dt_projects AS c ON s.contest_id = c.id
-            LEFT JOIN projects AS p2 ON c.spid = p2.project_id
+            LEFT JOIN projects AS p2 ON c.spid = p2.project_id AND p2.project_visible = 1 AND p2.project_deleted = 0
 
             WHERE s.deleted = 0 AND s.user_id = {$user_id}
             HAVING auth_required = 0
@@ -2477,7 +2465,7 @@ class HTW_User extends BaseProject
               IF(c.spid IS NULL, 0, p2.project_auth_required) as auth_required
 
             FROM portfolio_sets AS s
-            INNER JOIN portfolio_items AS i ON s.id = i.set_id
+            INNER JOIN portfolio_items AS i ON s.id = i.set_id AND i.deleted = 0
 
             -- filter by tags
             INNER JOIN tag_links AS tl ON tl.project_id = i.spid
@@ -2485,7 +2473,7 @@ class HTW_User extends BaseProject
 
             -- detect for private contests
             LEFT JOIN dt_projects AS c ON s.contest_id = c.id
-            LEFT JOIN projects AS p2 ON c.spid = p2.project_id
+            LEFT JOIN projects AS p2 ON c.spid = p2.project_id AND p2.project_visible = 1 AND p2.project_deleted = 0
 
             WHERE s.deleted = 0 AND s.user_id = {$user_id}
             HAVING auth_required = 0
