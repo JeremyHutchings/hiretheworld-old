@@ -47,7 +47,7 @@
                     <img class="img-rounded" src="<?= $item->file()->thumb() ?>" />
                   </div>
                   <? if ($item->isCover()): ?>
-                    <span class="tooltip-content hide">This image is the cover for this set. You can't hide or delete this image. To change the cover, drag another image into the top spot!</span>
+                    <span class="tooltip-content hide">This image is the cover for this set. You can't hide or delete this image. <? if(!$set->isContest()): ?>To change the cover, drag another image into the top spot!<? endif ?></span>
                   <? endif ?>
 
                   <div class="item-info span5">
