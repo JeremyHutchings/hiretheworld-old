@@ -237,7 +237,7 @@ class PortfolioItem extends BaseProject
   {
     $ci = &get_instance();
     $ci->load->model('tag');
-    return $this->tag->setAllTagsForThing($this->spid, $tags, $type);
+    return $this->tag->setAllTagsForThingByType($this->spid, $tags, $type);
   }
 
   // VISIBILITY FUNCTIONS
