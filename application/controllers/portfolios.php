@@ -187,8 +187,8 @@ class Portfolios extends CI_Controller {
     $this->pSet->save();
 
     $this->load->model('tag');
-    $this->tag->setAllTagsForThing($this->pSet->spid, $this->input->post('industry-tags'), Tag::$_TYPES['industry']);
-    $this->tag->setAllTagsForThing($this->pSet->spid, $this->input->post('adjective-tags'), Tag::$_TYPES['adjective']);
+    $this->tag->setAllTagsForThingByType($this->pSet->spid, $this->input->post('industry-tags'), Tag::$_TYPES['industry']);
+    $this->tag->setAllTagsForThingByType($this->pSet->spid, $this->input->post('adjective-tags'), Tag::$_TYPES['adjective']);
 
     foreach(array_keys($this->input->post()) as $field_name)
     {

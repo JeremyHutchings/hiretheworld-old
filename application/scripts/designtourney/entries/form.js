@@ -27,30 +27,39 @@ $(function() {
   var formValidator = (typeof registrationValidator === 'object') ? registrationValidator : {rules:{}, messages:{}};
   $('form#entry-form').validate(formValidator);
 
-	var source = $('div.source:first');
+  // Set up chosen for tags
+  $('#tags').chosen({add_new_options: true, required: true, default_text: ''});
 
-	$('input[type="radio"]').click(function(ev)
-	{
-		if( $(this).val() === 'clip-stock' )
-		{
+  // Adjust the chosen's width, based on the size of the textarea above it
+  $('#tags_chzn').css('width', $('textarea:first').outerWidth() - 4);
+  $(window).resize(function(ev) {
+    $('#tags_chzn').css('width', $('textarea:first').outerWidth() - 4);
+  });
+
+  var source = $('div.source:first');
+
+  $('input[type="radio"]').click(function(ev)
+  {
+    if( $(this).val() === 'clip-stock' )
+    {
       if( $('div.source','div#clipart').length === 0 )
       {
         $('a#add_more').click();
       }
       $('div#clipart').show();
-		}
-		else
-		{
-			$('div#clipart').hide();
-		}
-	});
+    }
+    else
+    {
+      $('div#clipart').hide();
+    }
+  });
 
-	$('#add_more').click(function(ev)
-	{
-		 ev.preventDefault();
+  $('#add_more').click(function(ev)
+  {
+     ev.preventDefault();
      addURLField();
      $('a.remove:first').hide();
-	});
+  });
 
   $('a.remove').live('click',function(ev)
   {
@@ -58,7 +67,7 @@ $(function() {
     $(this).parents('div.source').remove();
   });
 
-	$('a#submit-entry').click(function(ev){
+  $('a#submit-entry').click(function(ev){
     ev.preventDefault();
     $('form#entry-form').submit();
   });
