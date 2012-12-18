@@ -44,8 +44,6 @@
               </div>
             </div>
 
-
-
             <div class="row">
               <div class="span12">
                 <legend>2. Choose a budget</legend>
