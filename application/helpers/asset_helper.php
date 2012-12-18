@@ -114,8 +114,8 @@ function get_assets($path)
     {
       /* assets for entries controller */
     case 'entries/add':
-      $assets['style_sheets'] = array_merge($viewCSS, array('htw-forms.less', 'designtourney/progressbar.css', 'designtourney/comments.css', 'HTW/slider.css', 'designtourney/stats.css', 'designtourney/header.css', 'designtourney/contest-brief.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/prompt.js', 'HTW/form-helper.js',  'HTW/expander.js', 'HTW/validate.js', 'HTW/ip-auto-fill.js', 'designtourney/entries/form.js', 'designtourney/projects/view.js', 'designtourney/projects/contest-brief.js');
+      $assets['style_sheets'] = array_merge($viewCSS, array('htw-forms.less', 'HTW/chosen.css', 'HTW/slider.css', 'designtourney/progressbar.css', 'designtourney/comments.css', 'designtourney/stats.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'designtourney/add-entry.less'));
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/prompt.js', 'jquery/chosen.jquery.js', 'HTW/form-helper.js',  'HTW/expander.js', 'HTW/validate.js', 'HTW/ip-auto-fill.js', 'designtourney/entries/form.js', 'designtourney/projects/view.js', 'designtourney/projects/contest-brief.js');
       $ci = &get_instance();
       if( !$ci->auth_user->hasCompleted('contact') )
       {

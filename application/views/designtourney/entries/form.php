@@ -21,13 +21,25 @@
         <div class="span space-above">
           <?= form_label('<strong>Description</strong> ' . zenhelp('description', 'Add a note for the contest holder under your design') . '<br />( <span class="char-count">500</span> characters remaining )', 'description') ?>
           <br />
-          <?= form_textarea( array('name'=>'description', 'value'=>set_value('description'), 'class'=>'char-count help input-xxlarge', 'maxlength'=>'500', 'rows'=>3) ) ?>
+          <?= form_textarea( array('name' => 'description', 'value' => set_value('description'), 'class' => 'char-count help input-xxlarge', 'maxlength' => '500', 'rows' => 3, 'placeholder' => 'Describe your entry') ) ?>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="span">
+          <?= form_hidden('tags', '') ?>
+          <select id="tags" class="tags-dropdown span11 validate-hidden" minlength=1 multiple="multiple" name="tags[]" data-placeholder="Tag your entry">
+            <? foreach ($tags as $key => $tag): ?>
+              <option value="<?= $tag ?>" <?= (isset($last_tags[$key])) ? 'selected' : '' ?>><?= $tag ?></option>
+            <? endforeach ?>
+          </select>
+          <p class="hint">Add tags to your entry to make it searchable in the logo store <?= zenhelp('tag-entry', 'A tag is a single descriptive word, but you may add as many tags as you like.') ?></p>
         </div>
       </div>
 
       <? if(!empty($numberOfEntriesToday) && !$this->project->inLastDay() && !$this->project->extended): ?>
         <div class="row">
-          <p class="span">You have made <?= $numberOfEntriesToday ?> entr<?= $numberOfEntriesToday > 1 ? 'ies' : 'y'?> today. You may make another <?= 10-$numberOfEntriesToday ?> entr<?= 10-$numberOfEntriesToday > 1 ? 'ies' : 'y'?> to this contest today.</p>
+          <p class="span">You have made <?= $numberOfEntriesToday ?> entr<?= $numberOfEntriesToday > 1 ? 'ies' : 'y'?> today. You may make another <?= 10 - $numberOfEntriesToday ?> entr<?= (10 - $numberOfEntriesToday) > 1 ? 'ies' : 'y'?> to this contest today.</p>
         </div>
       <? endif ?>
 
