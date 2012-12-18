@@ -3400,7 +3400,7 @@ class Project extends BaseProject
       }
     }
     // only log once per contest
-    //$this->logClassMessage(Project::$_LOG_TYPES['set_generated']);
+    $this->logClassMessage(Project::$_LOG_TYPES['set_generated']);
   }
 
 
