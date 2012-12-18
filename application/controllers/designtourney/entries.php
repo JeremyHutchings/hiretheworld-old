@@ -343,6 +343,9 @@ class Entries extends CI_Controller {
     $this->load->model('country', 'country', true);
     $this->load->model('dt_user', 'author', true);
 
+    $this->load->model('tag', 'tag', true);
+    $data['tags'] = extract_array_from_array(Tag::getTagsForThing($this->entry->spid), 'id', 'tag_url');
+
     $this->comment->project_id = $this->project->id;
     $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
     $data['years'] = payment_years();
