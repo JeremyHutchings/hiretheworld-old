@@ -80,6 +80,9 @@ class Entries extends CI_Controller {
       return;
     }
 
+    $this->load->model('tag', 'tag', true);
+    $data['tags'] = $this->tag->getTagsByType();
+
     $this->load->model('comment', 'comment', true);
     $this->load->model('dt_user', 'designer', true);
 
@@ -226,6 +229,12 @@ class Entries extends CI_Controller {
       $this->entry->public_rate_num = 0;
 
       $this->entry->save();
+
+      // save tags after entry is created
+      if ($this->input->post('tags'))
+      {
+        $this->entry->saveTags($this->input->post('tags'));
+      }
 
       // Upload file
       $this->load->model('file', 'file', true);

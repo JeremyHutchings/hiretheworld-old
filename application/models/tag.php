@@ -11,11 +11,13 @@ class Tag extends BaseModel
   var $_table;
   var $_ci;
 
+  // the custom type is for user-provided tags
   static $_TYPES = array(
     'video' => 1,
     'industry' => 2,
     'adjective' => 3,
-    'project_type' => 4
+    'project_type' => 4,
+    'custom' => 5,
   );
 
   function __construct()
@@ -52,7 +54,99 @@ class Tag extends BaseModel
   }
 
   /**
+   * normalize the string $name into a tag url
    *
+   * @param string
+   * @return string
+   */
+  public static function createTagURL($name)
+  {
+    return pre_ci_run_db_routing_helper_url_segment(self::fixTagName($name));
+  }
+
+  /**
+   * get tag id from name string
+   *
+   * Return the tag id if it exists, else return false.  If $tagType is
+   * not false, create a new tag id with that type if it doesn't exist.
+   *
+   * @param string
+   * @param bool
+   * @return integer
+   */
+  public static function getTagId($tag, $tagType = false)
+  {
+    $tagUrl = self::createTagURL($tag);
+
+    $tagType = ($tagType === true) ? self::$_TYPES['custom'] : $tagType;
+    $tagType = (isset(self::$_TYPES[$tagType])) ? self::$_TYPES[$tagType] : $tagType;
+
+    $ci = &get_instance();
+    $data = $ci->db->where('tag_url', $tag)->get('tags')->row();
+
+    if ($data && (!empty($data->id)))
+    {
+      return $data->id;
+    }
+
+    if ($tagType)
+    {
+      $ci->db->insert('tags', array('tag_name' => $tagUrl, 'tag_type' => $tagType, 'tag_url' =>$tagUrl));
+      return $ci->db->insert_id();
+    }
+
+    return false;
+  }
+
+  /**
+   * get an array of tags of tag_type
+   *
+   * If $tag_type is not provided, return tags of type (2, 3)
+   *
+   * @param array
+   */
+  public static function getTagsByType($tag_type = null)
+  {
+    $self = new self;
+    return self::scache(__METHOD__, function($tag_type = null) use ($self) {
+      $tag_type = (empty($tag_type)) ? array(2, 3) : $tag_type;
+      $tag_type = (is_numeric($tag_type)) ? array((int)$tag_type) : $tag_type;
+
+      if (!is_array($tag_type))
+      {
+        return array();
+      }
+
+      $ci = &get_instance();
+      $data = $ci->db->where_in('tag_type', $tag_type)->get($self->_table)->result();
+
+      if (!$data)
+      {
+        return array();
+      }
+
+      return extract_array_from_array($data, 'id', 'tag_name');
+    }, func_get_args());
+  }
+
+  /**
+   * is a system project id associated with a tag?
+   *
+   * @param integer
+   * @param integer
+   * @return bool
+   */
+  public static function getTagExistsForThing($project_id, $tag_id)
+  {
+    $self = new self;
+
+    $ci = &get_instance();
+    $data = $ci->db->where('project_id', $project_id)->where('tag_id', $tag_id)->count_all_results('tag_links');
+
+    return ($data) ? true : false;
+  }
+
+  /**
    * Return the system_projects that have been tagged with this tag
    *
    * @param  string $name     Which tag do you want? Optional - if not set will use the current tag
@@ -92,7 +186,6 @@ class Tag extends BaseModel
   }
 
   /**
-   *
    * Returns a list of tags for a given system_project id
    *
    * @param  int   $id      The system project id of the thing you want the tags for
@@ -121,7 +214,6 @@ class Tag extends BaseModel
 
 
   /**
-   *
    * Deletes the tags for a given system_project id
    *
    * @param  int   $id      The system project id of the thing you want to delete the tags for
@@ -140,7 +232,6 @@ class Tag extends BaseModel
   }
 
   /**
-   *
    * Saves a list of tags of a given type, for a given system_project id.
    * NB: Removes any existing tags of that type from that thing first.
    * If any of the tags in the $tags array don't already exist, it will create them.
@@ -200,7 +291,6 @@ class Tag extends BaseModel
   ////////////////////////////////////////////////////////////////////
 
   /**
-   *
    * Returns a list of tags for a given portfolioSet's items
    *
    * @param  int   $id      The system project id of the portfolioSet you want the tags for
@@ -323,7 +413,8 @@ class Tag extends BaseModel
     }, func_get_args());
   }
 
-  private function fixTagName($name) {
+  private static function fixTagName($name)
+  {
     // Convert to lowercase
     $name = strtolower($name);
     // Replace spaces with dashes
@@ -334,13 +425,6 @@ class Tag extends BaseModel
     $name = preg_replace('/[-+]/u', '-', $name);
     return $name;
   }
-
-  private function createTagURL($name) {
-    return pre_ci_run_db_routing_helper_url_segment($this->fixTagName($name));
-  }
-
-
-
 
   public function validateChild()
   {

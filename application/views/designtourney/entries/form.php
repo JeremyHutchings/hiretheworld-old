@@ -25,9 +25,21 @@
         </div>
       </div>
 
+      <div class="row">
+        <div class="span">
+          <?= form_hidden('tags', '') ?>
+          <select id="tags" class="tags-dropdown span11 validate-hidden" minlength=1 multiple="multiple" name="tags[]" data-placeholder="Tag your entry">
+            <? foreach ($tags as $tag): ?>
+              <option value="<?= $tag ?>"><?= $tag ?></option>
+            <? endforeach ?>
+          </select>
+          <p class="hint">Add tags to your entry to make it searchable in the logo store <?= zenhelp('tag-entry', 'A tag is a single descriptive word, but you may add as many tags as you like.') ?></p>
+        </div>
+      </div>
+
       <? if(!empty($numberOfEntriesToday) && !$this->project->inLastDay() && !$this->project->extended): ?>
         <div class="row">
-          <p class="span">You have made <?= $numberOfEntriesToday ?> entr<?= $numberOfEntriesToday > 1 ? 'ies' : 'y'?> today. You may make another <?= 10-$numberOfEntriesToday ?> entr<?= 10-$numberOfEntriesToday > 1 ? 'ies' : 'y'?> to this contest today.</p>
+          <p class="span">You have made <?= $numberOfEntriesToday ?> entr<?= $numberOfEntriesToday > 1 ? 'ies' : 'y'?> today. You may make another <?= 10 - $numberOfEntriesToday ?> entr<?= (10 - $numberOfEntriesToday) > 1 ? 'ies' : 'y'?> to this contest today.</p>
         </div>
       <? endif ?>
 
