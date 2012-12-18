@@ -20,7 +20,7 @@
  *     - HTW/qtip.css
  *     - HTW/inputs.css
  *     - HTW/message-counter.css
- *     - HTW/social-widgets.cs
+ *     - HTW/social-widgets.css
  *     - HTW/notification-messages.css
  *
  *   - Javascript
@@ -856,13 +856,13 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'users/my-freelancers.js');
       break;
     case 'users/profile':
-      $assets['style_sheets'] = array('HTW/social-widgets.css', 'HTW/chosen.css', 'HTW/count.css', 'users/profile.less');
-      $assets['scripts'] = array('jquery/jquery.masonry.min.js', 'jquery/jquery.lazyload.min.js', 'jquery/chosen.jquery.js', 'jquery/timeago.js', 'HTW/count.js', 'users/profile.js');
+      $assets['style_sheets'] = array('HTW/chosen.css', 'HTW/count.css', 'users/profile.less');
+      $assets['scripts'] = array('jquery/jquery.lazyload.min.js', 'jquery/chosen.jquery.js', 'jquery/timeago.js', 'HTW/count.js', 'users/profile.js', 'users/portfolio-featured.js');
       $assets['category'] = 'settings';
       $assets['style_version'] = 2;
       break;
     case 'users/portfolio':
-      $assets['style_sheets'] = array('HTW/social-widgets.css', 'HTW/comments.css', 'HTW/count.css', 'users/portfolio.less');
+      $assets['style_sheets'] = array('HTW/comments.css', 'HTW/count.css', 'users/portfolio.less');
       $assets['scripts'] = array_merge($xmppJS, array('HTW/count.js', 'users/portfolio-view-set.js'));
       $assets['category'] = 'settings';
       $assets['style_version'] = 2;
