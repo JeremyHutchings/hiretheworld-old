@@ -390,6 +390,11 @@ class Users extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function gettingStarted()
+  {
+
+  }
+
   /**
   * subscribe
   *

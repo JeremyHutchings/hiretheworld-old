@@ -641,6 +641,11 @@ class DT_User extends HTW_User {
     }
   }
 
+  public function hasView($section)
+  {
+
+  }
+
   public function validateChild()
   {
     $valid = true;
