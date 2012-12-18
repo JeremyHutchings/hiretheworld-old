@@ -65,13 +65,13 @@ class Entries extends CI_Controller {
         redirect('designtourney/projects/nda/'.$this->project->id);
         return;
       }
-     // return;
+
     }
     elseif( $budgetType['code'] == 'Pro' && !$this->auth_user->isElite() )
     {
       $this->session->set_usermsg(3, 'Only "Elite" designers can participate in this contest. To find out more about the elite status, <a href="http://help.hiretheworld.com/entries/21338095-how-can-i-become-an-elite-designer" target="_blank">click here</a>');
-        redirect( createProjectURL($this->project) );
-        return;
+      redirect(createProjectURL($this->project));
+      return;
     }
     elseif( $this->auth_user->owns($this->project) )
     {
@@ -80,8 +80,14 @@ class Entries extends CI_Controller {
       return;
     }
 
+    // tags
     $this->load->model('tag', 'tag', true);
-    $data['tags'] = $this->tag->getTagsByType();
+    $default_tags = extract_array_from_array($this->tag->getTagsByType(), 'id', 'tag_url');
+    $contest_tags = extract_array_from_array(Tag::getTagsForContest($this->project->spid), 'id', 'tag_url');
+    $data['tags'] = $default_tags + $contest_tags;
+
+    $last_entry = $this->project->latestEntryByDesigner($this->auth_user);
+    $data['last_tags'] = ($last_entry) ? extract_array_from_array(Tag::getTagsForThing($last_entry->spid), 'id', 'tag_url') : array();
 
     $this->load->model('comment', 'comment', true);
     $this->load->model('dt_user', 'designer', true);

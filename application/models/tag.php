@@ -65,6 +65,30 @@ class Tag extends BaseModel
   }
 
   /**
+   * translate tag type from string to integer (if necessary)
+   *
+   * The default type is 'custom'.
+   *
+   * @param string|integer
+   * @param string|integer
+   * @return integer
+   */
+  public static function mapType($tagType, $defaultType = null)
+  {
+    if (empty($tagType))
+    {
+      return $tagType;
+    }
+
+    if ($tagType === true)
+    {
+      return (empty($defaultType)) ? self::$_TYPES['custom'] : self::mapType($defaultType);
+    }
+
+    return (isset(self::$_TYPES[$tagType])) ? self::$_TYPES[$tagType] : $tagType;
+  }
+
+  /**
    * get tag id from name string
    *
    * Return the tag id if it exists, else return false.  If $tagType is
@@ -77,9 +101,7 @@ class Tag extends BaseModel
   public static function getTagId($tag, $tagType = false)
   {
     $tagUrl = self::createTagURL($tag);
-
-    $tagType = ($tagType === true) ? self::$_TYPES['custom'] : $tagType;
-    $tagType = (isset(self::$_TYPES[$tagType])) ? self::$_TYPES[$tagType] : $tagType;
+    $tagType = self::mapType($tagType);
 
     $ci = &get_instance();
     $data = $ci->db->where('tag_url', $tag)->get('tags')->row();
@@ -147,6 +169,27 @@ class Tag extends BaseModel
   }
 
   /**
+   * Returns a list of tags for a given system_project id
+   *
+   * @param  int   $project_id  The system project id of the thing you want the tags for
+   * @param  int   $tagType     Which type of tag do you want? Optional.
+   *
+   * @return [type] [description]
+   *
+   */
+  public static function getTagsForThing($project_id, $tagType = null)
+  {
+    return self::scache(__METHOD__, function($project_id, $tagType = null) {
+      $ci = &get_instance();
+
+      $tagType = Tag::mapType($tagType);
+      $where = (empty($tagType)) ? array('project_id' => $project_id) : array('project_id' => $project_id, 'tag_type' => $tagType);
+
+      return $ci->db->where($where)->join('tags', 'tags.id = tag_links.tag_id')->get('tag_links')->result();
+    }, func_get_args());
+  }
+
+  /**
    * Return the system_projects that have been tagged with this tag
    *
    * @param  string $name     Which tag do you want? Optional - if not set will use the current tag
@@ -184,34 +227,6 @@ class Tag extends BaseModel
     }
     return $this->index;
   }
-
-  /**
-   * Returns a list of tags for a given system_project id
-   *
-   * @param  int   $id      The system project id of the thing you want the tags for
-   * @param  int   $type    Which type of tag do you want? Optional.
-   *
-   * @return [type] [description]
-   *
-   */
-  public function getTagsForThing($id, $type = null) {
-    $index = '_tags_for_thing_'.$id.'_type_'.$type;
-
-    if ( !isset($this->_custom_vars[$index] ) )
-    {
-      if ($type !== null) {
-        $where = array('project_id' => $id, 'tag_type' => $type);
-      } else {
-        $where = array('project_id' => $id);
-      }
-      // return $where;
-      $this->$index = $this->_ci->db->where($where)->join('tags','tags.id = tag_links.tag_id')->get('tag_links')->result();
-      $this->_custom_vars[$index] = true;
-    }
-
-    return $this->$index;
-  }
-
 
   /**
    * Deletes the tags for a given system_project id
@@ -406,6 +421,31 @@ class Tag extends BaseModel
           GROUP BY p.project_owner_id, t.id, t.tag_name, t.tag_type, t.tag_url
         ) AS t
         GROUP BY project_owner_id, tag_id, tag_name, tag_type, tag_url;
+      ";
+
+      $ci = &get_instance();
+      return $ci->db->query($query)->result();
+    }, func_get_args());
+  }
+
+  /**
+   * return the list of tags used in a contest
+   *
+   * $project_id is a system project id.
+   *
+   * @param integer
+   * @return array
+   */
+  public static function getTagsForContest($project_id)
+  {
+    return self::scache(__METHOD__, function($project_id) {
+      $project_id = (int)$project_id;
+      $query = "
+        SELECT DISTINCT t.*
+        FROM projects AS p
+        INNER JOIN tag_links AS tl ON p.project_id = tl.project_id
+        INNER JOIN tags AS t ON tl.tag_id = t.id
+        WHERE p.project_parent_id = {$project_id};
       ";
 
       $ci = &get_instance();

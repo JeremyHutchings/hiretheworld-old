@@ -29,8 +29,8 @@
         <div class="span">
           <?= form_hidden('tags', '') ?>
           <select id="tags" class="tags-dropdown span11 validate-hidden" minlength=1 multiple="multiple" name="tags[]" data-placeholder="Tag your entry">
-            <? foreach ($tags as $tag): ?>
-              <option value="<?= $tag ?>"><?= $tag ?></option>
+            <? foreach ($tags as $key => $tag): ?>
+              <option value="<?= $tag ?>" <?= (isset($last_tags[$key])) ? 'selected' : '' ?>><?= $tag ?></option>
             <? endforeach ?>
           </select>
           <p class="hint">Add tags to your entry to make it searchable in the logo store <?= zenhelp('tag-entry', 'A tag is a single descriptive word, but you may add as many tags as you like.') ?></p>
