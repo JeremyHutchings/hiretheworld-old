@@ -3367,25 +3367,25 @@ class Project extends BaseProject
           // make with the product type tag
           $ci->pItem->setTags(array($product_tag), Tag::$_TYPES['project_type']);
 
-          // convert niches to tags, if there are any
-          // getNiches() returns an array containing '0' if no niches are found
-          if (!empty($niches))
-          {
-            $ci->pItem->setTags($niches, Tag::$_TYPES['industry']);
-          }
-
-          $adjectives = array();
-          // add a winning-entry tag to winners
-          if ($e->isWinner())
-          {
-            $adjectives[] = "winning-entry";
-          }
-          if (!empty($adjectives))
-          {
-            $ci->pItem->setTags($adjectives, Tag::$_TYPES['adjective']);
-          }
-
           if (!isset($cover_item_id)) $cover_item_id = $ci->pItem->id;
+        }
+
+        // convert niches to tags, if there are any
+        if (!empty($niches))
+        {
+          $ci->pSet->setTags($niches, Tag::$_TYPES['industry']);
+        }
+
+        // set adjective tags
+        $adjectives = array();
+        // add a winning-entry tag to winners
+        if ($e->isWinner())
+        {
+          $adjectives[] = "contest-winner";
+        }
+        if (!empty($adjectives))
+        {
+          $ci->pItem->setTags($adjectives, Tag::$_TYPES['adjective']);
         }
 
         $ci->pSet->cover_item_id = $cover_item_id;

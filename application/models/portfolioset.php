@@ -411,6 +411,12 @@ class PortfolioSet extends BaseProject
     }, array($this->id, $type));
   }
 
+  public function setTags($tags, $type)
+  {
+    $ci = &get_instance();
+    $ci->load->model('tag');
+    return $this->tag->setAllTagsForThingByType($this->spid, $tags, $type);
+  }
 
   /**
    * Return all undeleted comments for this project.
