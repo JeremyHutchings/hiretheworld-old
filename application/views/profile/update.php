@@ -46,7 +46,7 @@
     // If we've got no feedback rating - and this is a design contest we've won - fallback to displaying the entry rating instead
     if (empty($rating->score) && ($systemProject->project_type == 2) && ($activity->user_type == 'pr'))
     {
-      $item_rating = $activity->item_rating;
+      $item_rating = isset($activity->item_rating) ? $activity->item_rating : 0;
     }
 
     // Consider this feedback item to be private if it's marked as private AND the current visitor is NOT logged in

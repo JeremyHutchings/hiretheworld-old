@@ -1289,9 +1289,17 @@ class Jobs extends CI_Controller {
     {
       $this->history->push("freelance/jobs/hire/{$freelancer_id}/{$project_id}");
 
-      $this->session->set_usermsg(9, 'Please log in before hiring a designer.');
-      redirect('users/login');
+      // 'hire_id' causes signup to behave slightly differently
+      $this->session->set_userdata('hire_id', $freelancer_id);
+
+      $this->session->set_usermsg(9, 'Please sign up or <a href="' . site_url('users/login') . '">log in</a> before hiring a designer.');
+      redirect('users/signup');
       return;
+    }
+    else
+    {
+      // done with hire_id
+      $this->session->unset_userdata('hire_id');
     }
 
     // try to load a project if it exists
