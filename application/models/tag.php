@@ -75,6 +75,19 @@ class Tag extends BaseModel
    */
   public static function mapType($tagType, $defaultType = null)
   {
+    // array adapter
+    if (is_array($tagType))
+    {
+      $ret = array();
+      foreach ($tagType as $key => $type)
+      {
+        $ret[$key] = self::mapType($type, $defaultType);
+      }
+
+      return $ret;
+    }
+
+    // normal handling
     if (empty($tagType))
     {
       return $tagType;
@@ -91,29 +104,39 @@ class Tag extends BaseModel
   /**
    * get tag id from name string
    *
-   * Return the tag id if it exists, else return false.  If $tagType is
-   * not false, create a new tag id with that type if it doesn't exist.
+   * Return the tag id if it exists, else return false.  If $createType
+   * is not false, create a new tag id with that type if it doesn't
+   * exist.
+   *
+   * If $tagType is null, return the tag with the lowest type.
    *
    * @param string
    * @param bool
    * @return integer
    */
-  public static function getTagId($tag, $tagType = false)
+  public static function getTagId($tag, $tagType = null, $createType = false)
   {
-    $tagUrl = self::createTagURL($tag);
-    $tagType = self::mapType($tagType);
-
     $ci = &get_instance();
-    $data = $ci->db->where('tag_url', $tag)->get('tags')->row();
+
+    $tagType = self::mapType($tagType);
+    if ($tagType)
+    {
+      $tagType = (is_array($tagType)) ? $tagType : array($tagType);
+      $ci->db->where_in('tag_type', $tagType);
+    }
+
+    $tagUrl = self::createTagURL($tag);
+    $data = $ci->db->where('tag_url', $tagUrl)->order_by('tag_type')->limit(1)->get('tags')->row();
 
     if ($data && (!empty($data->id)))
     {
       return $data->id;
     }
 
-    if ($tagType)
+    if ($createType)
     {
-      $ci->db->insert('tags', array('tag_name' => $tagUrl, 'tag_type' => $tagType, 'tag_url' =>$tagUrl));
+      $createType = self::mapType($createType);
+      $ci->db->insert('tags', array('tag_name' => $tagUrl, 'tag_type' => $createType, 'tag_url' =>$tagUrl));
       return $ci->db->insert_id();
     }
 
@@ -127,27 +150,19 @@ class Tag extends BaseModel
    *
    * @param array
    */
-  public static function getTagsByType($tag_type = null)
+  public static function getTagsByType($tagType = null)
   {
-    $self = new self;
-    return self::scache(__METHOD__, function($tag_type = null) use ($self) {
-      $tag_type = (empty($tag_type)) ? array(2, 3) : $tag_type;
-      $tag_type = (is_numeric($tag_type)) ? array((int)$tag_type) : $tag_type;
-
-      if (!is_array($tag_type))
-      {
-        return array();
-      }
-
+    return self::scache(__METHOD__, function($tagType = null) {
       $ci = &get_instance();
-      $data = $ci->db->where_in('tag_type', $tag_type)->get($self->_table)->result();
 
-      if (!$data)
+      $tagType = Tag::mapType($tagType);
+      if ($tagType)
       {
-        return array();
+        $tagType = (is_array($tagType)) ? $tagType : array($tagType);
+        $ci->db->where_in('tag_type', $tagType);
       }
 
-      return extract_array_from_array($data, 'id', 'tag_name');
+      return $ci->db->get('tags')->result();
     }, func_get_args());
   }
 
@@ -182,68 +197,126 @@ class Tag extends BaseModel
     return self::scache(__METHOD__, function($project_id, $tagType = null) {
       $ci = &get_instance();
 
-      $tagType = Tag::mapType($tagType);
-      $where = (empty($tagType)) ? array('project_id' => $project_id) : array('project_id' => $project_id, 'tag_type' => $tagType);
+      $ci->db->where('project_id', $project_id);
 
-      return $ci->db->where($where)->join('tags', 'tags.id = tag_links.tag_id')->get('tag_links')->result();
+      $tagType = Tag::mapType($tagType);
+      if ($tagType)
+      {
+        $tagType = (is_array($tagType)) ? $tagType : array($tagType);
+        $ci->db->where_in('tag_type', $tagType);
+      }
+
+      return $ci->db->join('tags', 'tags.id = tag_links.tag_id')->get('tag_links')->result();
     }, func_get_args());
   }
 
   /**
-   * Return the system_projects that have been tagged with this tag
+   * Return the system project ids that have been tagged with this id
    *
-   * @param  string $name     Which tag do you want? Optional - if not set will use the current tag
-   * @param  int    $type     Which type of tag do you want? If you're passing in $name, pass this as well
-   *
-   * @return [type] [description]
-   *
+   * @param integer
+   * @param type
+   * @return array
    */
-  public function getTaggedThings($name, $type) {
-    $index = '_things_for_tag_'.$name.'_type_'.$type;
-
-    if ( !isset($this->_custom_vars[$index] ) )
+  public static function getTaggedThings($tag_id)
+  {
+    if (empty($tag_id))
     {
-      if (!(isset($name) && isset($type)) || !isset($this->id)) {
-        // No name+type passed in, no tag currently loaded, bail
-        $this->index = null;
-        return $index;
-      }
-      if (isset($name) && isset($type)) {
-        // Name+type passed in, load that tag
-        $this->readByName($name, $type);
-      }
-
-      // Load the system_projects that have been tagged with the current tag
-      $ids = array();
-      $r = $this->_ci->db->select('project_id')->from('tag_links')->where('tag_id', $this->id)->get();
-      foreach ($r->result() as $row)
-      {
-         $ids[] = $row->project_id;
-      }
-      // TODO: not finished
-      return $ids;
-      // $systemproject = $this->_ci->load->model('systemproject', 'systemproject', true);
-      // return $this->systemproject->get(array('project_id' => $ids));
+      return array();
     }
-    return $this->index;
+
+    return self::scache(__METHOD__, function($tag_id) {
+      $ci = &get_instance();
+      $data = $ci->db->select('project_id')->from('tag_links')->where('tag_id', $tag_id)->get();
+      return extract_subelements_from_array($data, 'project_id');
+    }, func_get_args());
+  }
+
+  /**
+   * Return the system project ids that have been tagged with this name
+   *
+   * This calls getTaggedThings after mapping ($name, $type) to a tag
+   * id.
+   *
+   * @param string
+   * @param integer
+   * @return array
+   */
+  public static function getTaggedThingsByName($name, $type = null)
+  {
+    return self::getTaggedThings(self::getTagId($name, $type));
   }
 
   /**
    * Deletes the tags for a given system_project id
    *
-   * @param  int   $id      The system project id of the thing you want to delete the tags for
-   * @param  int   $type    Which type of tag do you want? Optional.
+   * @param  int   $project_id  The system project id of the thing you want to delete the tags for
+   * @param  int   $tagType     Which type of tag do you want? Optional.
    *
    * @return boolean        Did it work?
-   *
    */
-  public function deleteTagsForThing($id, $type = null) {
-    if ($type !== null) {
-      $where = array('project_id' => $id, 'tag_type' => $type);
-    } else {
-      $where = array('project_id' => $id);
+  public static function deleteTagsForThing($project_id, $tagType = null)
+  {
+    $ci = &get_instance();
+
+    $ci->db->where('project_id', $project_id);
+
+    $tagType = Tag::mapType($tagType);
+    if ($tagType)
+    {
+      $tagType = (is_array($tagType)) ? $tagType : array($tagType);
+      $ci->db->where_in('tag_type', $tagType);
     }
-    return $this->_ci->db->where($where)->delete('tag_links');
+
+    return $ci->db->delete('tag_links');
+  }
+
+  /**
+   * save a list of tags, with the option to create new tags of
+   * $createType
+   *
+   * Call deleteTagsForThings first with ($project_id, $tagType).  When
+   * looking up existing tags, pass $tagType into getTagId.
+   *
+   * @param integer
+   * @param array
+   * @param integer
+   * @param integer
+   */
+  public static function saveTagsForThing($project_id, $tags, $tagType = null, $createType = false)
+  {
+    self::deleteTagsForThing($project_id, $tagType);
+
+    if(!count($tags))
+    {
+      return;
+    }
+
+    $processedTags = array();
+    $addedTags = array();
+    foreach ($tags as $tag)
+    {
+      $tagUrl = self::createTagURL($tag);
+      if (isset($processedTags[$tagUrl]))
+      {
+        continue;
+      }
+
+      $processedTags[$tagUrl] = true;
+
+      $tagId = self::getTagId($tag, $tagType, $createType);
+      if (!self::getTagExistsForThing($project_id, $tagId))
+      {
+        $addedTags[$tagId] = array('tag_id' => $tagId, 'project_id' => $project_id);
+      }
+
+    }
+
+    if (count($addedTags))
+    {
+      $ci = &get_instance();
+      $ci->db->insert_batch('tag_links', $addedTags);
+    }
+
   }
 
   /**
@@ -258,7 +331,7 @@ class Tag extends BaseModel
    * @return boolean          Did it work?
    *
    */
-  public function setAllTagsForThing($id, $tags, $type) {
+  public function setAllTagsForThingByType($id, $tags, $type) {
     if (is_numeric($id) && is_array($tags) && is_numeric($type)) {
       // Make sure each tag exists
       $data = array();

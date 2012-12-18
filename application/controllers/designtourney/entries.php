@@ -82,7 +82,7 @@ class Entries extends CI_Controller {
 
     // tags
     $this->load->model('tag', 'tag', true);
-    $default_tags = extract_array_from_array($this->tag->getTagsByType(), 'id', 'tag_url');
+    $default_tags = extract_array_from_array($this->tag->getTagsByType(array(2, 3)), 'id', 'tag_url');
     $contest_tags = extract_array_from_array(Tag::getTagsForContest($this->project->spid), 'id', 'tag_url');
     $data['tags'] = $default_tags + $contest_tags;
 
