@@ -1411,7 +1411,7 @@ class Users extends CI_Controller {
       case 'portfolio' :
         if ((!empty($data['portfolio'])) || ($data['owns']))
         {
-          $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id);
+          $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id, Tag::$_TYPES['project_type']);
 
           $set_ids = extract_subelements_from_array($data['portfolio'], 'id');
 

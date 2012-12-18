@@ -1259,7 +1259,7 @@ class Job extends BaseProject
   /**
    * Saves any new skills from $skills to the skills db table.
    *
-   * @param array $skills
+   * @param string $skills
    */
   public function saveSkills($skills)
   {

@@ -59,9 +59,9 @@ $(function() {
   $('#skills').chosen({add_new_options: true, required: true, default_text: ''});
 
   // Adjust the chosen's width, based on the size of the textarea above it
-  $('#skills_chzn').css('width', $('textarea:first').outerWidth() - 4);
-  $(window).resize(function(ev) {
-    $('#skills_chzn').css('width', $('textarea:first').outerWidth() - 4);
+  $('#skills_chzn').css( 'width', $('textarea:first').outerWidth() - 4);
+  $(window).resize( function(ev) {
+    $('#skills_chzn').css( 'width', $('textarea:first').outerWidth() - 4);
   });
 
   // initial values for each slider

@@ -2079,7 +2079,7 @@ class Tasks extends CI_Controller {
               }
               else
               {
-                $entry = $temp_project->latestEntryByDesigner($project->freelancer_id);
+                $entry = $temp_project->getLastEntry($project->freelancer_id);
               }
 
               // send appropriate notification to designer or employer
