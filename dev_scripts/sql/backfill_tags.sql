@@ -5,7 +5,7 @@ insert into tag_links ( tag_id, project_id )
 select tags.id, pi.spid
 from portfolio_items pi
 left join files f on f.id = pi.file_id
-left join dt_entries e on e.spid = f.source_id
+left join dt_entries e on e.id = f.source_id
 left join tags on 1=1
 where e.is_winner = 1
 and f.type = 13
