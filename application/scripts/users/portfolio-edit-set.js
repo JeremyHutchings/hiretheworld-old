@@ -62,6 +62,25 @@ function setupBinds() {
       });
     }
   }}, "#hide-set");
+  // feature set
+  d.on({click: function(e) {
+    var that = $(this);
+    var id = $('input[name="id"]').val();
+    var url = '';
+    if ( $(this).children('i').hasClass('icon-bookmark') ) {
+      url = '/portfolios/unfeatureSet/' + id;
+      $.getJSON(url, function() {
+        that.html('<i class="icon-bookmark-empty"></i> Feature Set');
+        $('#featured-hint').stop().effect('highlight').html('');
+      });
+    } else {
+      url = '/portfolios/featureSet/' + id;
+      $.getJSON(url, function() {
+        that.html('<i class="icon-bookmark"></i> Unfeature Set');
+        $('#featured-hint').stop().effect('highlight').html('<i class="icon-bookmark"></i> This set is featured');
+      });
+    }
+  }}, "#feature-set");
   // hide item
   d.on({click: function(e) {
     e.preventDefault();
