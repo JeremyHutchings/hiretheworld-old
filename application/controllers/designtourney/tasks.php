@@ -135,15 +135,19 @@ class Tasks extends CI_Controller {
     {
       $done_ids[] = $set->object_key;
     }
-    $done_ids = '(' . implode($done_ids, ', '). ')';
 
-    $to_gen = $this->db->query(
-      'SELECT `object_key` FROM `system_log` ' .
-      'WHERE `successor` IS NULL ' .
-      'AND `object_type` = 2 ' .
-      'AND `message_type` = 2240 '.
-      'AND `object_key` NOT IN ' . $done_ids
-    )->result();
+    $query = "SELECT `object_key` FROM `system_log` 
+      WHERE `successor` IS NULL
+      AND `object_type` = 2
+      AND `message_type` = 2240";
+    
+    if (!empty($done_ids))
+    {
+      $done_ids = '(' . implode($done_ids, ', '). ')';
+      $query .= "AND`object_key` NOT IN {$done_ids}";
+    }
+
+    $to_gen = $this->db->query($query)->result();
 
     foreach($to_gen as $id)
     {

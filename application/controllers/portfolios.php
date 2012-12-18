@@ -324,6 +324,7 @@ class Portfolios extends CI_Controller {
           $this->pItem->save();
 
           $data['file'] = $ret['file'];
+          $data['item_id'] = $this->pItem->id;
           $data['success'] = true;
         }
 
