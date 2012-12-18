@@ -34,7 +34,6 @@ class Tag extends BaseModel
    * @param  int     $type  Which type of tag do you want?
    *
    * @return boolean  Did it work?
-   *
    */
   public function readByName($name, $type)
   {
@@ -190,7 +189,6 @@ class Tag extends BaseModel
    * @param  int   $tagType     Which type of tag do you want? Optional.
    *
    * @return [type] [description]
-   *
    */
   public static function getTagsForThing($project_id, $tagType = null)
   {
@@ -329,7 +327,6 @@ class Tag extends BaseModel
    * @param  int     $type    Which type of tags are these?
    *
    * @return boolean          Did it work?
-   *
    */
   public function setAllTagsForThingByType($id, $tags, $type) {
     if (is_numeric($id) && is_array($tags) && is_numeric($type)) {
@@ -387,7 +384,6 @@ class Tag extends BaseModel
    *                        including duplicates, with count = 1 for each.
    *
    * @return [type] [description]
-   *
    */
   public function getTagsForPortfolioSetItems($id, $type = null, $summary = true) {
     $index = '_tags_for_portfolio_set_items_'.$id.'_type_'.$type;
@@ -425,7 +421,6 @@ class Tag extends BaseModel
    * @param  int   $type    Which type of tag do you want? Optional.
    *
    * @return [type] [description]
-   *
    */
   public static function getTagsForPortfolio($user_id, $type = null) {
     return self::scache(__METHOD__, function($user_id, $type = null) {
