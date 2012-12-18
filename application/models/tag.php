@@ -247,25 +247,34 @@ class Tag extends BaseModel
   /**
    * Deletes the tags for a given system_project id
    *
-   * @param  int   $project_id  The system project id of the thing you want to delete the tags for
-   * @param  int   $tagType     Which type of tag do you want? Optional.
+   * $tagType is processed by mapType if it exists.  Otherwise, delete
+   * all tags for $project_id.
    *
-   * @return boolean        Did it work?
+   * @param int
+   * @param int
+   * @return bool
    */
   public static function deleteTagsForThing($project_id, $tagType = null)
   {
-    $ci = &get_instance();
+    $project_id = (int)$project_id;
 
-    $ci->db->where('project_id', $project_id);
+    $query = "
+      DELETE tl.*
+      FROM tag_links AS tl
+      INNER JOIN tags AS t ON tl.tag_id = t.id AND tl.project_id = {$project_id}
+    ";
 
     $tagType = Tag::mapType($tagType);
     if ($tagType)
     {
       $tagType = (is_array($tagType)) ? $tagType : array($tagType);
-      $ci->db->where_in('tag_type', $tagType);
+      $tagTypeStr = implode(',', sanitize_integer_array($tagType));
+
+      $query .= " AND t.tag_type IN ({$tagTypeStr})";
     }
 
-    return $ci->db->delete('tag_links');
+    $ci = &get_instance();
+    return $ci->db->query($query);
   }
 
   /**
@@ -322,51 +331,13 @@ class Tag extends BaseModel
    * NB: Removes any existing tags of that type from that thing first.
    * If any of the tags in the $tags array don't already exist, it will create them.
    *
-   * @param  int     $id      The system project id of the thing you want to save the tags for
-   * @param  array   $tags    Array of tag names to save.
-   * @param  int     $type    Which type of tags are these?
-   *
-   * @return boolean          Did it work?
+   * @param  int     $project_id  The system project id of the thing you want to save the tags for
+   * @param  array   $tags        Array of tag names to save.
+   * @param  int     $tagType     Which type of tags are these?
    */
-  public function setAllTagsForThingByType($id, $tags, $type) {
-    if (is_numeric($id) && is_array($tags) && is_numeric($type)) {
-      // Make sure each tag exists
-      $data = array();
-      foreach ($tags as $tag) {
-        if ($this->readByName($tag, $type)) {
-          // Existing tag, do nothing
-        } else {
-          // New tag, create it
-          $this->clear();
-          $this->tag_name = $this->fixTagName($tag);
-          $this->tag_type = $type;
-          $this->tag_url = $this->createTagURL($tag);
-          $this->save();
-        }
-        // Accumulate into data array
-        $data[] = array(
-          'tag_id' => $this->id,
-          'project_id' => $id
-        );
-      }
-
-      // if ($type == 4) {
-      //   die(var_export($data));
-      // }
-      // Remove any existing tag of this type for this thing
-      $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.project_id = '.$id.';');
-
-      // Link the current tags to the Thing specified by $id
-      return $this->db->insert_batch('tag_links', $data);
-
-    } elseif (is_numeric($id) && is_null($tags) && is_numeric($type)) {
-      // Shortcut! We're got a null tags array, so we asusme we're deleting all the tags
-      // for this thing, for the given type.
-      return $this->db->query('delete tag_links from tag_links inner join tags on tag_id = id where tags.tag_type = '.$type.' and tag_links.project_id = '.$id.';');
-    } else {
-      // wrong params, bail
-      return false;
-    }
+  public static function setAllTagsForThingByType($project_id, $tags, $tagType)
+  {
+    self::saveTagsForThing($project_id, $tags, $tagType, $tagType);
   }
 
   ////////////////////////////////////////////////////////////////////
