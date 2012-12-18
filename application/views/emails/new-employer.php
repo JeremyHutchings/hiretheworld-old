@@ -19,7 +19,7 @@
   </p>
   <h2 style="margin-bottom:5px;text-align:center;">Your login details</h2>
   <div style="width:300px;background-color:#ececec;padding-bottom:10px;padding-left:10px;padding-right:10px;padding-top:10px;margin-bottom:10px;margin-left:150px;margin-right:150px;margin-top:0 ;">
-    <p style="margin-bottom:0;margin-left:0;margin-right:0;margin-top:0;">Username: <span style="color:#39AEF1;">afrooze</span></p>
+    <p style="margin-bottom:0;margin-left:0;margin-right:0;margin-top:0;">Username: <span style="color:#39AEF1;"><?= $user->user_name ?></span></p>
   </div>
   <p style="clear:left;padding-left:20px;">
     A few reasons why we've completed over 60,000 designs:
