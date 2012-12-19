@@ -42,10 +42,14 @@
             </p>
           </div>
         </div>
-        <? if(!empty($skill_id)): ?>
-          <a href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+        <? if (1): ?>
+          <a href="<?= site_url('start-a-design-contest') ?>" class="btn-project action align-right large wide">Start a Contest</a><br/>
         <? else: ?>
-          <a href="<?= site_url('start-a-design-project') ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+          <? if(!empty($skill_id)): ?>
+            <a href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+          <? else: ?>
+            <a href="<?= site_url('start-a-design-project') ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+          <? endif ?>
         <? endif ?>
       </div>
     </div>
