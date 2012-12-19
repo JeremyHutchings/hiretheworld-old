@@ -29,10 +29,17 @@ class Designer_Funnel extends CI_Controller
 
   public function copyright()
   {
+    $data['assets'] = get_assets('designerfunnel/copyright');
+    $data['page_description'] = '';
+    $data['page_title'] = 'Copyright Infringement Policy';
+    $data['view'] = 'designerfunnel/copyright';
+    $this->load->view('includes/main', $data);
   }
 
   public function processCopyrightAgree()
   {
+    $this->guy->read($this->input->post('id'));
+    $this->guy->setCompleted('copyright_infringement');
   }
 
   public function codeOfConduct()

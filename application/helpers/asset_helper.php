@@ -888,6 +888,11 @@ function get_assets($path)
       $assets['scripts'] = array('users/announcement-widget.js');
       $assets['category'] = 'home';
       break;
+    case 'designerfunnel/copyright':
+      $assets['style_sheets'] = array('designerfunnel/copyright.less');
+      $assets['category'] = 'home';
+      $assets['style_version'] = 2;
+      break;
 
     /* assets for settings controller */
     case 'settings/settings':
