@@ -8,9 +8,12 @@
     <p>We are excited to have you!</p>
 
     <p>To get started:</p>
+    <p>To get started:</p>
 
-    <h2>1. Create your public profile</h2>
-    <p>Upload a professional avatar and write a short bio that will impress your clients</p>
+    <div <?= ($guy->hasCompleted('profile'))?'style="text-decoration:line-through;"':''; ?>
+      <h2>1. Create your public profile</h2>
+      <p>Upload a professional avatar and write a short bio that will impress your clients</p>
+    </div>
 
     <h2>2. Copying is not cool!</h2>
     <p>Understand our rules and definitions on copying</p>

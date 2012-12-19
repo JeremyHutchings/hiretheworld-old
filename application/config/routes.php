@@ -80,6 +80,8 @@ $route['start-a-design-project'] = 'freelance/jobs/startProject';
 $route['start-a-design-contest'] = 'designtourney/projects/startNewContest';
 $route['start-a-design-contest/(:any)'] = 'designtourney/projects/startNewContest/$1';
 
+$route['getting-started'] = "designer_funnel/gettingStarted";
+
 $route['browse'] = "projects/browse";
 $route['browse/projects'] = 'projects/browseContests';
 $route['browse/projects/(:any)'] = 'projects/browseContests/$1';

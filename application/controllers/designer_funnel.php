@@ -1,0 +1,30 @@
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+/**
+ * the Designer Funnel controller
+ *
+ * Manages the Designer Funnel bits
+ *
+ * @package HTW
+ * @subpackage Controllers
+ */
+class Designer_Funnel extends CI_Controller
+{
+  function __construct()
+  {
+    parent::__construct();
+    $this->load->model('designerfunnel', 'guy', true);
+  }
+
+  public function gettingStarted()
+  {
+    $this->guy->read($this->auth_user->id);
+    $data['guy'] = $this->guy;
+
+    $data['assets'] = get_assets('users/home');
+    $data['page_description'] = '';
+    $data['page_title'] = 'Getting Started';
+    $data['view'] = 'designerfunnel/getting-started';
+    $this->load->view('includes/main', $data);
+  }
+
+} // class Desiger_Funnel

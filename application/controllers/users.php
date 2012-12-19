@@ -390,16 +390,6 @@ class Users extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function gettingStarted()
-  {
-
-    $data['assets'] = get_assets('users/home');
-    $data['page_description'] = '';
-    $data['page_title'] = 'Getting Started';
-    $data['view'] = 'users/getting-started';
-    $this->load->view('includes/main', $data);
-  }
-
   /**
   * subscribe
   *
