@@ -145,7 +145,7 @@ class Tag extends BaseModel
   /**
    * get an array of tags of tag_type
    *
-   * If $tag_type is not provided, return tags of type (2, 3)
+   * If $tag_type is not provided, don't filter on tag type.
    *
    * @param array
    */
@@ -490,6 +490,34 @@ class Tag extends BaseModel
       $ci = &get_instance();
       return $ci->db->query($query)->result();
     }, func_get_args());
+  }
+
+  /**
+   * return tag count data
+   *
+   * @param project_type
+   * @return array
+   */
+  public static function tagCount($project_type = null)
+  {
+    if (empty($project_type))
+    {
+      $query = "
+SELECT
+  t.*,
+  tmp.count
+
+FROM tags AS t
+INNER JOIN
+(
+  SELECT tl.tag_id AS id, COUNT(*) AS count
+  FROM tag_links AS tl
+  INNER JOIN projects AS p ON tl.project_id = p.project_id AND p.project_auth_required = 0 AND p.project_visible = 1 AND p.project_deleted = 0
+  GROUP BY tl.tag_id
+) AS tmp ON t.id = tmp.id;
+      ";
+    }
+
   }
 
   private static function fixTagName($name)
