@@ -130,7 +130,7 @@
         <a href="/forum/">Forum</a>
         <? $forumCount = $this->auth_user->countUnreadDiscussions() ?>
         <? if( $forumCount > 0 ): ?>
-          <a href="/forum/" class="messageCount yellow"><?= intval($forumCount) ?></a>
+          <a href="/forum/" class="badge badge-info"><?= intval($forumCount) ?></a>
         <? endif ?>
       </h5>
       <h5>
@@ -141,7 +141,7 @@
         <? endif ?>
         <? $blogCount = $this->auth_user->unread_blog_posts ?>
         <? if( $blogCount ): ?>
-          <a href="/blog/" class="messageCount yellow"><?= intval($blogCount) ?></a>
+          <a href="/blog/" class="badge badge-info"><?= intval($blogCount) ?></a>
         <? endif ?>
       </h5>
       <h5><a href="http://hiretheworld.zendesk.com/">Help</a></h5>

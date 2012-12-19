@@ -81,6 +81,8 @@ $route['start-a-design-contest'] = 'designtourney/projects/startNewContest';
 $route['start-a-design-contest/(:any)'] = 'designtourney/projects/startNewContest/$1';
 
 $route['getting-started'] = "designer_funnel/gettingStarted";
+$route['copyright-policy'] = "designer_funnel/copyright";
+$route['code-of-conduct'] = "designer_funnel/codeOfConduct";
 
 $route['browse'] = "projects/browse";
 $route['browse/projects'] = 'projects/browseContests';

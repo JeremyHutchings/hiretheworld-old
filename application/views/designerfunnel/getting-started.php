@@ -16,12 +16,12 @@
 
     <div class="task <?= ($guy->hasCompleted('copyright_infringement'))?' completed':'' ?>">
       <h2>2. Copying is not cool!</h2>
-      <p>Understand our rules and definitions on copying</p>
+      <p><a href="<?= site_url('copyright-policy') ?>">Understand our rules and definitions on copying</a></p>
     </div>
 
     <div class="task <?= ($guy->hasCompleted('code_of_conduct'))?' completed':'' ?>">
       <h2>3. Read and accept our code of conduct</h2>
-      <p>Understanding the rules will help you be successful</p>
+      <p><a href="<?= site_url('code-of-conduct') ?>">Understanding the rules will help you be successful</a></p>
     </div>
 
     <div class="task <?= ($guy->hasCompleted('portfolio'))?' completed':'' ?>">

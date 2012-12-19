@@ -27,4 +27,20 @@ class Designer_Funnel extends CI_Controller
     $this->load->view('includes/main', $data);
   }
 
+  public function copyright()
+  {
+  }
+
+  public function processCopyrightAgree()
+  {
+  }
+
+  public function codeOfConduct()
+  {
+  }
+
+  public function processCodeOfConductAgree()
+  {
+  }
+
 } // class Desiger_Funnel
