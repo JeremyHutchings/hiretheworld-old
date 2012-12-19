@@ -36,8 +36,18 @@
         <span>I am managing:</span>
       </div>
       <div class="list">
-        <h5 <?= ($view == 'jobs/list')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/jobs/mine/active') ?>">Projects<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
-        <h5 <?= ($view == 'projects/mine' && $user_type == 'client')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/client/all') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
+        <h5 <?= ($view == 'jobs/list')? 'class="current"' : '' ?>>
+          <a href="<?= site_url('freelance/jobs/mine/active') ?>">Projects</a>
+          <? if( $myJobs > 0 ): ?>
+            <a href="<?= site_url('freelance/jobs/mine/active') ?>" class="badge badge-info"><?= $myJobs ?></a>
+          <? endif ?>
+        </h5>
+        <h5 <?= ($view == 'projects/mine' && $user_type == 'client')? 'class="current"' : '' ?>>
+          <a href="<?= site_url('designtourney/projects/mine/client/all') ?>">Contests</a>
+          <? if( $myContests > 0 ): ?>
+            <a href="<?= site_url('designtourney/projects/mine/client/all') ?>" class="badge badge-info"><?= $myContests ?></a>
+          <? endif ?>
+        </h5>
         <h5><a href="<?= site_url('users/myFreelancers') ?>">My Design Team <?= ( $myFreelancers > 0 ) ? ' ('.$myFreelancers.')' : '' ?></a></h5>
       </div>
     </div>

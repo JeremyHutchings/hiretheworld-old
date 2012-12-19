@@ -75,6 +75,10 @@ class Assignments extends CI_Controller
       $data['assets']['category'] = 'browse';
       $data['sidebar'] = '';
 
+      $this->load->model('designerfunnel', 'guy', true);
+      $this->guy->read($this->auth_user->id);
+      $data['guy'] = $this->guy;
+
       $this->load->view('includes/main', $data);
     }
     else

@@ -48,6 +48,11 @@ class Notifications extends CI_Controller {
     $data['page_title'] = "Notifications".(($pageName)?" &raquo; $pageName":"");
     $data['page_description'] = '';
     $data['sidebar']    = '';
+
+    $this->load->model('designerfunnel', 'guy', true);
+    $this->guy->read($this->auth_user->id);
+    $data['guy']        = $this->guy;
+
     $data['assets']     = get_assets('notifications/index');
 
     $this->load->view('includes/main', $data);

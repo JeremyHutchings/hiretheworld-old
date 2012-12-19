@@ -137,6 +137,10 @@ class Home extends CI_Controller {
     $data['split_point'] = ceil(sizeof($skills) / 3);  //The amount of skills in each column.
     $data['skills'] = array("Graphic Design" => $skills);
 
+    $this->load->model('designerfunnel', 'guy', true);
+    $this->guy->read($this->auth_user->id);
+    $data['guy'] = $this->guy;
+
     $data['page_title'] ='My Home';
     $data['page_description'] = '';
     $data['sidebar'] = '';
@@ -160,6 +164,10 @@ class Home extends CI_Controller {
     {
       $data['application_id'] = $application_id;
     }
+
+    $this->load->model('designerfunnel', 'guy', true);
+    $this->guy->read($this->auth_user->id);
+    $data['guy'] = $this->guy;
 
     $data['page_title'] ='Expectations of HireTheWorld';
     $data['page_description'] = '';

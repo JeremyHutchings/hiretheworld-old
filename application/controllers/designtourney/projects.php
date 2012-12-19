@@ -1757,6 +1757,11 @@ class Projects extends CI_Controller {
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
     $data['sidebar'] = '';
+
+    $this->load->model('designerfunnel', 'guy', true);
+    $this->guy->read($this->auth_user->id);
+    $data['guy'] = $this->guy;
+
     $data['assets'] = get_assets('projects/mine');
     if( $user_type == 'client' )
       $data['assets']['category'] = 'start-a-contest';

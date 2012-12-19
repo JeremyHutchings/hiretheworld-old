@@ -1812,6 +1812,11 @@ class Users extends CI_Controller {
       $data['start_date'] = $start_date;
       $data['filter_tab'] = 'activities';
       $data['sidebar']    = '';
+      
+      $this->load->model('designerfunnel', 'guy', true);
+      $this->guy->read($this->auth_user->id);
+      $data['guy'] = $this->guy;
+      
       $data['end_date'] = $end_date;
       $data['financialObject'] = $this->invoice;
       $data['projectObject'] = $this->systemproject;
@@ -1872,6 +1877,11 @@ class Users extends CI_Controller {
       $data['filter_tab'] = 'payments';
       $data['assets'] = get_assets('users/paymentMethods');
       $data['sidebar']    = '';
+      
+      $this->load->model('designerfunnel', 'guy', true);
+      $this->guy->read($this->auth_user->id);
+      $data['guy'] = $this->guy;
+      
       $data['view'] = 'users/financials';
       $data['view_tab'] = 'users/payment-methods';
 
@@ -2035,6 +2045,11 @@ class Users extends CI_Controller {
           $data['filter_tab'] = 'payments';
           $data['assets'] = get_assets('users/paymentMethods');
           $data['sidebar']    = '';
+          
+          $this->load->model('designerfunnel', 'guy', true);
+          $this->guy->read($this->auth_user->id);
+          $data['guy'] = $this->guy;
+      
           $data['view'] = 'users/financials';
           $data['view_tab'] = 'users/verify-payment-method';
 
@@ -2326,6 +2341,9 @@ class Users extends CI_Controller {
       $data['types'] = withdrawalMethod::$_TYPES;
       $data['assets'] = get_assets('users/withdrawalMethods');
       $data['sidebar']    = '';
+      $this->load->model('designerfunnel', 'guy', true);
+      $this->guy->read($this->auth_user->id);
+      $data['guy'] = $this->guy;
       $data['view'] = 'users/financials';
       $data['view_tab'] = 'users/withdrawal-methods';
 
@@ -2608,6 +2626,11 @@ class Users extends CI_Controller {
       $data['page_description'] = '';
       $data['page_num'] = $page;
       $data['sidebar'] = '';
+
+      $this->load->model('designerfunnel', 'guy', true);
+      $this->guy->read($this->auth_user->id);
+      $data['guy'] = $this->guy;
+ 
       $data['assets'] = get_assets('users/myFreelancers');
       $this->load->view('includes/main', $data);
     }

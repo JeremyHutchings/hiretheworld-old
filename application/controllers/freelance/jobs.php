@@ -31,6 +31,10 @@ class Jobs extends CI_Controller {
     {
       $this->history->push('freelance/jobs/');
 
+      $this->load->model('designerfunnel', 'guy', true);
+      $this->guy->read($this->auth_user->id);
+      $data['guy'] = $this->guy;
+
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
       $data['jobs'] = $this->job->get(

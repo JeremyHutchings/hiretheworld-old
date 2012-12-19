@@ -47,6 +47,11 @@ class Messages extends CI_Controller {
     $data['view_tab']   = "messages/$page";
     $data['page_title'] = "Messages &raquo; $pageName";
     $data['page_description'] = '';
+
+    $this->load->model('designerfunnel', 'guy', true);
+    $this->guy->read($this->auth_user->id);
+    $data['guy'] = $this->guy;
+
     $data['sidebar'] ='';
     $data['assets']     = get_assets('messages/index');
     $this->load->view('includes/main', $data);
@@ -242,6 +247,10 @@ class Messages extends CI_Controller {
     $data['page_title'] ='Messages &raquo; '.$this->message->subject;
     $data['page_description'] = '';
     $data['sidebar'] = '';
+
+    $this->load->model('designerfunnel', 'guy', true);
+    $this->guy->read($this->auth_user->id);
+    $data['guy'] = $this->guy;
 
     $this->load->view('includes/main', $data);
   }
