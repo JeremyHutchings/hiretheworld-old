@@ -54,7 +54,7 @@
         <span>I am working on:</span>
       </div>
       <div class="list">
-        <h5 <?= ($view == 'users/getting-started' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('users/gettingStarted/') ?>">Getting Started</a></h5>
+        <h5 <?= ($view == 'users/getting-started')? 'class="current"' : '' ?>><a href="<?= site_url('users/gettingStarted/') ?>">Getting Started</a></h5>
         <h5 <?= ($view == 'applications/list' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/') ?>">Project Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
         <h5 <?= ($view == 'projects/mine' && $user_type == 'provider')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $auth_dt_user->numberOfContests('provider', 'active'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
         <h5 <?= ($view == 'applications/list' && $filter_tab == 'hired')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/assignments/mine/') ?>">My Work<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
