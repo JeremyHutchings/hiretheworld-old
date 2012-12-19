@@ -45,10 +45,18 @@ class Designer_Funnel extends CI_Controller
 
   public function codeOfConduct()
   {
+    $data['assets'] = get_assets('designerfunnel/code-of-conduct');
+    $data['page_description'] = '';
+    $data['page_title'] = 'Code of Conduct';
+    $data['view'] = 'designerfunnel/code-of-conduct';
+    $this->load->view('includes/main', $data);
   }
 
   public function processCodeOfConductAgree()
   {
+    $this->guy->read($this->input->post('id'));
+    $this->guy->setCompleted('code_of_conduct');
+    redirect(site_url('getting-started'));
   }
 
 } // class Desiger_Funnel

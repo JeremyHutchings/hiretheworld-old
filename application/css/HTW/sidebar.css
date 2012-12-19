@@ -349,3 +349,91 @@
   top: 48px;
   cursor: help;
 }
+
+.badge{float:right;}.label,.badge{display:inline-block;padding:2px 4px;font-size:13.5px;font-weight:bold;line-height:14px;color:;vertical-align:baseline;white-space:nowrap;text-shadow:0 -1px 0 rgba(0,0,0,0.25);background-color:#dcdcdc;}.label{-webkit-border-radius:3px;-moz-border-radius:3px;border-radius:3px;}.badge{padding-left:9px;padding-right:9px;-webkit-border-radius:9px;-moz-border-radius:9px;border-radius:9px;}a.label,a.badge,a.label:hover,a.badge:hover{color:#fff;text-decoration:none !important;cursor:pointer;}.label-important,.badge-important{background-color:#b94a48;}.label-important[href],.badge-important[href]{background-color:#953b39;}.label-warning,.badge-warning{background-color:#f89406;}.label-warning[href],.badge-warning[href]{background-color:#c67605;}.label-success,.badge-success{background-color:#468847;}.label-success[href],.badge-success[href]{background-color:#356635;}.label-info,.badge-info{background-color:#3a87ad;}.label-info[href],.badge-info[href]{background-color:#2d6987;}.btn .label,.btn .badge{position:relative;top:-1px;}.btn-mini .label,.btn-mini .badge{top:0;}
+/*
+ * the above line is generated from the less below. One day, when the sidebar is v2 friendly, you can take all this out, and the world will be yours.
+.badge { float: right; }
+
+// RIPPED FROM BOOTSTRAP/LABELS-BADGES.LESS
+// REPLACED VARIABLES WITH ACTUAL STUFF
+//
+// Labels and badges
+// --------------------------------------------------
+
+
+// Border Radius
+.border-radius(@radius) {
+  -webkit-border-radius: @radius;
+     -moz-border-radius: @radius;
+          border-radius: @radius;
+}
+
+// Base classes
+.label,
+.badge {
+  display: inline-block;
+  padding: 2px 4px;
+  font-size: 13.5px; // font-size: @baseFontSize * .846;
+  font-weight: bold;
+  line-height: 14px; // ensure proper line-height if floated
+  color: @white;
+  vertical-align: baseline;
+  white-space: nowrap;
+  text-shadow: 0 -1px 0 rgba(0,0,0,.25);
+  background-color: #dcdcdc;
+}
+// Set unique padding and border-radii
+.label {
+  -webkit-border-radius: 3px;
+     -moz-border-radius: 3px;
+          border-radius: 3px;
+}
+.badge {
+  padding-left: 9px;
+  padding-right: 9px;
+  -webkit-border-radius: 9px;
+     -moz-border-radius: 9px;
+          border-radius: 9px;
+}
+
+// Hover state, but only for links
+a.label, a.badge, a.label:hover, a.badge:hover {
+  color: #fff;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+
+// Colors
+// Only give background-color difference to links (and to simplify, we don't qualifty with `a` but [href] attribute)
+.label,
+.badge {
+  // Important (red)
+  &-important         { background-color: #b94a48; }
+  &-important[href]   { background-color: darken(#b94a48, 10%); }
+  // Warnings (orange)
+  &-warning           { background-color: #f89406; }
+  &-warning[href]     { background-color: darken(#f89406, 10%); }
+  // Success (green)
+  &-success           { background-color: #468847; }
+  &-success[href]     { background-color: darken(#468847, 10%); }
+  // Info (turquoise)
+  &-info              { background-color: #3a87ad; }
+  &-info[href]        { background-color: darken(#3a87ad, 10%); }
+}
+
+// Quick fix for labels/badges in buttons
+.btn {
+  .label,
+  .badge {
+    position: relative;
+    top: -1px;
+  }
+}
+.btn-mini {
+  .label,
+  .badge {
+    top: 0;
+  }
+}
+*/

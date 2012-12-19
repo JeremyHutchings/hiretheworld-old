@@ -60,8 +60,10 @@ class Home extends CI_Controller {
 
       $this->load->model('fr_user', 'fr_user', true);
       $this->load->model('dt_user', 'dt_user', true);
+      $this->load->model('designerfunnel', 'guy', true);
       $this->fr_user->read($this->auth_user->id);
       $this->dt_user->read($this->auth_user->id);
+      $this->guy->read($this->auth_user->id);
       $this->load->model('notification', 'notification', true);
       $this->load->model('job', 'job', true);
       $this->load->model('project', 'project', true);
@@ -94,6 +96,7 @@ class Home extends CI_Controller {
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;
+      $data['guy'] = $this->guy;
       $data['contestObject'] = $this->project;
       $data['winnerObject'] = $this->projectWinner;
       $data['notifications'] = $this->notification->forUser( $this->auth_user, 5, true );
