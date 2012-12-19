@@ -885,7 +885,7 @@ function get_assets($path)
     /* assets for designer funnel */
     case 'designerfunnel/getting-started':
       $assets['style_sheets'] = array_merge($listCSS, array('designerfunnel/getting-started.less'));
-      $assets['scripts'] = array('users/announcement-widget.js', 'jquery/jquery.cycle.all.js', 'HTW/widget.js', 'users/path-freelance.js', 'jquery/tristatecheck.min.js');
+      $assets['scripts'] = array('users/announcement-widget.js');
       $assets['category'] = 'home';
       break;
 

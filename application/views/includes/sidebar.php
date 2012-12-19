@@ -54,7 +54,12 @@
         <span>I am working on:</span>
       </div>
       <div class="list">
-        <h5 <?= ($view == 'designerfunnel/getting-started')? 'class="current"' : '' ?>><a href="<?= site_url('getting-started/') ?>">Getting Started</a></h5>
+        <h5 <?= ($view == 'designerfunnel/getting-started')? 'class="current"' : '' ?>>
+          <a href="<?= site_url('getting-started/') ?>">Getting Started</a>
+          <? if( $guy->sectionsRemaining() > 0 ): ?>
+            <a href="<?= site_url('getting-started') ?>" class="badge badge-warning"><?= intval($guy->sectionsRemaining()) ?></a>
+          <? endif ?>
+        </h5>
         <h5 <?= ($view == 'applications/list' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/') ?>">Project Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
         <h5 <?= ($view == 'projects/mine' && $user_type == 'provider')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $auth_dt_user->numberOfContests('provider', 'active'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
         <h5 <?= ($view == 'applications/list' && $filter_tab == 'hired')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/assignments/mine/') ?>">My Work<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
@@ -118,7 +123,7 @@
         <a href="<?= site_url('browse/projects/OPEN') ?>" title="Find Jobs &amp; Contests">Browse</a>
         <? $projectCount = $this->auth_user->new_projects ?>
         <? if( $this->auth_user->isProvider() and ($projectCount > 0) ): ?>
-          <a href="<?= site_url('browse/projects/OPEN') ?>" class="messageCount yellow"><?= intval($projectCount) ?></a>
+          <a href="<?= site_url('browse/projects/OPEN') ?>" class="badge badge-info"><?= intval($projectCount) ?></a>
         <? endif ?>
         </h5>
       <h5>

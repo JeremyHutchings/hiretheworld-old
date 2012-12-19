@@ -68,6 +68,13 @@ class DesignerFunnel extends BaseModel
     $this->save();
   }
 
+  public function sectionsRemaining()
+  {
+    // php arithmetic!
+    $sections = $this->profile + $this->copyright_infringement + $this->code_of_conduct + $this->portfolio + $this->entry;
+    return (5 - $sections);
+  }
+
   public function validateChild()
   {
     $valid = true;
