@@ -43,6 +43,31 @@ class DesignerFunnel extends BaseModel
     }
   }
 
+  function setCompleted($section)
+  {
+    switch ($section)
+    {
+    case 'profile':
+      $this->profile = true;
+      break;
+    case 'copyright_infringement':
+      $this->copyright_infringement = true;
+      break;
+    case 'code_of_conduct':
+      $this->code_of_conduct = true;
+      break;
+    case 'portfolio':
+      $this->portfolio = true;
+      break;
+    case 'entry':
+      $this->entry = true;
+      break;
+    default:
+      break;
+    }
+    $this->save();
+  }
+
   public function validateChild()
   {
     $valid = true;

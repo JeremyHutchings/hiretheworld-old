@@ -882,6 +882,13 @@ function get_assets($path)
       $assets['style_version'] = 2;
       break;
 
+    /* assets for designer funnel */
+    case 'designerfunnel/getting-started':
+      $assets['style_sheets'] = array_merge($listCSS, array('designerfunnel/getting-started.less'));
+      $assets['scripts'] = array('users/announcement-widget.js', 'jquery/jquery.cycle.all.js', 'HTW/widget.js', 'users/path-freelance.js', 'jquery/tristatecheck.min.js');
+      $assets['category'] = 'home';
+      break;
+
     /* assets for settings controller */
     case 'settings/settings':
       $assets['style_sheets'] = array_merge($listCSS, array('users/connect.css', 'users/settings.css', 'HTW/popup.css'));

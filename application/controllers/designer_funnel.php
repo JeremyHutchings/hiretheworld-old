@@ -20,7 +20,7 @@ class Designer_Funnel extends CI_Controller
     $this->guy->read($this->auth_user->id);
     $data['guy'] = $this->guy;
 
-    $data['assets'] = get_assets('users/home');
+    $data['assets'] = get_assets('designerfunnel/getting-started');
     $data['page_description'] = '';
     $data['page_title'] = 'Getting Started';
     $data['view'] = 'designerfunnel/getting-started';

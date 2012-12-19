@@ -9,27 +9,27 @@
 
     <p>To get started:</p>
 
-    <div class="<?= ($guy->hasCompleted('profile'))?'completed':'' ?>">
+    <div class="task <?= ($guy->hasCompleted('profile'))?' completed':'' ?>">
       <h2>1. Create your public profile</h2>
       <p>Upload a professional avatar and write a short bio that will impress your clients</p>
     </div>
 
-    <div class="<?= ($guy->hasCompleted('profile'))?'completed':'' ?>">
+    <div class="task <?= ($guy->hasCompleted('copyright_infringement'))?' completed':'' ?>">
       <h2>2. Copying is not cool!</h2>
       <p>Understand our rules and definitions on copying</p>
     </div>
 
-    <div class="<?= ($guy->hasCompleted('profile'))?'completed':'' ?>">
+    <div class="task <?= ($guy->hasCompleted('code_of_conduct'))?' completed':'' ?>">
       <h2>3. Read and accept our code of conduct</h2>
-      <p>Understandnig the rules will help you be successful</p>
+      <p>Understanding the rules will help you be successful</p>
     </div>
 
-    <div class="<?= ($guy->hasCompleted('profile'))?'completed':'' ?>">
+    <div class="task <?= ($guy->hasCompleted('portfolio'))?' completed':'' ?>">
       <h2>4. Create a beautiful portfolio</h2>
-      <p>Attract our top clients by showing off your creativity -- upload previous projects that you have designed! (Upload one image to yoru portfolio to complete this task)</p>
+      <p>Attract our top clients by showing off your creativity -- upload previous projects that you have designed! (Upload one image to your portfolio to complete this task)</p>
     </div>
 
-    <div class="<?= ($guy->hasCompleted('profile'))?'completed':'' ?>">
+    <div class="task <?= ($guy->hasCompleted('entry'))?' completed':'' ?>">
       <h2>5. Submit your first design to a contest</h2>
       <p>Start earning money and attracting new clients by showing the world your talent (Upload one design to a contest to complete this task)</p>
     </div>
