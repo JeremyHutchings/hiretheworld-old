@@ -3024,36 +3024,42 @@ class Project extends BaseProject
   }
 
   /**
-   * get the last entry submitted by $freelancer_id
+   * get the lastest entry by a designer
    *
-   * @return object|null
+   * Get the latest non-deleted entry by $designer_id.  If all the
+   * entries are deleted, return the latest deleted entry.
+   *
+   * @param integer
+   * @param bool
+   * @return object
    */
-  public function getLastEntry($freelancer)
+  public function latestEntryByDesigner($designer_id, $include_deleted = false)
   {
-    $freelancer_id = (is_object($freelancer)) ? $freelancer->id : $freelancer;
+    $designer_id = ((!empty($designer_id)) && is_object($designer_id) && ($designer_id instanceof HTW_User)) ? $designer_id->id : $designer_id;
+    $include_deleted = ($include_deleted) ? 1 : 0;
 
     $ci = &get_instance();
 
     $ci->db->where('project_id', $this->id);
-    $ci->db->where('designer_id', $freelancer_id);
-    $ci->db->where('deleted', 0);
-    $ci->db->select_max('id');
-    $id = $ci->db->get('dt_entries')->row()->id;
+    $ci->db->where('designer_id', $designer_id);
+    $ci->db->where('deleted', $include_deleted);
+    $ci->db->order_by('id', 'DESC');
+    $ci->db->limit(1);
+    $result = $ci->db->get('dt_entries')->row();
 
-    $entryObj = null;
-    if (!empty($id))
+    if (count($result))
     {
       $entryObj = $ci->load->model_temp('entry', true);
-      $entryObj->read($id);
+      $entryObj->load($result);
 
-      if (!$entryObj->exists())
-      {
-        $entryObj = null;
-      }
-
+      return $entryObj;
+    }
+    elseif (!$include_deleted)
+    {
+      return $this->latestEntryByDesigner($designer_id, true);
     }
 
-    return $entryObj;
+    return null;
   }
 
   /**
@@ -3093,43 +3099,6 @@ class Project extends BaseProject
     $ci = &get_instance();
 
     return (empty($entry_numbers)) ? array() : $ci->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
-  }
-
-  /**
-   * get the lastest entry by a designer
-   *
-   * Get the latest non-deleted entry by $designer_id.  If all the
-   * entries are deleted, return the latest deleted entry.
-   *
-   * @param integer
-   * @param bool
-   * @return object
-   */
-  public function latestEntryByDesigner($designer_id, $include_deleted = false)
-  {
-    $include_deleted = ($include_deleted) ? 1 : 0;
-
-    $ci = &get_instance();
-    $entryObj = $ci->load->model_temp('entry', true);
-
-    $ci->db->where('project_id', $this->id);
-    $ci->db->where('designer_id', $designer_id);
-    $ci->db->where('deleted', $include_deleted);
-    $ci->db->order_by('id', 'DESC');
-    $ci->db->limit(1);
-    $result = $ci->db->get('dt_entries')->row();
-
-    if (count($result) > 0)
-    {
-      $entryObj->load($result);
-      return $entryObj;
-    }
-    elseif (!$include_deleted)
-    {
-      return $this->latestEntryByDesigner($designer_id, true);
-    }
-
-    return null;
   }
 
   /**
@@ -3191,6 +3160,18 @@ class Project extends BaseProject
     $niche_array = array();
     foreach ($niches as $row) {
       $niche_array[] = $row->mkt_metadata_niche_id;
+    }
+    return $niche_array;
+  }
+
+  public function getNicheNames()
+  {
+    $ci = &get_instance();
+
+    $niches = $ci->db->select('niche_name')->join('mkt_metadata_niches', 'mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
+    $niche_array = array();
+    foreach ($niches as $row) {
+      $niche_array[] = $row->niche_name;
     }
     return $niche_array;
   }
@@ -3315,7 +3296,10 @@ class Project extends BaseProject
     $ci->load->model('portfolioItem', 'pItem', true);
     $ci->load->model('dt_user', 'dt_user', true);
     $ci->load->model('entry', 'entry', true);
+    $ci->load->model_temp('tag', true);
 
+    $product_tag = $this->getContestTypeName();
+    $niches = $this->getNicheNames();
     $designers = $this->designers(); // returns objects containing designer_ids
 
     foreach ($designers as $designer)
@@ -3349,7 +3333,28 @@ class Project extends BaseProject
           $ci->pItem->sort_order = $sort_order++;
           $ci->pItem->save();
 
+          // make with the product type tag
+          $ci->pItem->setTags(array($product_tag), Tag::$_TYPES['project_type']);
+
           if (!isset($cover_item_id)) $cover_item_id = $ci->pItem->id;
+        }
+
+        // convert niches to tags, if there are any
+        if (!empty($niches))
+        {
+          $ci->pSet->setTags($niches, Tag::$_TYPES['industry']);
+        }
+
+        // set adjective tags
+        $adjectives = array();
+        // add a winning-entry tag to winners
+        if ($e->isWinner())
+        {
+          $adjectives[] = "contest-winner";
+        }
+        if (!empty($adjectives))
+        {
+          $ci->pItem->setTags($adjectives, Tag::$_TYPES['adjective']);
         }
 
         $ci->pSet->cover_item_id = $cover_item_id;

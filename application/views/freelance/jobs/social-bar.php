@@ -8,7 +8,8 @@ if( !$job->has('sej') and !$job->private and $job->published() )
   $this->session->set_userdata('social_ref', 'project-description');
   // If the employer has not shared on two networks, then set incentives message
 
-  if( $this->auth_user->owns($job) )
+  // remove incentives
+  if(0 && $this->auth_user->owns($job))
   {
     $sc = $job->socialClicks( array('by_network'=>true, 'start_date'=>$job->publish_date) );
     if( $job->hasIncentive() )

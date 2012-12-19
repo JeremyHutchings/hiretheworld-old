@@ -270,7 +270,7 @@
                                     <a href="<?= $projectWinner->entry()->contract()->link() ?>">Download Contract</a>
                                   </div>
                                   <div class="span offset7">
-                                    <a href="<?= profileLink($projectWinner->entry()->designer(), '#hire-me') ?>" class="action btn btn-primary">
+                                    <a href="<?= site_url('freelance/jobs/hire/' . $projectWinner->entry()->designer()->user_name) ?>" class="action btn btn-primary">
                                       Hire <?= $projectWinner->entry()->designer()->_html->displayName() ?> For More Work!
                                     </a>
                                     <br />

@@ -1759,6 +1759,7 @@ class Assignments extends CI_Controller
             }
 
             $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
+            $this->assignment->provider()->setMinWithdrawableDate();
 
             $this->load->model('notification', 'notification', true);
             $this->notification->fundPayment($this->assignment, $this->invoice->rawTotal());
@@ -2270,6 +2271,7 @@ class Assignments extends CI_Controller
           if( $this->operation->transferFRAutobill($this->invoice) )
           {
             $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
+            $this->assignment->provider()->setMinWithdrawableDate();
           }
           else
           {
@@ -2303,6 +2305,7 @@ class Assignments extends CI_Controller
               Ledger::markTransferCompleted($transaction_id);
 
               $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($this->invoice->rawTotal()));
+              $this->assignment->provider()->setMinWithdrawableDate();
 
               $this->load->model('notification', 'notification', true);
               $this->notification->acceptPayment($this->assignment, $this->invoice->rawTotal());
@@ -2635,6 +2638,7 @@ class Assignments extends CI_Controller
 
           $this->notification->fundPayment($this->assignment, $amount);
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount) . ' and ended the project "' . $this->assignment->application()->provider_title . '".  If you have further suggestions, please let us know in our <a href="' . site_url('forum') . '">forum</a>');
+          $this->assignment->provider()->setMinWithdrawableDate();
         }
         else
         {

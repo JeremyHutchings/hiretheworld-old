@@ -237,7 +237,7 @@ class PortfolioItem extends BaseProject
   {
     $ci = &get_instance();
     $ci->load->model('tag');
-    return $this->tag->setAllTagsForThing($this->spid, $tags, $type);
+    $this->tag->setAllTagsForThingByType($this->spid, $tags, $type);
   }
 
   // VISIBILITY FUNCTIONS
@@ -318,7 +318,7 @@ class PortfolioItem extends BaseProject
   public function project_get_parent_id()
   {
     $parent = $this->parentSet();
-    return (empty($parent) || (!$parent->exists())) ? '(null)' : $parent->project_get_project_id();
+    return (empty($parent) || (!$parent->exists())) ? '(null)' : $parent->spid;
   }
 
   /**

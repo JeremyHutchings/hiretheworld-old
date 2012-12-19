@@ -1267,7 +1267,6 @@ class Users extends CI_Controller {
    */
   function profile($username = '', $tab = null, $filter_by_tag_name = null, $filter_by_tag_type = null)
   {
-    enable_profiler(true);
     if (empty($username))
     {
       if (!$this->auth_user->loggedIn())
@@ -1369,8 +1368,8 @@ class Users extends CI_Controller {
 
     }
 
-    $tag_exists = $this->tag->readByName($filter_by_tag_name, $filter_by_tag_type);
-    if ((isset($filter_by_tag_name) && isset($filter_by_tag_type)) && $tag_exists) {
+    if ($this->tag->readByName($filter_by_tag_name, $filter_by_tag_type))
+    {
       $data['filter_by_tag_id'] = $this->tag->id;
     }
 
@@ -1378,9 +1377,9 @@ class Users extends CI_Controller {
     $data['batch_ratings'] = Rating::batch_ratings($this->user->id, extract_subelements_from_array($data['activities'], 'spid'));
     $data['numberOfActivities'] = $this->countNumberOfReviews($data['activities'], $data['batch_ratings']);
 
-    $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
-    $data['keyword_description'] = remove_symbol($this->user->keyword_description);
-    $data['input_keyword'] = get_keywords($this->user->keyword_description);
+    //$data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
+    //$data['keyword_description'] = remove_symbol($this->user->keyword_description);
+    //$data['input_keyword'] = get_keywords($this->user->keyword_description);
 
     // user views and loves
     $project_id = $this->user->spid;
@@ -1398,19 +1397,21 @@ class Users extends CI_Controller {
     $data['featured'] = $this->user->featuredPortfolio();
     $data['portfolio'] = (isset($data['filter_by_tag_id'])) ? $this->user->portfolio($data['filter_by_tag_id']) : $this->user->portfolio();
 
-    $tab = (empty($tab)) ? 'portfolio' : $tab;
+    $tab = (!empty($tab)) ? $tab : ( (!empty($data['featured'])) ? 'featured' : ( (!empty($data['portfolio'])) ? 'portfolio' : 'feedback' ));
+
     switch ($tab)
     {
       case 'featured' :
         if ((!empty($data['featured'])) || ($data['owns']))
         {
-
-          break;
+          // steamroll the portfolio data but we want everything else the same
+          $data['portfolio'] = $data['featured'];
         }
+      case 'tag' :
       case 'portfolio' :
         if ((!empty($data['portfolio'])) || ($data['owns']))
         {
-          $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id);
+          $data['portfolio_tags'] = $this->tag->getTagsForPortfolio($this->user->id, Tag::$_TYPES['project_type']);
 
           $set_ids = extract_subelements_from_array($data['portfolio'], 'id');
 
@@ -1426,6 +1427,9 @@ class Users extends CI_Controller {
           $data['user_views'] = Project_View::statusByProject(null, $project_ids);
           $data['project_loves'] = Project_Love::countByProject($project_ids);
           $data['project_views'] = Project_View::countByProject($project_ids);
+
+          // tags are for portfolios
+          if ($tab == 'tag') $tab = 'portfolio';
 
           break;
         }

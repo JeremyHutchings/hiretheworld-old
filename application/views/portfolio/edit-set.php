@@ -21,37 +21,33 @@
 
 
       <div id="set-action-btns">
-        <? if (!$set->isContest()): ?><a href="#upload-file-box" id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a>
-        <a id="delete-set" class="btn btn-large"><i class="icon-trash"></i> Delete Set</a><? endif ?>
+        <? if (!$set->isContest()): ?><a href="#upload-file-box" id="upload" class="btn btn-large btn-primary"><i class="icon-upload-alt"></i> Upload Items</a><? endif ?>
+        <a id="feature-set" class="btn btn-large btn-warning">
+          <? if ($set->isFeatured()): ?><i class="icon-bookmark"></i> Unfeature<? else: ?><i class="icon-bookmark-empty"></i> Feature<? endif ?>
+        </a>
+        <? if (!$set->isContest()): ?><a id="delete-set" class="btn btn-large"><i class="icon-trash"></i> Delete</a><? endif ?>
         <a id="hide-set" class="btn btn-large">
-          <? if ($set->isVisible()): ?><i class="icon-eye-open"></i> Hide Set<? else: ?><i class="icon-eye-close"></i> Show Set<? endif ?>
-          </a>
+          <? if ($set->isVisible()): ?><i class="icon-eye-open"></i> Hide<? else: ?><i class="icon-eye-close"></i> Show<? endif ?>
+        </a>
       </div>
 
       <div class="row">
 
         <div class="span9" id="set-content">
 
-          <div id="items-container">
+          <div id="items-container" class="<?= (!$set->isContest())?'active':'' ?>">
 
             <? if (!empty($items)): ?>
               <? foreach ($items as $item): ?>
                 <? $item = $pItemObj->load($item); ?>
                 <div class="item-wrapper row" id="item_<?= $item->id ?>">
 
-                  <? if (!$set->isContest()): ?>
-                    <div class="handle hide">
-                      <i class="icon-arrow-up"></i>
-                      <i class="icon-arrow-down"></i>
-                    </div>
-                  <? endif ?>
-
                   <div class="thumb pull-left<? if ($item->isCover()): ?> set-cover<? endif ?> span2">
                     <div class="hidden-item-overlay<? if($item->isVisible()): ?> hide<? endif ?>"><p>Hidden</p></div>
                     <img class="img-rounded" src="<?= $item->file()->thumb() ?>" />
                   </div>
                   <? if ($item->isCover()): ?>
-                    <span class="tooltip-content hide">This image is the cover for this set. You can't hide or delete this image. To change the cover, drag another image into the top spot!</span>
+                    <span class="tooltip-content hide">This image is the cover for this set. You can't hide or delete this image. <? if(!$set->isContest()): ?>To change the cover, drag another image into the top spot!<? endif ?></span>
                   <? endif ?>
 
                   <div class="item-info span5">
@@ -111,11 +107,12 @@
               </div>
               <div id="upload-file-box">
                 <p class="text-center"><a href="#" id="file-open-link"><i class="icon-upload-alt icon-large"></i> Click here to Upload an Item</a>
-                <p> (jpg, gif, png allowed)</p>
+                <p class="text-center"> (jpg, gif, png allowed)</p>
                 <input type="file" id="upload_button" class="hide" name="file" />
               </div>
             <? endif ?>
           </div>
+          <span class="tooltip-content hide">Click and drag to reorder your items!</span>
 
         </div>
 
@@ -126,6 +123,7 @@
               <div id="contest-hint"><i class="icon-trophy"></i> Generated from contest</div>
               <span class="tooltip-content hide">Since this set was generated from a completed contest, you can't reorder or delete images. The images are ordered according to how the contest-holder ranked them. You also can't delete the set, but you can hide it from public view.</span>
             <? endif ?>
+            <div id="featured-hint"><? if($set->isFeatured()): ?><i class="icon-bookmark"></i> This set is featured<? endif ?></div>
             <? if($set->isVisible()): ?>
               <div id="visibility-hint"><i class="icon-eye-open"></i> Visible to others</div>
             <? else: ?>

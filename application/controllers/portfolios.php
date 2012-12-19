@@ -18,6 +18,10 @@ class Portfolios extends CI_Controller {
     $this->load->model('entry', 'entry', true);
   }
 
+  /****************************************************************
+   * SET FUNCTIONALITY
+   ****************************************************************/
+
   /**
    * viewSet loads a portfolio set
    *
@@ -162,13 +166,14 @@ class Portfolios extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in to make changes to this set.');
       redirect(site_url(createPortfolioURL($this->pSet) . 'edit'));
-      return;
+
+      // need to exit because this method is called from another method
+      exit_cleanup();
     }
   }
 
   public function saveSet()
   {
-
     $this->checkOwnership();
 
     if ( !empty( $_FILES ) )
@@ -182,8 +187,8 @@ class Portfolios extends CI_Controller {
     $this->pSet->save();
 
     $this->load->model('tag');
-    $this->tag->setAllTagsForThing($this->pSet->spid, $this->input->post('industry-tags'), Tag::$_TYPES['industry']);
-    $this->tag->setAllTagsForThing($this->pSet->spid, $this->input->post('adjective-tags'), Tag::$_TYPES['adjective']);
+    $this->tag->setAllTagsForThingByType($this->pSet->spid, $this->input->post('industry-tags'), Tag::$_TYPES['industry']);
+    $this->tag->setAllTagsForThingByType($this->pSet->spid, $this->input->post('adjective-tags'), Tag::$_TYPES['adjective']);
 
     foreach(array_keys($this->input->post()) as $field_name)
     {
@@ -202,8 +207,6 @@ class Portfolios extends CI_Controller {
     redirect(createPortfolioURL($this->pSet));
   }
 
-
-
   public function hideSet($set_id)
   {
     $this->pSet->read($set_id);
@@ -215,6 +218,43 @@ class Portfolios extends CI_Controller {
     $this->pSet->read($set_id);
     $this->pSet->show();
   }
+
+  public function processFeaturedSetsOrder()
+  {
+    $sets = $this->input->post('set');
+    $sets_order = array();
+    // we want to order them in reverse because the display function sorts them in desc order
+    $index = count($sets);
+    foreach($sets as $set)
+    {
+      $sets_order[] = array('id' => $set, 'sort_order' => $index--);
+    }
+    PortfolioSet::changeFeaturedSetsOrder($sets_order);
+  }
+
+  public function deleteSet($set_id)
+  {
+    $this->pSet->read($set_id);
+    $this->pSet->delete();
+    $this->session->set_usermsg(2, 'Set successfully deleted.');
+    redirect(site_url('profile/' . $this->pSet->owner()->user_name));
+  }
+
+  public function featureSet($set_id)
+  {
+    $this->pSet->read($set_id);
+    $this->pSet->featureMe();
+  }
+
+  public function unfeatureSet($set_id)
+  {
+    $this->pSet->read($set_id);
+    $this->pSet->unfeatureMe();
+  }
+
+  /****************************************************************
+   * ITEM FUNCTIONALITY
+   ****************************************************************/
 
   public function hideItem($item_id)
   {
@@ -242,14 +282,6 @@ class Portfolios extends CI_Controller {
     // update cover item
     $this->pItem->read($items[0]);
     $this->pItem->parentSet()->setCoverItem($items[0]);
-  }
-
-  public function deleteSet($set_id)
-  {
-    $this->pSet->read($set_id);
-    $this->pSet->delete();
-    $this->session->set_usermsg(2, 'Set successfully deleted.');
-    redirect(site_url('profile/' . $this->pSet->owner()->user_name));
   }
 
   public function deleteItem($item_id)
@@ -289,10 +321,11 @@ class Portfolios extends CI_Controller {
         {
           $this->file->createThumb();
           $this->pItem->file_id = $ret['file']['id'];
-          $this->pItem->sort_order = $this->pSet->getNextNumber();
+          $this->pItem->sort_order = $this->pSet->getNextItemNumber();
           $this->pItem->save();
 
           $data['file'] = $ret['file'];
+          $data['item_id'] = $this->pItem->id;
           $data['success'] = true;
         }
 

@@ -45,7 +45,7 @@
               <? // CURRENT JOB TITLE: use a 'div' tag to keep the table CSS background colour ?>
               <div class="title <?= $job->getTypeIcon() ?>">
                 <? if($this->job->is('draft') && !empty($this->job->hire_me_user_to_invite)): ?>
-                  <? $link = site_url('profile/'.$this->job->hire_me_user_to_invite.'/'.$this->job->id).'#hire-me'; ?>
+                  <? $link = site_url('freelance/jobs/new_job/'.$job->id.'/?step=1'); ?>
                 <? elseif($this->job->is('draft') && $this->job->P2H1_version == 1): ?>
                   <? $link = site_url('freelance/jobs/new_job/'.$job->id.'/?step=1'); ?>
                 <? elseif( $this->job->is('draft') ): ?>

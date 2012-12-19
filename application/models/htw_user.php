@@ -2384,68 +2384,32 @@ class HTW_User extends BaseProject
   }
 
   /**
-   * Returns all the portfolio set records for the user. Optionally filter by tag.
+   * Returns all the portfolio set records for the user.
+   * Optionally filter by tag.
    *
-   * If $this->id is not currently available, return the empty array.
+   * Return the empty array if the current user does not exist.
    *
    * @param integer  $tag_id  Optional tag id to filter by
-   *
    * @return array : stdClass (portfolio_sets)
    */
   public function portfolio($tag_id = null)
   {
-    $ci = &get_instance();
-
-    if (empty($this->id))
+    if (!$this->exists())
     {
       return array();
     }
 
-    if( !isset($this->_custom_vars['_portfolio']) )
-    {
-      $user_id    = $this->db->escape($this->id);
+    $self = $this;
+    return $this->cache(__METHOD__, function($tag_id = null) use ($self) {
+      $ci = &get_instance();
 
-      $this->load->model('tag');
-      if (isset($tag_id) && $this->tag->read($tag_id))
+      $user_id = (int)$self->id;
+      $tag_id = (int)$tag_id;
+
+      if (empty($tag_id))
       {
-        // If we have a valid tag_id, filter by it
-        $tag_id     = $this->db->escape($this->tag->id);
-
-        // Get all portfolioSets for a given user_id where the set has the given tag+type
-        // OR one of the sets items has the given tag+type
-        //
-        // First SELECT one gets the sets that have the given tag
-        // Second SELECT get the sets whos items have the given tag
-        $this->_portfolio = $ci->db->select('
-          distinct portfolio_sets.* from portfolio_sets
-          inner join tag_links on tag_links.source_id = portfolio_sets.spid
-          inner join tags on tag_links.tag_id = tags.id
-          where
-          portfolio_sets.user_id = '.$user_id.'
-          and portfolio_sets.deleted = 0
-          and portfolio_sets.visible = 1
-          and tags.id = '.$tag_id.'
-
-          union
-
-          select portfolio_sets.* from portfolio_items
-          inner join portfolio_sets on portfolio_items.set_id = portfolio_sets.id
-          inner join tag_links on tag_links.source_id = portfolio_items.spid
-          inner join tags on tag_links.tag_id = tags.id
-          where
-          portfolio_items.user_id = '.$user_id.'
-          and portfolio_items.deleted = 0
-          and portfolio_items.visible = 1
-          and tags.id = '.$tag_id.'
-
-          order by last_modified desc
-          ;', false)->get()->result();
-
-          // TODO!  filter out auth_required projects!
-      }
-      else
-      {
-        // Don't filter by tag, just return all the users portfolio sets, by recency
+        // Don't filter by tag, just return all the users portfolio
+        // sets, by recency
         $query = "
           SELECT
             s.*,
@@ -2453,59 +2417,74 @@ class HTW_User extends BaseProject
 
           FROM portfolio_sets AS s
 
-          -- detect for covers belonging to private contests
-          INNER JOIN portfolio_items AS i ON s.cover_item_id = i.id AND i.deleted = 0 AND i.visible = 1
-          INNER JOIN files AS f ON i.file_id = f.id AND f.deleted = 0
-          INNER JOIN dt_entries AS e ON f.source_id = e.id
-          INNER JOIN projects AS p1 ON e.project_id = p1.project_job_id AND p1.project_type = 2 AND p1.project_auth_required = 0
-
           -- detect for private contests
           LEFT JOIN dt_projects AS c ON s.contest_id = c.id
-          LEFT JOIN projects AS p2 ON c.spid = p2.project_id
+          LEFT JOIN projects AS p2 ON c.spid = p2.project_id AND p2.project_visible = 1 AND p2.project_deleted = 0
 
-          WHERE s.deleted = 0 AND s.visible = 1 AND s.user_id = {$user_id}
+          WHERE s.deleted = 0 AND s.user_id = {$user_id}
           HAVING auth_required = 0
           ORDER BY s.last_modified DESC;
         ";
+      }
+      else
+      {
+        // Get all portfolioSets for a given user_id where the set has
+        // the given tag+type
+        // OR one of the sets items has the given tag+type
+        //
+        // First SELECT one gets the sets that have the given tag
+        // Second SELECT get the sets whose items have the given tag
+        $query = "
+          SELECT s.*
+          FROM portfolio_sets AS s
+          INNER JOIN
+          (
+            -- first part: tags for portfolio sets
+            SELECT
+              s.id,
+              IF(c.spid IS NULL, 0, p2.project_auth_required) as auth_required
 
-        $this->_portfolio = $ci->db->query($query)->result();
+            FROM portfolio_sets AS s
+
+            -- filter by tags
+            INNER JOIN tag_links AS tl ON tl.project_id = s.spid
+            INNER JOIN tags AS t ON tl.tag_id = t.id AND t.id = {$tag_id}
+
+            -- detect for private contests
+            LEFT JOIN dt_projects AS c ON s.contest_id = c.id
+            LEFT JOIN projects AS p2 ON c.spid = p2.project_id AND p2.project_visible = 1 AND p2.project_deleted = 0
+
+            WHERE s.deleted = 0 AND s.user_id = {$user_id}
+            HAVING auth_required = 0
+
+            UNION
+
+            -- second part: tags for portfolio items
+            SELECT
+              s.id,
+              IF(c.spid IS NULL, 0, p2.project_auth_required) as auth_required
+
+            FROM portfolio_sets AS s
+            INNER JOIN portfolio_items AS i ON s.id = i.set_id AND i.deleted = 0
+
+            -- filter by tags
+            INNER JOIN tag_links AS tl ON tl.project_id = i.spid
+            INNER JOIN tags AS t ON tl.tag_id = t.id AND t.id = {$tag_id}
+
+            -- detect for private contests
+            LEFT JOIN dt_projects AS c ON s.contest_id = c.id
+            LEFT JOIN projects AS p2 ON c.spid = p2.project_id AND p2.project_visible = 1 AND p2.project_deleted = 0
+
+            WHERE s.deleted = 0 AND s.user_id = {$user_id}
+            HAVING auth_required = 0
+          ) AS t ON s.id = t.id
+          ORDER BY s.last_modified DESC;
+        ";
       }
 
-      $this->_custom_vars['_portfolio'] = true;
-    }
-
-    return $this->_portfolio;
+      return $ci->db->query($query)->result();
+    }, func_get_args());
   }
-
-
-// -- Get all portfolioSets for a given user_id where the set has the given tag+type
-// -- OR one of the sets items has the given tag+type
-
-// -- This one get the sets that have the given tag
-// select distinct portfolio_sets.* from portfolio_sets
-// inner join tag_links on tag_links.source_id = portfolio_sets.spid
-// inner join tags on tag_links.tag_id = tags.id
-// where
-// portfolio_sets.user_id = 6867
-// and portfolio_sets.deleted = 0
-// and portfolio_sets.visible = 1
-// and tags.id = 51
-// and tags.tag_type = 2
-
-// union
-
-// -- This one get the sets who's items have the given tag
-
-// select portfolio_sets.* from portfolio_items
-// inner join portfolio_sets on portfolio_items.set_id = portfolio_sets.id
-// inner join tag_links on tag_links.source_id = portfolio_items.spid
-// inner join tags on tag_links.tag_id = tags.id
-// where
-// portfolio_items.user_id = 6867
-// and portfolio_items.deleted = 0
-// and portfolio_items.visible = 1
-// and tags.id = 36
-// and tags.tag_type = 4;
 
   /**
    * Returns the number of portfolio records of the user.
@@ -2525,7 +2504,7 @@ class HTW_User extends BaseProject
 
     if( !isset($this->_custom_vars['_portfolio_count']) )
     {
-      $this->_portfolio_count = $ci->db->select('count(*) AS cnt')->where('user_id = '.$this->id)->get('portfolio_sets')->row()->cnt;
+      $this->_portfolio_count = $ci->db->select('count(*) AS cnt')->where('user_id', $this->id)->where('deleted', 0)->get('portfolio_sets')->row()->cnt;
       $this->_custom_vars['_portfolio_count'] = true;
     }
     return $this->_portfolio_count;
@@ -2540,12 +2519,12 @@ class HTW_User extends BaseProject
       return 0;
     }
 
-    if( !isset($this->_custom_vars['_featured']) )
+    if( !isset($this->_custom_vars['_featured_sets']) )
     {
-      $this->_featured = $ci->db->where('user_id = '.$this->id)->where('featured','1')->get('portfolio_sets')->result();
+      $this->_featured_sets = $ci->db->where('user_id', $this->id)->where('featured', 1)->where('deleted', 0)->order_by('sort_order', 'desc')->get('portfolio_sets')->result();
       $this->_custom_vars['_featured'] = true;
     }
-    return $this->_featured;
+    return $this->_featured_sets;
   }
 
   /**

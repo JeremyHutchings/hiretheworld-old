@@ -90,10 +90,10 @@
     <? if( $this->auth_user->owns($job) ): ?>
       <ul class="links right">
         <? if( $job->is('draft') ): ?>
-          <li><a href="<?= $job->category_id == 25 ? site_url('freelance/jobs/edit/'.$job->id) : '#' ?>" class="icon-edit<?= $job->category_id == 25 ? '' : ' disabled-edit' ?>">Edit Project</a></li>
+          <li class="hidden"><a href="<?= $job->category_id == 25 ? site_url('freelance/jobs/edit/'.$job->id) : '#' ?>" class="icon-edit<?= $job->category_id == 25 ? '' : ' disabled-edit' ?>">Edit Project</a></li>
           <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-delete">Delete</a></li>
         <? elseif( $job->is('open') or $job->is('pending') ): ?>
-          <li><a href="<?= $job->category_id == 25 ? site_url('freelance/jobs/edit/'.$job->id) : '#' ?>" class="icon-edit<?= $job->category_id == 25 ? '' : ' disabled-edit' ?>">Edit Project</a></li>
+          <li class="hidden"><a href="<?= $job->category_id == 25 ? site_url('freelance/jobs/edit/'.$job->id) : '#' ?>" class="icon-edit<?= $job->category_id == 25 ? '' : ' disabled-edit' ?>">Edit Project</a></li>
 
           <?  $budgetType = $job->budgetType();
               if( $budgetType['name'] == 'Highlighted' ):
@@ -103,16 +103,16 @@
                 $locked = 'unlocked';
                 $title = '';
               endif ?>
-          <? if( $job->private ): ?>
-          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" title="<?= $title ?>" class="icon-unlock <?= $locked ?>">Make Public</a></li>
+          <? if($job->private): ?>
+            <li class="hidden"><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" title="<?= $title ?>" class="icon-unlock <?= $locked ?>">Make Public</a></li>
           <? else: ?>
-          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" title="<?= $title ?>" class="icon-lock <?= $locked ?>">Make Private</a></li>
+            <li class="hidden"><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" title="<?= $title ?>" class="icon-lock <?= $locked ?>">Make Private</a></li>
           <? endif ?>
         <? endif ?>
         <? if( !$job->is('closed') ): ?>
-        <li><a href="<?= site_url('freelance/jobs/close/'.$job->id) ?>" class="icon-close">Close Posting</a></li>
+          <li><a href="<?= site_url('freelance/jobs/close/'.$job->id) ?>" class="icon-close">Close Posting</a></li>
         <? else: ?>
-        <li><a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>" class="icon-repost">Repost</a></li>
+          <li><a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>" class="icon-repost">Repost</a></li>
         <? endif?>
       </ul>
     <? endif ?>
@@ -187,13 +187,17 @@
     <?=form_open('browse/people/'.$job->category()->category_url.'/') ?>
       <?= form_hidden('invite',true) ?>
       <?= form_hidden('skills',json_encode($job->browseSkills())) ?>
-      <a href = "#" class = "action-tab invite">Invite Designers</a>
+      <? //<a href="#" class="action-tab invite">Invite Designers</a> ?>
     <?=form_close() ?>
   <? endif ?>
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>
-  <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Project</a>
-  <a class="action link small" href="<?= site_url('start-a-design-project') ?>">Post Your Own Design Project</a>
+  <? if ($job->candidate($this->auth_user)->is('invited')): ?>
+    <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Accept Invitation</a>
+  <? else: ?>
+    <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Project</a>
+  <? endif ?>
+  <? if (0): ?><a class="action link small" href="<?= site_url('start-a-design-project') ?>">Post Your Own Design Project</a><? endif ?>
 <? endif ?>
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>
