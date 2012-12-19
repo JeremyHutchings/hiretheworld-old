@@ -40,6 +40,7 @@ class Designer_Funnel extends CI_Controller
   {
     $this->guy->read($this->input->post('id'));
     $this->guy->setCompleted('copyright_infringement');
+    redirect(site_url('getting-started'));
   }
 
   public function codeOfConduct()

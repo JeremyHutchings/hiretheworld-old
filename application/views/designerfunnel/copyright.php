@@ -25,13 +25,13 @@
     </div>
 
     <div class="row">
-      
+
       <div class="span3 offset2 handwriting" id="thanks">
         Thanks for helping us speard the message that <span class="not-cool">copying isn't cool!</span>
       </div>
 
-      <form method="post" action="<?= site_url('designerfunnel/processCopyrightAgree')?>" class="span2">
-        <? form_hidden('id', $this->auth_user->id) ?>
+      <form method="post" action="<?= site_url('designer_funnel/processCopyrightAgree')?>" class="span2">
+        <?= form_hidden('id', $this->auth_user->id) ?>
         <button class="btn btn-success btn-large btn-block">I Agree</button>
       </form>
 
