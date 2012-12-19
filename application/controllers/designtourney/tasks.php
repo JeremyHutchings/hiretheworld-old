@@ -144,7 +144,7 @@ class Tasks extends CI_Controller {
     if (!empty($done_ids))
     {
       $done_ids = '(' . implode($done_ids, ', '). ')';
-      $query .= " AND`object_key` NOT IN {$done_ids}";
+      $query .= "AND`object_key` NOT IN {$done_ids}";
     }
 
     $to_gen = $this->db->query($query)->result();

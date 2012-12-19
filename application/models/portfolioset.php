@@ -72,7 +72,7 @@ class PortfolioSet extends BaseProject
         $item->delete();
       }
       $this->_ci->load->model('tag');
-      $this->tag->deleteTagsForThing($this->spid);
+      Tag::deleteTagsForThing($this->spid);
     }
     else
     {
