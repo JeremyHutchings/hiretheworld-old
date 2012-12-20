@@ -9,7 +9,7 @@
       <? if (1): ?>
         <div class="span-24">
           <h1><?= preg_replace('/<br\s*\/?>/', '', $title) ?></h1>
-          <a href="<?= site_url('start-a-design-contest') ?>" class="btn-project action align-right large wide">Start a Contest</a><br/>
+          <a href="<?= site_url('start-a-design-contest') ?>" class="btn-project action large">Start a Contest</a><br/>
         </div>
       <? else: ?>
         <div class="span-13">
@@ -77,10 +77,14 @@
         <? endforeach ?>
       </div>
       <div class="span-24 freelancer-btns">
-        <? if(!empty($skill_id)): ?>
-          <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Designers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>">Start a Project</a>
+        <? if (1): ?>
+          <a class="action silver medium browse" href="<?= site_url('browse/people') ?>">Browse Designers</a>
         <? else: ?>
-          <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Designers</a><a class="span-6 action medium" href="<?= site_url('start-a-design-project') ?>">Start a Project</a>
+          <? if(!empty($skill_id)): ?>
+            <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Designers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>">Start a Project</a>
+          <? else: ?>
+            <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Designers</a><a class="span-6 action medium" href="<?= site_url('start-a-design-project') ?>">Start a Project</a>
+          <? endif ?>
         <? endif ?>
       </div>
     </div>
