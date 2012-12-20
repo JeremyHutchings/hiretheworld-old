@@ -3150,6 +3150,7 @@ class Regenerate_BP extends CI_Controller
       -- base tag links
       SELECT tl.project_id, tl.tag_id
       FROM tag_links AS tl
+      INNER JOIN tags AS t ON tl.tag_id = t.id AND t.tag_url IS NOT NULL AND t.tag_url != ""
       INNER JOIN bp_project_visibility AS v ON tl.project_id = v.project_id;
     ', 'PRIMARY KEY (project_id, tag_id), KEY (tag_id, project_id)', null, 'bp_project_visibility');
 
@@ -3161,7 +3162,7 @@ class Regenerate_BP extends CI_Controller
       FROM categories AS c
       INNER JOIN dt_project_types AS pt ON pt.category_id = c.id
       INNER JOIN dt_projects AS pc ON pc.project_type_id = pt.id
-      INNER JOIN tags AS t ON t.tag_name = pt.name
+      INNER JOIN tags AS t ON t.tag_name = pt.name AND t.tag_url IS NOT NULL AND t.tag_url != ""
       INNER JOIN projects AS p ON pc.spid = p.project_id
       INNER JOIN bp_project_visibility AS v ON p.project_id = v.project_id;
     ', 'bp_project_visibility');
@@ -3172,7 +3173,7 @@ class Regenerate_BP extends CI_Controller
       SELECT DISTINCT pc.spid AS project_id, t.id AS tag_id
       FROM mkt_metadata_niches AS mn
       INNER JOIN mkt_metadata_all_niches AS man ON mn.id = man.mkt_metadata_niche_id AND man.mkt_metadata_type_id = 1
-      INNER JOIN tags AS t ON mn.niche_name = t.tag_name AND t.tag_type = 2
+      INNER JOIN tags AS t ON mn.niche_name = t.tag_name AND t.tag_type = 2 AND t.tag_url IS NOT NULL AND t.tag_url != ""
       INNER JOIN dt_projects AS pc ON man.mkt_metadata_source_id = pc.id
       INNER JOIN bp_project_visibility AS v ON pc.spid = v.project_id;
     ', 'bp_project_visibility');
@@ -3185,6 +3186,7 @@ class Regenerate_BP extends CI_Controller
       FROM dt_projects AS c
       INNER JOIN portfolio_sets AS ps ON c.id = ps.contest_id
       INNER JOIN tag_links AS tl ON c.spid = tl.project_id
+      INNER JOIN tags AS t ON tl.tag_id = t.id AND t.tag_url IS NOT NULL AND t.tag_url != ""
       INNER JOIN bp_project_visibility AS v ON ps.spid = v.project_id;
     ', 'bp_project_visibility');
 
@@ -3197,6 +3199,7 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN files AS f ON pi.file_id = f.id AND f.type = 13
       INNER JOIN dt_entries AS e ON f.source_id = e.id
       INNER JOIN tag_links AS tl ON e.spid = tl.project_id
+      INNER JOIN tags AS t ON tl.tag_id = t.id AND t.tag_url IS NOT NULL AND t.tag_url != ""
       INNER JOIN bp_project_visibility AS v ON pi.spid = v.project_id;
     ', 'bp_project_visibility');
 
