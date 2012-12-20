@@ -322,6 +322,12 @@ class Tag extends BaseModel
     {
       $ci = &get_instance();
       $ci->db->insert_batch('tag_links', $addedTags);
+
+      // save tag modification time
+      $systemProject = $ci->load->model_temp('SystemProject', true);
+      $systemProject->read($project_id);
+      $systemProject->project_tags_modified = dbtime();
+      $systemProject->save_project();
     }
 
   }
