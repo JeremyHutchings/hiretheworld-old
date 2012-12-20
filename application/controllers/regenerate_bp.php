@@ -3021,7 +3021,8 @@ class Regenerate_BP extends CI_Controller
         project_id,
         project_auth_required,
         project_visible,
-        project_deleted
+        project_deleted,
+        project_type
 
       FROM projects
     ', 'PRIMARY KEY (project_id)');
