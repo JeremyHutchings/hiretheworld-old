@@ -495,15 +495,24 @@ class Tag extends BaseModel
   /**
    * generates joins for tagCount and tagProjectIds
    *
+   * If $join is not null, add the join condition to
+   * bp_project_visibility (AS v).  $join is not escaped in any way, but
+   * it will be prepended with 'ON'.
+   *
    * @param array
    * @param array
+   * @param string
    * @return string
    */
-  protected static function tagJoins($tag_ids, $project_type = null)
+  protected static function tagJoins($tag_ids, $project_type = null, $join = null)
   {
+    $join = (empty($join)) ? '' : "ON {$join}";
+
     $buf = ' ';
 
-    $buf .= "FROM bp_project_visibility AS v\n";
+    $buf .= (empty($join)) ? 'FROM' : 'INNER JOIN';
+    $buf .= ' ';
+    $buf .= "bp_project_visibility AS v {$join}\n";
 
     $tag_ids = (is_integer($tag_ids)) ? array($tag_ids) : sanitize_integer_array($tag_ids);
     foreach ($tag_ids as $tag_id)
@@ -561,6 +570,12 @@ class Tag extends BaseModel
   public static function tagGroupCount($tag_ids, $project_type = null, $order = null, $limit = null, $offset = null)
   {
     $order = (empty($order)) ? '' : $order;
+    $direction = '';
+    if ((!empty($order)) && preg_match('/\s+(asc|desc)$/i', trim($order), $matches))
+    {
+      $direction = $matches[1];
+    }
+
     switch ($order)
     {
       case 'count' :
@@ -586,8 +601,7 @@ class Tag extends BaseModel
         GROUP BY tl.tag_id
       ) AS tmp ON t.id = tmp.tag_id
 
-      HAVING t.tag_url != ''
-      ORDER BY {$order}
+      ORDER BY {$order} {$direction}
     ";
 
     if (is_integer($limit))
@@ -606,13 +620,28 @@ class Tag extends BaseModel
    * $tag_ids is an array of tag ids get count data on.  Optionally
    * filter by $project_type id.
    *
+   * Ordered by project_date DESC.
+   *
    * @param array
    * @param array
+   * @param integer
+   * @param integer
    * @return array
    */
-  public static function tagProjectIds($tag_ids, $project_type = null)
+  public static function tagProjectIds($tag_ids, $project_type = null, $limit = null, $offset = null)
   {
-    $query = 'SELECT v.project_id' . self::tagJoins($tag_ids, $project_type);
+    $join = self::tagJoins($tag_ids, $project_type, 'p.project_id = v.project_id');
+    $query = "
+      SELECT p.project_id
+      FROM projects AS p {$join}
+      ORDER BY p.project_date DESC
+    ";
+
+    if (is_integer($limit))
+    {
+      $offset = (is_integer($offset)) ? $offset : 0;
+      $query .= "LIMIT {$offset}, {$limit}";
+    }
 
     $ci = &get_instance();
     $data = $ci->db->query($query)->result();

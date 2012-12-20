@@ -6,5 +6,9 @@ SET p.project_date = f.date;
 UPDATE projects AS p
 INNER JOIN portfolio_sets AS ps ON p.project_id = ps.spid
 SET p.project_date = '2012-01-01 00:00:00'
-WHERE p.project_date IS NULL AND p.project_visible = 1 AND p.project_deleted = 0;
+WHERE (p.project_date IS NULL OR p.project_date = '0000-00-00 00:00:00') AND p.project_visible = 1 AND p.project_deleted = 0;
 
+UPDATE projects AS p
+INNER JOIN projects AS pp ON p.project_parent_id = pp.project_id
+SET p.project_date = pp.project_date
+WHERE (p.project_date IS NULL OR p.project_date = '0000-00-00 00:00:00') AND p.project_visible = 1 AND p.project_deleted = 0;

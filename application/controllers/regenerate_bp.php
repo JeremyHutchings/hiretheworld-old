@@ -3025,8 +3025,16 @@ class Regenerate_BP extends CI_Controller
         project_type
 
       FROM projects
-      WHERE project_date IS NOT NULL;
+      WHERE project_date IS NOT NULL AND project_date != "0000-00-00 00:00:00";
     ', 'PRIMARY KEY (project_id)');
+
+    // ignore invalid portfolio items
+    $this->query('
+      DELETE p.*
+      FROM bp_project_visibility AS p
+      INNER JOIN portfolio_items AS pi ON p.project_id = pi.spid
+      WHERE pi.set_id IS NULL;
+    ');
 
     // contests act as parent to portfolio sets
     $this->query('

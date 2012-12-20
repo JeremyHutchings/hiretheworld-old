@@ -33,7 +33,8 @@ class Tags extends CI_Controller
     }
 
     $this->load->model('tag', 'tag', true);
-    $this->tag->tagGroupCount(36);
+    $this->tag->tagProjectIds(36, null, 10);
+    $this->tag->tagGroupCount(36, null, 'name');
 
     echo $this->db->last_query();
   }
