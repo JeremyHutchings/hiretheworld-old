@@ -505,7 +505,7 @@ class Tag extends BaseModel
 
     $buf .= "FROM bp_project_visibility AS v\n";
 
-    $tag_ids = (is_numeric($tag_ids)) ? array($tag_ids) : sanitize_integer_array($tag_ids);
+    $tag_ids = (is_integer($tag_ids)) ? array($tag_ids) : sanitize_integer_array($tag_ids);
     foreach ($tag_ids as $tag_id)
     {
       $buf .= "INNER JOIN bp_project_tags AS t{$tag_id} ON v.project_id = t{$tag_id}.project_id AND t{$tag_id}.tag_id = {$tag_id}\n";
@@ -515,7 +515,7 @@ class Tag extends BaseModel
 
     if (!empty($project_type))
     {
-      $project_type = (is_numeric($project_type)) ? array($project_type) : sanitize_integer_array($project_type);
+      $project_type = (is_integer($project_type)) ? array($project_type) : sanitize_integer_array($project_type);
       $project_type_str = implode(',', $project_type);
       $buf .= ($project_type) ? " AND v.project_type IN ({$project_type_str})" : '';
     }
@@ -544,12 +544,31 @@ class Tag extends BaseModel
   /**
    * return group count data for tags
    *
+   * Ordered by tag name by default, but $order may be one of:
+   * - name
+   * - count
+   *
+   * $limit and $offset are optional and add a LIMIT to the generated
+   * query.
+   *
    * @param array
    * @param array
+   * @param string
+   * @param integer
+   * @param integer
    * @return array
    */
-  public static function tagGroupCount($tag_ids, $project_type = null)
+  public static function tagGroupCount($tag_ids, $project_type = null, $order = null, $limit = null, $offset = null)
   {
+    $order = (empty($order)) ? '' : $order;
+    switch ($order)
+    {
+      case 'count' :
+        break;
+      default :
+        $order = 'tag_name';
+    }
+
     $join = self::tagJoins($tag_ids, $project_type);
     $query = "
       SELECT
@@ -565,8 +584,17 @@ class Tag extends BaseModel
           SELECT v.project_id {$join}
         ) AS tmp ON tl.project_id = tmp.project_id
         GROUP BY tl.tag_id
-      ) AS tmp ON t.id = tmp.tag_id;
+      ) AS tmp ON t.id = tmp.tag_id
+
+      HAVING t.tag_url != ''
+      ORDER BY {$order}
     ";
+
+    if (is_integer($limit))
+    {
+      $offset = (is_integer($offset)) ? $offset : 0;
+      $query .= "LIMIT {$offset}, {$limit}";
+    }
 
     $ci = &get_instance();
     return $ci->db->query($query)->result();

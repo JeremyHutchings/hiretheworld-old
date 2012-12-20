@@ -3025,6 +3025,7 @@ class Regenerate_BP extends CI_Controller
         project_type
 
       FROM projects
+      WHERE project_date IS NOT NULL;
     ', 'PRIMARY KEY (project_id)');
 
     // contests act as parent to portfolio sets
@@ -3147,9 +3148,10 @@ class Regenerate_BP extends CI_Controller
   {
     $this->createTable('bp_project_tags', '
       -- base tag links
-      SELECT project_id, tag_id
-      FROM tag_links;
-    ', 'PRIMARY KEY (project_id, tag_id), KEY (tag_id, project_id)');
+      SELECT tl.project_id, tl.tag_id
+      FROM tag_links AS tl
+      INNER JOIN bp_project_visibility AS v ON tl.project_id = v.project_id;
+    ', 'PRIMARY KEY (project_id, tag_id), KEY (tag_id, project_id)', null, 'bp_project_visibility');
 
     // add type and industry tags to contests
     $this->query('
@@ -3160,8 +3162,9 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN dt_project_types AS pt ON pt.category_id = c.id
       INNER JOIN dt_projects AS pc ON pc.project_type_id = pt.id
       INNER JOIN tags AS t ON t.tag_name = pt.name
-      INNER JOIN projects AS p ON pc.spid = p.project_id;
-    ');
+      INNER JOIN projects AS p ON pc.spid = p.project_id
+      INNER JOIN bp_project_visibility AS v ON p.project_id = v.project_id;
+    ', 'bp_project_visibility');
 
     $this->query('
       INSERT IGNORE INTO bp_project_tags
@@ -3170,8 +3173,9 @@ class Regenerate_BP extends CI_Controller
       FROM mkt_metadata_niches AS mn
       INNER JOIN mkt_metadata_all_niches AS man ON mn.id = man.mkt_metadata_niche_id AND man.mkt_metadata_type_id = 1
       INNER JOIN tags AS t ON mn.niche_name = t.tag_name AND t.tag_type = 2
-      INNER JOIN dt_projects AS pc ON man.mkt_metadata_source_id = pc.id;
-    ');
+      INNER JOIN dt_projects AS pc ON man.mkt_metadata_source_id = pc.id
+      INNER JOIN bp_project_visibility AS v ON pc.spid = v.project_id;
+    ', 'bp_project_visibility');
 
     // transfer contest tags to portfolio sets
     $this->query('
@@ -3180,8 +3184,9 @@ class Regenerate_BP extends CI_Controller
       SELECT DISTINCT ps.spid AS project_id, tl.tag_id
       FROM dt_projects AS c
       INNER JOIN portfolio_sets AS ps ON c.id = ps.contest_id
-      INNER JOIN tag_links AS tl ON c.spid = tl.project_id;
-    ');
+      INNER JOIN tag_links AS tl ON c.spid = tl.project_id
+      INNER JOIN bp_project_visibility AS v ON ps.spid = v.project_id;
+    ', 'bp_project_visibility');
 
     // transfer entry tags to portfolio items
     $this->query('
@@ -3191,8 +3196,9 @@ class Regenerate_BP extends CI_Controller
       FROM portfolio_items AS pi
       INNER JOIN files AS f ON pi.file_id = f.id AND f.type = 13
       INNER JOIN dt_entries AS e ON f.source_id = e.id
-      INNER JOIN tag_links AS tl ON e.spid = tl.project_id;
-    ');
+      INNER JOIN tag_links AS tl ON e.spid = tl.project_id
+      INNER JOIN bp_project_visibility AS v ON pi.spid = v.project_id;
+    ', 'bp_project_visibility');
 
     // process parent/child relationships
     $this->query('
@@ -3203,6 +3209,7 @@ class Regenerate_BP extends CI_Controller
       FROM projects AS p
       INNER JOIN projects AS pp ON p.project_parent_id = pp.project_id
       INNER JOIN bp_project_tags AS tl ON pp.project_id = tl.project_id
+      INNER JOIN bp_project_visibility AS v ON p.project_id = v.project_id
 
       UNION
 
@@ -3210,8 +3217,9 @@ class Regenerate_BP extends CI_Controller
       SELECT DISTINCT pp.project_id, tl.tag_id
       FROM projects AS p
       INNER JOIN projects AS pp ON p.project_parent_id = pp.project_id
-      INNER JOIN bp_project_tags AS tl ON p.project_id = tl.project_id;
-    ');
+      INNER JOIN bp_project_tags AS tl ON p.project_id = tl.project_id
+      INNER JOIN bp_project_visibility AS v ON pp.project_id = v.project_id;
+    ', 'bp_project_visibility');
 
     // bulk rename temporary tables into real tables
     if (!$this->bulkRename())
