@@ -61,8 +61,6 @@ class Tags extends CI_Controller
     $last_tags = array_combine(array_keys($last_tags), array_values($this->tag->synthesizeTagNames(array_flip($last_tags))));
     $data['last_tags'] = $last_tags;
 
-    $data['tags'] = $this->tag->synthesizeTagNames($this->tag->getBrowseTagsByType(array(2,3,5)), 'tag_url', 'tag_url');
-
     $data['category'] = $tag;
     $data['categories'] = $categories;
     $data['title'] = (isset($categories[$tag])) ? $categories[$tag] : "Browse Tags : $tag";
@@ -72,6 +70,7 @@ class Tags extends CI_Controller
     $tagGroupCounts = $this->tag->tagGroupCountProjectIds($tag_ids);
     $data['tagGroupCounts'] = $tagGroupCounts;
     $data['tagGroupNormalized'] = offset_log_normalize_numeric_array(extract_array_from_array($tagGroupCounts, 'tag_url', 'count'));
+    $data['tags'] = $this->tag->synthesizeTagNames($tagGroupCounts, 'tag_url', 'tag_url');
 
     $data['view'] = 'tags/list';
     $data['assets'] = get_assets('tags/list');
