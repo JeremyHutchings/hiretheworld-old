@@ -5,18 +5,21 @@ function convert_to_tag(str)
 
 function handle_state_change()
 {
-  var url = $('#base_url').val();
-  url += 'tags/list/';
+  setTimeout(function() {
+    var url = $('#base_url').val();
+    url += 'tags/list/';
 
-  var project_type = $('#categories').selected().val();
-  url += project_type + '/';
+    var project_type = $('#categories').selected().val();
+    url += project_type + '/';
 
-  var ret = [];
-  $('#tags_chzn').find('.search-choice').each(function(){
-    url += convert_to_tag($(this).find('span').text()) + '/';
-  });
+    var ret = [];
+    $('#tags_chzn').find('.search-choice').each(function(){
+      url += convert_to_tag($(this).find('span').text()) + '/';
+    });
 
-  window.location.replace(url);
+    $('#working-modal').modal('show');
+    window.location.replace(url);
+  }, 0);
 }
 
 $(function() {
@@ -41,9 +44,15 @@ $(function() {
 
   $('#content .well a[href]').click(function(ev)
   {
+    var href = $(this).attr('href');
+    if ((href.indexOf('javascript') == 0) || (href.indexOf('#') == 0))
+    {
+      return true;
+    }
+
     ev.preventDefault();
     $('#working-modal').modal('show');
-    window.location = $(this).attr('href');
+    window.location = href;
   });
 
 });
