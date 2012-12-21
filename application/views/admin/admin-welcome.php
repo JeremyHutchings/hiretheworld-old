@@ -56,7 +56,5 @@
   <ul>
     <li><a href="<?= site_url('admin/bumpVersion') ?>">Bump Version</a></li>
   </ul>
-
-  <p class="hint">* Warning: May not contain actual Magic</p>
 </div>
 
