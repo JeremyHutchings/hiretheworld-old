@@ -26,8 +26,10 @@
               </div>
             </div>
 
-            <div class="row bar-list">
-              <div class="span8-5">
+            <div class="row">
+
+              <? // bar list ?>
+              <div class="span8-5 bar-list">
                 <? $last_header = '' ?>
                 <? foreach ($tagGroupCounts as $tag): ?>
                   <?
@@ -62,9 +64,12 @@
                 <? endforeach ?>
                 </ul>
               </div>
+
+              <? // latest tagged elements ?>
               <div class="span3">
                 'latest'
               </div>
+
             </div>
 
             <div class="pagination pagination-centered">
