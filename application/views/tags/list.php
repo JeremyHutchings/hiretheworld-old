@@ -48,9 +48,9 @@
                     $name = Tag::synthesizeTagNames($url);
                   ?>
                   <li class="tag-element">
-                    <a href="#" class="tag" title="<?= $count ?> designs tagged with <?= $name ?>">
+                    <a href="#" class="tag-complement" style="width:<?= 100 - 1 - $normalized ?>%" title="<?= $count ?> designs tagged with <?= $name ?>"></a>
+                    <a href="#" class="tag" style="width:<?= $normalized ?>%" title="<?= $count ?> designs tagged with <?= $name ?>">
                       <span class="tag-name"><?= $name ?> <span class="tag-count"><?= $count ?></span></span>
-                      <span class="percent-bar" style="width:<?= $normalized ?>%"></span>
                     </a>
                   </li>
                 <? endforeach ?>
