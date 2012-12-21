@@ -208,7 +208,9 @@ $route['book-cover-contest'] = 'referrals/contestContest';
 $route['book-cover-contest/(:num)'] = 'referrals/contestContest/$1';
 $route['design/(:any)'] = 'landing_pages/view/$1';
 
+$route['tags/list'] = 'tags/tag_list/';
 $route['tags/list/(:any)'] = 'tags/tag_list/$1';
+$route['tags/view'] = 'tags/tag_view/';
 $route['tags/view/(:any)'] = 'tags/tag_view/$1';
 
 // insert extra routes

@@ -1,0 +1,74 @@
+<div id="content" class="tag-list-container">
+  <div class="container">
+
+    <div class="row">
+      <div class="page-header">
+        <h1 class="span12"><?= $title ?></h1>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="span12">
+        <div class="well well-white">
+          <div class="well-inner">
+
+            <div class="row">
+              <div class="span12">
+                <?= form_dropdown('categories', $categories, $category, 'class="categories" id="categories"') ?>
+                <?= ''//form_input('search', $search, 'class="span6 search" id="search" placeholder="Search"') ?>
+                <?= ''//form_hidden('sort', $sort); ?>
+                <?= ''//form_hidden('direction', $direction); ?>
+              </div>
+            </div>
+
+            <div class="row bar-list">
+              <div class="span8-5">
+                <? $last_header = '' ?>
+                <? foreach ($tagGroupCounts as $tag): ?>
+                  <?
+                    $url = $tag->tag_url;
+                    $count = $tag->count;
+                    $normalized = round($tagGroupNormalized[$url] * 100);
+
+                    $header = strtoupper($url[0]);
+                    if ($header != $last_header)
+                    {
+                      if (!empty($last_header))
+                      {
+                        echo "</ul>";
+                        echo "<hr>";
+                      }
+
+                      echo "<h3>{$header}</h3>";
+                      echo "<ul>";
+
+                      $last_header = $header;
+                    }
+
+                    $name = Tag::synthesizeTagNames($url);
+                  ?>
+                  <li class="tag-element">
+                    <a href="#" class="tag" title="<?= $count ?> designs tagged with <?= $name ?>">
+                      <span class="tag-name"><?= $name ?> <span class="tag-count"><?= $count ?></span></span>
+                      <span class="percent-bar" style="width:<?= $normalized ?>%"></span>
+                    </a>
+                  </li>
+                <? endforeach ?>
+                </ul>
+              </div>
+              <div class="span3">
+                'latest'
+              </div>
+            </div>
+
+            <div class="pagination pagination-centered">
+              <?= $this->pagination->create_links() ?>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

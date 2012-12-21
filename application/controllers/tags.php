@@ -26,17 +26,52 @@ class Tags extends CI_Controller
    */
   public function tag_list($tag = null)
   {
+    //enable_profiler(true);
+
     if (empty($tag))
     {
       redirect('tags/list/all');
       return;
     }
 
-    $this->load->model('tag', 'tag', true);
-    $this->tag->tagProjectIds(36, null, 10);
-    $this->tag->tagGroupCount(36, null, 'name');
+    $per_page = 25;
+    $page_number = 1;
 
-    echo $this->db->last_query();
+    $this->load->helper('form');
+    $this->load->model('tag', 'tag', true);
+
+    $categories = $this->tag->synthesizeTagNames($this->tag->getTagsByType('project_type'));
+    sort($categories);
+    $categories = array_merge(array('all' => 'All Categories'), $categories);
+
+    $data['category'] = $tag;
+    $data['categories'] = $categories;
+    $data['title'] = (isset($categories[$tag])) ? $categories[$tag] : "Browse Tags : $tag";
+
+    $data['resultCount'] = $this->tag->tagCountTags();
+
+    $tagGroupCounts = $this->tag->tagGroupCountProjectIds();
+    $data['tagGroupCounts'] = $tagGroupCounts;
+    $data['tagGroupNormalized'] = offset_log_normalize_numeric_array(extract_array_from_array($tagGroupCounts, 'tag_url', 'count'));
+
+    $data['view'] = 'tags/list';
+    $data['assets'] = get_assets('tags/list');
+    $data['page_title'] ='List Tags';
+    $data['page_description'] = 'List Tags';
+
+    // paginator
+    $this->load->library('pagination');
+
+    $config['base_url'] = site_url("tags/list/");
+    $config['total_rows'] = ceil($data['resultCount'] / $per_page);
+    $config['num_links'] = 4;
+    $config['per_page'] = 1;
+    $config['cur_page'] = $page_number;
+    $config['page_query_string'] = false;
+    $this->pagination->initialize($config);
+    $this->pagination->use_bootstrap();
+
+    $this->load->view('includes/main', $data);
   }
 
   /**

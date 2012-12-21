@@ -166,6 +166,30 @@ class Tag extends BaseModel
   }
 
   /**
+   * synthesize transformed name given an array of tag objects
+   *
+   * Return array is tag-url => synthesized-name
+   */
+  public static function synthesizeTagNames($tags)
+  {
+    // string adapater
+    if (is_string($tags))
+    {
+      return ucwords(preg_replace('/[-_]/', ' ', $tags));
+    }
+
+    // array processing
+    $ret = array();
+
+    foreach ($tags as $tag)
+    {
+      $ret[$tag->tag_url] = ucwords(preg_replace('/[-_]/', ' ', $tag->tag_url));
+    }
+
+    return $ret;
+  }
+
+  /**
    * is a system project id associated with a tag?
    *
    * @param integer
@@ -499,7 +523,7 @@ class Tag extends BaseModel
   }
 
   /**
-   * generates joins for tagCount and tagProjectIds
+   * generates joins for tag count methods
    *
    * If $join is not null, add the join condition to
    * bp_project_visibility (AS v).  $join is not escaped in any way, but
@@ -520,6 +544,7 @@ class Tag extends BaseModel
     $buf .= ' ';
     $buf .= "bp_project_visibility AS v {$join}\n";
 
+    $tag_ids = (empty($tag_ids)) ? array() : $tag_ids;
     $tag_ids = (is_integer($tag_ids)) ? array($tag_ids) : sanitize_integer_array($tag_ids);
     foreach ($tag_ids as $tag_id)
     {
@@ -539,7 +564,7 @@ class Tag extends BaseModel
   }
 
   /**
-   * return tag count data
+   * return how many project ids have $tag_ids.
    *
    * $tag_ids is an array of tag ids get count data on.  Optionally
    * filter by $project_type id.
@@ -548,7 +573,7 @@ class Tag extends BaseModel
    * @param array
    * @return integer
    */
-  public static function tagCount($tag_ids, $project_type = null)
+  public static function tagCountProjectIds($tag_ids = null, $project_type = null)
   {
     $query = 'SELECT COUNT(*) AS count' . self::tagJoins($tag_ids, $project_type);
 
@@ -557,7 +582,29 @@ class Tag extends BaseModel
   }
 
   /**
-   * return group count data for tags
+   * return the number of tags that are associated with $tag_ids
+   *
+   * @param array
+   * @param array
+   * @return integer
+   */
+  public static function tagCountTags($tag_ids = null, $project_type = null)
+  {
+    $join = self::tagJoins($tag_ids, $project_type);
+    $query = "
+      SELECT COUNT(DISTINCT tl.tag_id) AS count FROM bp_project_tags AS tl
+      INNER JOIN
+      (
+        SELECT v.project_id {$join}
+      ) AS tmp ON tl.project_id = tmp.project_id;
+    ";
+
+    $ci = &get_instance();
+    return $ci->db->query($query)->row()->count;
+  }
+
+  /**
+   * return project id counts grouped by tags
    *
    * Ordered by tag name by default, but $order may be one of:
    * - name
@@ -573,7 +620,7 @@ class Tag extends BaseModel
    * @param integer
    * @return array
    */
-  public static function tagGroupCount($tag_ids, $project_type = null, $order = null, $limit = null, $offset = null)
+  public static function tagGroupCountProjectIds($tag_ids = null, $project_type = null, $order = null, $limit = null, $offset = null)
   {
     $order = (empty($order)) ? '' : $order;
     $direction = '';
@@ -634,7 +681,7 @@ class Tag extends BaseModel
    * @param integer
    * @return array
    */
-  public static function tagProjectIds($tag_ids, $project_type = null, $limit = null, $offset = null)
+  public static function tagGetProjectIds($tag_ids = null, $project_type = null, $limit = null, $offset = null)
   {
     $join = self::tagJoins($tag_ids, $project_type, 'p.project_id = v.project_id');
     $query = "

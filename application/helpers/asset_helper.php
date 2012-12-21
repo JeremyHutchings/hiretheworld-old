@@ -618,7 +618,7 @@ function get_assets($path)
     {
     case 'projects/browseContests':
       $assets['style_sheets'] = array('htw-forms.less', 'projects/browse-contests.less');
-      $assets['scripts'] = array('projects/browse-contests.js', 'jquery/jquery.infinitescroll.min.js');
+      $assets['scripts'] = array('projects/browse-contests.js');
       $assets['style_version'] = 2;
       break;
     case 'projects/newBrowse':
@@ -645,7 +645,15 @@ function get_assets($path)
           'HTW/widget.css'
         );
       break;
-      /* assets for blog controller */
+
+    /* tags */
+    case 'tags/list':
+      $assets['style_sheets'] = array('htw-forms.less', 'tags/list.less');
+      $assets['scripts'] = array('tags/list.js');
+      $assets['style_version'] = 2;
+      break;
+
+    /* assets for blog controller */
     case 'blog':
       $assets['category'] = 'blog';
       break;
