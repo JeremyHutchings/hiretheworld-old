@@ -26,6 +26,7 @@ class Tags extends CI_Controller
    * Pass in the 'base' url of the page so that we can extract the
    * segment list.
    *
+   * @param array
    * @param string
    * @return array
    */
@@ -69,7 +70,7 @@ class Tags extends CI_Controller
     {
       unset($filterTags[$key]);
     }
-    $filterTags = array_merge($lastTags, $filterTags);
+    $filterTags = $lastTags + $filterTags;
 
     $data['tagGroupCounts'] = $tagGroupCounts;
     $data['filterTags'] = $filterTags;
@@ -97,12 +98,23 @@ class Tags extends CI_Controller
     }
 
     $per_page = 25;
-    $page_number = 1;
+    $page_number = $this->input->get('page');
+    $page_number = (empty($page_number)) ? 1 : (int)$page_number;
+
+    $data['per_page'] = $per_page;
+    $data['page_number'] = $page_number;
 
     // - assume that we're at tags/list/...
-    $data = $this->filter_data('tags/list');
+    $data = $data + $this->filter_data('tags/list');
 
-    $data['resultCount'] = $this->tag->tagCountTags($data['tagIds']);
+    // since we already have tagGroupCounts for the filter, don't
+    // bother querying the database again from the same data
+    $data['resultCount'] = count($data['tagGroupCounts']);
+
+    // take the relevant slice of the array to render
+    // - array_slice may be slow in the future: rewrite as for-loop
+    $data['tagGroupCounts'] = array_slice($data['tagGroupCounts'], ($page_number - 1) * $per_page, $per_page, true);
+
     $data['tagGroupNormalized'] = offset_log_normalize_numeric_array(extract_array_from_array($data['tagGroupCounts'], 'tag_url', 'count'));
 
     $data['view'] = 'tags/list';
@@ -112,13 +124,13 @@ class Tags extends CI_Controller
 
     // paginator
     $this->load->library('pagination');
-
-    $config['base_url'] = site_url("tags/list/");
-    $config['total_rows'] = ceil($data['resultCount'] / $per_page);
+    $config['base_url'] = current_url();
+    $config['total_rows'] = ceil($data['resultCount'] / $data['per_page']);
     $config['num_links'] = 4;
     $config['per_page'] = 1;
-    $config['cur_page'] = $page_number;
-    $config['page_query_string'] = false;
+    $config['cur_page'] = $data['page_number'];
+    $config['page_query_string'] = true;
+    $config['query_string_segment'] = 'page';
     $this->pagination->initialize($config);
     $this->pagination->use_bootstrap();
 
