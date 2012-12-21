@@ -125,6 +125,9 @@ class HTW_Pagination extends CI_Pagination {
       return '';
     }
 
+    // save base url because we modify it
+    $saved_base_url = $this->base_url;
+
     // Determine the current page number.
     $ci = &get_instance();
 
@@ -253,6 +256,9 @@ class HTW_Pagination extends CI_Pagination {
     // Add the wrapper HTML if exists
     $output = $this->full_tag_open.$output.$this->full_tag_close;
 
+    // undo modifications to base url
+    $this->base_url = $saved_base_url;
+
     return $output;
   }
 
@@ -303,6 +309,9 @@ class HTW_Pagination extends CI_Pagination {
 
   public function prev_next_links()
   {
+    // save base url because we modify it
+    $saved_base_url = $this->base_url;
+
     $num_pages = ceil($this->total_rows / $this->per_page);
     $cur_page = $this->current_page();
 
@@ -336,8 +345,12 @@ class HTW_Pagination extends CI_Pagination {
       $ret['next'] = $this->base_url.$next_page.$suffix_char;
     }
 
+    // undo modifications to base url
+    $this->base_url = $saved_base_url;
+
     return $ret;
   }
+
 }
 // END Pagination Class
 
