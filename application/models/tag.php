@@ -175,7 +175,7 @@ class Tag extends BaseModel
     // string adapater
     if (is_string($tags))
     {
-      return ucwords(preg_replace('/[-_]/', ' ', $tags));
+      return ucwords(strtolower(preg_replace('/[-_]/', ' ', $tags)));
     }
 
     // array processing
@@ -183,7 +183,7 @@ class Tag extends BaseModel
 
     foreach ($tags as $tag)
     {
-      $ret[$tag->tag_url] = ucwords(preg_replace('/[-_]/', ' ', $tag->tag_url));
+      $ret[$tag->tag_url] = ucwords(strtolower(preg_replace('/[-_]/', ' ', $tag->tag_url)));
     }
 
     return $ret;

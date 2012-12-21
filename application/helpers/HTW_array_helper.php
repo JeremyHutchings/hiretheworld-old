@@ -376,7 +376,7 @@
    * @param array
    * @return array
    */
-  function offset_log_normalize_numeric_array($arr, $offset = 0.25, $scale = 10)
+  function offset_log_normalize_numeric_array($arr, $offset = 0.20, $scale = 10)
   {
     if (is_array($arr))
     {
