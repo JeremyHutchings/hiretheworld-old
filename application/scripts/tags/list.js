@@ -36,9 +36,8 @@ $(function() {
     handle_state_change();
   });
 
-  // force the chosen's width to 100%
+  // fix metrics for chosen
   setTimeout(function() {
-    $('#tags_chzn').css('width', '100%');
     $('#tags_chzn .search-field input[type="text"]').css('padding', '0px');
   }, 0);
 
