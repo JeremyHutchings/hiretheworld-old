@@ -14,6 +14,10 @@ class Tags extends CI_Controller
   public function __construct()
   {
     parent::__construct();
+
+    $this->load->helper('form');
+    $this->load->helper('url');
+    $this->load->model('tag', 'tag', true);
   }
 
   /**
@@ -37,12 +41,8 @@ class Tags extends CI_Controller
     $per_page = 25;
     $page_number = 1;
 
-    $this->load->helper('form');
-    $this->load->model('tag', 'tag', true);
-
     // parse url to get all elements
     // - assume that we're at tags/list/...
-    $this->load->helper('url');
     $segments = explode('/', substr(current_url(), strlen(site_url('tags/list'))));
     $tag_ids = $this->tag->getTagId($segments);
 

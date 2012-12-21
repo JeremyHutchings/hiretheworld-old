@@ -218,13 +218,26 @@ class Tag extends BaseModel
    * synthesize transformed name given an array of tag objects
    *
    * Return array is tag-url => synthesized-name
+   *
+   * @param array|string
+   * @return array|string
    */
   public static function synthesizeTagNames($tags)
   {
     // string adapater
     if (is_string($tags))
     {
-      return ucwords(strtolower(preg_replace('/[-_]/', ' ', $tags)));
+      // normalize everything to lowercase first for consistency
+      $tags = strtolower($tags);
+
+      // special handling for capitalizing words after periods
+      $tags = str_replace('. ', '.', ucwords(str_replace('.', '. ', $tags)));
+
+      // dashes and underscores had previously been transformed from
+      // spaces
+      $tags = preg_replace('/[-_]/', ' ', $tags);
+
+      return $tags;
     }
 
     // array processing
@@ -234,11 +247,11 @@ class Tag extends BaseModel
     {
       if (is_object($tag))
       {
-        $ret[$tag->tag_url] = ucwords(strtolower(preg_replace('/[-_]/', ' ', $tag->tag_url)));
+        $ret[$tag->tag_url] = self::synthesizeTagNames($tag->tag_url);
       }
       else
       {
-        $ret[$key] = ucwords(strtolower(preg_replace('/[-_]/', ' ', $tag)));
+        $ret[$key] = self::synthesizeTagNames($tag);
       }
 
     }
@@ -766,7 +779,7 @@ class Tag extends BaseModel
     // Replace spaces with dashes
     $name = str_ireplace(' ', '-', $name);
     // Strip all other non-alphanumeric chars; utf safe
-    $name = preg_replace('/[^\p{L}\p{N}-\s]/u', '', $name);
+    $name = preg_replace('/[^\p{L}\p{N}-\s\.]/u', '', $name);
     // Tidy up and runs of dashes
     $name = preg_replace('/[-+]/u', '-', $name);
     return $name;
