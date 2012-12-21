@@ -40,17 +40,36 @@ class Tags extends CI_Controller
     $this->load->helper('form');
     $this->load->model('tag', 'tag', true);
 
-    $categories = $this->tag->synthesizeTagNames($this->tag->getTagsByType('project_type'));
-    sort($categories);
+    // parse url to get all elements
+    // - assume that we're at tags/list/...
+    $this->load->helper('url');
+    $segments = explode('/', substr(current_url(), strlen(site_url('tags/list'))));
+    $tag_ids = $this->tag->getTagId($segments);
+
+    // load category list
+    $raw_categories = $this->tag->getBrowseTagsByType('project_type');
+    $categories = $this->tag->synthesizeTagNames($raw_categories);
+    asort($categories);
     $categories = array_merge(array('all' => 'All Categories'), $categories);
+
+    // remove category tag from list
+    $last_tags = $tag_ids;
+    if (in_array($tag, extract_subelements_from_array($raw_categories, 'tag_url')))
+    {
+      unset($last_tags[$tag]);
+    }
+    $last_tags = array_combine(array_keys($last_tags), array_values($this->tag->synthesizeTagNames(array_flip($last_tags))));
+    $data['last_tags'] = $last_tags;
+
+    $data['tags'] = $this->tag->synthesizeTagNames($this->tag->getBrowseTagsByType(array(2,3,5)), 'tag_url', 'tag_url');
 
     $data['category'] = $tag;
     $data['categories'] = $categories;
     $data['title'] = (isset($categories[$tag])) ? $categories[$tag] : "Browse Tags : $tag";
 
-    $data['resultCount'] = $this->tag->tagCountTags();
+    $data['resultCount'] = $this->tag->tagCountTags($tag_ids);
 
-    $tagGroupCounts = $this->tag->tagGroupCountProjectIds();
+    $tagGroupCounts = $this->tag->tagGroupCountProjectIds($tag_ids);
     $data['tagGroupCounts'] = $tagGroupCounts;
     $data['tagGroupNormalized'] = offset_log_normalize_numeric_array(extract_array_from_array($tagGroupCounts, 'tag_url', 'count'));
 

@@ -3232,6 +3232,16 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN bp_project_visibility AS v ON pp.project_id = v.project_id;
     ', 'bp_project_visibility');
 
+    // make a list of all available tags
+    $this->createTable('bp_project_tags_available', '
+      SELECT t.*
+      FROM tags AS t
+      INNER JOIN
+      (
+        SELECT DISTINCT tag_id from bp_project_tags
+      ) AS tmp ON t.id = tmp.tag_id;
+    ', 'PRIMARY KEY (id), KEY (tag_url)');
+
     // bulk rename temporary tables into real tables
     if (!$this->bulkRename())
     {

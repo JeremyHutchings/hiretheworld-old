@@ -13,11 +13,16 @@
           <div class="well-inner">
 
             <div class="row">
-              <div class="span12">
+              <div class="span3">
                 <?= form_dropdown('categories', $categories, $category, 'class="categories" id="categories"') ?>
-                <?= ''//form_input('search', $search, 'class="span6 search" id="search" placeholder="Search"') ?>
-                <?= ''//form_hidden('sort', $sort); ?>
-                <?= ''//form_hidden('direction', $direction); ?>
+              </div>
+              <div class="span8-5">
+                <?= form_hidden('tags', '') ?>
+                <select id="tags" class="tags-dropdown span8" multiple name="tags[]" data-placeholder="Select Tags">
+                  <? foreach ($tags as $key => $tag): ?>
+                    <option value="<?= $tag ?>" <?= (isset($last_tags[strtolower($key)])) ? 'selected' : '' ?>><?= $tag ?></option>
+                  <? endforeach ?>
+                </select>
               </div>
             </div>
 

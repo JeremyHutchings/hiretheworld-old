@@ -115,6 +115,30 @@ class Tag extends BaseModel
    */
   public static function getTagId($tag, $tagType = null, $createType = false)
   {
+    // array adapter
+    if (is_array($tag))
+    {
+      $ret = array();
+
+      foreach ($tag as $key)
+      {
+        $id = self::getTagId($key, $tagType, $createType);
+        if ($id !== false)
+        {
+          $ret[$key] = $id;
+        }
+
+      }
+
+      return $ret;
+    }
+
+    // normal processing
+    if (empty($tag))
+    {
+      return false;
+    }
+
     $ci = &get_instance();
 
     $tagType = self::mapType($tagType);
@@ -166,6 +190,31 @@ class Tag extends BaseModel
   }
 
   /**
+   * get browse-able tags by tag_type
+   *
+   * If $tag_type is not provided, don't filter on tag type.
+   *
+   * @param array
+   */
+  public static function getBrowseTagsByType($tagType = null)
+  {
+    return self::scache(__METHOD__, function($tagType = null) {
+      $ci = &get_instance();
+
+      $tagType = Tag::mapType($tagType);
+      if ($tagType)
+      {
+        $tagType = (is_array($tagType)) ? $tagType : array($tagType);
+        $ci->db->where_in('tag_type', $tagType);
+      }
+
+      $ci->db->order_by('tag_url');
+
+      return $ci->db->get('bp_project_tags_available')->result();
+    }, func_get_args());
+  }
+
+  /**
    * synthesize transformed name given an array of tag objects
    *
    * Return array is tag-url => synthesized-name
@@ -181,9 +230,17 @@ class Tag extends BaseModel
     // array processing
     $ret = array();
 
-    foreach ($tags as $tag)
+    foreach ($tags as $key => $tag)
     {
-      $ret[$tag->tag_url] = ucwords(strtolower(preg_replace('/[-_]/', ' ', $tag->tag_url)));
+      if (is_object($tag))
+      {
+        $ret[$tag->tag_url] = ucwords(strtolower(preg_replace('/[-_]/', ' ', $tag->tag_url)));
+      }
+      else
+      {
+        $ret[$key] = ucwords(strtolower(preg_replace('/[-_]/', ' ', $tag)));
+      }
+
     }
 
     return $ret;
