@@ -19,8 +19,8 @@
               <div class="span8-5">
                 <?= form_hidden('tags', '') ?>
                 <select id="tags" class="tags-dropdown span8" multiple name="tags[]" data-placeholder="Select Tags">
-                  <? foreach ($tags as $key => $tag): ?>
-                    <option value="<?= $tag ?>" <?= (isset($last_tags[strtolower($key)])) ? 'selected' : '' ?>><?= $tag ?></option>
+                  <? foreach ($filterTags as $key => $tag): ?>
+                    <option value="<?= $tag ?>" <?= (isset($lastTags[$key])) ? 'selected' : '' ?>><?= $tag ?></option>
                   <? endforeach ?>
                 </select>
               </div>

@@ -21,6 +21,64 @@ class Tags extends CI_Controller
   }
 
   /**
+   * common processing for search header
+   *
+   * Pass in the 'base' url of the page so that we can extract the
+   * segment list.
+   *
+   * @param string
+   * @return array
+   */
+  protected function filter_data($base_url)
+  {
+    // get tag ids
+    $segments = explode('/', substr(current_url(), strlen(site_url($base_url))));
+    $tagIds = $this->tag->getTagId($segments);
+
+    $data['tagIds'] = $tagIds;
+
+    // assume that the tag is the first segment
+    $tag = (empty($segments)) ? '' : $segments[0];
+
+    // load category list
+    $raw_categories = $this->tag->getBrowseTagsByType('project_type');
+    $categories = $this->tag->synthesizeTagNames($raw_categories);
+    asort($categories);
+    $categories = array_merge(array('all' => 'All Categories'), $categories);
+
+    $data['category'] = $tag;
+    $data['categories'] = $categories;
+
+    // create page title
+    $data['title'] = (isset($categories[$tag])) ? $categories[$tag] : "Browse Tags : $tag";
+
+    // remove category tag from list
+    $lastTags = $tagIds;
+    if (in_array($tag, extract_subelements_from_array($raw_categories, 'tag_url')))
+    {
+      unset($lastTags[$tag]);
+    }
+    $lastTags = array_combine(array_keys($lastTags), array_values($this->tag->synthesizeTagNames(array_flip($lastTags))));
+
+    $tagGroupCounts = $this->tag->tagGroupCountProjectIds($tagIds);
+    $filterTags = $this->tag->synthesizeTagNames($tagGroupCounts, 'tag_url', 'tag_url');
+
+    // shuffle filter list so that the tags come in order
+    unset($filterTags[$tag]);
+    foreach ($lastTags as $key => $tag)
+    {
+      unset($filterTags[$key]);
+    }
+    $filterTags = array_merge($lastTags, $filterTags);
+
+    $data['tagGroupCounts'] = $tagGroupCounts;
+    $data['filterTags'] = $filterTags;
+    $data['lastTags'] = $lastTags;
+
+    return $data;
+  }
+
+  /**
    * list of tags
    *
    * Takes a page number as a get variable: ?page=xx.  If $tag is not
@@ -41,36 +99,11 @@ class Tags extends CI_Controller
     $per_page = 25;
     $page_number = 1;
 
-    // parse url to get all elements
     // - assume that we're at tags/list/...
-    $segments = explode('/', substr(current_url(), strlen(site_url('tags/list'))));
-    $tag_ids = $this->tag->getTagId($segments);
+    $data = $this->filter_data('tags/list');
 
-    // load category list
-    $raw_categories = $this->tag->getBrowseTagsByType('project_type');
-    $categories = $this->tag->synthesizeTagNames($raw_categories);
-    asort($categories);
-    $categories = array_merge(array('all' => 'All Categories'), $categories);
-
-    // remove category tag from list
-    $last_tags = $tag_ids;
-    if (in_array($tag, extract_subelements_from_array($raw_categories, 'tag_url')))
-    {
-      unset($last_tags[$tag]);
-    }
-    $last_tags = array_combine(array_keys($last_tags), array_values($this->tag->synthesizeTagNames(array_flip($last_tags))));
-    $data['last_tags'] = $last_tags;
-
-    $data['category'] = $tag;
-    $data['categories'] = $categories;
-    $data['title'] = (isset($categories[$tag])) ? $categories[$tag] : "Browse Tags : $tag";
-
-    $data['resultCount'] = $this->tag->tagCountTags($tag_ids);
-
-    $tagGroupCounts = $this->tag->tagGroupCountProjectIds($tag_ids);
-    $data['tagGroupCounts'] = $tagGroupCounts;
-    $data['tagGroupNormalized'] = offset_log_normalize_numeric_array(extract_array_from_array($tagGroupCounts, 'tag_url', 'count'));
-    $data['tags'] = $this->tag->synthesizeTagNames($tagGroupCounts, 'tag_url', 'tag_url');
+    $data['resultCount'] = $this->tag->tagCountTags($data['tagIds']);
+    $data['tagGroupNormalized'] = offset_log_normalize_numeric_array(extract_array_from_array($data['tagGroupCounts'], 'tag_url', 'count'));
 
     $data['view'] = 'tags/list';
     $data['assets'] = get_assets('tags/list');

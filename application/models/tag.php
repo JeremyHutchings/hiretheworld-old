@@ -217,7 +217,8 @@ class Tag extends BaseModel
   /**
    * synthesize transformed name given an array of tag objects
    *
-   * Return array is tag-url => synthesized-name
+   * Return array is tag-url => synthesized-name.  The key part of the
+   * array is run through createTagURL for consistency.
    *
    * @param array|string
    * @return array|string
@@ -247,11 +248,11 @@ class Tag extends BaseModel
     {
       if (is_object($tag))
       {
-        $ret[$tag->tag_url] = self::synthesizeTagNames($tag->tag_url);
+        $ret[self::createTagURL($tag->tag_url)] = self::synthesizeTagNames($tag->tag_url);
       }
       else
       {
-        $ret[$key] = self::synthesizeTagNames($tag);
+        $ret[self::createTagURL($key)] = self::synthesizeTagNames($tag);
       }
 
     }
