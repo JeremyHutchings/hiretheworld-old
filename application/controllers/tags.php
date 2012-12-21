@@ -58,7 +58,7 @@ class Tags extends CI_Controller
     {
       unset($lastTags[$tag]);
     }
-    $lastTags = array_combine(array_keys($lastTags), array_values($this->tag->synthesizeTagNames(array_flip($lastTags))));
+    $lastTags = empty($lastTags) ? array() : array_combine(array_keys($lastTags), array_values($this->tag->synthesizeTagNames(array_flip($lastTags))));
 
     $tagGroupCounts = $this->tag->tagGroupCountProjectIds($tagIds);
     $filterTags = $this->tag->synthesizeTagNames($tagGroupCounts, 'tag_url', 'tag_url');
