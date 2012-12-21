@@ -50,7 +50,8 @@
                   <li class="tag-element">
                     <a href="#" class="tag-complement" style="width:<?= 100 - 1 - $normalized ?>%" title="<?= $count ?> designs tagged with <?= $name ?>"></a>
                     <a href="#" class="tag" style="width:<?= $normalized ?>%" title="<?= $count ?> designs tagged with <?= $name ?>">
-                      <span class="tag-name"><?= $name ?> <span class="tag-count"><?= $count ?></span></span>
+                      <span class="tag-count"><?= $count ?></span>
+                      <span class="tag-name"><?= $name ?></span>
                     </a>
                   </li>
                 <? endforeach ?>
