@@ -3036,6 +3036,22 @@ class Regenerate_BP extends CI_Controller
       WHERE pi.set_id IS NULL;
     ');
 
+    // remove all jobs and assignments
+    // - in the future, remove jobs and assignments that don't belong to
+    //   the logo store
+
+    $this->query('
+      DELETE p.*
+      FROM bp_project_visibility AS p
+      INNER JOIN fr_jobs AS j ON p.project_id = j.spid;
+    ');
+
+    $this->query('
+      DELETE p.*
+      FROM bp_project_visibility AS p
+      INNER JOIN fr_assignments AS a ON p.project_id = a.spid;
+    ');
+
     // contests act as parent to portfolio sets
     $this->query('
       UPDATE portfolio_sets AS ps
