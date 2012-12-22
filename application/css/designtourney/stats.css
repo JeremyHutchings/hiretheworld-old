@@ -2,45 +2,66 @@
 {
 	height: 20px;
 	margin-bottom: 5px;
-
 }
+
+#design-stats br
+{
+	clear: both;
+}
+
 #design-stats .stats-score-container span.star-container
 {
 	float: left;
 }
+
+#design-stats .stats-score-container span.star-container-text
+{
+	float: left;
+	width: 10px;
+	text-align: center;
+}
+
 .stats-score-container span.bar-container
 {
 	float: left;
-	background:#FFCC00;
+	background: #39aef1;
 	margin: 0 2px;
 	height: 20px;
 }
+
 #design-stats .stats-amount-container
 {
 	width: 400px;
 	height: 20px;
 	border: 1px solid #CCC;
 	margin-bottom: 5px;
+	position: relative;
+	font-weight: bold;
 }
 
 #design-stats .stats-amount-container span.bar-container
 {
 	float: left;
 	position: absolute;
-	background:#FFCC00;
+	background: #39aef1;
 	height: 20px;
 }
 #design-stats .stats-amount-container span.project-container
 {
 	position: absolute;
 	z-index:5;
+	margin-left: 5px;
 }
 
 #design-stats .stats-amount-container span.quantity-container
 {
 	position: absolute;
-	right: 80px;
-	z-index:5;
+	right: 5px;
+	z-index: 5;
+}
+
+#design-stats .stats-amount-container .light {
+	color: white;
 }
 
 #design-stats h6 {

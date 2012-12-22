@@ -211,12 +211,20 @@
               </a>
             </li>
           <? endif ?>
-          <li class="last">
+          <li>
             <a href="#settings" id="change-settings-link" class="action-link">
               <span class="large">Settings</span>
               <i class="icon-sort-down icon-large pull-right"></i>
               <br />
               <span class="action-word">PRIVACY - MORE</span>
+            </a>
+          </li>
+          <li class="last">
+            <a href="#stats" id="show-stats-link" class="action-link">
+              <span class="large">Statistics</span>
+              <i class="icon-sort-down icon-large pull-right"></i>
+              <br />
+              <span class="action-word">Contest Statistics</span>
             </a>
           </li>
         <? else: ?>
@@ -685,6 +693,18 @@
               </div>
             </div>
           </div>
+          <hr />
+        </div>
+
+        <div class="tab-pane fade" id="stats">
+          <div class="row">
+            <div class="offset2 span">
+              <h5 class="text-center">
+                Contest Statistics
+              </h5>
+            </div>
+          </div>
+          <? get_instance()->load->view('designtourney/projects/statistics.php'); ?>
           <hr />
         </div>
       <? endif ?>
