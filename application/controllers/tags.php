@@ -97,7 +97,7 @@ class Tags extends CI_Controller
       return;
     }
 
-    $per_page = 25;
+    $per_page = 35;
     $page_number = $this->input->get('page');
     $page_number = (empty($page_number)) ? 1 : (int)$page_number;
 

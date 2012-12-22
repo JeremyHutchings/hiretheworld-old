@@ -71,7 +71,15 @@
                   Latest Tagged Logo
                 </div>
                 <? $this->load->view('tags/element.php', array('project_id' => 199397))?>
+
+                <div class="latest">
+                  Latest Tagged Logo
+                </div>
                 <? $this->load->view('tags/element.php', array('project_id' => 199204))?>
+
+                <div class="latest">
+                  Latest Tagged Logo
+                </div>
                 <? $this->load->view('tags/element.php', array('project_id' => 199187))?>
               </div>
 
