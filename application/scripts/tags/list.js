@@ -22,20 +22,7 @@ function handle_state_change()
   }, 0);
 }
 
-function setupBinds() {
-  var d = $(document);
-
-  // set-info overlay
-  d.on({mouseenter: function() {
-    $(this).find('.set-info-overlay').stop(true, true).fadeIn();
-  }, mouseleave: function() {
-    $(this).find('.set-info-overlay').stop(true, true).fadeOut();
-  }}, ".set-wrapper");
-}
-
 $(function() {
-  setupBinds();
-
   $('#categories').change(function() {
     handle_state_change();
   });

@@ -649,7 +649,7 @@ function get_assets($path)
     /* tags */
     case 'tags/list':
       $assets['style_sheets'] = array('HTW/chosen.css', 'htw-forms.less', 'tags/list.less');
-      $assets['scripts'] = array('jquery/chosen.jquery.js', 'tags/list.js');
+      $assets['scripts'] = array('jquery/chosen.jquery.js', 'tags/element.js', 'tags/list.js');
       $assets['style_version'] = 2;
       break;
 

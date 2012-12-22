@@ -70,24 +70,7 @@
                 <div class="latest">
                   Latest Tagged Logo
                 </div>
-                <div class="set-wrapper">
-                  <div class="set">
-                    <div class="thumb">
-                      <img alt="New Logo Design for TheSilverPlan.com" src="https://s3.amazonaws.com/htwdev/dt-contest-entries/thumbs/45090/canada-logo-design.png" class="portfolio-thumb">
-                    </div>
-                    <div class="set-info-overlay hide">
-                      <h3 class="set-title">set title</h3>
-                      <div class="set-description">set description</div>
-                      <div class="last-modified">last modified</div>
-                      <div class="set-count">set count</div>
-                    </div>
-                    <div class="set-stats">
-                      <div class="project-stats">
-                        project stats
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <? $this->load->view('tags/element.php', array('project_id', 0))?>
               </div>
 
             </div>
