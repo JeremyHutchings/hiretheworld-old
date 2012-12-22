@@ -23,6 +23,10 @@
 
   $systemProject = $this->load->model_temp('SystemProject', true);
   $systemProject->read($project_id);
+  if (!$systemProject->exists() || $systemProject->project_auth_required || (!$systemProject->project_visible) || $systemProject->project_deleted)
+  {
+    return;
+  }
 
   // load according to object type
   // - populate the following empty variables
@@ -34,15 +38,16 @@
 
   switch ($systemProject->project_type)
   {
+    /******************************************************************
+     * CONTESTS
+     ******************************************************************/
     case SystemProject::$_PROJECT_MODEL['designtourney']:
-      $entry = $this->load->model_temp('entry', true);
-
-      $obj = $systemProject->project_factory();
+      $contest = $systemProject->project_factory();
       $projectType = $obj->projectType();
 
-      $title = "{$projectType->name} Design Contest:<br>{$obj->name}";
-      $description = $obj->public_description;
-      $url = createProjectUrl($obj);
+      $title = "{$projectType->name} Design Contest:<br>{$contest->name}";
+      $description = $contest->public_description;
+      $url = createProjectUrl($contest);
 
       $winners = $obj->winners();
       if (empty($winners))
@@ -55,6 +60,7 @@
         else
         {
           // highest rated entry
+          $entry = $this->load->model_temp('entry', true);
           $entry->load($entry_data[0]);
 
           $name = $entry->designer()->displayName();
@@ -75,14 +81,50 @@
       }
 
       break;
+
+    /******************************************************************
+     * ENTRIES
+     ******************************************************************/
     case SystemProject::$_PROJECT_MODEL['entry']:
+      $entry = $systemProject->project_factory();
+      $contest = $entry->project();
+
+      $projectType = $contest->projectType();
+
+      $title = "{$projectType->name} Design Entry:<br>{$contest->name}";
+      $description = "Entry for {$projectType->name} Design Contest";;
+      $url = createEntryURL($entry);
+
+      $name = $entry->designer()->displayName();
+      $img_alt = "entry for {$title} by {$name}";
+      $img_src = $entry->thumbFile();
+
+      if ($entry->is_winner)
+      {
+        $description = preg_replace('/^Entry/', 'Winning entry', $description);
+        $img_alt = "winning {$img_alt}";
+      }
+
       break;
+
+    /******************************************************************
+     * PORTFOLIO SETS
+     ******************************************************************/
     case SystemProject::$_PROJECT_MODEL['portfolio_sets']:
       break;
+
+    /******************************************************************
+     * PORTFOLIO ITEMS
+     ******************************************************************/
     case SystemProject::$_PROJECT_MODEL['portfolio_items']:
       break;
+
+    /******************************************************************
+     * USERS
+     ******************************************************************/
     case SystemProject::$_PROJECT_MODEL['users']:
       break;
+
     default:
       // we currently don't handle any other types
       return;
