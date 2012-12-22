@@ -619,3 +619,11 @@ div.fakefile {
 {
   margin: 0px 0px 1.5em 0px;
 }
+
+.comment .icon-heart,
+.comments-v2 .icon-heart {
+  font-size: 120%;
+  color: #39aef1;
+}
+
+}
