@@ -648,8 +648,8 @@ function get_assets($path)
 
     /* tags */
     case 'tags/list':
-      $assets['style_sheets'] = array('HTW/chosen.css', 'htw-forms.less', 'tags/list.less');
-      $assets['scripts'] = array('jquery/chosen.jquery.js', 'tags/element.js', 'tags/list.js');
+      $assets['style_sheets'] = array('HTW/chosen.css', 'HTW/count.less', 'htw-forms.less', 'tags/list.less');
+      $assets['scripts'] = array('jquery/chosen.jquery.js', 'HTW/count.js', 'tags/element.js', 'tags/list.js');
       $assets['style_version'] = 2;
       break;
 
@@ -864,13 +864,13 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'users/my-freelancers.js');
       break;
     case 'users/profile':
-      $assets['style_sheets'] = array('HTW/chosen.css', 'HTW/count.css', 'users/profile.less');
+      $assets['style_sheets'] = array('HTW/chosen.css', 'HTW/count.less', 'users/profile.less');
       $assets['scripts'] = array('jquery/jquery.lazyload.min.js', 'jquery/chosen.jquery.js', 'jquery/timeago.js', 'HTW/count.js', 'users/profile.js', 'users/portfolio-featured.js');
       $assets['category'] = 'settings';
       $assets['style_version'] = 2;
       break;
     case 'users/portfolio':
-      $assets['style_sheets'] = array('HTW/comments.css', 'HTW/count.css', 'users/portfolio.less');
+      $assets['style_sheets'] = array('HTW/comments.css', 'HTW/count.less', 'users/portfolio.less');
       $assets['scripts'] = array_merge($xmppJS, array('HTW/count.js', 'users/portfolio-view-set.js'));
       $assets['category'] = 'settings';
       $assets['style_version'] = 2;

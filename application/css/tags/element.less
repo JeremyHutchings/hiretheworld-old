@@ -21,6 +21,12 @@
     .element-thumb
     {
       margin: 10px;
+
+      .element-thumb-image
+      {
+        width: 100%;
+      }
+
     }
 
     .element-info-overlay
@@ -30,27 +36,95 @@
       background: rgba(255,255,255,0.90);
       .overlay;
       .rounded-corners(7px);
-    }
 
-    .element-title
-    {
-      font-size: @baseFontSize * 1.2;
-      line-height: 1em;
-      margin: 20px 20px 10px 20px;
-      .hyphens;
-
-      &.is-winner
+      .element-info-body
       {
-        width: 207px;
+        margin: 10px;
+
+        .element-title
+        {
+          font-size: @baseFontSize * 1.2;
+          line-height: 1em;
+          .hyphens;
+
+          &.is-winner
+          {
+            width: 207px;
+          }
+
+        }
+
+        .element-description
+        {
+          max-height: 128px;
+          overflow: hidden;
+        }
+
+        .element-last-tagged
+        {
+          margin-top: 8px;
+        }
+
       }
 
     }
 
-    .element-description
+  }
+
+  .project-stats {
+    color: @htwBlue;
+    float: left;
+
+    a {
+      font-size: 14px;
+    }
+
+    .view-btn
     {
-      margin: 10px 20px;
-      max-height: 128px;
-      overflow: hidden;
+      margin-left: 10px;
+    }
+
+    .love-btn
+    {
+      margin-left: 16px;
+    }
+
+    .count-loves,
+    .count-views
+    {
+      float: left;
+      padding-right: 2px;
+      height: 30px;
+      text-align: right;
+      margin-right: 20px;
+      text-decoration: none;
+      font-weight: normal;
+      color: #000;
+    }
+
+    .icon-eye-open
+    {
+      font-size: 150%;
+      line-height: 34px;
+      margin-top: 1px;
+      padding-right: 6px;
+    }
+
+    .icon-heart
+    {
+      font-size: 120%;
+      margin-top: 8px;
+      padding-right: 4px;
+    }
+
+    .count-count
+    {
+      display: inline-block;
+      font-size: 90%;
+      line-height: 35px;
+      position: absolute;
+      font-weight: bold;
+      color: @htwGray;
     }
 
   }

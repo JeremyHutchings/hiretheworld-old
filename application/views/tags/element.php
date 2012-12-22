@@ -1,21 +1,122 @@
 <?
   // This is a special view that loads and renders a project id.
   // Pass in the system project id in the load->view method.
+  if (!isset($project_id))
+  {
+    return;
+  }
+
+  /**
+   * If the function exists, the models have already been loaded.
+   * Also define other functions here...
+   */
+  if (!function_exists('element_load_models'))
+  {
+    function element_load_models($scope)
+    {
+      $scope->load->model_only('Project_Love');
+      $scope->load->model_only('Project_View');
+    }
+
+    element_load_models($this);
+  }
+
+  $systemProject = $this->load->model_temp('SystemProject', true);
+  $systemProject->read($project_id);
+
+  // load according to object type
+  // - populate the following empty variables
+  $img_alt = 'no thumbnail available';
+  $img_src = site_url('application/images/profiles/bl.png');
+  $title = '';
+  $description = '';
+  $url = '';
+
+  switch ($systemProject->project_type)
+  {
+    case SystemProject::$_PROJECT_MODEL['designtourney']:
+      $entry = $this->load->model_temp('entry', true);
+
+      $obj = $systemProject->project_factory();
+      $projectType = $obj->projectType();
+
+      $title = "{$projectType->name} Design Contest:<br>{$obj->name}";
+      $description = $obj->public_description;
+      $url = createProjectUrl($obj);
+
+      $winners = $obj->winners();
+      if (empty($winners))
+      {
+        $entry_data = $obj->entries(null, 1, null, null, null, 'rating', 1);
+        if (empty($entry_data))
+        {
+          // no entry is available
+        }
+        else
+        {
+          // highest rated entry
+          $entry->load($entry_data[0]);
+
+          $name = $entry->designer()->displayName();
+          $img_alt = "highest rated entry for {$title} by {$name}";
+          $img_src = $entry->thumbFile();
+        }
+
+      }
+      else
+      {
+        // winner entry
+        $entry = $this->load->model_temp('entry', true);
+        $entry->read($winners[0]->entry_id);
+
+        $name = $entry->designer()->displayName();
+        $img_alt = "winning entry for {$title} by {$name}";
+        $img_src = $entry->thumbFile();
+      }
+
+      break;
+    case SystemProject::$_PROJECT_MODEL['entry']:
+      break;
+    case SystemProject::$_PROJECT_MODEL['portfolio_sets']:
+      break;
+    case SystemProject::$_PROJECT_MODEL['portfolio_items']:
+      break;
+    case SystemProject::$_PROJECT_MODEL['users']:
+      break;
+    default:
+      // we currently don't handle any other types
+      return;
+  }
+
+  // loves and views
+  $love_count = Project_Love::countByProject($project_id);
+  $view_count = Project_View::countByProject($project_id);
+
+  $loved = (Project_Love::statusByProject(null, $project_id)) ? 1 : 0;
+  $viewed = (Project_View::statusByProject(null, $project_id)) ? 1 : 0;
 ?>
 <div class="tag-element-wrapper">
+
   <div class="tag-element">
     <div class="element-thumb">
-      <img alt="New Logo Design for TheSilverPlan.com" src="https://s3.amazonaws.com/htwdev/dt-contest-entries/thumbs/45090/canada-logo-design.png" class="element-thumb-image">
+      <img alt="<?= str_replace('<br>', '', $img_alt) ?>" src="<?= $img_src ?>" class="element-thumb-image">
     </div>
     <div class="element-info-overlay hide">
-      <h3 class="element-title">set title</h3>
-      <div class="element-description">set description</div>
-      <div class="element-last-tagged">last tagged</div>
-    </div>
-    <div class="element-stats">
-      <div class="project-stats">
-        project stats
+      <div class="element-info-body">
+        <h3 class="element-title"><a href="<?= $url ?>"><?= $title ?></a></h3>
+        <div class="element-description"><?= $description ?></div>
+        <div class="element-last-tagged">Last Tagged: <?= (empty($systemProject->project_tags_modified)) ? 'unknown' : $systemProject->project_tags_modified ?></div>
       </div>
     </div>
   </div>
+
+  <div class="element-stats">
+    <div class="project-stats">
+      <div class="left clearfix views-loves">
+        <a class="count-views <?= $viewed ? 'count-viewed' : '' ?> view-btn" href="<?= $url ?>" id="<?= "count:view:{$project_id}" ?>"><div class="icon-eye-open"></div><div class="count-count"><?= $view_count ?></div></a>
+        <a class="count-loves <?= $loved ? 'count-loved' : '' ?> love-btn" href="#" id="<?= "count:love:{$project_id}:{$loved}" ?>"><div class="icon-heart"></div><div class="count-count"><?= $love_count ?></div></a>
+      </div>
+    </div>
+  </div>
+
 </div>
