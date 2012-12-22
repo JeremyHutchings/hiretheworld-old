@@ -22,7 +22,20 @@ function handle_state_change()
   }, 0);
 }
 
+function setupBinds() {
+  var d = $(document);
+
+  // set-info overlay
+  d.on({mouseenter: function() {
+    $(this).find('.set-info-overlay').stop(true, true).fadeIn();
+  }, mouseleave: function() {
+    $(this).find('.set-info-overlay').stop(true, true).fadeOut();
+  }}, ".set-wrapper");
+}
+
 $(function() {
+  setupBinds();
+
   $('#categories').change(function() {
     handle_state_change();
   });
@@ -40,6 +53,11 @@ $(function() {
   setTimeout(function() {
     $('#tags_chzn .search-field input[type="text"]').css('padding', '0px');
   }, 0);
+
+  // resize chosen when window resizes
+  $(window).resize(function() {
+      $('#tags_chzn').css('width', '100%');
+  });
 
   $('#content .well a[href]').click(function(ev)
   {
