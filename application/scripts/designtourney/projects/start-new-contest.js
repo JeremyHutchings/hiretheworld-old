@@ -6,8 +6,12 @@ $(function() {
   // Toggle the HTW sign up form on click
   $('#signup').on('click', '#signup-link', function(ev) {
     ev.preventDefault();
-    $('#login-form').hide();
+    $('#login-form').slideToggle('fast');
     $('#signup-form').slideToggle('fast');
+
+    $(".signup-title").text("Sign up to Complete your Project!");
+    $("#signup-link").hide();
+    $("#login-link").show();
     setTimeout( function() { $(window).resize(); }, 0 );
 
     // Kill validation messages on the login form
@@ -17,10 +21,15 @@ $(function() {
   });
 
   // Toggle the HTW login form
-  $('#login-box').on('click', '#login-link', function(ev) {
+  $('#signup').on('click', '#login-link', function(ev) {
     ev.preventDefault();
-    $('#signup-form').hide();
+    $('#signup-form').slideToggle('fast');
     $('#login-form').slideToggle('fast');
+
+    $(".signup-title").text("Sign in to Complete your Project!");
+    $("#login-link").hide();
+    $("#signup-link").show();
+
     setTimeout( function() { $(window).resize(); }, 0 );
 
     // Kill validation messages on the signup form

@@ -61,57 +61,32 @@
           <? if( !$this->auth_user->loggedIn() ): ?>
             <hr />
             <div id="signup">
-              <div class="span9 horiz-center" id="signup">
-                <h3 class="text-center">
+              <div>
+                <h3 class="signup-title">
                   Sign up to Complete your Project!
                 </h3>
+                <p class="signin-link">
+                  (or <a href="#" id="login-link">Sign In</a><a href="#" class="hide" id="signup-link">Sign Up</a>)
+                </p>
               </div>
-              <div class="row">
-                <div class="span11 tips">
-                    <!-- <p class="span3 handwriting arrow-right text-right visible-desktop">
-                      We don't post to your account
-                    </p> -->
-                  <div class="row">
-                    <p class="offset4 span3 signup-options text-center">
-                      <a class="btn btn-large btn-fb fb-login text-center" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Sign Up with Facebook</a>
-                      <br />
-                      <small>Or <a href="#" id="signup-link">Sign up with your email address</a></small>
-                    </p>
-                  </div>
-                </div>
+              <div>
+                <form id="signup-form" method="post" action="<?= site_url('users/add') ?>">
+                  <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'span5 required', 'placeholder'=>'First Name') ) ?>
+                  <br />
+                  <?= form_input( array('name'=>'last_name', 'id'=>'last_name', 'class'=>'span5 required', 'placeholder'=>'Last Name') ) ?>
+                  <br />
+                  <?= form_input( array('name'=>'email_address', 'id'=>'email_address', 'class'=>'span5 required email', 'placeholder'=>'Email Address') ) ?>
+                  <br />
+                  <?= form_password( array('name'=>'password', 'id'=>'reg-password', 'class'=>'span5 required', 'placeholder'=>'Password') ) ?>
+                  <br />
+                  <?= form_hidden('user_type_id', htw_user::$_USER_TYPES['Client']) ?>
+                  <?= form_hidden('return_url', current_url()) ?>
+                  <button type="submit" class="btn btn-success btn-xlarge" id="signup-button">Sign Up &amp; Continue</button>
+                  <br />
+                </form>
               </div>
-              <div class="row">
-                <div class="span11 text-center">
-                  <form class="hide" id="signup-form" method="post" action="<?= site_url('users/add') ?>">
-                    <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'span3 required', 'placeholder'=>'First Name') ) ?>
-                    <br />
-                    <?= form_input( array('name'=>'last_name', 'id'=>'last_name', 'class'=>'span3 required', 'placeholder'=>'Last Name') ) ?>
-                    <br />
-                    <?= form_input( array('name'=>'email_address', 'id'=>'email_address', 'class'=>'span3 required email', 'placeholder'=>'Email Address') ) ?>
-                    <br />
-                    <?= form_password( array('name'=>'password', 'id'=>'reg-password', 'class'=>'span3 required', 'placeholder'=>'Password') ) ?>
-                    <br />
-                    <?= form_hidden('user_type_id', htw_user::$_USER_TYPES['Client']) ?>
-                    <?= form_hidden('return_url', current_url()) ?>
-                    <button type="submit" class="btn btn-success btn-xlarge" id="signup-button">Sign Up &amp; Continue</button>
-                    <br />
-                    <small>We take privacy seriously, your details are never shared with any 3rd parties. <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" title="View our Privacy Policy" target="_blank">view privacy policy</a></small>
-                  </form>
-                </div>
-              </div>
-            </div>
 
-            <!-- Log in box -->
-            <div class="span4 horiz-center big-space" id="login-box">
-              <div class="well text-center">
-                <strong>
-                  Already have an account?
-                  <a href="#" id="login-link">Log In Now</a>
-                </strong>
-              </div>
-            </div>
-            <div class="row">
-              <div class="span11 text-center">
+              <div>
                 <form class="hide" id="login-form" method="post" action="<?= site_url('users/processLogin') ?>">
                   <?= form_input( array('name'=>'user_name', 'id'=>'user_name', 'class'=>'span4 required', 'placeholder'=>'User Name or Email Address') ) ?>
                   <br />
@@ -119,8 +94,29 @@
                   <br />
                   <?= form_hidden('return_url', current_url()) ?>
                   <button type="submit" class="btn btn-success btn-xlarge" id="login-button">Log In &amp; Continue</button>
+                  <br />
                 </form>
               </div>
+
+              <hr />
+
+              <div class="row">
+                <div class="span5">
+                    <!-- <p class="span3 handwriting arrow-right text-right visible-desktop">
+                      We don't post to your account
+                    </p> -->
+                  <div class="row">
+                    <p class="offset1 span3 signup-options text-center">
+                      <strong>or with one click</strong>
+                      <br />
+                      <br />
+                      <a class="btn btn-large btn-fb fb-login text-center" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Connect with Facebook</a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <br />
+              <small>We take privacy seriously, your details are never shared with any 3rd parties. <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" title="View our Privacy Policy" target="_blank">view privacy policy</a></small>
             </div>
           <? else: ?>
             <div class="row">
