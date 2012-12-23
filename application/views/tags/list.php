@@ -75,12 +75,12 @@
                 <div class="latest">
                   Latest Tagged Logo
                 </div>
-                <? $this->load->view('tags/element.php', array('project_id' => 199204))?>
+                <? $this->load->view('tags/element.php', array('project_id' => 126068))?>
 
                 <div class="latest">
                   Latest Tagged Logo
                 </div>
-                <? $this->load->view('tags/element.php', array('project_id' => 199187))?>
+                <? $this->load->view('tags/element.php', array('project_id' => 170148))?>
               </div>
 
             </div>

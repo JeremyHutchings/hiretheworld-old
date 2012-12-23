@@ -92,8 +92,8 @@ class SystemProject extends BaseModel
       'assignment'      => 101,
       'entry'           => 102,
 
-      'portfoliosets'   => 81,
-      'portfolioitems'  => 82,
+      'portfolioset'    => 81,
+      'portfolioitem'   => 82,
       'htw_user'        => 99,
 
       // id --> string
@@ -105,8 +105,8 @@ class SystemProject extends BaseModel
       101 => 'assignment',
       102 => 'entry',
 
-      81  => 'portfoliosets',
-      82  => 'portfolioitems',
+      81  => 'portfolioset',
+      82  => 'portfolioitem',
       99  => 'htw_user',
     );
 
@@ -294,9 +294,9 @@ class SystemProject extends BaseModel
       //  return ($objInput->project_job_id);
       case self::$_PROJECT_MODEL['entry']:
         return createEntryURL($objInput->project_job_id);
-      case self::$_PROJECT_MODEL['portfoliosets']:
+      case self::$_PROJECT_MODEL['portfolioset']:
         return createPortfolioURL($objInput->project_job_id);
-      //case self::$_PROJECT_MODEL['portfolioitems']:
+      //case self::$_PROJECT_MODEL['portfolioitem']:
       //  return ($objInput->project_job_id);
       case self::$_PROJECT_MODEL['htw_user']:
         return createUserURL($objInput->project_job_id);

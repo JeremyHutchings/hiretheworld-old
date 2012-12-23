@@ -36,6 +36,10 @@
   $description = '';
   $url = '';
 
+  // normally the love and view project ids are the same
+  $love_project_id = $project_id;
+  $view_project_id = $project_id;
+
   switch ($systemProject->project_type)
   {
     /******************************************************************
@@ -110,13 +114,37 @@
     /******************************************************************
      * PORTFOLIO SETS
      ******************************************************************/
-    case SystemProject::$_PROJECT_MODEL['portfoliosets']:
+    case SystemProject::$_PROJECT_MODEL['portfolioset']:
+      $set = $systemProject->project_factory();
+      $item = $set->coverItem();
+
+      $title = $set->title;
+      $description = $set->shortDescription();
+      $url = createPortfolioURL($set);
+
+      $img_alt = "portfolio set: {$title}";
+      $img_src = $item->file()->link();
+
       break;
 
     /******************************************************************
      * PORTFOLIO ITEMS
      ******************************************************************/
-    case SystemProject::$_PROJECT_MODEL['portfolioitems']:
+    case SystemProject::$_PROJECT_MODEL['portfolioitem']:
+      $item = $systemProject->project_factory();
+      $set = $item->parentSet();
+
+      $title = $set->title;
+      $description = $set->shortDescription();
+      $url = createPortfolioURL($set);
+
+      $img_alt = "portfolio item for set: {$title}";
+      $img_src = $item->file()->link();
+
+      // the view project id is the portfolio set's view count until we
+      // have separate counts for portfolio items (todo?)
+      $view_project_id = $set->spid;
+
       break;
 
     /******************************************************************
@@ -141,11 +169,11 @@
   }
 
   // loves and views
-  $love_count = Project_Love::countByProject($project_id);
-  $view_count = Project_View::countByProject($project_id);
+  $love_count = Project_Love::countByProject($love_project_id);
+  $view_count = Project_View::countByProject($view_project_id);
 
-  $loved = (Project_Love::statusByProject(null, $project_id)) ? 1 : 0;
-  $viewed = (Project_View::statusByProject(null, $project_id)) ? 1 : 0;
+  $loved = (Project_Love::statusByProject(null, $love_project_id)) ? 1 : 0;
+  $viewed = (Project_View::statusByProject(null, $view_project_id)) ? 1 : 0;
 ?>
 <div class="tag-element-wrapper">
 
