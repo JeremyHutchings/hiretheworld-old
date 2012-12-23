@@ -123,7 +123,8 @@
       $url = createPortfolioURL($set);
 
       $img_alt = "portfolio set: {$title}";
-      $img_src = $item->file()->link();
+      $img_src = $item->file()->thumb();
+      $img_src = (empty($img_src)) ? $item->file()->link() : $img_src;
 
       break;
 
@@ -139,7 +140,8 @@
       $url = createPortfolioURL($set);
 
       $img_alt = "portfolio item for set: {$title}";
-      $img_src = $item->file()->link();
+      $img_src = $item->file()->thumb();
+      $img_src = (empty($img_src)) ? $item->file()->link() : $img_src;
 
       // the view project id is the portfolio set's view count until we
       // have separate counts for portfolio items (todo?)

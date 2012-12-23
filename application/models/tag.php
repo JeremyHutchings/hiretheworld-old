@@ -306,20 +306,42 @@ class Tag extends BaseModel
   /**
    * Return the system project ids that have been tagged with this id
    *
+   * Optionally order by tag modification date, and optionally limit and
+   * offset.
+   *
    * @param integer
    * @param type
    * @return array
    */
-  public static function getTaggedThings($tag_id)
+  public static function getTaggedThings($tag_id, $order = null, $limit = null, $offset = null)
   {
     if (empty($tag_id))
     {
       return array();
     }
 
-    return self::scache(__METHOD__, function($tag_id) {
+    return self::scache(__METHOD__, function($tag_id, $order = null, $limit = null, $offset = null) {
       $ci = &get_instance();
-      $data = $ci->db->select('project_id')->from('tag_links')->where('tag_id', $tag_id)->get();
+
+      $ci->db->join('bp_project_visibility AS v', 'tl.project_id = v.project_id');
+      $ci->db
+        ->where('v.project_auth_required', 0)
+        ->where('v.project_visible', 1)
+        ->where('v.project_deleted', 0);
+
+      if ($order)
+      {
+        $ci->db->join('projects AS p', 'tl.project_id = p.project_id');
+        $ci->db->order_by('p.project_tags_modified DESC');
+
+        if ($limit)
+        {
+          $ci->db->limit($limit, (int)$offset);
+        }
+
+      }
+
+      $data = $ci->db->select('tl.project_id')->from('tag_links AS tl')->where('tl.tag_id', $tag_id)->get()->result();
       return extract_subelements_from_array($data, 'project_id');
     }, func_get_args());
   }
@@ -334,7 +356,7 @@ class Tag extends BaseModel
    * @param integer
    * @return array
    */
-  public static function getTaggedThingsByName($name, $type = null)
+  public static function getTaggedThingsByName($name, $type = null, $order = null, $limit = null, $offset = null)
   {
     return self::getTaggedThings(self::getTagId($name, $type));
   }

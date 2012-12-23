@@ -68,19 +68,37 @@
               <? // latest tagged elements ?>
               <div class="span3 featured">
                 <div class="latest">
-                  Latest Tagged Logo
+                  Latest Tagged <a href="/tags/list/logo/">Logo</a>
                 </div>
-                <? $this->load->view('tags/element.php', array('project_id' => 94510))?>
+                <?
+                  // 36 is the logo project type tag
+                  $project_ids = Tag::getTaggedThings(36, true, 1);
+                  $this->load->view('tags/element.php', array('project_id' => $project_ids[0]));
+                ?>
 
                 <div class="latest">
-                  Latest Tagged Logo
+                  Latest Tagged <a href="/tags/list/web/">Website</a>
                 </div>
-                <? $this->load->view('tags/element.php', array('project_id' => 126068))?>
+                <?
+                  // 542 is the web industry tag
+                  $project_ids = Tag::getTaggedThings(542, true, 1);
+                  $this->load->view('tags/element.php', array('project_id' => $project_ids[0]));
+                ?>
 
+                <?
+                  // pick a random tag from this page
+                  $count = count($tagGroupCounts);
+                  $index = rand(0, $count - 1);
+                  $tag = $tagGroupCounts[$index];
+                ?>
                 <div class="latest">
-                  Latest Tagged Logo
+                  Latest Tagged <a href="/tags/list/<?= $tag->tag_url ?>/"><?= Tag::synthesizeTagNames($tag->tag_url) ?></a>
                 </div>
-                <? $this->load->view('tags/element.php', array('project_id' => 170148))?>
+                <?
+                  $project_ids = Tag::getTaggedThings($tag->id, true, 1);
+                  $this->load->view('tags/element.php', array('project_id' => $project_ids[0]));
+                ?>
+
               </div>
 
             </div>
