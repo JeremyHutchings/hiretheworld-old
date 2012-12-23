@@ -70,7 +70,7 @@
                 <div class="latest">
                   Latest Tagged Logo
                 </div>
-                <? $this->load->view('tags/element.php', array('project_id' => 199397))?>
+                <? $this->load->view('tags/element.php', array('project_id' => 94510))?>
 
                 <div class="latest">
                   Latest Tagged Logo

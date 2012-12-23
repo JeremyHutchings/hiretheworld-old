@@ -92,9 +92,9 @@ class SystemProject extends BaseModel
       'assignment'      => 101,
       'entry'           => 102,
 
-      'portfolio_sets'  => 81,
-      'portfolio_items' => 82,
-      'users'           => 99,
+      'portfoliosets'   => 81,
+      'portfolioitems'  => 82,
+      'htw_user'        => 99,
 
       // id --> string
       2   => 'project',
@@ -105,9 +105,9 @@ class SystemProject extends BaseModel
       101 => 'assignment',
       102 => 'entry',
 
-      81  => 'portfolio_sets',
-      82  => 'portfolio_items',
-      99  => 'users',
+      81  => 'portfoliosets',
+      82  => 'portfolioitems',
+      99  => 'htw_user',
     );
 
   // display bitfield values
@@ -242,6 +242,67 @@ class SystemProject extends BaseModel
       $this->$field = $project->$project_field;
     }
 
+  }
+
+  /**
+   * create url
+   *
+   * Maps to helper functions: create(x)URL.
+   *
+   * @param integer|object
+   * @return string
+   */
+  public function createURL($objInput = null)
+  {
+    // not tested
+    return '';
+
+    // get url for current object
+    if (empty($objInput))
+    {
+      if ($this->exists())
+      {
+        return $this->createURL($this->project_factory());
+      }
+
+      return '';
+    }
+    // get url for record with $objInput as project id
+    elseif (is_numeric($objInput))
+    {
+      $self = new self;
+      $self->read($objInput);
+
+      return $this->createURL($self);
+    }
+
+    // make sure that we have a valid project object
+    if ((!$objInput->exists()) || (!$objInput instanceof SystemProject))
+    {
+      return '';
+    }
+
+    // switch to different create(x)URL functions according to the type
+    // of object
+    switch ($objInput->project_type)
+    {
+      case self::$_PROJECT_MODEL['designtourney']:
+        return createProjectURL($objInput->project_job_id);
+      case self::$_PROJECT_MODEL['freelance']:
+        return createFreelanceJobURL($objInput->project_job_id);
+      //case self::$_PROJECT_MODEL['assignment']:
+      //  return ($objInput->project_job_id);
+      case self::$_PROJECT_MODEL['entry']:
+        return createEntryURL($objInput->project_job_id);
+      case self::$_PROJECT_MODEL['portfoliosets']:
+        return createPortfolioURL($objInput->project_job_id);
+      //case self::$_PROJECT_MODEL['portfolioitems']:
+      //  return ($objInput->project_job_id);
+      case self::$_PROJECT_MODEL['htw_user']:
+        return createUserURL($objInput->project_job_id);
+    }
+
+    return '';
   }
 
   /**

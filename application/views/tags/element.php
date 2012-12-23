@@ -92,7 +92,7 @@
       $projectType = $contest->projectType();
 
       $title = "{$projectType->name} Design Entry:<br>{$contest->name}";
-      $description = "Entry for {$projectType->name} Design Contest";;
+      $description = "Entry for {$projectType->name} Design Contest";
       $url = createEntryURL($entry);
 
       $name = $entry->designer()->displayName();
@@ -110,19 +110,29 @@
     /******************************************************************
      * PORTFOLIO SETS
      ******************************************************************/
-    case SystemProject::$_PROJECT_MODEL['portfolio_sets']:
+    case SystemProject::$_PROJECT_MODEL['portfoliosets']:
       break;
 
     /******************************************************************
      * PORTFOLIO ITEMS
      ******************************************************************/
-    case SystemProject::$_PROJECT_MODEL['portfolio_items']:
+    case SystemProject::$_PROJECT_MODEL['portfolioitems']:
       break;
 
     /******************************************************************
      * USERS
      ******************************************************************/
-    case SystemProject::$_PROJECT_MODEL['users']:
+    case SystemProject::$_PROJECT_MODEL['htw_user']:
+      $user = $systemProject->project_factory();
+
+      $title = "Designer Profile:<br>{$user->displayName()}";
+      $description = $user->title;
+      $url = createUserURL($user);
+
+      $name = $user->displayName();
+      $img_alt = "profile for {$name}";
+      $img_src = $user->avatar(250);
+
       break;
 
     default:
