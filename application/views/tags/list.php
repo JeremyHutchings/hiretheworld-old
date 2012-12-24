@@ -12,7 +12,8 @@
         <div class="well well-white">
           <div class="well-inner">
 
-            <div class="row">
+            <? // filter section ?>
+            <div class="row filter">
               <div class="span3">
                 <?= form_dropdown('categories', $categories, $category, 'class="categories" id="categories"') ?>
               </div>
@@ -26,6 +27,7 @@
               </div>
             </div>
 
+            <? // body section ?>
             <div class="row">
 
               <? // bar list ?>
@@ -55,8 +57,9 @@
                     $name = Tag::synthesizeTagNames($url);
                   ?>
                   <li class="tag-element">
-                    <a href="#" class="tag-complement" style="width:<?= 100 - $normalized ?>%" title="<?= $count ?> designs tagged with <?= $name ?>"></a>
-                    <a href="#" class="tag" style="width:<?= $normalized ?>%" title="<?= $count ?> designs tagged with <?= $name ?>">
+                    <? $grid_url = "/tags/grid/{$url}";?>
+                    <a href="<?= $grid_url ?>" class="tag-complement" style="width:<?= 100 - $normalized ?>%" title="<?= $count ?> designs tagged with <?= $name ?>"></a>
+                    <a href="<?= $grid_url ?>" class="tag" style="width:<?= $normalized ?>%" title="<?= $count ?> designs tagged with <?= $name ?>">
                       <span class="tag-count"><?= $count ?></span>
                       <span class="tag-name"><?= $name ?></span>
                     </a>

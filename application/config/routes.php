@@ -210,8 +210,8 @@ $route['design/(:any)'] = 'landing_pages/view/$1';
 
 $route['tags/list'] = 'tags/tag_list/';
 $route['tags/list/(:any)'] = 'tags/tag_list/$1';
-$route['tags/view'] = 'tags/tag_view/';
-$route['tags/view/(:any)'] = 'tags/tag_view/$1';
+$route['tags/grid'] = 'tags/tag_grid/';
+$route['tags/grid/(:any)'] = 'tags/tag_grid/$1';
 
 // insert extra routes
 global $EXTRA_ROUTES;

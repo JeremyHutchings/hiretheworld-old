@@ -89,8 +89,6 @@ class Tags extends CI_Controller
    */
   public function tag_list($tag = null)
   {
-    //enable_profiler(true);
-
     if (empty($tag))
     {
       redirect('tags/list/all');
@@ -151,14 +149,46 @@ class Tags extends CI_Controller
    *
    * @param string
    */
-  public function tag_view($tag = null)
+  public function tag_grid($tag = null)
   {
     if (empty($tag))
     {
-      redirect('tags/list/all');
+      redirect('tags/grid/all');
       return;
     }
 
+    $per_page = 12;
+    $page_number = $this->input->get('page');
+    $page_number = (empty($page_number)) ? 1 : (int)$page_number;
+
+    $data['per_page'] = $per_page;
+    $data['page_number'] = $page_number;
+
+    // - assume that we're at tags/list/...
+    $data = $data + $this->filter_data('tags/grid');
+
+    // get a list of project ids
+    $data['resultCount'] = Tag::tagCountTags($data['tagIds']);
+    $data['projectIds'] = Tag::tagGetProjectIds($data['tagIds'], null, $per_page, $page_number);
+
+    $data['view'] = 'tags/grid';
+    $data['assets'] = get_assets('tags/grid');
+    $data['page_title'] ='Tags Grid';
+    $data['page_description'] = 'Tags Grid';
+
+    // paginator
+    $this->load->library('pagination');
+    $config['base_url'] = current_url();
+    $config['total_rows'] = ceil($data['resultCount'] / $data['per_page']);
+    $config['num_links'] = 4;
+    $config['per_page'] = 1;
+    $config['cur_page'] = $data['page_number'];
+    $config['page_query_string'] = true;
+    $config['query_string_segment'] = 'page';
+    $this->pagination->initialize($config);
+    $this->pagination->use_bootstrap();
+
+    $this->load->view('includes/main', $data);
   }
 
 }

@@ -135,7 +135,8 @@
       $item = $systemProject->project_factory();
       $set = $item->parentSet();
 
-      $title = $set->title;
+      $name = $set->owner()->displayName();
+      $title = "portfolio item by {$name} for set: {$set->title}";
       $description = $set->shortDescription();
       $url = createPortfolioURL($set);
 
