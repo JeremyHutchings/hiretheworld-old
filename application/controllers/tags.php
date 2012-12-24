@@ -115,6 +115,7 @@ class Tags extends CI_Controller
 
     $data['tagGroupNormalized'] = offset_log_normalize_numeric_array(extract_array_from_array($data['tagGroupCounts'], 'tag_url', 'count'));
 
+    $data['change_url'] = site_url('tags/list');
     $data['view'] = 'tags/list';
     $data['assets'] = get_assets('tags/list');
     $data['page_title'] ='List Tags';
@@ -171,6 +172,7 @@ class Tags extends CI_Controller
     $data['resultCount'] = Tag::tagCountTags($data['tagIds']);
     $data['projectIds'] = Tag::tagGetProjectIds($data['tagIds'], null, $per_page, $page_number);
 
+    $data['change_url'] = site_url('tags/grid');
     $data['view'] = 'tags/grid';
     $data['assets'] = get_assets('tags/grid');
     $data['page_title'] ='Tags Grid';

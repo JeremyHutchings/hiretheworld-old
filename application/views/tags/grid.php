@@ -1,3 +1,4 @@
+<?= form_hidden('change_url', $change_url) ?>
 <div id="content" class="tag-grid-container">
   <div class="container">
 

@@ -1,3 +1,4 @@
+<?= form_hidden('change_url', $change_url) ?>
 <div id="content" class="tag-list-container">
   <div class="container">
 

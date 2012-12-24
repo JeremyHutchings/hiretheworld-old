@@ -6,8 +6,7 @@ function convert_to_tag(str)
 function handle_state_change()
 {
   setTimeout(function() {
-    var url = $('#base_url').val();
-    url += 'tags/list/';
+    var url = $('input[name="change_url"]').val();
 
     var project_type = $('#categories').selected().val();
     url += project_type + '/';
