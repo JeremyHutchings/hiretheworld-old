@@ -3145,9 +3145,9 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN bp_project_visibility AS vs ON ps.project_id = vs.project_id
       INNER JOIN bp_project_visibility AS vt ON pt.project_id = vt.project_id
       SET
-        vt.project_auth_required = GREATEST(vs.project_auth_required, vt.project_auth_required),
-        vt.project_visible = LEAST(vs.project_visible, vt.project_visible),
-        vt.project_deleted = GREATEST(vs.project_deleted, vt.project_deleted);
+        vs.project_auth_required = GREATEST(vs.project_auth_required, vt.project_auth_required),
+        vs.project_visible = LEAST(vs.project_visible, vt.project_visible),
+        vs.project_deleted = GREATEST(vs.project_deleted, vt.project_deleted);
     ');
 
     // bulk rename temporary tables into real tables
