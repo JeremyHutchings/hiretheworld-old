@@ -1,6 +1,6 @@
 function convert_to_tag(str)
 {
-  return str.toLowerCase().replace(' ', '-');
+  return str.toLowerCase().replace(/\s/g, '-');
 }
 
 function handle_state_change()
