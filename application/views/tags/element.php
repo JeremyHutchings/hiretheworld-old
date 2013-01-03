@@ -47,16 +47,16 @@
      ******************************************************************/
     case SystemProject::$_PROJECT_MODEL['designtourney']:
       $contest = $systemProject->project_factory();
-      $projectType = $obj->projectType();
+      $projectType = $contest->projectType();
 
       $title = "{$projectType->name} Design Contest:<br>{$contest->name}";
       $description = $contest->public_description;
       $url = createProjectUrl($contest);
 
-      $winners = $obj->winners();
+      $winners = $contest->winners();
       if (empty($winners))
       {
-        $entry_data = $obj->entries(null, 1, null, null, null, 'rating', 1);
+        $entry_data = $contest->entries(null, 1, null, null, null, 'rating', 1);
         if (empty($entry_data))
         {
           // no entry is available
@@ -118,7 +118,8 @@
       $set = $systemProject->project_factory();
       $item = $set->coverItem();
 
-      $title = $set->title;
+      $name = $set->owner()->displayName();
+      $title = "portfolio set for {$name}: {$set->title}";
       $description = $set->shortDescription();
       $url = createPortfolioURL($set);
 
