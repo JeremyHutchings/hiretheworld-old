@@ -94,9 +94,7 @@
 
                 <?
                   // pick a random tag from this page
-                  $count = count($tagGroupCounts);
-                  $index = rand(0, $count - 1);
-                  $tag = $tagGroupCounts[$index];
+                  $tag = $tagGroupCounts[array_rand($tagGroupCounts)];
                 ?>
                 <div class="latest">
                   Latest Tagged <a href="/tags/list/<?= $tag->tag_url ?>/"><?= Tag::synthesizeTagNames($tag->tag_url) ?></a>

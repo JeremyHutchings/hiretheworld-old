@@ -97,10 +97,11 @@ class Tags extends CI_Controller
 
     $per_page = 35;
     $page_number = $this->input->get('page');
-    $page_number = (empty($page_number)) ? 1 : (int)$page_number;
+    $page_number = (empty($page_number)) ? 0 : (int)$page_number - 1;
+    $page_number = ($page_number < 0) ? 0 : $page_number;
 
     $data['per_page'] = $per_page;
-    $data['page_number'] = $page_number;
+    $data['page_number'] = $page_number + 1;
 
     // - assume that we're at tags/list/...
     $data = $data + $this->filter_data('tags/list');
@@ -111,7 +112,7 @@ class Tags extends CI_Controller
 
     // take the relevant slice of the array to render
     // - array_slice may be slow in the future: rewrite as for-loop
-    $data['tagGroupCounts'] = array_slice($data['tagGroupCounts'], ($page_number - 1) * $per_page, $per_page, true);
+    $data['tagGroupCounts'] = array_slice($data['tagGroupCounts'], $page_number * $per_page, $per_page, true);
 
     $data['tagGroupNormalized'] = offset_log_normalize_numeric_array(extract_array_from_array($data['tagGroupCounts'], 'tag_url', 'count'));
 
@@ -160,10 +161,11 @@ class Tags extends CI_Controller
 
     $per_page = 12;
     $page_number = $this->input->get('page');
-    $page_number = (empty($page_number)) ? 1 : (int)$page_number;
+    $page_number = (empty($page_number)) ? 0 : (int)$page_number - 1;
+    $page_number = ($page_number < 0) ? 0 : $page_number;
 
     $data['per_page'] = $per_page;
-    $data['page_number'] = $page_number;
+    $data['page_number'] = $page_number + 1;
 
     // - assume that we're at tags/list/...
     $data = $data + $this->filter_data('tags/grid');
