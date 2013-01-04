@@ -6,7 +6,7 @@
       <div class="page-header">
         <h1 class="span11"><?= $title ?></h1>
         <div class="span1">
-          <a href="<?= site_url('tags/grid/all/' . join('/', array_keys($lastTags))) ?>" class="btn pull-right grid-list-toggle">Grid</a>
+          <a title="switch to grid view" href="<?= site_url('tags/grid/all/' . join('/', array_keys($lastTags))) ?>" class="btn pull-right grid-list-toggle icon-th"></a>
         </div>
       </div>
     </div>
