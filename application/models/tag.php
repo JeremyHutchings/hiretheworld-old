@@ -780,7 +780,7 @@ class Tag extends BaseModel
     $query = "
       SELECT p.project_id
       FROM projects AS p {$join}
-      ORDER BY p.project_date DESC
+      ORDER BY p.project_date DESC, p.project_id
     ";
 
     if (is_integer($limit))
@@ -792,7 +792,7 @@ class Tag extends BaseModel
     $ci = &get_instance();
     $data = $ci->db->query($query)->result();
 
-    return extract_array_from_array($data, 'project_id', 'project_id');
+    return extract_subelements_from_array($data, 'project_id');
   }
 
   private static function fixTagName($name)
