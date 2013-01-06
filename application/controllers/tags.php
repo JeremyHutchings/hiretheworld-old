@@ -172,7 +172,7 @@ class Tags extends CI_Controller
 
     // get a list of project ids
     $data['resultCount'] = Tag::tagCountProjectIds($data['tagIds']);
-    $data['projectIds'] = Tag::tagGetProjectIds($data['tagIds'], null, $per_page, $page_number);
+    $data['projectIds'] = Tag::tagGetProjectIds($data['tagIds'], null, $per_page, $page_number * $per_page);
 
     $data['change_url'] = site_url('tags/grid');
     $data['view'] = 'tags/grid';
