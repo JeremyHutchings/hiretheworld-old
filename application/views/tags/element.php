@@ -139,7 +139,7 @@
       $name = $set->owner()->displayName();
       $title = "portfolio item by {$name} for set: {$set->title}";
       $description = $set->shortDescription();
-      $url = createPortfolioURL($set);
+      $url = createPortfolioURL($set) . '#' . $project_id;
 
       $img_alt = "portfolio item for set: {$title}";
       $img_src = $item->file()->thumb();

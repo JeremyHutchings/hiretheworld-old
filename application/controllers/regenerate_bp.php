@@ -3150,6 +3150,15 @@ class Regenerate_BP extends CI_Controller
         vs.project_deleted = GREATEST(vs.project_deleted, vt.project_deleted);
     ');
 
+    // remove all entries because they will have been duplicated by
+    // portfolio items already
+
+    $this->query('
+      DELETE p.*
+      FROM bp_project_visibility AS p
+      INNER JOIN dt_entries AS e ON p.project_id = e.spid;
+    ');
+
     // bulk rename temporary tables into real tables
     if (!$this->bulkRename())
     {
