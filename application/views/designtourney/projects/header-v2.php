@@ -219,14 +219,6 @@
               <span class="action-word">PRIVACY - MORE</span>
             </a>
           </li>
-          <li class="last">
-            <a href="#stats" id="show-stats-link" class="action-link">
-              <span class="large">Statistics</span>
-              <i class="icon-sort-down icon-large pull-right"></i>
-              <br />
-              <span class="action-word">Contest Statistics</span>
-            </a>
-          </li>
         <? else: ?>
           <li class="first">
             <a href="#" class="no-action">
@@ -295,6 +287,14 @@
               </a>
             </li>
           <? endif ?>
+          <li class="last">
+            <a href="#stats" id="show-stats-link" class="action-link">
+              <span class="large">Statistics</span>
+              <i class="icon-sort-down icon-large pull-right"></i>
+              <br />
+              <span class="action-word">Contest Statistics</span>
+            </a>
+          </li>
         <? endif ?>
       </ul>
     <!-- </div> -->
@@ -695,7 +695,7 @@
           </div>
           <hr />
         </div>
-
+      <? else: ?>
         <div class="tab-pane fade" id="stats">
           <div class="row">
             <div class="offset2 span">
