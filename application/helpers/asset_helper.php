@@ -186,7 +186,7 @@ function get_assets($path)
       $assets['category'] = 'projects';
       break;
     case 'projects/exampleContests':
-      $assets['style_sheets'] = array_merge($viewCSS, array('type/font-awesome.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/modal.css', 'HTW/portal.css', 'HTW/count.css', 'designtourney/examples.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('type/font-awesome.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/modal.css', 'HTW/portal.css', 'HTW/count.less', 'designtourney/examples.css'));
       $assets['scripts'] = array('jquery/jquery.cycle.all.js', 'jquery/jquery.infinitescroll.min.js', 'jquery/jquery.masonry.min.js', 'jquery/jquery.fancybox-1.3.4.pack.js', 'jquery/modal.js', 'HTW/count.js', 'designtourney/projects/examples.js');
       $assets['category'] = 'examples';
       break;
@@ -618,7 +618,7 @@ function get_assets($path)
     {
     case 'projects/browseContests':
       $assets['style_sheets'] = array('htw-forms.less', 'projects/browse-contests.less');
-      $assets['scripts'] = array('projects/browse-contests.js', 'jquery/jquery.infinitescroll.min.js');
+      $assets['scripts'] = array('projects/browse-contests.js');
       $assets['style_version'] = 2;
       break;
     case 'projects/newBrowse':
@@ -645,7 +645,20 @@ function get_assets($path)
           'HTW/widget.css'
         );
       break;
-      /* assets for blog controller */
+
+    /* tags */
+    case 'tags/list':
+      $assets['style_sheets'] = array('HTW/chosen.css', 'HTW/count.less', 'htw-forms.less', 'tags/list.less');
+      $assets['scripts'] = array('jquery/chosen.jquery.js', 'HTW/count.js', 'tags/element.js', 'tags/common.js');
+      $assets['style_version'] = 2;
+      break;
+    case 'tags/grid':
+      $assets['style_sheets'] = array('HTW/chosen.css', 'HTW/count.less', 'htw-forms.less', 'tags/grid.less');
+      $assets['scripts'] = array('jquery/chosen.jquery.js', 'HTW/count.js', 'tags/element.js', 'tags/common.js');
+      $assets['style_version'] = 2;
+      break;
+
+    /* assets for blog controller */
     case 'blog':
       $assets['category'] = 'blog';
       break;
@@ -856,13 +869,13 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'users/my-freelancers.js');
       break;
     case 'users/profile':
-      $assets['style_sheets'] = array('HTW/chosen.css', 'HTW/count.css', 'users/profile.less');
+      $assets['style_sheets'] = array('HTW/chosen.css', 'HTW/count.less', 'users/profile.less');
       $assets['scripts'] = array('jquery/jquery.lazyload.min.js', 'jquery/chosen.jquery.js', 'jquery/timeago.js', 'HTW/count.js', 'users/profile.js', 'users/portfolio-featured.js');
       $assets['category'] = 'settings';
       $assets['style_version'] = 2;
       break;
     case 'users/portfolio':
-      $assets['style_sheets'] = array('HTW/comments.css', 'HTW/count.css', 'users/portfolio.less');
+      $assets['style_sheets'] = array('HTW/comments.css', 'HTW/count.less', 'users/portfolio.less');
       $assets['scripts'] = array_merge($xmppJS, array('HTW/count.js', 'users/portfolio-view-set.js'));
       $assets['category'] = 'settings';
       $assets['style_version'] = 2;
