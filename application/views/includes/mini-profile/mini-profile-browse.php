@@ -29,8 +29,11 @@
         <?=$user->designerLevelSmallBadgeImg()?>
         <br/>
         <? if($public): ?>
-          <?= starRating(round($feedback)).' ('.round($feedback, 1).') | '?>
-          <?= $user->displayLoves(); ?>
+          <?= starRating(round($feedback)).' ('.round($feedback, 1).')'?>
+          <? if($user->isLoved()): ?>
+             |
+            <?= $user->displayLoves(); ?>
+          <? endif ?>
           <br />
           <? if(!empty($stats)): ?>
             <? foreach ($stats as $name => $value): ?>

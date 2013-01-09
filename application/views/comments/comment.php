@@ -7,7 +7,7 @@
   <div class="span8">
     <div class="last box <?= implode(' ', $user_highlight) ?>">
       <div class="comment-header">
-        <a class="author" rel="author" href="<?= site_url('profile/' . $user->_uri->user_name) ?>"><?= $authorName ?></a><span><?= $user_highlight_text ?></span> <?= $user->designerLevelSmallBadgeImg() ?> <?= $user->displayLoves(); ?>
+        <a class="author" rel="author" href="<?= site_url('profile/' . $user->_uri->user_name) ?>"><?= $authorName ?></a><span><?= $user_highlight_text ?></span> <?= $user->designerLevelSmallBadgeImg() ?> <? if($user->isLoved()): ?><?= $user->displayLoves(); ?><? endif ?>
         <p class="comment-time">
           <?= format($comment->date) ?>
         </p>

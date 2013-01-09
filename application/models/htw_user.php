@@ -273,8 +273,8 @@ class HTW_User extends BaseProject
   }
 
   /**
-  * Returns an image for the designer level badge for this user
-  */
+   * Returns an image for the designer level badge for this user
+   */
   public function designerLevelBadgeImg()
   {
     if($this->isElite() || $this->isPro())
@@ -284,8 +284,8 @@ class HTW_User extends BaseProject
   }
 
   /**
-  * Returns an image for the small version of the designer level badge for this user
-  */
+   * Returns an image for the small version of the designer level badge for this user
+   */
   public function designerLevelSmallBadgeImg()
   {
     if($this->isElite() || $this->isPro())
@@ -295,19 +295,25 @@ class HTW_User extends BaseProject
   }
 
   /**
-  * Return the heart icon and the number of loves this user has
-  */
+   * Returns true if the user has been loved at least once
+   */
+  function isLoved()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only("Project_Love");
+    return (Project_Love::statusForUser($this->id)) ? 1 : 0;
+  }
+
+  /**
+   * Return the heart icon and the number of loves this user has
+   */
   public function displayLoves()
   {
     $ci = &get_instance();
     $ci->load->model_only("Project_Love");
 
-    $loved = (Project_Love::statusByProject(null, $this->spid)) ? 1 : 0;
-    $loves = Project_Love::countByProject(null, $this->spid);
-    if($loved)
-    {
-      return '<i class="icon-heart"></i>' . $loves;
-    }
+    $loves = Project_Love::countForUser($this->id);
+    return '<i class="icon-heart"></i> ' . $loves;
   }
 
   /**
