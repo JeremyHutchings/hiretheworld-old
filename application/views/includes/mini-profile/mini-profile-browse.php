@@ -26,13 +26,14 @@
     <div class="stats">
       <a href="<?=site_url('profile/'.$user->user_name) ?>" class="name" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
         <h3 itemprop="name"><?=$user->displayName(false) ?></h3>
-        <?=$user->designerLevelSmallBadgeImg()?>
+        <?= designerLevelSmallBadgeImg($user) ?>
         <br/>
         <? if($public): ?>
           <?= starRating(round($feedback)).' ('.round($feedback, 1).')'?>
-          <? if($user->isLoved()): ?>
-             |
-            <?= $user->displayLoves(); ?>
+          <? $loveCount = Project_Love::countForUser($user->id) ?>
+          <? if ($loveCount): ?>
+            | <i class="icon-heart"></i>
+            <?= $loveCount ?>
           <? endif ?>
           <br />
           <? if(!empty($stats)): ?>

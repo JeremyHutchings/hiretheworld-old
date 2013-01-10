@@ -273,50 +273,6 @@ class HTW_User extends BaseProject
   }
 
   /**
-   * Returns an image for the designer level badge for this user
-   */
-  public function designerLevelBadgeImg()
-  {
-    if($this->isElite() || $this->isPro())
-    {
-      return '<img src="'.site_url('application/images/') . $this->currentLevel()->code . '-badge.png" alt="' . $this->currentLevel()->name . '">';
-    }
-  }
-
-  /**
-   * Returns an image for the small version of the designer level badge for this user
-   */
-  public function designerLevelSmallBadgeImg()
-  {
-    if($this->isElite() || $this->isPro())
-    {
-      return '<img src="'.site_url('application/images/') . $this->currentLevel()->code . '-badge-small.png" alt="' . $this->currentLevel()->name . '">';
-    }
-  }
-
-  /**
-   * Returns true if the user has been loved at least once
-   */
-  function isLoved()
-  {
-    $ci = &get_instance();
-    $ci->load->model_only("Project_Love");
-    return (Project_Love::statusForUser($this->id)) ? 1 : 0;
-  }
-
-  /**
-   * Return the heart icon and the number of loves this user has
-   */
-  public function displayLoves()
-  {
-    $ci = &get_instance();
-    $ci->load->model_only("Project_Love");
-
-    $loves = Project_Love::countForUser($this->id);
-    return '<i class="icon-heart"></i> ' . $loves;
-  }
-
-  /**
    * Performs a database query to return all the rows corresponding to $usernames
    *
    * @param array $usernames
