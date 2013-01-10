@@ -5,6 +5,9 @@
   // load the badge helper here because every comment element will need
   // it
   $this->load->helper('badge');
+
+  // load project love model
+  $this->load->model_only('Project_Love');
 ?>
 <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
     <?
