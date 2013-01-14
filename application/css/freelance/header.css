@@ -226,7 +226,6 @@ div.mkt-header {
 #status-bar li [class^="icon-"],
 #status-bar li [class*=" icon-"]
 {
-  display: inherit;
   width: inherit;
   text-align: inherit;
 }
