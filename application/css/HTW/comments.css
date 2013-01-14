@@ -123,6 +123,24 @@ div.fakefile {
   padding-left: 10px;
 }
 
+/* don't need to show comment delete icon any more because font-awesome
+   will always be available */
+.comment .comment-header a.icon-delete
+{
+  background-image: none;
+  margin: 0px;
+}
+
+.comment .comment-header a.icon-delete:hover
+{
+  text-decoration: none !important;
+}
+
+.comment .comment-header .icon-remove
+{
+  padding: 0px 4px 0px 0px;
+}
+
 /* Additional styling to delete button, icon-delete also in icons.css */
 .comment a.icon-delete
 {
@@ -140,6 +158,24 @@ div.fakefile {
   padding: 2px 0 2px 18px;
   text-decoration: none;
   text-align: right;
+}
+
+/* disable icon-download from icons.css inside comment block */
+.comment .comment-file.icon-download,
+.comment .comment-file .icon-download
+{
+  background-image: none;
+  padding: 0px 4px 0px 0px;
+}
+
+.comment .comment-file.icon-download:before
+{
+  content: "";
+}
+
+.comment a.comment-file:hover .icon-download
+{
+  text-decoration: none !important;
 }
 
 /*----------------------------------------
@@ -325,11 +361,6 @@ div.fakefile {
 .contest .message-box .fileinputs
 {
   display: none;
-}
-
-.contest .icon-delete
-{
-  background-image: none;
 }
 
 .contest .message-box label[for="body"]

@@ -35,7 +35,7 @@
         <? foreach( $comment->files() as $file ): $file = $fileObj->load( $file ) ?>
           <div>
             <td class="t-file">
-              <a href="<?= $file->link() ?>" title="Download <?=$file->_html->name ?>" class="comment-file icon-download" target="_blank">Download <?= $file->_html->name ?></a>
+              <a href="<?= $file->link() ?>" title="Download <?=$file->_html->name ?>" class="comment-file icon-download" target="_blank"><div class=" icon-download"></div>Download <?= $file->_html->name ?></a>
             </td>
           </div>
         <? endforeach ?>
