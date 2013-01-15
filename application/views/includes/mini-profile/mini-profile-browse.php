@@ -1,5 +1,4 @@
 <div class="mini-profile browse frame <?=(!empty($relationship) ? 'related' : 'grey') ?> span-18" itemscope itemtype="http://schema.org/Person">
-  <? $badge = $user->getBadge('htw-approved') ?>
   <? $country = $user->address()->country() ?>
   <? $featuredSkills = $user->getFeaturedSkills() ?>
   <? $feedback = $user->feedbackScore('provider') ?>
@@ -22,18 +21,21 @@
     <a href="<?=site_url('profile/'.$user->user_name) ?>" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
       <div class="avatar span-2">
         <img src="<?=$user->avatar(70) ?>" alt="" itemprop="image" />
-        <? if($public): ?>
-          <?=($badge ? '<img src="'.$badge->url().'" class="badge" />
-            <div class="help-content hidden">'.$badge->_html->description.'</div>' : '') ?>
-        <? endif ?>
       </div>
     </a>
     <div class="stats">
       <a href="<?=site_url('profile/'.$user->user_name) ?>" class="name" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
         <h3 itemprop="name"><?=$user->displayName(false) ?></h3>
+        <?= designerLevelSmallBadgeImg($user) ?>
         <br/>
         <? if($public): ?>
-          <?= starRating(round($feedback)).' ('.round($feedback, 1).') | ' ?>
+          <?= starRating(round($feedback)).' ('.round($feedback, 1).')'?>
+          <? $loveCount = Project_Love::countForUser($user->id) ?>
+          <? if ($loveCount): ?>
+            | <i class="icon-heart"></i>
+            <?= $loveCount ?>
+          <? endif ?>
+          <br />
           <? if(!empty($stats)): ?>
             <? foreach ($stats as $name => $value): ?>
               <?=$name.': '.$value.' | ' ?>
@@ -59,7 +61,7 @@
     <? if($public): ?>
       <b>Skills:</b>
       <? foreach ($featuredSkills as $index => $skill): ?>
-        <a href="<?=(!empty($scalable_content) ? site_url('skill/'.$skill->skill_url) : site_url('browse/people/'.$skill->skill_url)) ?>" class="action yellow small<?=($index == $skillsCount-1 ? ' last' : '') ?>"><?=$skill->name ?></a>
+        <a class="tag" href="<?=(!empty($scalable_content) ? site_url('skill/'.$skill->skill_url) : site_url('browse/people/'.$skill->skill_url)) ?>"><?=$skill->name ?></a>
       <? endforeach ?>
     <? endif ?>
   </div>

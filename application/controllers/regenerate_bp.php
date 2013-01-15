@@ -2999,6 +2999,284 @@ class Regenerate_BP extends CI_Controller
   }
 
   /**
+   * Creates the bp_project_visibility table
+   *
+   * This method is meant to be run frequently (every 15 minutes)
+   *
+   * Rules:
+   * - if a project id has a parent, and the parent has:
+   *   - auth_required = 1, force to 1
+   *   - visible = 0, force to 0
+   *   - deleted = 1, force to 1
+   *
+   * Otherwise, take the flags from the projects table.
+   *
+   * Do additional processing for sets with contest ids because those
+   * sets should treat the linked contest as a parent.
+   */
+  public function process_project_visibility()
+  {
+    $this->createTable('bp_project_visibility', '
+      SELECT
+        project_id,
+        project_auth_required,
+        project_visible,
+        project_deleted,
+        project_type
+
+      FROM projects
+      WHERE project_date IS NOT NULL AND project_date != "0000-00-00 00:00:00";
+    ', 'PRIMARY KEY (project_id)');
+
+    // ignore invalid portfolio items
+    $this->query('
+      DELETE p.*
+      FROM bp_project_visibility AS p
+      INNER JOIN portfolio_items AS pi ON p.project_id = pi.spid
+      WHERE pi.set_id IS NULL;
+    ');
+
+    // remove all jobs and assignments
+    // - in the future, remove jobs and assignments that don't belong to
+    //   the logo store
+
+    $this->query('
+      DELETE p.*
+      FROM bp_project_visibility AS p
+      INNER JOIN fr_jobs AS j ON p.project_id = j.spid;
+    ');
+
+    $this->query('
+      DELETE p.*
+      FROM bp_project_visibility AS p
+      INNER JOIN fr_assignments AS a ON p.project_id = a.spid;
+    ');
+
+    // contests act as parent to portfolio sets
+    $this->query('
+      UPDATE portfolio_sets AS ps
+      INNER JOIN dt_projects AS c ON ps.contest_id = c.id
+      INNER JOIN bp_project_visibility AS vs ON c.spid = vs.project_id
+      INNER JOIN bp_project_visibility AS vt ON ps.spid = vt.project_id
+      SET
+        vt.project_auth_required = GREATEST(vs.project_auth_required, vt.project_auth_required),
+        vt.project_visible = LEAST(vs.project_visible, vt.project_visible),
+        vt.project_deleted = GREATEST(vs.project_deleted, vt.project_deleted);
+    ');
+
+    // users act as parent to:
+    // - portfolio_sets
+    // - portfolio_items
+    // - dt_projects
+    // - dt_entries
+    // - fr_jobs
+    // - fr_assignments
+
+    $this->query('
+      UPDATE portfolio_sets AS ps
+      INNER JOIN users AS u ON ps.user_id = u.id
+      INNER JOIN bp_project_visibility AS vs ON u.spid = vs.project_id
+      INNER JOIN bp_project_visibility AS vt ON ps.spid = vt.project_id
+      SET
+        vt.project_auth_required = GREATEST(vs.project_auth_required, vt.project_auth_required),
+        vt.project_visible = LEAST(vs.project_visible, vt.project_visible),
+        vt.project_deleted = GREATEST(vs.project_deleted, vt.project_deleted);
+    ');
+
+    $this->query('
+      UPDATE portfolio_items AS pi
+      INNER JOIN users AS u ON pi.user_id = u.id
+      INNER JOIN bp_project_visibility AS vs ON u.spid = vs.project_id
+      INNER JOIN bp_project_visibility AS vt ON pi.spid = vt.project_id
+      SET
+        vt.project_auth_required = GREATEST(vs.project_auth_required, vt.project_auth_required),
+        vt.project_visible = LEAST(vs.project_visible, vt.project_visible),
+        vt.project_deleted = GREATEST(vs.project_deleted, vt.project_deleted);
+    ');
+
+    $this->query('
+      UPDATE dt_projects AS c
+      INNER JOIN users AS u ON c.owner_id = u.id
+      INNER JOIN bp_project_visibility AS vs ON u.spid = vs.project_id
+      INNER JOIN bp_project_visibility AS vt ON c.spid = vt.project_id
+      SET
+        vt.project_auth_required = GREATEST(vs.project_auth_required, vt.project_auth_required),
+        vt.project_visible = LEAST(vs.project_visible, vt.project_visible),
+        vt.project_deleted = GREATEST(vs.project_deleted, vt.project_deleted);
+    ');
+
+    $this->query('
+      UPDATE dt_entries AS e
+      INNER JOIN users AS u ON e.designer_id = u.id
+      INNER JOIN bp_project_visibility AS vs ON u.spid = vs.project_id
+      INNER JOIN bp_project_visibility AS vt ON e.spid = vt.project_id
+      SET
+        vt.project_auth_required = GREATEST(vs.project_auth_required, vt.project_auth_required),
+        vt.project_visible = LEAST(vs.project_visible, vt.project_visible),
+        vt.project_deleted = GREATEST(vs.project_deleted, vt.project_deleted);
+    ');
+
+    $this->query('
+      UPDATE fr_jobs AS j
+      INNER JOIN users AS u ON j.owner_id = u.id
+      INNER JOIN bp_project_visibility AS vs ON u.spid = vs.project_id
+      INNER JOIN bp_project_visibility AS vt ON j.spid = vt.project_id
+      SET
+        vt.project_auth_required = GREATEST(vs.project_auth_required, vt.project_auth_required),
+        vt.project_visible = LEAST(vs.project_visible, vt.project_visible),
+        vt.project_deleted = GREATEST(vs.project_deleted, vt.project_deleted);
+    ');
+
+    $this->query('
+      UPDATE fr_assignments AS a
+      INNER JOIN users AS u ON a.provider_id = u.id
+      INNER JOIN bp_project_visibility AS vs ON u.spid = vs.project_id
+      INNER JOIN bp_project_visibility AS vt ON a.spid = vt.project_id
+      SET
+        vt.project_auth_required = GREATEST(vs.project_auth_required, vt.project_auth_required),
+        vt.project_visible = LEAST(vs.project_visible, vt.project_visible),
+        vt.project_deleted = GREATEST(vs.project_deleted, vt.project_deleted);
+    ');
+
+    // update from internal parent links
+    $this->query('
+      UPDATE projects AS ps
+      INNER JOIN projects AS pt ON ps.project_parent_id = pt.project_id
+      INNER JOIN bp_project_visibility AS vs ON ps.project_id = vs.project_id
+      INNER JOIN bp_project_visibility AS vt ON pt.project_id = vt.project_id
+      SET
+        vs.project_auth_required = GREATEST(vs.project_auth_required, vt.project_auth_required),
+        vs.project_visible = LEAST(vs.project_visible, vt.project_visible),
+        vs.project_deleted = GREATEST(vs.project_deleted, vt.project_deleted);
+    ');
+
+    // remove all entries because they will have been duplicated by
+    // portfolio items already
+
+    $this->query('
+      DELETE p.*
+      FROM bp_project_visibility AS p
+      INNER JOIN dt_entries AS e ON p.project_id = e.spid;
+    ');
+
+    // bulk rename temporary tables into real tables
+    if (!$this->bulkRename())
+    {
+      // show grant
+      $this->showGrant();
+    }
+
+  }
+
+  /**
+   * Creates the bp_project_tags table
+   *
+   * If a project has a parent, take the parent's tags.  If a project
+   * has a child, take the child's tags.
+   *
+   * Do additional processing for sets with contest ids and treat the
+   * containing contest as a parent.
+   */
+  public function process_project_tags()
+  {
+    $this->createTable('bp_project_tags', '
+      -- base tag links
+      SELECT tl.project_id, tl.tag_id
+      FROM tag_links AS tl
+      INNER JOIN tags AS t ON tl.tag_id = t.id AND t.tag_url IS NOT NULL AND t.tag_url != ""
+      INNER JOIN bp_project_visibility AS v ON tl.project_id = v.project_id;
+    ', 'PRIMARY KEY (project_id, tag_id), KEY (tag_id, project_id)', null, 'bp_project_visibility');
+
+    // add type and industry tags to contests
+    $this->query('
+      INSERT IGNORE INTO bp_project_tags
+
+      SELECT DISTINCT p.project_id, t.id AS tag_id
+      FROM categories AS c
+      INNER JOIN dt_project_types AS pt ON pt.category_id = c.id
+      INNER JOIN dt_projects AS pc ON pc.project_type_id = pt.id
+      INNER JOIN tags AS t ON t.tag_name = pt.name AND t.tag_url IS NOT NULL AND t.tag_url != ""
+      INNER JOIN projects AS p ON pc.spid = p.project_id
+      INNER JOIN bp_project_visibility AS v ON p.project_id = v.project_id;
+    ', 'bp_project_visibility');
+
+    $this->query('
+      INSERT IGNORE INTO bp_project_tags
+
+      SELECT DISTINCT pc.spid AS project_id, t.id AS tag_id
+      FROM mkt_metadata_niches AS mn
+      INNER JOIN mkt_metadata_all_niches AS man ON mn.id = man.mkt_metadata_niche_id AND man.mkt_metadata_type_id = 1
+      INNER JOIN tags AS t ON mn.niche_name = t.tag_name AND t.tag_type = 2 AND t.tag_url IS NOT NULL AND t.tag_url != ""
+      INNER JOIN dt_projects AS pc ON man.mkt_metadata_source_id = pc.id
+      INNER JOIN bp_project_visibility AS v ON pc.spid = v.project_id;
+    ', 'bp_project_visibility');
+
+    // transfer contest tags to portfolio sets
+    $this->query('
+      INSERT IGNORE INTO bp_project_tags
+
+      SELECT DISTINCT ps.spid AS project_id, tl.tag_id
+      FROM dt_projects AS c
+      INNER JOIN portfolio_sets AS ps ON c.id = ps.contest_id
+      INNER JOIN tag_links AS tl ON c.spid = tl.project_id
+      INNER JOIN tags AS t ON tl.tag_id = t.id AND t.tag_url IS NOT NULL AND t.tag_url != ""
+      INNER JOIN bp_project_visibility AS v ON ps.spid = v.project_id;
+    ', 'bp_project_visibility');
+
+    // transfer entry tags to portfolio items
+    $this->query('
+      INSERT IGNORE INTO bp_project_tags
+
+      SELECT DISTINCT pi.spid AS project_id, tl.tag_id
+      FROM portfolio_items AS pi
+      INNER JOIN files AS f ON pi.file_id = f.id AND f.type = 13
+      INNER JOIN dt_entries AS e ON f.source_id = e.id
+      INNER JOIN tag_links AS tl ON e.spid = tl.project_id
+      INNER JOIN tags AS t ON tl.tag_id = t.id AND t.tag_url IS NOT NULL AND t.tag_url != ""
+      INNER JOIN bp_project_visibility AS v ON pi.spid = v.project_id;
+    ', 'bp_project_visibility');
+
+    // process parent/child relationships
+    $this->query('
+      INSERT IGNORE INTO bp_project_tags
+
+      -- child nodes get tags for parents
+      SELECT DISTINCT p.project_id, tl.tag_id
+      FROM projects AS p
+      INNER JOIN projects AS pp ON p.project_parent_id = pp.project_id
+      INNER JOIN bp_project_tags AS tl ON pp.project_id = tl.project_id
+      INNER JOIN bp_project_visibility AS v ON p.project_id = v.project_id
+
+      UNION
+
+      -- parent nodes get tags for children
+      SELECT DISTINCT pp.project_id, tl.tag_id
+      FROM projects AS p
+      INNER JOIN projects AS pp ON p.project_parent_id = pp.project_id
+      INNER JOIN bp_project_tags AS tl ON p.project_id = tl.project_id
+      INNER JOIN bp_project_visibility AS v ON pp.project_id = v.project_id;
+    ', 'bp_project_visibility');
+
+    // make a list of all available tags
+    $this->createTable('bp_project_tags_available', '
+      SELECT t.*
+      FROM tags AS t
+      INNER JOIN
+      (
+        SELECT DISTINCT tag_id from bp_project_tags
+      ) AS tmp ON t.id = tmp.tag_id;
+    ', 'PRIMARY KEY (id), KEY (tag_url)');
+
+    // bulk rename temporary tables into real tables
+    if (!$this->bulkRename())
+    {
+      // show grant
+      $this->showGrant();
+    }
+
+  }
+
+  /**
    * create (temporary)
    *
    * Creates a temporary version of table $name from $sql.  $sql is a
@@ -3032,7 +3310,17 @@ class Regenerate_BP extends CI_Controller
   protected function createTable($name, $sql, $options = null, $engine = null, $excludes = null)
   {
     $name = trim($name);
+    if (empty($name))
+    {
+      return false;
+    }
+
     $sql = trim($sql);
+    if (empty($sql))
+    {
+      return false;
+    }
+
     $options = trim($options);
     $engine = (empty($engine)) ? 'MyISAM' : trim($engine);
     $exclude = (empty($exclude)) ? array() : $exclude;
@@ -3101,6 +3389,47 @@ class Regenerate_BP extends CI_Controller
     $buf .= $sql;
 
     return $this->db->query($buf);
+  }
+
+  /**
+   * run general queries
+   *
+   * Use renaming like createTable.
+   *
+   * Return false if query fails.
+   *
+   * @param string
+   * @param array
+   * @return boolean
+   */
+  protected function query($sql, $excludes = null)
+  {
+    $sql = trim($sql);
+    if (empty($sql))
+    {
+      return false;
+    }
+
+    $exclude = (empty($exclude)) ? array() : $exclude;
+
+    $sql = preg_replace('/([^;])\s*$/', '$1;', $sql);
+    $sql = preg_replace('/([\W])(bp_\w)/', '$1tmp_$2', $sql);
+
+    if (!empty($excludes))
+    {
+      $excludes = (is_string($excludes)) ? preg_split('/,\s/', $excludes, null, PREG_SPLIT_NO_EMPTY) : $excludes;
+
+      // generate a preg_replace expression for exclude because we want
+      // to make sure that a space precedes the string
+      foreach ($excludes as $exclude)
+      {
+        $sql = preg_replace('/([\W])tmp_(' . $exclude . ')([\W])/', '$1$2$3', $sql);
+      }
+
+    }
+
+    // run sql
+    return $this->db->query($sql);
   }
 
   /**

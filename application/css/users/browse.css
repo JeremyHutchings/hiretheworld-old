@@ -1,5 +1,5 @@
 #browse h1 {
-	color: 
+	color:
 	black;
 	font: bold 24px/30px Arial;
 	font-size: 18pt;
@@ -130,10 +130,43 @@
 
 #browse .search-box .action {
     padding: 3px 50px;
-	
+
 }
 
 #browse .value-slider {
   margin-bottom: 20px;
   width: 80%;
+}
+
+#browse a.tag {
+  color:white;
+  background-color:#939393;
+  -webkit-border-radius:5px;
+  -moz-border-radius:5px;
+  border-radius:5px;
+  margin-left:0;
+  margin-right:5px;
+  line-height:2em;
+  white-space:nowrap;
+  color:#fff;
+  text-decoration:none;
+  padding:3px 8px;
+}
+
+#browse a.tag:hover {
+  background-color: #2f383f;
+}
+
+#browse p,
+#browse div,
+#browse h1,
+#browse h2,
+#browse h3,
+#browse h4,
+#browse h5 {
+  font-family: ProximaNovaRegular, Helvetica, Arial, sans-serif;
+}
+
+#browse .skills {
+  margin-top: 5px;
 }

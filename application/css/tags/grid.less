@@ -1,0 +1,65 @@
+@import "../htw-common.less";
+@import "common.less"
+
+.tag-grid-container
+{
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
+
+  .well
+  {
+    margin-top: 12px;
+    margin-bottom: 96px;
+
+    &.well-white
+    {
+      padding-left: 0px;
+      padding-right: 0px;
+
+      .well-inner
+      {
+        margin-left: -1px;
+        padding-left: 0px;
+
+        margin-right: 1px;
+        padding-right: 0px;
+      }
+
+      .row
+      {
+        padding-left: 20px;
+
+        [class*="span"]
+        {
+          padding-left: 1px;
+        }
+
+        // Responsive: Large desktop and up
+        @media (min-width: 1200px)
+        {
+          [class*="span"]
+          {
+            margin-left: 20px;
+          }
+
+        }
+
+        // Responsive: Tablet to desktop
+        @media (min-width: 768px) and (max-width: 1199px)
+        {
+          [class*="span"]
+          {
+            margin-left: 10px;
+          }
+
+        }
+
+      }
+
+    }
+
+  }
+
+}
+
+@import "element.less";
+@import "../htw-responsive.less";
