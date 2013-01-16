@@ -1,6 +1,4 @@
-var done = false;
 var player;
-
 function createPlayer() {
   player = new YT.Player('player', {
     height: '576',
@@ -57,11 +55,11 @@ function onPlayerStateChange(evt) {
 }
 
 $(function(){
-    // JS for the how it works video in the credibility bar
+
   $('.play-video').click(function (ev){
     ev.preventDefault();
 
-   $.fancybox({
+    $.fancybox({
     'autoScale' : true,
     'content' : '<div id="player" style="width:1024px"></div>',
     'overlayColor' : '#000',
