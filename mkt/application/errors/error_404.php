@@ -7,9 +7,8 @@
 
   <head>
     <!-- Styles  -->
-    <link rel="stylesheet" type="text/css" href="/assets_cache/style.css" media="all" />
+    <link rel="stylesheet" type="text/css" href="/mkt/application/css/error_404.css" media="all" />
     <link rel="stylesheet" type="text/css" href="/application/css/HTW/ui.css" media="all" />
-    <link rel="stylesheet" type="text/css" href="/assets_cache/errors-404.css" media="all" />
     <style type="text/css">
     	#e404 .chalkboard {
     		background: url("https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg") repeat scroll 0 0 transparent;
