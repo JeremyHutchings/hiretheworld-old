@@ -216,3 +216,16 @@ div.mkt-header {
   color:#7F7F7F;
   text-decoration: none;
 }
+
+/* override font-awesome */
+#status-bar .icon-time:before
+{
+  content: "";
+}
+
+#status-bar li [class^="icon-"],
+#status-bar li [class*=" icon-"]
+{
+  width: inherit;
+  text-align: inherit;
+}

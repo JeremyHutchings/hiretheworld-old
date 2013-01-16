@@ -206,7 +206,7 @@ function get_assets($path)
       $assets['style_version'] = 2;
       break;
     case 'projects/startNewContest':
-      $assets['style_sheets'] = array('htw-forms.less', 'designtourney/start-design-contest.less', 'HTW/chosen.css', 'HTW/slider.css');
+      $assets['style_sheets'] = array('htw-forms.less', 'designtourney/start-design-contest.less', 'HTW/chosen.css', 'HTW/slider.css', 'home/pricing.less');
       $assets['scripts'] = array('designtourney/projects/start-new-contest.js', 'jquery/chosen.jquery.js', 'jquery/jquery.filedrop.js', 'HTW/ip-auto-fill.js');
       $assets['style_version'] = 2;
       break;
@@ -622,7 +622,7 @@ function get_assets($path)
       $assets['style_version'] = 2;
       break;
     case 'projects/newBrowse':
-      $assets['style_sheets'] = array('users/announcement-widget.css', 'HTW/project-posting.css', 'users/relationship.css', 'HTW/modal.css', 'HTW/chosen.css', 'HTW/slider.css', 'HTW/frames.css', 'HTW/mini-profiles.css', 'projects/new-browse.css', 'HTW/portal.css', 'HTW/pagination.css');
+      $assets['style_sheets'] = array('type/font-awesome.css', 'users/announcement-widget.css', 'HTW/project-posting.css', 'users/relationship.css', 'HTW/modal.css', 'HTW/chosen.css', 'HTW/slider.css', 'HTW/frames.css', 'HTW/mini-profiles.css', 'projects/new-browse.css', 'HTW/portal.css', 'HTW/pagination.css');
       $assets['scripts'] = array('users/announcement-widget.js', 'jquery/jquery.cycle.all.js', 'HTW/project-posting.js', 'users/relationship.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'projects/new-browse.js');
       $assets['category'] = 'browse';
       break;
@@ -860,7 +860,7 @@ function get_assets($path)
       $assets['style_sheets'] = array('users/changes-page.css');
       break;
     case 'users/browse':
-      $assets['style_sheets'] = array('users/relationship.css', 'HTW/modal.css', 'HTW/chosen.css', 'HTW/slider.css', 'HTW/frames.css', 'HTW/mini-profiles.css', 'users/browse.css', 'HTW/portal.css', 'HTW/pagination.css');
+      $assets['style_sheets'] = array('type/font-awesome.css', 'users/relationship.css', 'HTW/modal.css', 'HTW/chosen.css', 'HTW/slider.css', 'HTW/frames.css', 'HTW/mini-profiles.css', 'users/browse.css', 'HTW/portal.css', 'HTW/pagination.css');
       $assets['scripts'] = array('users/relationship.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'users/browse.js');
       $assets['category'] = 'browse';
       break;
@@ -971,7 +971,7 @@ function get_assets($path)
 
       /* assets for applications controller */
     case 'freelance/applications/form':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/mini-profiles.css', 'HTW/jquery.fancybox-1.3.4.css', 'freelance/job-brief-expander.css', 'freelance/negotiation.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('type/font-awesome.css', 'freelance/header.css', 'HTW/mini-profiles.css', 'HTW/jquery.fancybox-1.3.4.css', 'freelance/job-brief-expander.css', 'freelance/negotiation.css'));
       $assets['scripts'] = array('HTW/screencast.js','HTW/form-helper.js', 'HTW/expander.js', 'HTW/validate.js',  'jquery/jquery.ui.datepicker.validation.min.js', 'HTW/ip-auto-fill.js', 'freelance/applications/create.js', 'jquery/jquery.fancybox-1.3.4.pack.js');
       $ci = &get_instance();
       if( !$ci->auth_user->hasCompleted('contact') )
@@ -981,11 +981,11 @@ function get_assets($path)
       }
       break;
     case 'freelance/applications/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/application.css',  'freelance/message-box.css', 'freelance/discussion-board.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('type/font-awesome.css', 'HTW/comments.css', 'freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/application.css',  'freelance/message-box.css', 'freelance/discussion-board.css'));
       $assets['scripts'] = array_merge($xmppJS, array('HTW/screencast.js', 'jquery/jquery.htwscroll.js', 'freelance/applications/view.js'));
       break;
     case 'freelance/applications/negotiation':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/negotiation.css', 'forms/new_credit_card.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('type/font-awesome.css', 'freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/negotiation.css', 'forms/new_credit_card.css'));
       $assets['scripts'] = array('jquery/jquery.ui.datepicker.validation.min.js', 'freelance/applications/negotiation.js', 'HTW/form-helper.js', 'HTW/ip-auto-fill.js', 'jquery/jquery.maskedinput.js', 'forms/new_credit_card.js', 'forms/payment_verification.js');
       break;
 
@@ -1014,12 +1014,12 @@ function get_assets($path)
       $assets['style_version'] = 2;
       break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/view.css', 'freelance/discussion-board.css', 'scalable-content/skills-lists.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('type/font-awesome.css', 'freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/view.css', 'freelance/discussion-board.css', 'scalable-content/skills-lists.css'));
       $assets['scripts'] = array('jquery/jquery.fancybox-1.3.4.pack.js', 'HTW/screencast.js', 'freelance/jobs/view.js');
       $assets['external_scripts'] = array('https://www.youtube.com/player_api');
       break;
     case 'freelance/jobs/applicants':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/candidates.css',  'freelance/message-box.css', 'freelance/discussion-board.css' ));
+      $assets['style_sheets'] = array_merge($viewCSS, array('type/font-awesome.css', 'HTW/comments.css', 'freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/candidates.css',  'freelance/message-box.css', 'freelance/discussion-board.css' ));
       $assets['scripts'] = array_merge($xmppJS, array('jquery/jquery.htwscroll.js', 'freelance/jobs/view.js', 'freelance/jobs/applicants.js'));
       break;
 
@@ -1029,11 +1029,11 @@ function get_assets($path)
       $assets['scripts'] = array('forms/payment_verification.js', 'freelance/assignments/common.js');
       break;
     case 'freelance/assignments/discussion':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/message-box.css',  'forms/new_credit_card.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('type/font-awesome.css', 'HTW/comments.css', 'HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/message-box.css',  'forms/new_credit_card.css'));
       $assets['scripts'] = array_merge($xmppJS, array('jquery/modal.js', 'freelance/assignments/discussion.js','freelance/assignments/message-box.js', 'forms/payment_verification.js', 'freelance/assignments/common.js', 'jquery/jquery.htwscroll.js'));
       break;
     case 'freelance/assignments/files':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/files.css', 'freelance/message-box.css', 'forms/new_credit_card.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('type/font-awesome.css', 'HTW/comments.css', 'HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/files.css', 'freelance/message-box.css', 'forms/new_credit_card.css'));
       $assets['scripts'] = array_merge($xmppJS, array('freelance/assignments/message-box.js','freelance/assignments/files.js', 'forms/payment_verification.js', 'freelance/assignments/common.js'));
       break;
     case 'freelance/assignments/timeline':
@@ -1071,7 +1071,7 @@ function get_assets($path)
 
     /*assets for scalable content controller */
     case 'scalable-content/createPage':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/jquery.fancybox-1.3.4.css', 'HTW/credibility-bar.css', 'scalable-content/mkt.css', 'HTW/featured-in.css', 'HTW/frames.css','HTW/mini-profiles.css','HTW/project-posting.css','scalable-content/keyword-page.css', 'scalable-content/skills-lists.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('type/font-awesome.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/credibility-bar.css', 'scalable-content/mkt.css', 'HTW/featured-in.css', 'HTW/frames.css', 'HTW/mini-profiles.css','HTW/project-posting.css','scalable-content/keyword-page.css', 'scalable-content/skills-lists.css'));
       $assets['scripts'] = array('jquery/jquery.fancybox-1.3.4.pack.js', 'jquery/modal.js', 'HTW/how-it-works.js', 'HTW/project-posting.js','scalable-content/keyword-page.js');
       $assets['external_scripts'] = array('https://www.youtube.com/player_api');
       break;
