@@ -12034,7 +12034,6 @@ h2 {
   }
 }
 #home #home-hero {
-  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/home-overlay.png') bottom center;
   background-color: transparent;
   margin-bottom: 0;
   color: white;
@@ -12047,16 +12046,50 @@ h2 {
   height: 580px;
 }
 #home #home-hero h1 {
-  margin-top: 30px;
+  margin-top: 0;
   font-size: 64px;
 }
-#home #home-hero b {
-  margin-left: 30px;
-}
+
 #home #home-hero p {
-  font-size: 22px;
+  font-size: 18px;
   margin-top: 18px;
+  line-height: normal;
+  text-align: center;
 }
+
+#home #home-hero .background-image-left { position: absolute; left: -155px; top: 0; height: 300px; }
+#home #home-hero .background-image-right { position: absolute; right: -165px; top: 0; height: 300px; }
+
+#home #home-hero .center {
+ text-align: center;
+ margin-left: 0px;
+}
+
+#home #home-hero #homepage-video-img {
+  width: 500px;
+}
+
+#home #home-hero .video-container {
+  position: relative;
+  padding: 8px 8px 8px 8px;
+  width: 500px;
+  height: 280px;
+  background: white;
+  float: none;
+  display: inline-block;
+  margin-left: 0px;
+}
+
+#home #home-hero #video-play-img {
+  position: absolute;
+  left: 187px;
+  top: 67px;
+}
+
+#home #home-hero .handwriting {
+  font-family: 'Covered By Your Grace', cursive;
+}
+
 #home #home-hero .right,
 #home #home-hero h1.right {
   margin-left: 48%;
@@ -12067,8 +12100,8 @@ h2 {
   margin: 0;
 }
 #home #home-hero .guarantee {
-  margin-top: -100px;
-  margin-left: 320px;
+  margin-top: -20px;
+  margin-left: 800px;
   position: absolute;
 }
 #home #home-hero #main-cta {
@@ -12122,6 +12155,11 @@ h2 {
   #home #home-hero h1 {
     font-size: 200%;
   }
+}
+#home #home-hero hr.invisible {
+  height: 0;
+  margin: 0 0 0 0;
+  padding: 0 0 0 0;
 }
 #home .as-featured-in {
   margin-top: 40px;
@@ -13980,4 +14018,7 @@ h2 {
     height: auto !important;
     overflow: visible !important;
   }
+}
+div#fancybox-wrap {
+  top:75px !important;
 }

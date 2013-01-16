@@ -11,18 +11,22 @@
     }
   }
   #home-hero {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/home-overlay.png') bottom center;
     background-color: transparent;
     margin-bottom:0;
     color:white;
     .border-radius(0);
     height:580px;
-    h1 { margin-top:30px; font-size: round(@baseFontSize * 4); }
-    b { margin-left: 30px; }
-    p { font-size: round(@baseFontSize * 1.4); margin-top:18px; }
+    h1 { margin-top:0; font-size: round(@baseFontSize * 4); }
+    p { font-size: round(@baseFontSize * 1.1); margin-top:18px; line-height: normal; text-align: center;}
+    .background-image-left { position: absolute; left: -155px; top: 0; height: 300px; }
+    .background-image-right { position: absolute; right: -165px; top: 0; height: 300px; }
+    .center { text-align: center; }
+    #homepage-video-img { width: 500px; }
+    .video-container { position: relative; padding: 8px 8px 8px 8px; width: 500px; height: 280px; background: @white; float: none; display: inline-block; margin-left: 0; }
+    #video-play-img { position: absolute; left: 187px; top: 67px; }
     .right, h1.right { margin-left:48%; }
     .popover p { font-size: @baseFontSize; line-height: @baseLineHeight; margin:0; }
-    .guarantee { margin-top: -100px; margin-left: 320px; position: absolute; }
+    .guarantee { margin-top: -20px; margin-left: 800px; position: absolute; }
     #main-cta { width: 200px; }
     @media (max-width: 979px) {
       h1 { font-size: 300%; margin: 20px 0;}
@@ -42,6 +46,12 @@
       margin: 0 auto;
       text-align: center;
       h1 { font-size: 200%; }
+    }
+
+    hr.invisible {
+      height: 0;
+      margin: 0 0 0 0;
+      padding: 0 0 0 0;
     }
   }
 
@@ -90,6 +100,10 @@
   a {
     color: lightBlue;
   }
+}
+
+div#fancybox-wrap {
+  top:75px !important;
 }
 
 @import "../htw-responsive.less";
