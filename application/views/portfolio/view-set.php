@@ -21,7 +21,8 @@
     <div class="row">
       <div class="span9" id="set-content">
 <?
-  foreach($set->items() as $item) {
+  foreach($set->items() as $item)
+  {
     $item = $pItemObj->load($item);
 
     // final check: don't show entries that belong to private contests
@@ -30,15 +31,30 @@
       continue;
     }
 
-    if ($item->isVisible()) {
+    if ($item->isVisible())
+    {
       $f = $item->file()->link();
+
+      // link to entry if the portfolio item was generated from an entry
+      $entry = $item->entry();
+      $entry_link_head = '';
+      $entry_link_tail = '';
+      if (!empty($entry))
+      {
+        $entry_link_head = '<a href="' . createEntryURL($entry) . '">';
+        $entry_link_tail = '</a>';
+      }
 ?>
+        <a name="<?= $item->spid ?>">
         <div class="image-wrapper">
-          <img class="img-rounded" src="<?= $f ?>" />
+          <?= $entry_link_head ?><img class="img-rounded" src="<?= $f ?>" /><?= $entry_link_tail ?>
           <? if (!empty($item->description)): ?><div class="image-description"><?= $item->_html->description ?></div><? endif ?>
         </div>
-<? }} //endforeach ?>
+<?
+    } // endif
 
+  } //endforeach
+?>
         <hr />
         <h2>Join the Discussion</h2>
         <?= ($this->auth_user->loggedIn()) ? '' : '<a href="/users/login">Log in</a> to join the conversation.' ?>

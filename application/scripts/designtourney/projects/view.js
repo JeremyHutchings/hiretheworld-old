@@ -332,15 +332,15 @@ function updateTotals( type )
 
 function updateDisplay( tab_pane, data ) {
   if( data.tax > 0 ) {
-    $('.subtotal-amount', tab_pane).text('Subtotal: $'+data.amount).show();
-    $('.tax-amount', tab_pane).text('Tax: $'+data.tax).show();
+    $('.subtotal-amount', tab_pane).text('Subtotal: '+moneyFormat(data.amount)).show();
+    $('.tax-amount', tab_pane).text('Tax: '+moneyFormat(data.tax)).show();
   }
   else {
     $('.subtotal-amount', tab_pane).hide();
     $('.tax-amount', tab_pane).hide();
   }
 
-  $('.total-amount', tab_pane).text('$'+data.total);
+  $('.total-amount', tab_pane).text(moneyFormat(data.total));
   if( data.total > 0 )
     $('.upgrade-totals', tab_pane).show();
   else

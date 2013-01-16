@@ -13,20 +13,11 @@ class PortfolioItem extends BaseProject
   var $spid;
   var $user_id;
   var $set_id;
-  var $title;
-  var $url;
   var $description;
   var $sort_order;
   var $deleted;
   var $visible;
   var $file_id;
-
-  // these will be dropped after portfolio migration
-  var $image;
-  var $category;
-  var $featured;
-  var $ddate;
-  var $allow_comments;
 
   /** constructor */
   public function __construct()
@@ -34,12 +25,12 @@ class PortfolioItem extends BaseProject
     parent::__construct();
     $this->_table = 'portfolio_items';
 
-    // super class variables
+    // superclass variables
     $this->_project_type = 82; // arbitrary number
     $this->_project_field_owner_id = 'user_id';
     $this->_project_field_deleted = 'deleted';
     $this->_project_field_status = '';
-    $this->_project_field_name = 'title';
+    $this->_project_field_name = '';
   }
 
 
@@ -294,16 +285,6 @@ class PortfolioItem extends BaseProject
    *
    * @return int
    */
-  public function project_get_featured()
-  {
-    return $this->featured;
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
   public function project_get_global_status()
   {
     // status is not currently used
@@ -328,7 +309,14 @@ class PortfolioItem extends BaseProject
    */
   public function project_get_date()
   {
-    return $this->ddate;
+    // use the date of the associated file
+    if ($this->file_id)
+    {
+      $ci = &get_instance();
+      return $ci->db->where('id', $this->file_id)->get('files')->row()->date;
+    }
+
+    return null;
   }
 
   /**

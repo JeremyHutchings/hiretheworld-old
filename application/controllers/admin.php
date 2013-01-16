@@ -146,8 +146,8 @@ class Admin extends CI_Controller {
 
     $data['assets'] = get_assets('admin/welcome');
 
-    $data['page_description'] = 'Welcome to Magical Customer Service Land! Population: You';
-    $data['page_title'] = 'Welcome to Magical* Customer Service Land!';
+    $data['page_description'] = 'Welcome to Part-time Customer Service Land! Population: You';
+    $data['page_title'] = 'Welcome to Part-time Customer Service Land!';
     $data['view'] = 'admin/admin-welcome';
     $this->load->view('includes/main', $data);
   }

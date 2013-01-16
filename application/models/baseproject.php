@@ -41,6 +41,8 @@ abstract class BaseProject extends BaseModel
   protected $_project_global_status;
   /** @var date */
   protected $_project_modified;
+  /** @var date */
+  protected $_project_tags_modified;
   /** @var integer */
   protected $_project_subcategory_id;
   /** @var integer */

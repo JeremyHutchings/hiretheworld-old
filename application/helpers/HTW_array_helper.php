@@ -344,6 +344,12 @@
     return $object;
   }
 
+  /**
+   * forces all the values in $arr to be integers
+   *
+   * @param array
+   * @return array
+   */
   function sanitize_integer_array($arr)
   {
     if (is_array($arr))
@@ -356,6 +362,36 @@
     else
     {
       return array((int)$arr);
+    }
+
+  }
+
+  /**
+   * normalize the values in $arr to be between [0..1]
+   *
+   * $offset is a constant offset that is added to log(value).
+   * log(value) is scaled out of $scale.  If log(value) is greater than
+   * $scale, clamp to $scale.  $scale is adjusted according to $offset.
+   *
+   * @param array
+   * @return array
+   */
+  function offset_log_normalize_numeric_array($arr, $offset = 0.20, $scale = 10)
+  {
+    if (is_array($arr))
+    {
+      return
+        array_map(function($v) use ($offset, $scale) {
+          $v = (float)$v;
+          $log = ($v <= 0) ? 0 : log($v);
+          $log = ($log < $scale) ? $log : $scale;
+
+          return $offset + (($log / $scale) * (1 - $offset));
+        }, $arr);
+    }
+    else
+    {
+      return normalize_numeric_array(array((float)$arr), $offset, $scale);
     }
 
   }

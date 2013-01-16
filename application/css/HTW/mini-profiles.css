@@ -173,3 +173,8 @@ a.action.yellow:visited {
   height: auto;
   padding-bottom: 10px;
 }
+
+.mini-profile .icon-heart {
+  font-size: 120%;
+  color: #39aef1;
+}

@@ -65,6 +65,8 @@ MAILTO=""
 */1 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_iptracking/
 */1 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_ipgeo/
 4 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_elite/
+*/5 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_project_visibility/
+10 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_project_tags/
 
 # Pending Ledger Transactions
 0 */8 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processLedgerPendingTransactions/

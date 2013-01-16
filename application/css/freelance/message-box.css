@@ -47,3 +47,11 @@
   width: 440px;
   max-width: 440px;
 }
+
+/* override font-awesome */
+#status-bar li [class^="icon-"],
+#status-bar li [class*=" icon-"]
+{
+  width: inherit;
+  text-align: inherit;
+}

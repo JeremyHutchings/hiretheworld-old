@@ -270,7 +270,6 @@ class HTW_User extends BaseProject
       return self::designerLevel( 'pro' );
     else
       return self::designerLevel( 'basic' );
-
   }
 
   /**
