@@ -640,9 +640,10 @@
   /**
    * create url-friendly link segment
    *
+   * Include the period in the set of allowed characters.
    * - replace ' & ' with 'and'
    * - replace all \W+ with '-'
-   * - trim \W charactres
+   * - trim \W characters
    * - optionally convert to lowercase
    *
    * @access  private
@@ -653,9 +654,9 @@
   function pre_ci_run_db_routing_helper_url_segment($str, $convert_lc = true)
   {
     $str = preg_replace('/\s&\s/', ' and ', $str);
-    $str = preg_replace('/\W+/', '-', $str);
-    $str = preg_replace('/^\W/', '', $str);
-    $str = preg_replace('/\W$/', '', $str);
+    $str = preg_replace('/[^\w\.]+/', '-', $str);
+    $str = preg_replace('/^[^\w\.]/', '', $str);
+    $str = preg_replace('/[^\w\.]$/', '', $str);
     $str = ($convert_lc) ? strtolower($str) : $str;
 
     return $str;

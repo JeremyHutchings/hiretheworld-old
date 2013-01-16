@@ -208,6 +208,11 @@ $route['book-cover-contest'] = 'referrals/contestContest';
 $route['book-cover-contest/(:num)'] = 'referrals/contestContest/$1';
 $route['design/(:any)'] = 'landing_pages/view/$1';
 
+$route['tags/list'] = 'tags/tag_list/';
+$route['tags/list/(:any)'] = 'tags/tag_list/$1';
+$route['tags/grid'] = 'tags/tag_grid/';
+$route['tags/grid/(:any)'] = 'tags/tag_grid/$1';
+
 // insert extra routes
 global $EXTRA_ROUTES;
 if (isset($EXTRA_ROUTES))

@@ -115,6 +115,30 @@ class Tag extends BaseModel
    */
   public static function getTagId($tag, $tagType = null, $createType = false)
   {
+    // array adapter
+    if (is_array($tag))
+    {
+      $ret = array();
+
+      foreach ($tag as $key)
+      {
+        $id = self::getTagId($key, $tagType, $createType);
+        if ($id !== false)
+        {
+          $ret[$key] = $id;
+        }
+
+      }
+
+      return $ret;
+    }
+
+    // normal processing
+    if (empty($tag))
+    {
+      return false;
+    }
+
     $ci = &get_instance();
 
     $tagType = self::mapType($tagType);
@@ -145,7 +169,7 @@ class Tag extends BaseModel
   /**
    * get an array of tags of tag_type
    *
-   * If $tag_type is not provided, return tags of type (2, 3)
+   * If $tag_type is not provided, don't filter on tag type.
    *
    * @param array
    */
@@ -163,6 +187,77 @@ class Tag extends BaseModel
 
       return $ci->db->get('tags')->result();
     }, func_get_args());
+  }
+
+  /**
+   * get browse-able tags by tag_type
+   *
+   * If $tag_type is not provided, don't filter on tag type.
+   *
+   * @param array
+   */
+  public static function getBrowseTagsByType($tagType = null)
+  {
+    return self::scache(__METHOD__, function($tagType = null) {
+      $ci = &get_instance();
+
+      $tagType = Tag::mapType($tagType);
+      if ($tagType)
+      {
+        $tagType = (is_array($tagType)) ? $tagType : array($tagType);
+        $ci->db->where_in('tag_type', $tagType);
+      }
+
+      $ci->db->order_by('tag_url');
+
+      return $ci->db->get('bp_project_tags_available')->result();
+    }, func_get_args());
+  }
+
+  /**
+   * synthesize transformed name given an array of tag objects
+   *
+   * Return array is tag-url => synthesized-name.  The key part of the
+   * array is run through createTagURL for consistency.
+   *
+   * @param array|string
+   * @return array|string
+   */
+  public static function synthesizeTagNames($tags)
+  {
+    // string adapater
+    if (is_string($tags))
+    {
+      // normalize everything to lowercase first for consistency
+      $tags = strtolower($tags);
+
+      // special handling for capitalizing words after periods
+      $tags = str_replace('. ', '.', ucwords(str_replace('.', '. ', $tags)));
+
+      // dashes and underscores had previously been transformed from
+      // spaces
+      $tags = preg_replace('/[-_]/', ' ', $tags);
+
+      return $tags;
+    }
+
+    // array processing
+    $ret = array();
+
+    foreach ($tags as $key => $tag)
+    {
+      if (is_object($tag))
+      {
+        $ret[self::createTagURL($tag->tag_url)] = self::synthesizeTagNames($tag->tag_url);
+      }
+      else
+      {
+        $ret[self::createTagURL($key)] = self::synthesizeTagNames($tag);
+      }
+
+    }
+
+    return $ret;
   }
 
   /**
@@ -211,20 +306,42 @@ class Tag extends BaseModel
   /**
    * Return the system project ids that have been tagged with this id
    *
+   * Optionally order by tag modification date, and optionally limit and
+   * offset.
+   *
    * @param integer
    * @param type
    * @return array
    */
-  public static function getTaggedThings($tag_id)
+  public static function getTaggedThings($tag_id, $order = null, $limit = null, $offset = null)
   {
     if (empty($tag_id))
     {
       return array();
     }
 
-    return self::scache(__METHOD__, function($tag_id) {
+    return self::scache(__METHOD__, function($tag_id, $order = null, $limit = null, $offset = null) {
       $ci = &get_instance();
-      $data = $ci->db->select('project_id')->from('tag_links')->where('tag_id', $tag_id)->get();
+
+      $ci->db->join('bp_project_visibility AS v', 'tl.project_id = v.project_id');
+      $ci->db
+        ->where('v.project_auth_required', 0)
+        ->where('v.project_visible', 1)
+        ->where('v.project_deleted', 0);
+
+      if ($order)
+      {
+        $ci->db->join('projects AS p', 'tl.project_id = p.project_id');
+        $ci->db->order_by('p.project_tags_modified DESC');
+
+        if ($limit)
+        {
+          $ci->db->limit($limit, (int)$offset);
+        }
+
+      }
+
+      $data = $ci->db->select('tl.project_id')->from('tag_links AS tl')->where('tl.tag_id', $tag_id)->get()->result();
       return extract_subelements_from_array($data, 'project_id');
     }, func_get_args());
   }
@@ -239,7 +356,7 @@ class Tag extends BaseModel
    * @param integer
    * @return array
    */
-  public static function getTaggedThingsByName($name, $type = null)
+  public static function getTaggedThingsByName($name, $type = null, $order = null, $limit = null, $offset = null)
   {
     return self::getTaggedThings(self::getTagId($name, $type));
   }
@@ -322,6 +439,12 @@ class Tag extends BaseModel
     {
       $ci = &get_instance();
       $ci->db->insert_batch('tag_links', $addedTags);
+
+      // save tag modification time
+      $systemProject = $ci->load->model_temp('SystemProject', true);
+      $systemProject->read($project_id);
+      $systemProject->project_tags_modified = dbtime();
+      $systemProject->save_project();
     }
 
   }
@@ -492,6 +615,186 @@ class Tag extends BaseModel
     }, func_get_args());
   }
 
+  /**
+   * generates joins for tag count methods
+   *
+   * If $join is not null, add the join condition to
+   * bp_project_visibility (AS v).  $join is not escaped in any way, but
+   * it will be prepended with 'ON'.
+   *
+   * @param array
+   * @param array
+   * @param string
+   * @return string
+   */
+  protected static function tagJoins($tag_ids, $project_type = null, $join = null)
+  {
+    $join = (empty($join)) ? '' : "ON {$join}";
+
+    $buf = ' ';
+
+    $buf .= (empty($join)) ? 'FROM' : 'INNER JOIN';
+    $buf .= ' ';
+    $buf .= "bp_project_visibility AS v {$join}\n";
+
+    $tag_ids = (empty($tag_ids)) ? array() : $tag_ids;
+    $tag_ids = (is_integer($tag_ids)) ? array($tag_ids) : sanitize_integer_array($tag_ids);
+    foreach ($tag_ids as $tag_id)
+    {
+      $buf .= "INNER JOIN bp_project_tags AS t{$tag_id} ON v.project_id = t{$tag_id}.project_id AND t{$tag_id}.tag_id = {$tag_id}\n";
+    }
+
+    $buf .= 'WHERE v.project_auth_required = 0 AND v.project_visible = 1 AND v.project_deleted = 0';
+
+    if (!empty($project_type))
+    {
+      $project_type = (is_integer($project_type)) ? array($project_type) : sanitize_integer_array($project_type);
+      $project_type_str = implode(',', $project_type);
+      $buf .= ($project_type) ? " AND v.project_type IN ({$project_type_str})" : '';
+    }
+
+    return $buf;
+  }
+
+  /**
+   * return how many project ids have $tag_ids.
+   *
+   * $tag_ids is an array of tag ids get count data on.  Optionally
+   * filter by $project_type id.
+   *
+   * @param array
+   * @param array
+   * @return integer
+   */
+  public static function tagCountProjectIds($tag_ids = null, $project_type = null)
+  {
+    $query = 'SELECT COUNT(*) AS count' . self::tagJoins($tag_ids, $project_type);
+
+    $ci = &get_instance();
+    return $ci->db->query($query)->row()->count;
+  }
+
+  /**
+   * return the number of tags that are associated with $tag_ids
+   *
+   * @param array
+   * @param array
+   * @return integer
+   */
+  public static function tagCountTags($tag_ids = null, $project_type = null)
+  {
+    $join = self::tagJoins($tag_ids, $project_type);
+    $query = "
+      SELECT COUNT(DISTINCT tl.tag_id) AS count FROM bp_project_tags AS tl
+      INNER JOIN
+      (
+        SELECT v.project_id {$join}
+      ) AS tmp ON tl.project_id = tmp.project_id;
+    ";
+
+    $ci = &get_instance();
+    return $ci->db->query($query)->row()->count;
+  }
+
+  /**
+   * return project id counts grouped by tags
+   *
+   * Ordered by tag name by default, but $order may be one of:
+   * - name
+   * - count
+   *
+   * $limit and $offset are optional and add a LIMIT to the generated
+   * query.
+   *
+   * @param array
+   * @param array
+   * @param string
+   * @param integer
+   * @param integer
+   * @return array
+   */
+  public static function tagGroupCountProjectIds($tag_ids = null, $project_type = null, $order = null, $limit = null, $offset = null)
+  {
+    $order = (empty($order)) ? '' : $order;
+    $direction = '';
+    if ((!empty($order)) && preg_match('/\s+(asc|desc)$/i', trim($order), $matches))
+    {
+      $direction = $matches[1];
+    }
+
+    switch ($order)
+    {
+      case 'count' :
+        break;
+      default :
+        $order = 'tag_name';
+    }
+
+    $join = self::tagJoins($tag_ids, $project_type);
+    $query = "
+      SELECT
+        t.*,
+        tmp.count
+
+      FROM tags AS t
+      INNER JOIN
+      (
+        SELECT tl.tag_id, COUNT(*) AS count FROM bp_project_tags AS tl
+        INNER JOIN
+        (
+          SELECT v.project_id {$join}
+        ) AS tmp ON tl.project_id = tmp.project_id
+        GROUP BY tl.tag_id
+      ) AS tmp ON t.id = tmp.tag_id
+
+      ORDER BY {$order} {$direction}
+    ";
+
+    if (is_integer($limit))
+    {
+      $offset = (is_integer($offset)) ? $offset : 0;
+      $query .= "LIMIT {$offset}, {$limit}";
+    }
+
+    $ci = &get_instance();
+    return $ci->db->query($query)->result();
+  }
+
+  /**
+   * return matching tag project ids
+   *
+   * $tag_ids is an array of tag ids get count data on.  Optionally
+   * filter by $project_type id.
+   *
+   * Ordered by project_date DESC.
+   *
+   * @param array
+   * @param array
+   * @param integer
+   * @param integer
+   * @return array
+   */
+  public static function tagGetProjectIds($tag_ids = null, $project_type = null, $limit = null, $offset = null)
+  {
+    $join = self::tagJoins($tag_ids, $project_type, 'p.project_id = v.project_id');
+    $query = "
+      SELECT p.project_id
+      FROM projects AS p {$join}
+      ORDER BY p.project_date DESC, p.project_id
+    ";
+
+    if (is_integer($limit))
+    {
+      $offset = (is_integer($offset)) ? $offset : 0;
+      $query .= "LIMIT {$offset}, {$limit}";
+    }
+
+    $ci = &get_instance();
+    $data = $ci->db->query($query)->result();
+
+    return extract_subelements_from_array($data, 'project_id');
+  }
+
   private static function fixTagName($name)
   {
     // Convert to lowercase
@@ -499,7 +802,7 @@ class Tag extends BaseModel
     // Replace spaces with dashes
     $name = str_ireplace(' ', '-', $name);
     // Strip all other non-alphanumeric chars; utf safe
-    $name = preg_replace('/[^\p{L}\p{N}-\s]/u', '', $name);
+    $name = preg_replace('/[^\p{L}\p{N}-\s\.]/u', '', $name);
     // Tidy up and runs of dashes
     $name = preg_replace('/[-+]/u', '-', $name);
     return $name;

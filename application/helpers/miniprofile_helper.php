@@ -35,6 +35,7 @@
   {
     $ci = &get_instance();
     $ci->load->helper('text');
+    $ci->load->helper('badge');
 
     if(!empty($user->hourly_rate) && $user->hourly_rate > 0)
       $data['stats']['Hourly Rate'] = money($user->hourly_rate);

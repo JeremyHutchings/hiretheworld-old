@@ -136,7 +136,7 @@ function createProjectURL($projInput)
  *
  * @param mixed $setInput
  * @access public
- * @return void
+ * @return string
  */
 function createPortfolioURL($setInput)
 {
@@ -156,6 +156,33 @@ function createPortfolioURL($setInput)
   $setOwner = $set->owner()->user_name;
 
   $url = "profile/$setOwner/portfolio/$setName/$setId";
+  return site_url($url);
+}
+
+/**
+ * creates url for user profile
+ *
+ * $user is either a user id or user object.
+ *
+ * Returns URL.
+ *
+ * @param mixed object|integer
+ * @return string
+ */
+function createUserURL($userInput)
+{
+  if (is_numeric($userInput))
+  {
+    $ci = &get_instance();
+    $user = $ci->load->model_temp('htw_user', true);
+    $user->read($userInput);
+  }
+  else
+  {
+    $user = $userInput;
+  }
+
+  $url = 'profile/' . $user->user_name;
   return site_url($url);
 }
 

@@ -1910,14 +1910,7 @@ class Job extends BaseProject
    */
   public function project_get_date()
   {
-    if( $this->publish_date )
-    {
-      return $this->publish_date;
-    }
-    else
-    {
-      return $this->estimated_start_date;
-    }
+    return ($this->publish_date) ? $this->publish_date : $this->estimated_start_date;
   }
 
   /**

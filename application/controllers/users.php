@@ -1648,6 +1648,7 @@ class Users extends CI_Controller {
     $this->load->helper('array_helper');
     $this->load->helper('miniprofile');
     $this->load->library('pagination');
+    $this->load->model_only('project_love');
 
     //assume posted data implies an ajax call
     $ajax = $this->input->post('hourly_range') || $this->input->post('search-term');

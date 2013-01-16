@@ -96,7 +96,7 @@
             <div class="span11">
               <div class="row">
                 <div class="span9" id="selection-boxes">
-                  <? $this->load->view('designtourney\projects\pricing-small') ?>
+                  <? $this->load->view('designtourney/projects/pricing-small') ?>
                 </div>
               </div>
             </div>
