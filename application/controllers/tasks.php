@@ -2082,6 +2082,12 @@ class Tasks extends CI_Controller {
                 $entry = $temp_project->latestEntryByDesigner($project->freelancer_id);
               }
 
+              // bail if something is wrong
+              if (empty($entry) || (!$entry->exists()))
+              {
+                continue 2;
+              }
+
               // send appropriate notification to designer or employer
               if ($user == $project->employer_id)
               {
