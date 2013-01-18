@@ -105,7 +105,8 @@ class HTW_User extends BaseProject
   var $exclude_from_analytics;
   /** $var integer */
   var $designer_level;
-
+  /** $var bool */
+  var $show_getting_started;
 
   /**#@-*/
   /**
@@ -3312,7 +3313,11 @@ class HTW_User extends BaseProject
             $this->session->unset_userdata('user_type_id');
         }
         else
+        {
           $this->setType(2);
+          $this->show_getting_started = 1;
+          $this->save();
+        }
 
         // Default notification settings
         $this->defaultSettings();

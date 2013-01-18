@@ -327,6 +327,10 @@ class Portfolios extends CI_Controller {
           $data['file'] = $ret['file'];
           $data['item_id'] = $this->pItem->id;
           $data['success'] = true;
+
+          $this->load->model('designerfunnel', 'designerfunnel', true);
+          $this->designerfunnel->read($this->auth_user->id);
+          $this->designerfunnel->setCompleted('portfolio');
         }
 
         // we only expect one file to be in the foreach - ever

@@ -900,11 +900,17 @@ function get_assets($path)
       $assets['style_sheets'] = array_merge($listCSS, array('designerfunnel/getting-started.less'));
       $assets['scripts'] = array('users/announcement-widget.js');
       $assets['category'] = 'home';
+      $assets['style_version'] = 1;
       break;
     case 'designerfunnel/copyright':
       $assets['style_sheets'] = array('designerfunnel/copyright.less');
       $assets['category'] = 'home';
-      $assets['style_version'] = 2;
+      $assets['style_version'] = 1;
+      break;
+    case 'designerfunnel/code-of-conduct':
+      $assets['style_sheets'] = array('designerfunnel/code-of-conduct.less');
+      $assets['category'] = 'home';
+      $assets['style_version'] = 1;
       break;
 
     /* assets for settings controller */

@@ -37,7 +37,7 @@
 
     </div>
 
-    <div class="text-center">
+    <div class="text-center bold">
       I understand and agree to HiretheWorld's<br />
       <a href="<?= site_url('copyright-policy') ?>">copyright infringement policy</a>
     </div>

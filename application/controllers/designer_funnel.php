@@ -19,6 +19,7 @@ class Designer_Funnel extends CI_Controller
   {
     $this->guy->read($this->auth_user->id);
     $data['guy'] = $this->guy;
+    $data['username'] = $this->auth_user->_uri->user_name;
 
     $data['assets'] = get_assets('designerfunnel/getting-started');
     $data['page_description'] = '';
@@ -38,7 +39,7 @@ class Designer_Funnel extends CI_Controller
 
   public function processCopyrightAgree()
   {
-    $this->guy->read($this->input->post('id'));
+    $this->guy->read($this->auth_user->id);
     $this->guy->setCompleted('copyright_infringement');
     redirect(site_url('getting-started'));
   }
@@ -54,7 +55,7 @@ class Designer_Funnel extends CI_Controller
 
   public function processCodeOfConductAgree()
   {
-    $this->guy->read($this->input->post('id'));
+    $this->guy->read($this->auth_user->id);
     $this->guy->setCompleted('code_of_conduct');
     redirect(site_url('getting-started'));
   }

@@ -20,7 +20,10 @@ class Home extends CI_Controller {
   {
     if ($this->auth_user->loggedIn())
     {
-      redirect(site_url('home/dashboard'));
+      if($this->auth_user->show_getting_started)
+        redirect(site_url('getting-started'));
+      else
+        redirect(site_url('home/dashboard'));
       return;
     }
     else
@@ -385,11 +388,11 @@ class Home extends CI_Controller {
       'button-icon' => 'Buttons & Icons',
       'banner' => 'Banners',
       'clothing' => 'Clothing',
-      'custom' => 'Custom' 
+      'custom' => 'Custom'
       );
     $data['contest_dropdown'] = form_dropdown('contest_type', $options, 'Logo');
 
-    $this->load->view('includes/main', $data); 
+    $this->load->view('includes/main', $data);
   }
 
 }

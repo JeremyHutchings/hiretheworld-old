@@ -277,6 +277,10 @@ class Entries extends CI_Controller {
 
         $this->auth_user->watch($this->project);
 
+        $this->load->model('designerfunnel', 'designerfunnel', true);
+        $this->designerfunnel->read($this->auth_user->id);
+        $this->designerfunnel->setCompleted('entry');
+
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
         $this->history->push(createProjectURL($this->project));
       }

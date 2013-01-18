@@ -1,19 +1,47 @@
+.getting-started {
+  padding-left: 85px;
 
-p { font-size: 18px; }
+  h2 {
+    text-align: left;
+    margin-top: 30px;
+    margin-bottom: 5px;
+    font-size: 2em;
+  }
 
-h1 {
-  font-size: 24px;
-  font-weight: bold;
-}
+  h3 {
+    font-size: 1.5em;
+    font-weight: normal;
+  }
 
-.task {
-  color: #39aef1;
-  h2 { text-align: left; color: inherit; font-size: 18px; }
-  p { font-size: 14px; }
-  a { color: inherit; }
-  &.completed {
-    color: #32951b;
-    h2, p { text-decoration: line-through };
+  p.title {
+    font-size: 1.5em;
+    margin-top: 30px;
+    margin-bottom: 30px;
+  }
+
+  .getting-started-step {
+    margin-top: 20px;
+
+    a {
+      font-size: 1.2em;
+      text-decoration: none;
+      color: #39aef1;
+      line-height: normal;
+
+      &.title {
+        font-weight: bold;
+        font-size: 1.5em;
+      }
+
+      &.hint {
+        font-style: italic;
+        font-size: 1em;
+      }
+    }
+
+    &.completed a {
+      color: #32951b;
+      text-decoration: line-through;
+    }
   }
 }
-
