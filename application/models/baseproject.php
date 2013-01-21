@@ -199,6 +199,26 @@ abstract class BaseProject extends BaseModel
   }
 
   /**
+   * when deleting a base project, also delete the associated spid
+   *
+   * see superclass documentation
+   */
+  public function delete()
+  {
+    parent::delete();
+
+    if ($this->spid)
+    {
+      $ci = &get_instance();
+
+      $tempSystemProject = $ci->load->model_temp('SystemProject', true);
+      $ci->db->delete($tempSystemProject->_table, array('project_id' => $this->spid));
+    }
+
+    return true;
+  }
+
+  /**
    * synchronize data from child classes
    *
    * Calls all the project_get_* methods to load data into the protected
