@@ -34,6 +34,9 @@
       }
       echo '<a class="tag'.$current.'" href="'.$url.'" title="Filter by '.$tag->tag_name.'">'.$tag->tag_name.$count.'</a> ';
     }
+    if ($filter_by_tag_id) {
+      echo '<a rel="tag" href="/tags/grid/'.$tag->tag_url.'" title="See all designs, from anyone, tagged with '.$tag->tag_name.'">All designs tagged '.$tag->tag_name.'</a> ';
+    }
   ?>
 </div>
 
