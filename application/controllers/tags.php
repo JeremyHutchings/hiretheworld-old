@@ -119,8 +119,14 @@ class Tags extends CI_Controller
     $data['change_url'] = site_url('tags/list');
     $data['view'] = 'tags/list';
     $data['assets'] = get_assets('tags/list');
-    $data['page_title'] ='List Tags';
-    $data['page_description'] = 'List Tags';
+
+    if (empty($data['lastTags'])) {
+      $title = 'Designs in Category '.$data['category'].', list view';
+    } else {
+      $title = 'Designs in Category '.$data['category'].', Tagged with: '.implode(', ', array_values($data['lastTags'])).', in list view';
+    }
+    $data['page_title']       = $title;
+    $data['page_description'] = $title;
 
     // paginator
     $this->load->library('pagination');
@@ -177,8 +183,14 @@ class Tags extends CI_Controller
     $data['change_url'] = site_url('tags/grid');
     $data['view'] = 'tags/grid';
     $data['assets'] = get_assets('tags/grid');
-    $data['page_title'] ='Tags Grid';
-    $data['page_description'] = 'Tags Grid';
+
+    if (empty($data['lastTags'])) {
+      $title = 'Designs in Category '.$data['category'].', list view';
+    } else {
+      $title = 'Designs in Category '.$data['category'].', Tagged with: '.implode(', ', array_values($data['lastTags'])).', in grid view';
+    }
+    $data['page_title']       = $title;
+    $data['page_description'] = $title;
 
     // paginator
     $this->load->library('pagination');
