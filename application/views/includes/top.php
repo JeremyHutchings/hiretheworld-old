@@ -62,7 +62,7 @@
             <li class="first-element"><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
             <li><a href="<?= site_url('browse/projects/DESIGN') ?>">Open Contests</a></li>
             <li><a href="<?= site_url('browse/people/') ?>">Designers</a></li>
-            <li class="last-element"><a href="<?= site_url('tags/list/all/') ?>">Browse by Tag</a></li>
+            <li class="last-element"><a href="<?= site_url('tags/list/all/') ?>">Designs by Tag</a></li>
           </ul>
         </div>
         <div class="menu dropdown">
