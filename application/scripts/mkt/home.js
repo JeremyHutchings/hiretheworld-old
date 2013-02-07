@@ -1,10 +1,16 @@
 var player;
 function createPlayer() {
   player = new YT.Player('player', {
-    height: '576',
-    width: '512',
+    // height: '576',
+    // width: '512',
+    // height: '400',
     videoId: '4VYFB1LUQuM',
-    playerVars: {'rel': 0, 'autoplay': 1,wmode:'opaque'},
+    playerVars: {
+      'rel': 0,
+      'autoplay': 1,
+      'wmode': 'opaque'
+      // 'suggestedQuality': 'hd720'
+    },
     events: {
       'onReady': onPlayerReady,
       'onStateChange': onPlayerStateChange
@@ -13,6 +19,7 @@ function createPlayer() {
 }
 
 function onPlayerReady(evt) {
+  evt.target.setPlaybackQuality('hd720');
   if(typeof _gaq != "undefined" && typeof _kmq != "undefined") {
     _gaq.push(['_trackEvent', 'Video', 'Loaded', 'how-it-works:'+window.location.pathname ]);
     _kmq.push(['record', 'Video Loaded', {'video':'how-it-works', 'location':window.location.pathname}]);
@@ -20,6 +27,9 @@ function onPlayerReady(evt) {
 }
 
 function onPlayerStateChange(evt) {
+  if (evt.data == YT.PlayerState.BUFFERING) {
+    evt.target.setPlaybackQuality('hd720');
+  }
   switch (evt.data){
     case YT.PlayerState.ENDED:
       if(typeof _gaq != "undefined" && typeof _kmq != "undefined") {
@@ -61,7 +71,7 @@ $(function(){
 
     $.fancybox({
     'autoScale' : true,
-    'content' : '<div id="player" style="width:1024px"></div>',
+    'content' : '<div id="player" style="width: 720px"></div>',
     'overlayColor' : '#000',
     'overlayOpacity' : 0.8,
     'padding' : 0,
@@ -69,8 +79,9 @@ $(function(){
     'title' : this.title,
     'transitionIn' : 'fade',
     'transitionOut' : 'none',
-    'width' : '1024',
-    'height' : '576',
+    // 'width' : '512',
+    // 'height' : '576',
+    // 'height' : '720',
     'onComplete' : function() {
         createPlayer();
     },

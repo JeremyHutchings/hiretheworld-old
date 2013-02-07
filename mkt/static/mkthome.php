@@ -30,7 +30,7 @@
       <div class="chalkboard overlay-container">
         <div class="container overlay-container">
           <div id="home-hero" class="hero-unit">
-            <h1 class="center"><span class="handwriting">#</span>1 in Logo, Web & Graphic Design</h1>
+            <h1 class="center"><span class="octothorpe">#</span>1 in Logo, Web &amp; Graphic Design</h1>
             <hr class="invisible"/>
             <p class="center">Don't waste time and money getting design done the old way,<br />have your project come to life within hours.</p>
             <hr class="invisible"/>
