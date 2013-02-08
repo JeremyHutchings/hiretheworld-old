@@ -272,7 +272,7 @@
                   </li>
                   <? if ( $entry->designer()->address()->country()->_html->name != '' && ($this->auth_user->loggedIn() || !$entry->designer()->isPrivate()) ): ?>
                     <li class="country" title="<?= $entry->designer()->address()->country()->_html->name ?>">
-                      <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->_uri->flag()) ?>" alt="From the <?= $entry->designer()->address()->country()->_html->name ?>" />
+                      <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->_uri->flag()) ?>" alt="from <?= $entry->designer()->address()->country()->_html->name ?>" />
                     </li>
                   <? endif ?>
                   <? /*<li>
