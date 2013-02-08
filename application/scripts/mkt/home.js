@@ -8,7 +8,8 @@ function createPlayer() {
     playerVars: {
       'rel': 0,
       'autoplay': 1,
-      'wmode': 'opaque'
+      'wmode': 'opaque',
+      'modestbranding': 1
       // 'suggestedQuality': 'hd720'
     },
     events: {

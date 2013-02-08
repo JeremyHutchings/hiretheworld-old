@@ -45,16 +45,17 @@
         $health_text = 'AWAITING ENTRIES';
         if( $this->auth_user->owns($project) )
         {
-          $health_title = 'The health status of your project is calculated
-          based on your engagement with the designers involved in the contest.
+          $health_title = 'Having a healthy contest attracts more designers.
+          The health status of your contest is based on your
+          engagement with the designers involved.
           A contest is considered healthy if it has comments and designs are
-          rated frequently. Having a healthy contest attracts more designers.';
+          rated frequently.';
         }
         else
         {
           $health_title = 'Health status of a contest is calculated based on
-          a contest holder\'s engagement with the designers. It is too early
-          to calculate the status.';
+          a contest holder\'s engagement with the designers. I\'s too early
+          to calculate this now, come back later.';
         }
 
         $health_active = false;
@@ -103,7 +104,8 @@
         $health_text = 'UNHEALTHY';
         if( $this->auth_user->owns($project) )
         {
-          $health_title = 'A healthy contest encourages designers to submit
+          $health_title = 'The more you put in, the more you get out.
+          A healthy contest encourages designers to submit
           more and better designs. You can improve the health of your contest
           by providing feedback and rating your designs more often.';
         }
@@ -216,7 +218,7 @@
               <span class="large">Settings</span>
               <i class="icon-sort-down icon-large pull-right"></i>
               <br />
-              <span class="action-word">PRIVACY - MORE</span>
+              <span class="action-word">PRIVACY &amp; MORE</span>
             </a>
           </li>
         <? else: ?>
@@ -379,10 +381,10 @@
               </div>
               <div class="span offset2 space-above">
                 <strong>
-                  <a href="<?= site_url('designtourney/projects/closeContest/'.$project->id) ?>" id="end-contest-early">End Contest Early</a> ( Clicking on this link will end your contest now )
+                  <a href="<?= site_url('designtourney/projects/closeContest/'.$project->id) ?>" id="end-contest-early">End Contest Early</a> (Clicking on this link will end your contest now)
                 </strong>
                 <br />
-                Have you already found your perfect design? If you want to award<br /> a winner and download the original files, select this option.
+                Have you already found your perfect design? If you want to award<br /> a winner and download the original files now, select this option.
               </div>
             <? endif ?>
             <div class="span pull-right upgrade-totals hide">
@@ -459,7 +461,7 @@
                 <input type="checkbox" class="feature-checkbox" name="twitter-announcement" value="<?= ($feature) ? $feature->id : 0 ?>" <?= $project->has('tp') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Twitter Announcement ( <?= $project->has('tp') ? 'Tweeted' : '$15' ?> )</strong>
               </label>
               Want a louder voice? Select this option to put a promotional message out on<br />
-              HiretheWorld's main twitter feed. (followed by our design community)
+              HiretheWorld's main Twitter feed. (followed by our design community)
             </div>
             <div class="span offset2 space-above">
               <?
@@ -526,7 +528,7 @@
             <div class="row">
               <div class="offset1 span">
                 <h5 class="text-center">
-                  Use design jury to solicit feedback from your friends and colleagues <small><a href="#" id="hide-tutorial">hide tutorial</a></small>
+                  Free market research! Use Design Jury to get feedback from your friends and colleagues <small><a href="#" id="hide-tutorial">hide tutorial</a></small>
                 </h5>
               </div>
             </div>
@@ -558,7 +560,7 @@
               <div class="span offset1 space-above">
                 <label>
                   <strong>
-                    2. Take this URL and share it with your friends and colleagues:
+                    2. Take this special URL and share it with your friends and colleagues:
                   </strong>
                 </label>
                 <? if( !empty($project->code) )
@@ -601,7 +603,7 @@
                 <? if( $this->auth_user->owns($project) ): ?>
                   Share your contest with your network of friends and followers and get more entries!
                 <? else: ?>
-                  Share this contest with your friends and followers for better results!
+                  Share this contest with your friends and followers to promote your work!
                 <? endif ?>
               </h5>
             </div>
@@ -641,7 +643,8 @@
                 <? $feature = BaseProject::getFeatureObj('ps', $project_date) ?>
                 <input type="checkbox" class="feature-checkbox" name="blind" value="<?= ($feature) ? $feature->id : 0 ?>" <?= $project->has('ps') ? 'checked="checked" disabled="disabled"' : '' ?> /><strong>Make Contest Blind ( <?= $project->has('ps') ? 'Your contest is blind' : '$49' ?> )</strong>
               </label>
-              Blind contests hide design entries from other designers during the length of the contest. This can work to give you more original designs.
+              In a Blind contest, a designer can only see their own entries, not those of other designers.<br />
+              This can help give you more original designs.
             </div>
             <div class="span offset2 space-above">
               <label class="checkbox">
@@ -650,8 +653,8 @@
               </label>
               Need to keep things quiet? Private contests are not used in <br />
               HiretheWorld's marketing material and are kept out of search engines<br />
-              such as Google or Bing. Every designer in the contest must sign a<br />
-              nondisclosure agreement prior to  viewing your project details.
+              like Google or Bing. Every designer in the contest must sign a<br />
+              non-disclosure agreement prior to viewing your project details.
             </div>
             <div class="span pull-right upgrade-totals hide">
               <div class="row">

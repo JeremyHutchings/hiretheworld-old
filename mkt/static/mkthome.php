@@ -32,7 +32,7 @@
           <div id="home-hero" class="hero-unit">
             <h1 class="center"><span class="octothorpe">#</span>1 in Logo, Web &amp; Graphic Design</h1>
             <hr class="invisible"/>
-            <p class="center">Don't waste time and money getting design done the old way,<br />have your project come to life within hours.</p>
+            <p class="center">Don't waste time and money getting design done the old way,<br />see your project come to life within hours.</p>
             <hr class="invisible"/>
             <div class="center">
               <div class="video-container well well-white span6">

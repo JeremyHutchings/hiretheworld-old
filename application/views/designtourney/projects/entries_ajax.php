@@ -25,6 +25,7 @@
               <? $container = $this->config->item('container_bucket') ?>
               <? $rel = $entry->file()->thumb() ?>
               <? $rel_small = $entry->file()->thumb('small_thumb_bucket') ?>
+              <? $entry_alt = $project->projectType()->_html->name.' Design #'.$entry->number.' by '.$entry->designer()->_html->displayName(true); ?>
               <li id="li-<?= $entry->id ?>" class="entries-block-rating <?= $entry->isWinner() ? 'winner' : '' ?>">
                 <div class="hd">
                   <ul class="list-items <?= $entry->rating > 0 ? 'hidden' : '' ?>">
@@ -42,9 +43,9 @@
                   </ul>
                 </div>
                 <div class="bd font-dark">
-                  <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
+                  <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry_alt ?>" />
                   <div class="image-tip">
-                    <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
+                    <img src="<?= $rel ?>" alt="#<?= $entry_alt ?>" />
                     <? if( $isAdmin or (!$entry->withdrawn and !$entry->deleted) ): ?>
                     <div class="text-left font-white word-wrap">
                       <?= $entry->description.'<br /><hr />'.nl2br($entry->disclaimer) ?>
@@ -94,6 +95,7 @@
               <? $container = $this->config->item('container_bucket') ?>
               <? $rel = $entry->file()->thumb() ?>
               <? $rel_small = $entry->file()->thumb('small_thumb_bucket') ?>
+              <? $entry_alt = $project->projectType()->_html->name.' Design #'.$entry->number.' by '.$entry->designer()->_html->displayName(true); ?>
               <li id="li-<?= $entry->id ?>" class="entries-block-rating <?= $entry->isWinner() ? 'winner' : '' ?>">
                 <div class="hd">
                   <ul class="list-items <?= $entry->rating > 0 ? 'hidden' : '' ?>">
@@ -111,9 +113,9 @@
                   </ul>
                 </div>
                 <div class="bd">
-                  <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
+                  <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry_alt ?>" />
                   <div class="image-tip">
-                    <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
+                    <img src="<?= $rel ?>" alt="#<?= $entry_alt ?>" />
                     <? if( $isAdmin or (!$entry->withdrawn and !$entry->deleted) ): ?>
                     <div class="text-left font-white word-wrap">
                       <?= $entry->description.'<br /><hr />'.nl2br($entry->disclaimer) ?>
@@ -158,25 +160,29 @@
         <? foreach ( $entries as $entry ): $c++;?>
           <? $entry = $entryObject->load($entry) ?>
           <? // FOR BLIND CONTESTS, ONLY SHOW THE IMAGE TO THE CONTEST OWNER AND THE ENTRY OWNER ?>
-          <? if( (!$project->has('ps')) || $project->ended() || $this->auth_user->owns( $entry ) || $this->auth_user->owns($project) ): ?>
+          <?
+            if( (!$project->has('ps')) || $project->ended() || $this->auth_user->owns( $entry ) || $this->auth_user->owns($project) ):
 
-            <? $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : ''; ?>
-            <? $runner_up_class = ( $order == 'mkt' && !$entry->isWinner() && $c < 5 && $project->winnersSelected() && $page_number == 1) ? 'runner-up' : ''; ?>
-            <? $container = $this->config->item('container_bucket') ?>
-            <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png', false) : $entry->file()->thumb() ?>
-            <?
-              if ((!$isAdmin) && ($entry->deleted || $entry->withdrawn))
-              {
-                $href = '#';
-              }
-              else if ($page == 'designer_entries')
-              {
-                $href = createEntryURL($entry).'?d=t';
-              }
-              else
-              {
-                $href = createEntryURL($entry);
-              }
+            $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : '';
+            $runner_up_class = ( $order == 'mkt' && !$entry->isWinner() && $c < 5 && $project->winnersSelected() && $page_number == 1) ? 'runner-up' : '';
+            $container = $this->config->item('container_bucket');
+            $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png', false) : $entry->file()->thumb();
+
+            $entry_alt = $project->projectType()->_html->name.' Design #'.$entry->number.' by '.$entry->designer()->_html->displayName(true);
+
+            if ((!$isAdmin) && ($entry->deleted || $entry->withdrawn))
+            {
+              $href = '#';
+            }
+            else if ($page == 'designer_entries')
+            {
+              $href = createEntryURL($entry).'?d=t';
+            }
+            else
+            {
+              $href = createEntryURL($entry);
+            }
+
             ?>
 
             <li class="entries-block <?= $deleted_class ?> <?=($entry->isWinner() && $page != 'designer_entries') ? 'winner' : '' ?> <?= $runner_up_class ?>" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
@@ -232,7 +238,7 @@
                   <img class="image_preview" width="174" src="<?= $rel ?>" alt="<?= $project->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name.($entry->designer()->address()->country()->_html->name ? ' from '.$entry->designer()->address()->country()->_html->name : '') : '#'.$entry->number ?>" />
                 </a>
                 <div class="image-tip">
-                  <img src="<?= $rel ?>" width="300" alt="#<?= $entry->number ?>" />
+                  <img src="<?= $rel ?>" width="300" alt="#<?= $entry_alt ?>" />
                   <? if( $isAdmin or (!$entry->withdrawn and !$entry->deleted) ): ?>
                   <div class="text-left font-white word-wrap">
                     <?= $entry->description . '<br />'; ?>
@@ -266,7 +272,7 @@
                   </li>
                   <? if ( $entry->designer()->address()->country()->_html->name != '' && ($this->auth_user->loggedIn() || !$entry->designer()->isPrivate()) ): ?>
                     <li class="country" title="<?= $entry->designer()->address()->country()->_html->name ?>">
-                      <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->_uri->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->_html->name ?>" />
+                      <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->_uri->flag()) ?>" alt="From the <?= $entry->designer()->address()->country()->_html->name ?>" />
                     </li>
                   <? endif ?>
                   <? /*<li>
@@ -289,11 +295,18 @@
                   <? endif ?>
                   <?
                     $diff = diff('now', $this->entry->date);
-                    $action = (($diff->days > 0) || ($diff->hours > 0)) ? 'withdraw' : 'delete';
+                    // You can only withdraw entries for the first hour after making them; after that, delete only.
+                    if (($diff->days > 0) || ($diff->hours > 0)) {
+                      $action = 'withdraw';
+                      $action_icon = 'icon-minus-sign';
+                    } else {
+                      $action = 'delete';
+                      $action_icon = 'icon-trash';
+                    }
                   ?>
                   <li class="delete" onClick ="return confirm('Are you sure you wish to <?= $action ?> this entry?')">
                     <? if ($this->auth_user->owns($entry) && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
-                      [ <a href="<?= site_url('designtourney/entries/delete/'.$entry->id) ?>" title="<?= $action ?>"> <?= $action ?> </a> ]
+                      <a href="<?= site_url('designtourney/entries/delete/'.$entry->id) ?>" title="<?= ucfirst($action) ?> Entry" class="<?= $action_icon ?>"></a>
                     <? endif ?>
                   </li>
 

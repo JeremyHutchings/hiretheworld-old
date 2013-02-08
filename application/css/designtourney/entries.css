@@ -12,7 +12,7 @@
 #entries li.entries-block {
   display: inline-block;
   position: relative;
-  margin: 0 40px 30px 0;
+  margin: 0 40px 20px 0;
 }
 
 #entries a {
@@ -51,15 +51,11 @@
 
 #entries .ft {
   background-color: #ededed;
-  background-image: linear-gradient(top, #FFFFFF, #D3D3D3);
-  background-image: -moz-linear-gradient(top, #FFFFFF, #D3D3D3);
-  background-image: -webkit-linear-gradient(top, #FFFFFF, #D3D3D3);
 
   -webkit-border-radius: 0px 0px 5px 5px;
    -moz-border-radius: 0px 0px 5px 5px;
         border-radius: 0px 0px 5px 5px;
 
-  margin-top: -6px;
   overflow: hidden;
   z-index: 1;
 }
@@ -99,7 +95,7 @@
 #entries .name,
 #entries .delete,
 #entries .winner-select {
-  margin: 5px 0;
+  margin: 2px 0;
 }
 
 #entries .num,
@@ -107,7 +103,14 @@
   margin-left: 10px;
 }
 #entries .delete {
-  margin-left: 10px;
+  float: right;
+  margin-right: 5px;
+}
+#entries .delete a {
+  color: #aaa;
+}
+#entries .delete a:hover {
+  color: inherit;
 }
 
 #entries .deleted {
@@ -124,7 +127,7 @@
 }
 
 #entries .country {
-  margin: 7px 6px 5px 0px;
+  margin: 1px 6px 5px 0px;
 }
 
 #entries .name a {
@@ -135,20 +138,9 @@
   color: #0064b3;
 }
 
-
 #entries .name
 {
   clear: left;
-}
-
-#entries .winner .name.closed-contest
-{
-  margin: 6px 5px;
-}
-
-#entries .winner .country
-{
-  margin: 11px 0 0 0;
 }
 
 #entries .winner-select {
@@ -156,21 +148,7 @@
   margin-left:10px;
 }
 
-#entries .winner .num,
-#entries .winner .name {
-  margin-bottom: 0px;
-  margin-top: 3px;
-}
-
-#entries .winner .name a{
-  position: relative;
-  padding-left: 1.7em;
-  margin-right: 2px;
-  color: #FFF;
-
-}
-
-#entries .bd img,
+#entries .bd,
 #entries .ft {
   border: 1px solid #d0d0d0;
   -webkit-box-shadow: 1px 2px 2px #808080;
@@ -200,15 +178,6 @@
   background: url('/application/images/projects/runner-up-ribbon.png') no-repeat 100%;
 }
 
-#entries .winner .ft .name a:after {
-  content: " ";
-  position: absolute;
-  top: 1px;
-  left: 0px;
-  width: 20px;
-  height: 20px;
-  background: url('/application/images/closed-contests_03.png') no-repeat 100%;
-}
 #entries .entries-block-rating
 {
   padding-top: 0;
