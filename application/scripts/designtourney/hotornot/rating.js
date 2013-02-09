@@ -1,3 +1,17 @@
+var player;
+function createPlayer() {
+  player = new YT.Player('player', {
+    height: '576',
+    width: '512',
+    videoId: '4VYFB1LUQuM',
+    playerVars: {'rel': 0, 'autoplay': 1,wmode:'opaque'},
+    events: {
+      'onReady': onPlayerReady,
+      'onStateChange': onPlayerStateChange
+    }
+  });
+}
+
 $(function(){
   var rating_clicked = false;
 
@@ -177,5 +191,32 @@ $(function(){
     // We just changed it to closed, change classes, etc to match
     $(this).html(($(this).hasClass('closed')) ? 'Hide All Entries' : 'Show All Entries');
 
+  });
+
+  $('.play-video').click(function (ev){
+    ev.preventDefault();
+
+    $.fancybox({
+    'autoScale' : true,
+    'content' : '<div id="player" style="width:1024px"></div>',
+    'overlayColor' : '#000',
+    'overlayOpacity' : 0.8,
+    'padding' : 0,
+    'showNavArrows' : false,
+    'title' : this.title,
+    'transitionIn' : 'fade',
+    'transitionOut' : 'none',
+    'width' : '1024',
+    'height' : '576',
+    'onComplete' : function() {
+        createPlayer();
+    },
+    'onClosed' : function() {
+        if(typeof _gaq != "undefined" && typeof _kmq != "undefined") {
+            _gaq.push(['_trackEvent', 'Video', 'Closed', 'how-it-works:'+window.location.pathname ]);
+            _kmq.push(['record', 'Video Closed', {'video':'how-it-works', 'location':window.location.pathname}]);
+          }
+        }
+    });
   });
 });

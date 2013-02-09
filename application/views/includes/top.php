@@ -61,7 +61,8 @@
           <ul class="list">
             <li class="first-element"><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
             <li><a href="<?= site_url('browse/projects/DESIGN') ?>">Open Contests</a></li>
-            <li class="last-element"><a href="<?= site_url('browse/people/') ?>">Designers</a></li>
+            <li><a href="<?= site_url('browse/people/') ?>">Designers</a></li>
+            <li class="last-element"><a href="<?= site_url('tags/list/all/') ?>">Designs by Tag</a></li>
           </ul>
         </div>
         <div class="menu dropdown">
@@ -93,11 +94,11 @@
         <div class="menu dropdown">
           <a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>" class="user first-element"><?= $this->auth_user->_html->user_name ?></a>
           <ul class="list">
-            <li class="first-element icon-dashboard"><a href="<?= site_url('/home/dashboard') ?>">Dashboard</a></li>
-            <li class="icon-profile"><a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>">Profile</a></li>
-            <li class="icon-balance"><a href="<?= site_url('financials/') ?>">Account Balance</a></li>
-            <li class="icon-settings"><a href="<?= site_url('settings/') ?>">Settings</a></li>
-            <li class="last-element icon-logout"><a href="<?= site_url('users/logout/') ?>">Logout</a></li>
+            <li class="first-element htw-icon-dashboard"><a href="<?= site_url('/home/dashboard') ?>">Dashboard</a></li>
+            <li class="htw-icon-profile"><a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>">Profile</a></li>
+            <li class="htw-icon-balance"><a href="<?= site_url('financials/') ?>">Account Balance</a></li>
+            <li class="htw-icon-settings"><a href="<?= site_url('settings/') ?>">Settings</a></li>
+            <li class="last-element htw-icon-logout"><a href="<?= site_url('users/logout/') ?>">Logout</a></li>
           </ul>
         </div>
 <!--         <div class="menu home">

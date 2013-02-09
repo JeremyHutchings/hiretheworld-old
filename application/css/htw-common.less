@@ -324,6 +324,7 @@ h2 { font-size: @h2FontSize; }
   height: 143px;
 }
 
+
 .overlay-container {
   position: relative;
   .bottom-overlay {
@@ -332,6 +333,7 @@ h2 { font-size: @h2FontSize; }
     position: absolute;
     bottom: 0;
     left: 0;
+    background: #11151A;
     background: @overlayColor;
     width:100%;
     text-align: center;
@@ -340,6 +342,15 @@ h2 { font-size: @h2FontSize; }
     &.blue {
       background: fade(@grayBlueDark, 65%);
       #gradient > .vertical-three-colors(fade(@grayBlueDark, 10%), fade(lighten(@grayBlueDark, 20%), 70%), 40%, lighten(@grayBlueDark, 25%));
+    }
+  }
+}
+
+// Applies when .opacity isn't supported
+.no-opacity {
+  .overlay-container {
+    .bottom-overlay {
+      background: transparent url(/application/images/homepage/overlay-container-background-fallback.png);
     }
   }
 }

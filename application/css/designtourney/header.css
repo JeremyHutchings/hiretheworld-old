@@ -312,6 +312,7 @@ a.locked
   margin-left: -6px;
   width: 936px;
   background-color: #ECECEC;
+  border-bottom: 0;
 }
 #page-header ul.nav > li > a {
   padding-right: 30px;
