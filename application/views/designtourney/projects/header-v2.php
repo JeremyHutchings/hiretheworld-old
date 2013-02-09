@@ -29,115 +29,117 @@
   <meta itemprop="endDate"   content="<?= date_format(date_add(date_create($project->start_date), date_interval_create_from_date_string($project->length.' days')), 'Y-m-d H:i:s') ?>"/>
   <meta itemprop="duration"  content="<?= $project->length?>"/>
 
-  <div class="row">
-    <div class="span first">Held by:
-      <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
-        <a itemprop="url" rel="author" href="<?= profileLink($project->owner()) ?>">
-          <strong itemprop="name"><?= $project->owner()->_html->displayName() ?></strong></a>
-      </span>
-    </div>
-    <?
-      $health = $project->healthiness();
-      if ((diff('now', $project->start_date)->days <= 2) && ($project->numberOfEntries() <= 20))
-      {
-        $health_color = 'info';
-        $text_color = 'info';
-        $health_text = 'AWAITING ENTRIES';
-        if( $this->auth_user->owns($project) )
-        {
-          $health_title = 'Having a healthy contest attracts more designers.
-          The health status of your contest is based on your
-          engagement with the designers involved.
-          A contest is considered healthy if it has comments and designs are
-          rated frequently.';
-        }
-        else
-        {
-          $health_title = 'Health status of a contest is calculated based on
-          a contest holder\'s engagement with the designers. I\'s too early
-          to calculate this now, come back later.';
-        }
-
-        $health_active = false;
-      }
-      elseif( $health > 50 )
-      {
-        $health_color = 'success';
-        $text_color = 'success';
-        $health_text = 'HEALTHY';
-
-        if( $this->auth_user->owns($project) )
-        {
-          $health_title = 'You\'ve been checking on your contest frequently,
-          and have been providing regular feedback for your designers.
-          Awesome job! You\'re on track for a great design!';
-        }
-        else
-        {
-          $health_title = 'This contest holder is super active!';
-        }
-
-        $health_active = true;
-      }
-      elseif ($health > 40)
-      {
-        $health_color = 'warning';
-        $text_color = 'warning';
-        $health_text = 'NEEDS ATTENTION';
-        if( $this->auth_user->owns($project) )
-        {
-          $health_title = 'A healthy contest encourages designers to submit
-          more and better designs. You can improve the health of your contest
-          by providing feedback and rating your designs more often.';
-        }
-        else
-        {
-          $health_title = 'The contest holder is taking a breather, hopefully they\'ll be back shortly.';
-        }
-
-        $health_active = true;
-      }
-      else
-      {
-        $health_color = 'important';
-        $text_color = 'error';
-        $health_text = 'UNHEALTHY';
-        if( $this->auth_user->owns($project) )
-        {
-          $health_title = 'The more you put in, the more you get out.
-          A healthy contest encourages designers to submit
-          more and better designs. You can improve the health of your contest
-          by providing feedback and rating your designs more often.';
-        }
-        else
-        {
-          $health_title = 'The contest holder isn\'t very active.';
-        }
-
-        $health_active = true;
-      }
-    ?>
-    <div class="span">
-      Last rated:
-      <strong class="text-<?= $text_color ?> bold">
-        <? if( is_null($project->last_rated) ): ?>
-          Not rated yet
-        <? else: ?>
-           <abbr class="timeago" title="<?=$project->last_rated ?>"></abbr>
-        <? endif?>
-      </strong>
-    </div>
-    <div class="span label health label-<?= $health_color ?>" title="<?= $health_title ?>">
-      <?= $health_text ?>
-    </div>
-  </div>
-  <?= form_hidden('health', $health); ?>
-
   <? // Show project status bar and toolbar only for contest owners, contest winners and for open projects ?>
   <? // For other users on closed projects show marketing banner ?>
   <? if( $project->winnersSelected() and !$this->auth_user->owns($project) and !$this->auth_user->wins($project) and $page != 'entries' ): ?>
     <?  $this->load->view('projects/mkt_banner') ?>
   <? else: ?>
+
+    <? // HELD BY, LAST RATED, HEALH STATUS ?>
+    <div class="row">
+      <div class="span first">Held by:
+        <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
+          <a itemprop="url" rel="author" href="<?= profileLink($project->owner()) ?>">
+            <strong itemprop="name"><?= $project->owner()->_html->displayName() ?></strong></a>
+        </span>
+      </div>
+      <?
+        $health = $project->healthiness();
+        if ((diff('now', $project->start_date)->days <= 2) && ($project->numberOfEntries() <= 20))
+        {
+          $health_color = 'info';
+          $text_color = 'info';
+          $health_text = 'AWAITING ENTRIES';
+          if( $this->auth_user->owns($project) )
+          {
+            $health_title = 'Having a healthy contest attracts more designers.
+            The health status of your contest is based on your
+            engagement with the designers involved.
+            A contest is considered healthy if it has comments and designs are
+            rated frequently.';
+          }
+          else
+          {
+            $health_title = 'Health status of a contest is calculated based on
+            a contest holder\'s engagement with the designers. I\'s too early
+            to calculate this now, come back later.';
+          }
+
+          $health_active = false;
+        }
+        elseif( $health > 50 )
+        {
+          $health_color = 'success';
+          $text_color = 'success';
+          $health_text = 'HEALTHY';
+
+          if( $this->auth_user->owns($project) )
+          {
+            $health_title = 'You\'ve been checking on your contest frequently,
+            and have been providing regular feedback for your designers.
+            Awesome job! You\'re on track for a great design!';
+          }
+          else
+          {
+            $health_title = 'This contest holder is super active!';
+          }
+
+          $health_active = true;
+        }
+        elseif ($health > 40)
+        {
+          $health_color = 'warning';
+          $text_color = 'warning';
+          $health_text = 'NEEDS ATTENTION';
+          if( $this->auth_user->owns($project) )
+          {
+            $health_title = 'A healthy contest encourages designers to submit
+            more and better designs. You can improve the health of your contest
+            by providing feedback and rating your designs more often.';
+          }
+          else
+          {
+            $health_title = 'The contest holder is taking a breather, hopefully they\'ll be back shortly.';
+          }
+
+          $health_active = true;
+        }
+        else
+        {
+          $health_color = 'important';
+          $text_color = 'error';
+          $health_text = 'UNHEALTHY';
+          if( $this->auth_user->owns($project) )
+          {
+            $health_title = 'The more you put in, the more you get out.
+            A healthy contest encourages designers to submit
+            more and better designs. You can improve the health of your contest
+            by providing feedback and rating your designs more often.';
+          }
+          else
+          {
+            $health_title = 'The contest holder isn\'t very active.';
+          }
+
+          $health_active = true;
+        }
+      ?>
+      <div class="span">
+        Last rated:
+        <strong class="text-<?= $text_color ?> bold">
+          <? if( is_null($project->last_rated) ): ?>
+            Not rated yet
+          <? else: ?>
+             <abbr class="timeago" title="<?=$project->last_rated ?>"></abbr>
+          <? endif?>
+        </strong>
+      </div>
+      <div class="span label health label-<?= $health_color ?>" title="<?= $health_title ?>">
+        <?= $health_text ?>
+      </div>
+    </div>
+    <?= form_hidden('health', $health); ?>
+
     <? // STATUS BAR AND ACTIONS ?>
     <!-- <div id="status-bar" class="frame toolbar grey span"> -->
       <ul class="nav nav-tabs space-above">
@@ -213,7 +215,7 @@
               </a>
             </li>
           <? endif ?>
-          <li>
+          <li class="last">
             <a href="#settings" id="change-settings-link" class="action-link">
               <span class="large">Settings</span>
               <i class="icon-sort-down icon-large pull-right"></i>
@@ -641,7 +643,7 @@
           <div class="row">
             <div class="offset2 span">
               <h5 class="text-center">
-                Adjust your contest's settings to your liking!
+                Adjust your contest's settings:
               </h5>
             </div>
           </div>
