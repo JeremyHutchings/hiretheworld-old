@@ -294,7 +294,7 @@
               <span class="large">Statistics</span>
               <i class="icon-sort-down icon-large pull-right"></i>
               <br />
-              <span class="action-word">Contest Statistics</span>
+              <span class="action-word">CONTEST STATISTICS</span>
             </a>
           </li>
         <? endif ?>

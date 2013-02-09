@@ -52,17 +52,11 @@
       <span class="bar-container" style="width: <?= floor($rated_1/$total_rated*350) ?>px"></span> <?=$rated_1?>
     </div>
   </div>
-  <div class="span8 offset2">
-    <hr>
-  </div>
   <div class = "row span">
     <div class="offset2">
       <h6>Comments</h6>
       <? createGraph($project_comments, $average_comments); ?>
     </div>
-  </div>
-  <div class="span8 offset2">
-    <hr>
   </div>
   <div class="row span">
     <div class="offset2">
