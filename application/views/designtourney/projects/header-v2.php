@@ -184,7 +184,7 @@
               <span class="large"><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> Entries</span>
               <i class="icon-sort-down icon-large pull-right"></i>
               <br class="clearFix" />
-              <span class="action-word">GET MORE ENTRIES</span>
+              <span class="action-word">MORE &amp; BETTER ENTRIES</span>
             </a>
           </li>
           <li>
@@ -196,7 +196,7 @@
               <? endif ?>
               <br />
               <? if( $hon_unlocked ): ?>
-               <span class="action-word">ASK THE DESIGN JURY</spam>
+               <span class="action-word">FREE MARKET RESEARCH</spam>
               <? else: ?>
                 Need <?= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD - $project->numberOfEntries(null, array('dt_entries.deleted'=>0, 'dt_entries.withdrawn'=> 0)) ?> more entries
               <? endif ?>
@@ -528,7 +528,7 @@
             <div class="row">
               <div class="offset1 span">
                 <h5 class="text-center">
-                  Free market research! Use Design Jury to get feedback from your friends and colleagues <small><a href="#" id="hide-tutorial">hide tutorial</a></small>
+                  Use Design Jury for Free market research by getting feedback from your friends and colleagues <small><a href="#" id="hide-tutorial">hide tutorial</a></small>
                 </h5>
               </div>
             </div>
