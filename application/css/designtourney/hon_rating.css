@@ -340,3 +340,34 @@
 {
   display: none;
 }
+
+#htw-about-us-video {
+  margin-left: 5px;
+  margin-top: 220px;
+  margin-bottom: 0;
+  width: 177px;
+  float: left;
+}
+
+#htw-about-us-video div {
+  margin: 0px;
+  padding: 5px;
+  width: 177px;
+  position: relative;
+}
+
+#htw-about-us-video p {
+  width: 185px;
+  text-align: center;
+}
+
+#htw-about-us-video .video-play-img {
+  position: absolute;
+  top: 27px;
+  left: 69px;
+  width: 50px;
+}
+
+div#fancybox-wrap {
+  top:230px !important;
+}

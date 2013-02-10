@@ -42,6 +42,7 @@
           <li><a href="<?= site_url('browse/people/') ?>">Browse Designers</a></li>
           <li><a href="<?= site_url('skills/') ?>">Browse Skills</a></li>
           <li><a href="<?= site_url('browse/projects/') ?>">Browse Projects</a></li>
+          <li><a href="<?= site_url('tags/list/all/') ?>">Browse by Tag</a></li>
         </ul>
         <ul class="span2 sharing">
           <li class="title visible-phone"><b class="span2">SOCIALIZE</b></li>

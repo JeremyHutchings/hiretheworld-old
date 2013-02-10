@@ -1191,31 +1191,6 @@ class Projects extends CI_Controller {
     }
   }
 
-  public function statistics($project_id)
-  {
-    $this->project->read($project_id);
-
-    $this->checkDeleted();
-
-    $this->checkType();
-    $data['rated_5'] = $this->project->numberOfEntries(5);
-    $data['rated_4'] = $this->project->numberOfEntries(4);
-    $data['rated_3'] = $this->project->numberOfEntries(3);
-    $data['rated_2'] = $this->project->numberOfEntries(2);
-    $data['rated_1'] = $this->project->numberOfEntries(1);
-    $data['not_interested_count'] = $this->project->numberOfEntries(-1);
-    $data['total_rated'] = $data['rated_5']+$data['rated_4']+$data['rated_3']+$data['rated_2']+$data['rated_1'];
-    $data['project_comments'] = $this->project->commentsCount();
-    $data['average_comments'] = $this->project->averageComments();
-    $data['project_entries'] = $this->project->numberOfEntries(null, array('dt_entries.deleted' => 0));
-    $data['average_entries'] = $this->project->averageEntryCount();
-    $data['project_designers'] = $this->project->designersCount();
-    $data['average_designers'] = $this->project->averageDesignerCount();
-    $data['project_awards'] = $this->project->combinedPrizeAmounts();
-    $data['average_awards'] = $this->project->averageAwardAmount();
-    $this->load->view('projects/statistics', $data);
-  }
-
   /**
    *
    * Processes payments for new contests or contest upgrades. Old, long, convoluted & mission critical: coder beware.

@@ -141,13 +141,6 @@ a.locked
 #blurp {
   font-size: 20px;
 }
-#stats span {
-  color: #0987BE;
-  font-weight: bold;
-}
-#stats {
-  font-size: 25px;
-}
 #question {
   font-size: 27px;
   font-weight: bold;
@@ -319,6 +312,7 @@ a.locked
   margin-left: -6px;
   width: 936px;
   background-color: #ECECEC;
+  border-bottom: 0;
 }
 #page-header ul.nav > li > a {
   padding-right: 30px;

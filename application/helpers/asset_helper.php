@@ -196,8 +196,9 @@ function get_assets($path)
       $assets['style_version'] = 2;
       break;
     case 'hotornot/rate':
-      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_rating.css'));
-      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/rating.js');
+      $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_rating.css', 'HTW/jquery.fancybox-1.3.4.css'));
+      $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/jquery.fancybox-1.3.4.pack.js', 'jquery/rating.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/rating.js');
+      $assets['external_scripts'] = array('https://www.youtube.com/player_api');
       $assets['style_version'] = 2;
       break;
     case 'hotornot/done':

@@ -23,15 +23,14 @@
       </div>
       <div class="span7 blurb">
         <h2>
-            Are you using the World's BEST <?= $project->projectType()->_html->name ?> Design Process?
+          <?= $project->owner()->_html->displayName(false) ?> ran a successful <strong><?= $project->projectType()->_html->name ?> design contest</strong> for only <strong>$<?= $project->combinedPrizeAmounts() + $project->adminFee() ?></strong> &amp; received <strong><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> custom <?= ($name=='custom' ? '' : $name) ?> designs</strong> from <strong><?= $project->designersCount() ?> designers</strong>
+          in only <strong><?= $project->length ?> days</strong>.
         </h2>
         <p>
-          <?= $project->owner()->_html->displayName() ?> ran a successful <strong><?= $project->projectType()->_html->name ?> design contest</strong> for only <strong>$<?= $project->combinedPrizeAmounts() + $project->adminFee() ?></strong>
-          and received <strong><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> custom <?= ($name=='custom' ? '' : $name) ?> designs</strong> from <strong><?= $project->designersCount() ?> designers</strong>
-          in <strong><?= $project->length ?> days</strong>!
+            <strong>Are you using the World's BEST <?= $project->projectType()->_html->name ?> Design Process?</strong>
         </p>
         <p>
-          You too can get your perfect <?= strtolower($project->projectType()->_html->name).($name=='custom' ? ' design' : '') ?>! Set a budget, tell us what you want, and relax as you watch hundreds of <?= strtolower($project->projectType()->_html->name) ?> design concepts roll in. Entries arrive within hours, and our money-back guarantee ensures there is no risk. <a href="<?= site_url('how-it-works/contests-employers') ?>">Learn more.</a>
+          You can get your perfect <?= strtolower($project->projectType()->_html->name).($name=='custom' ? ' design' : '') ?> too: Set a budget, tell us what you want, and relax as you watch hundreds of <?= strtolower($project->projectType()->_html->name) ?> design concepts roll in. Entries arrive within hours, and our money-back guarantee ensures there is no risk. <a href="<?= site_url('how-it-works/contests-employers') ?>">Learn more.</a>
         </p>
       </div>
 

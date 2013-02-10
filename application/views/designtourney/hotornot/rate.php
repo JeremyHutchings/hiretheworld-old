@@ -103,4 +103,12 @@
       </div>
     </div>
   <? endif ?>
+
+  <div id="htw-about-us-video">
+    <p>See why we are #1 for Logos & Graphic Design</p>
+    <div class="video-container well well-white span2">
+      <a href="#" class="play-video"><img class="video-play-img" src="/mkt/images/home/video-play.png" /></a>
+      <a href="#" class="play-video"><img class="homepage-video-img" src="/mkt/images/home/video-preview.jpg" /></a>
+    </div>
+  </div>
 </div>
