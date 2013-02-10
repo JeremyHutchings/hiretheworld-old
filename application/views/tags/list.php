@@ -62,8 +62,8 @@
                   ?>
                   <li class="tag-element">
                     <? $grid_url = "/tags/grid/{$url}";?>
-                    <a href="<?= $grid_url ?>" class="tag-complement" style="width:<?= 100 - $normalized ?>%" title="<?= $count ?> designs tagged with <?= $name ?>"></a>
-                    <a href="<?= $grid_url ?>" class="tag" style="width:<?= $normalized ?>%" title="<?= $count ?> designs tagged with <?= $name ?>">
+                    <a href="<?= $grid_url ?>" rel="tag" class="tag-complement" style="width:<?= 100 - $normalized ?>%" title="<?= $count ?> designs tagged with <?= $name ?>"></a>
+                    <a href="<?= $grid_url ?>" rel="tag" class="tag" style="width:<?= $normalized ?>%" title="<?= $count ?> designs tagged with <?= $name ?>">
                       <span class="tag-count"><?= $count ?></span>
                       <span class="tag-name"><?= $name ?></span>
                     </a>
@@ -75,7 +75,7 @@
               <? // latest tagged elements ?>
               <div class="span3 featured">
                 <div class="latest">
-                  Latest Tagged <a href="/tags/list/logo/">Logo</a>
+                  Latest Tagged <a href="/tags/list/logo/" rel="tag">Logo</a>
                 </div>
                 <?
                   // 36 is the logo project type tag
@@ -84,7 +84,7 @@
                 ?>
 
                 <div class="latest">
-                  Latest Tagged <a href="/tags/list/web/">Website</a>
+                  Latest Tagged <a href="/tags/list/web/" rel="tag">Website</a>
                 </div>
                 <?
                   // 542 is the web industry tag
@@ -97,7 +97,7 @@
                   $tag = $tagGroupCounts[array_rand($tagGroupCounts)];
                 ?>
                 <div class="latest">
-                  Latest Tagged <a href="/tags/list/<?= $tag->tag_url ?>/"><?= Tag::synthesizeTagNames($tag->tag_url) ?></a>
+                  Latest Tagged <a href="/tags/list/<?= $tag->tag_url ?>/" rel="tag"><?= Tag::synthesizeTagNames($tag->tag_url) ?></a>
                 </div>
                 <?
                   $project_ids = Tag::getTaggedThings($tag->id, true, 1);

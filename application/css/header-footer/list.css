@@ -231,52 +231,54 @@
   right: 0;
 }
 
-.navbar .menu .list li.icon-dashboard a {
+/* TODO: Change these to fontawesome */
+
+.navbar .menu .list li.htw-icon-dashboard a {
   background: white url('/mkt/images/new-wrapper/Nav/Dashboard.png') 8% no-repeat;
   padding-left:45px;
 }
 
-.navbar .menu .list li.icon-profile a {
+.navbar .menu .list li.htw-icon-profile a {
   background: white url('/mkt/images/new-wrapper/Nav/Profile.png') 8% no-repeat;
   padding-left:45px;
 }
 
-.navbar .menu .list li.icon-balance a {
+.navbar .menu .list li.htw-icon-balance a {
   background: white url('/mkt/images/new-wrapper/Nav/AccountBalance.png') 8% no-repeat;
   padding-left:45px;
 }
 
-.navbar .menu .list li.icon-settings a {
+.navbar .menu .list li.htw-icon-settings a {
   background: white url('/mkt/images/new-wrapper/Nav/Setting.png') 8% no-repeat;
   padding-left:45px;
 }
 
-.navbar .menu .list li.icon-logout a {
+.navbar .menu .list li.htw-icon-logout a {
   background: white url('/mkt/images/new-wrapper/Nav/Logout.png') 8% no-repeat;
   padding-left:45px;
 }
 
-.navbar .menu .list li.icon-dashboard:hover a {
+.navbar .menu .list li.htw-icon-dashboard:hover a {
   background: #2f96ea url('/mkt/images/new-wrapper/Nav_hover/Dashboard_hover.png') 8% no-repeat;
   padding-left:45px;
 }
 
-.navbar .menu .list li.icon-profile:hover a {
+.navbar .menu .list li.htw-icon-profile:hover a {
   background: #2f96ea url('/mkt/images/new-wrapper/Nav_hover/Profile_hover.png') 8% no-repeat;
   padding-left:45px;
 }
 
-.navbar .menu .list li.icon-balance:hover a {
+.navbar .menu .list li.htw-icon-balance:hover a {
   background: #2f96ea url('/mkt/images/new-wrapper/Nav_hover/AccountBalance_hover.png') 8% no-repeat;
   padding-left:45px;
 }
 
-.navbar .menu .list li.icon-settings:hover a {
+.navbar .menu .list li.htw-icon-settings:hover a {
   background: #2f96ea url('/mkt/images/new-wrapper/Nav_hover/Setting_hover.png') 8% no-repeat;
   padding-left:45px;
 }
 
-.navbar .menu .list li.icon-logout:hover a {
+.navbar .menu .list li.htw-icon-logout:hover a {
   background: #2f96ea url('/mkt/images/new-wrapper/Nav_hover/Logout_hover.png') 8% no-repeat;
   padding-left:45px;
 }

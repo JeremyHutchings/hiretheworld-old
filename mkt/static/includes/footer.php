@@ -41,6 +41,7 @@
           <li><a href="<?= site_url('browse/people/') ?>">Browse Designers</a></li>
           <li><a href="<?= site_url('skills/') ?>">Browse Skills</a></li>
           <li><a href="<?= site_url('browse/projects/') ?>">Browse Projects</a></li>
+          <li><a href="<?= site_url('tags/list/all/') ?>">Browse by Tag</a></li>
         </ul>
         <ul class="span-3 sharing last">
           <li><a href="http://twitter.com/#!/hiretheworld" id="twitter" target="_blank">Twitter</a></li>

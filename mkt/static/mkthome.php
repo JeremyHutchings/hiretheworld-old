@@ -15,7 +15,9 @@
   <!-- aYPf-EdSmyhmdkNQ6PyusmqgYRc -->
 
   <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/mkt/home.css') ?>?vers=<?= $version ?>" />
+  <link rel="stylesheet" type="text/css" href="/application/css/HTW/jquery.fancybox-1.3.4.css?vers=<?= $version ?>" />
 
+  <script src="//www.youtube.com/player_api"></script>
   <script src="<?= site_url('application/scripts/modernizr-2.5.3-respond-1.1.0.min.js') ?>"></script>
 </head>
 <body <?= $corp_microdata ?>>
@@ -28,11 +30,26 @@
       <div class="chalkboard overlay-container">
         <div class="container overlay-container">
           <div id="home-hero" class="hero-unit">
-            <h1 class="span5 right">Get Your Perfect Design.</h1>
-            <p class="span5 right">Get dozens of designers to compete for your next design project instead of just one. With our money back guarantee and spectacular customer service, HiretheWorld offers a proven and risk free way to buy your new design.</p>
-            <div class="span5 right"><a href="<?=site_url('start-a-design-contest')?>" class="btn btn-success btn-xlarge" id="main-cta">Get Started Now</a><br/><b class="small-font">Don't worry, you'll love the results!</b>
+            <h1 class="center"><span class="octothorpe">#</span>1 in Logo, Web &amp; Graphic Design</h1>
+            <hr class="invisible"/>
+            <p class="center">Don't waste time and money getting design done the old way,<br />see your project come to life within hours.</p>
+            <hr class="invisible"/>
+            <div class="center">
+              <div class="video-container well well-white span6">
+                <img class="background-image-left" src="/mkt/images/home/drawing/left.png" />
+                <img class="background-image-right" src="/mkt/images/home/drawing/right.png" />
+                <a href="#" class="play-video"><img id="video-play-img" src="/mkt/images/home/video-play.png" /></a>
+                <a href="#" class="play-video"><img id="homepage-video-img" src="/mkt/images/home/video-preview.jpg" /></a>
+              </div>
+            </div>
+            <hr class="invisible"/>
+            <div class="center">
+              <a href="<?=site_url('start-a-design-contest')?>" class="btn btn-success btn-xlarge" id="main-cta">Get Started Now</a>
+              <br/>
+              <b class="small-font">Want More Information? <a href="<?=site_url('graphic-design/examples/all')?>">See Examples</a> or <a href="<?=site_url('how-it-works/contests-employers')?>">Learn More</a></b>
               <div class="guarantee"></div>
             </div>
+            <hr class="invisible"/>
           </div>
         </div>
         <div class="bottom-overlay"><p>Designers from <? include('./mkt/static/includes/credibility_numbers/countries.txt') ?> Countries have completed over <strong class="underlined"><? include('./mkt/static/includes/credibility_numbers/entries.txt') ?> designs</strong> for our clients.</p></div>
@@ -278,8 +295,12 @@
 
   </div>
 
-<script src="<?= site_url('application/scripts/bootstrap/bootstrap.min.js') ?>"></script>
-<script src="<?= site_url('application/scripts/mkt/common.js') ?>"></script>
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js"></script>
+<script type="text/javascript" src="/application/scripts/jquery/jquery.fancybox-1.3.4.pack.js"></script>
+<script type="text/javascript" src="<?= site_url('application/scripts/bootstrap/bootstrap.min.js') ?>"></script>
+<script type="text/javascript" src="<?= site_url('application/scripts/mkt/common.js') ?>"></script>
+<script type="text/javascript" src="<?= site_url('application/scripts/mkt/home.js') ?>"></script>
+
 
 <div id="fb-root"></div>
 <script>(function(d, s, id) {
