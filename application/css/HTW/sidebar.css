@@ -350,7 +350,96 @@
   cursor: help;
 }
 
-.badge{float:right;}.label,.badge{display:inline-block;padding:2px 4px;font-size:13.5px;font-weight:bold;line-height:14px;color:;vertical-align:baseline;white-space:nowrap;text-shadow:0 -1px 0 rgba(0,0,0,0.25);background-color:#dcdcdc;}.label{-webkit-border-radius:3px;-moz-border-radius:3px;border-radius:3px;}.badge{padding-left:9px;padding-right:9px;-webkit-border-radius:9px;-moz-border-radius:9px;border-radius:9px;}a.label,a.badge,a.label:hover,a.badge:hover{color:#fff;text-decoration:none !important;cursor:pointer;}.label-important,.badge-important{background-color:#b94a48;}.label-important[href],.badge-important[href]{background-color:#953b39;}.label-warning,.badge-warning{background-color:#f89406;}.label-warning[href],.badge-warning[href]{background-color:#c67605;}.label-success,.badge-success{background-color:#468847;}.label-success[href],.badge-success[href]{background-color:#356635;}.label-info,.badge-info{background-color:#3a87ad;}.label-info[href],.badge-info[href]{background-color:#2d6987;}.btn .label,.btn .badge{position:relative;top:-1px;}.btn-mini .label,.btn-mini .badge{top:0;}
+.badge {
+  float:right;
+}
+
+.label,
+.badge {
+  display:inline-block;
+  padding:2px 4px;
+  font-size:13.5px;
+  font-weight:bold;
+  line-height:14px;
+  vertical-align:baseline;
+  white-space:nowrap;
+  text-shadow:0 -1px 0 rgba(0,0,0,0.25);
+  background-color:#dcdcdc;
+}
+
+.label {
+  -webkit-border-radius:3px;
+  -moz-border-radius:3px;
+  border-radius:3px;
+}
+
+.badge {
+  padding-left:9px;
+  padding-right:9px;
+  -webkit-border-radius:9px;
+  -moz-border-radius:9px;
+  border-radius:9px;
+}
+
+a.label,
+a.badge,
+a.label:hover,
+a.badge:hover {
+  color:#fff;
+  text-decoration:none !important;
+  cursor:pointer;
+}
+
+.label-important,
+.badge-important {
+  background-color:#b94a48;
+}
+
+.label-important[href],
+.badge-important[href] {
+  background-color:#953b39;
+}
+
+.label-warning,
+.badge-warning {
+  background-color:#f89406;
+}
+
+.label-warning[href],
+.badge-warning[href] {
+  background-color:#c67605;
+}
+
+.label-success,
+.badge-success {
+  background-color:#468847;
+}
+
+.label-success[href],
+.badge-success[href] {
+  background-color:#356635;
+}
+
+.label-info,
+.badge-info {
+  background-color:#3a87ad;
+}
+
+.label-info[href],
+.badge-info[href] {
+  background-color:#2d6987;
+}
+
+.btn .label,
+.btn .badge {
+  position:relative;
+  top:-1px;
+}
+
+.btn-mini .label,
+.btn-mini .badge {
+  top:0;
+}
 /*
  * the above line is generated from the less below. One day, when the sidebar is v2 friendly, you can take all this out, and the world will be yours.
 .badge { float: right; }
