@@ -35,7 +35,7 @@
       }
       echo '<a class="tag'.$current.'" href="'.$url.'" title="Filter by '.$tag->tag_name.'">'.$tag->tag_name.$count.'</a> ';
     }
-    if ($filter_by_tag_id && $all_tag_link) {
+    if (isset($filter_by_tag_id) && $all_tag_link) {
       echo $all_tag_link;
     }
   ?>
