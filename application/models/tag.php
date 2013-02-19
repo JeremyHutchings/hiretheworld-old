@@ -668,7 +668,7 @@ class Tag extends BaseModel
    */
   public static function tagCountProjectIds($tag_ids = null, $project_type = null)
   {
-    $query = 'SELECT COUNT(*) AS count' . self::tagJoins($tag_ids, $project_type);
+    $query = 'SELECT COUNT(DISTINCT v.project_id) AS count' . self::tagJoins($tag_ids, $project_type);
 
     $ci = &get_instance();
     return $ci->db->query($query)->row()->count;
@@ -688,7 +688,7 @@ class Tag extends BaseModel
       SELECT COUNT(DISTINCT tl.tag_id) AS count FROM bp_project_tags AS tl
       INNER JOIN
       (
-        SELECT v.project_id {$join}
+        SELECT DISTINCT v.project_id {$join}
       ) AS tmp ON tl.project_id = tmp.project_id;
     ";
 
@@ -742,7 +742,7 @@ class Tag extends BaseModel
         SELECT tl.tag_id, COUNT(*) AS count FROM bp_project_tags AS tl
         INNER JOIN
         (
-          SELECT v.project_id {$join}
+          SELECT DISTINCT v.project_id {$join}
         ) AS tmp ON tl.project_id = tmp.project_id
         GROUP BY tl.tag_id
       ) AS tmp ON t.id = tmp.tag_id
@@ -778,7 +778,7 @@ class Tag extends BaseModel
   {
     $join = self::tagJoins($tag_ids, $project_type, 'p.project_id = v.project_id');
     $query = "
-      SELECT p.project_id
+      SELECT DISTINCT p.project_id
       FROM projects AS p {$join}
       ORDER BY p.project_date DESC, p.project_id
     ";
