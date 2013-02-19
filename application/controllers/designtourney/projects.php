@@ -1247,6 +1247,11 @@ class Projects extends CI_Controller {
         }
         case 'paypal':
         {
+          // If the purpose of this transaction is to start a contest
+          // and we have already started the contest, then skip this
+          if( $purpose == 'publish' && $this->project->published() )
+            return;
+          
           $this->load->library('paypal_lib');
           if( $this->paypal_lib->validate_ipn() )
           {
