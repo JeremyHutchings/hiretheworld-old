@@ -201,7 +201,7 @@ class Tags extends CI_Controller
     $data['assets'] = get_assets('tags/grid');
 
     if (empty($data['lastTags'])) {
-      $title = 'Designs in Category '.$data['category'].', list view';
+      $title = 'Designs in Category '.$data['category'].', grid view';
     } else {
       $title = 'Designs in Category '.$data['category'].', Tagged with: '.implode(', ', array_values($data['lastTags'])).', in grid view';
     }
