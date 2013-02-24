@@ -159,7 +159,7 @@
 		<div class="offset3">
 			<span class="tips"><p class="handwriting"> but you can always find us here</p></span>
 			<img src="/application/images/arrow-right-down-grey.png" />
-			<a class="btn btn-success btn-large">Home</a>
+			<a class="btn btn-success btn-large" href="/">Home</a>
 		</div>
     </div>
   </div>
