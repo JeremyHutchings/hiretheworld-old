@@ -29,10 +29,14 @@
 
       if (isset($filter_by_tag_id) && $tag->tag_id == $filter_by_tag_id) {
         $current = ' current';
+        $all_tag_link = '<a rel="tag" href="/tags/grid/'.$tag->tag_url.'" title="See all designs, from everyone, tagged with '.$tag->tag_name.'">All designs tagged '.$tag->tag_name.'</a> ';
       } else {
         $current = '';
       }
       echo '<a class="tag'.$current.'" href="'.$url.'" title="Filter by '.$tag->tag_name.'">'.$tag->tag_name.$count.'</a> ';
+    }
+    if (isset($filter_by_tag_id) && $all_tag_link) {
+      echo $all_tag_link;
     }
   ?>
 </div>
