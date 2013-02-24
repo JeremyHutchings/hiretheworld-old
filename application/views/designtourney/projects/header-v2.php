@@ -81,7 +81,7 @@
           }
           else
           {
-            $health_title = 'This contest holder is super active!';
+            $health_title = 'This contest holder is super active, helping to make this contest more successful.';
           }
 
           $health_active = true;

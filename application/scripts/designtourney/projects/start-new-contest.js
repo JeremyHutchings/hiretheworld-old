@@ -178,7 +178,7 @@ $(function() {
   });
 
   // File Drag and Drop with regular upload fallback
-  if( !( $.browser.msie ) ) {
+  if( !( $.browser.msie || $.browser.sfari ) ) {
     $('#upload-file-box').filedrop({
       fallback_id : 'upload_button',
       url: '/designtourney/projects/uploadFile',

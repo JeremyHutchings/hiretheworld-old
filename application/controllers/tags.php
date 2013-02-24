@@ -114,6 +114,14 @@ class Tags extends CI_Controller
     // - array_slice may be slow in the future: rewrite as for-loop
     $data['tagGroupCounts'] = array_slice($data['tagGroupCounts'], $page_number * $per_page, $per_page, true);
 
+    // if we have an invalid tag group count, redirect to a the default
+    // list page to handle the error
+    if (count($data['tagGroupCounts']) == 0)
+    {
+      redirect('tags/list/all');
+      return;
+    }
+
     $data['tagGroupNormalized'] = offset_log_normalize_numeric_array(extract_array_from_array($data['tagGroupCounts'], 'tag_url', 'count'));
 
     $data['change_url'] = site_url('tags/list');
@@ -180,12 +188,20 @@ class Tags extends CI_Controller
     $data['resultCount'] = Tag::tagCountProjectIds($data['tagIds']);
     $data['projectIds'] = Tag::tagGetProjectIds($data['tagIds'], null, $per_page, $page_number * $per_page);
 
+    // if we have no projectIds, redirect to a the default grid page to
+    // handle the error
+    if (count($data['projectIds']) == 0)
+    {
+      redirect('tags/grid/all');
+      return;
+    }
+
     $data['change_url'] = site_url('tags/grid');
     $data['view'] = 'tags/grid';
     $data['assets'] = get_assets('tags/grid');
 
     if (empty($data['lastTags'])) {
-      $title = 'Designs in Category '.$data['category'].', list view';
+      $title = 'Designs in Category '.$data['category'].', grid view';
     } else {
       $title = 'Designs in Category '.$data['category'].', Tagged with: '.implode(', ', array_values($data['lastTags'])).', in grid view';
     }
