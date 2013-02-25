@@ -82,7 +82,6 @@
                   <?= form_hidden('user_type_id', htw_user::$_USER_TYPES['Client']) ?>
                   <?= form_hidden('return_url', current_url()) ?>
                   <button type="submit" class="btn btn-success btn-xlarge" id="signup-button">Sign Up &amp; Continue</button>
-                  <br />
                 </form>
               </div>
 
@@ -94,10 +93,10 @@
                   <br />
                   <?= form_hidden('return_url', current_url()) ?>
                   <button type="submit" class="btn btn-success btn-xlarge" id="login-button">Log In &amp; Continue</button>
-                  <br />
                 </form>
               </div>
 
+              <br class="clear" />
               <hr />
 
               <div class="row">
