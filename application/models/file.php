@@ -800,6 +800,8 @@ class File extends BaseModel
           $name .= $separator.$industry->niche_url;
         $name .= $separator.strtolower(url_title($contest->projectType()->name)).'-design';
 
+        // limit name to 220 characters max
+        $name = mb_substr( $name, 0, 200 );
         $name .= '.png';
         rename($this->temp_path, self::$_UPLOAD_PATH.$name);
         $this->temp_path = realpath(self::$_UPLOAD_PATH.$name);
