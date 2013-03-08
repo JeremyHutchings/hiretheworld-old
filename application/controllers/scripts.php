@@ -537,4 +537,22 @@ class Scripts extends CI_Controller {
     }
   }
 
+  function fiximages()
+  {
+    $this->load->model('entry');
+    $this->load->model('project');
+    $this->project->read( 3837 );
+    $entries = $this->project->entries();
+
+    $this->load->library('s3');
+    $this->load->helper('s3_auth');
+    foreach( $entries as $entry )
+    {
+      $this->entry->load( $entry );
+
+      $this->entry->file()->createThumb(350, './application/files/entry.png');
+      $this->entry->file()->createThumb(100, './application/files/entry-small.png', 'small_thumb_bucket');
+    }
+  }
+
 }
