@@ -765,7 +765,7 @@ class Admin extends CI_Controller {
     $data['page'] = 'listUsers';
 
     if( empty($filter) )
-      $datap['users'] = array();
+      $data['users'] = array();
     else
       $data['users'] = $this->user->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
 
