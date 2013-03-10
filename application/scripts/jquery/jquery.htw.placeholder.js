@@ -138,6 +138,8 @@ HTW Modified to support HTML inside placeholders:
         label.css('margin-' + cardinal, (margin + border) + 'px');
       }
 
+      var div = $('<span style="position: relative"></span>').insertBefore(input);
+      div.append(input);
       input
         .data(phl, '#' + label.attr('id'))  //set a reference to the label
         .data(ph,ph)    //set that the field is watermarked
