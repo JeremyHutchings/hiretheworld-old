@@ -48,11 +48,15 @@ class Settings extends CI_Controller {
     $data['page_description'] = '';
     $data['countries'] = $this->country->countryDropDownList();
     if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
-      {
+    {
       $this->load->model('province', 'province', true);
       $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
       $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
     }
+    $this->load->model('designerfunnel', 'guy', true);
+    $this->guy->read($this->auth_user->id);
+    $data['guy'] = $this->guy;
+
     $this->load->model('notification', 'notification', true);
     $this->load->view('includes/main', $data);
   }
