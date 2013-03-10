@@ -1,0 +1,34 @@
+div#content.admin-welcome {
+  min-height: 500px;
+  display: block;
+}
+.admin-welcome ul {
+  overflow: auto;
+  display: block;
+}
+.admin-welcome li {
+  list-style-type: none;
+  float: left;
+  font-size: 150%;
+  font-weight: bold;
+  width: 20%;
+  background: #efefef;
+  border-radius: 5px;
+  margin: 0.25em
+}
+
+.admin-welcome li a {
+  display: block;
+  padding: 0.5em;
+  text-decoration: none;
+}
+.admin-welcome li a:hover {
+  text-decoration: underline;
+}
+
+.admin-welcome h2 {
+  font-size: 180%;
+  text-align: left;
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 1em;
+}
