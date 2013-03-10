@@ -69,6 +69,9 @@ class Settings extends CI_Controller {
     $data['view'] = 'settings/view';
     $data['page_title'] = 'Password';
     $data['page_description'] = '';
+    $this->load->model('designerfunnel', 'guy', true);
+    $this->guy->read($this->auth_user->id);
+    $data['guy'] = $this->guy;
     $this->load->view('includes/main', $data);
   }
 
@@ -96,6 +99,9 @@ class Settings extends CI_Controller {
     $data['page_description'] = '';
     $data['filters'] = $this->auth_user->filters();
     $data['filterObj'] = $this->userfilter;
+    $this->load->model('designerfunnel', 'guy', true);
+    $this->guy->read($this->auth_user->id);
+    $data['guy'] = $this->guy;
     $this->load->view('includes/main', $data);
   }
 
@@ -105,6 +111,9 @@ class Settings extends CI_Controller {
     $data['assets'] = get_assets('users/settings-email');
     $data['page_title'] = 'Change Email';
     $data['page_description'] = '';
+    $this->load->model('designerfunnel', 'guy', true);
+    $this->guy->read($this->auth_user->id);
+    $data['guy'] = $this->guy;
     $this->load->view('settings/email-change', $data);
   }
 
@@ -415,6 +424,10 @@ class Settings extends CI_Controller {
     if (!empty($u_links))
       $data['url'] = $u_links->url;     // on load: populate url field with google link if in database
 
+    $this->load->model('designerfunnel', 'guy', true);
+    $this->guy->read($this->auth_user->id);
+    $data['guy'] = $this->guy;
+    
     $this->load->view('includes/main', $data);
   }
 
