@@ -764,7 +764,10 @@ class Admin extends CI_Controller {
     $data['assets'] = get_assets('admin/users-list');
     $data['page'] = 'listUsers';
 
-    $data['users'] = $this->user->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
+    if( empty($filter) )
+      $datap['users'] = array();
+    else
+      $data['users'] = $this->user->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
 
     foreach( $data['users'] as $key => $value )
     {
