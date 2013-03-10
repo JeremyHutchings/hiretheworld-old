@@ -8,11 +8,11 @@ Class Twitter extends tmhUtilities
   static $_USER_INFO = null;
 
   public function __construct( $config = array() )
-	{
+  {
     $this->ci = & get_instance();
     $this->ci->load->config('tweet');
     $this->oAuth = new tmhOauth( $config );
-	}
+  }
 
   /**
   * @param: $token: array which contains key and secret
@@ -26,7 +26,7 @@ Class Twitter extends tmhUtilities
     }
     $code = $this->oAuth->request(
       'GET',
-      $this->oAuth->url('1/account/verify_credentials')
+      $this->oAuth->url('1.1/account/verify_credentials.json')
     );
     if ($code == 200)
     {
@@ -150,7 +150,7 @@ Class Twitter extends tmhUtilities
   public function tweet($info)
   {
     $status = $info['message'].': '.$info['link'];
-    $code = $this->oAuth->request( 'POST', $this->oAuth->url('1/statuses/update'), array('status'=>$status) );
+    $code = $this->oAuth->request( 'POST', $this->oAuth->url('1.1/statuses/update.json'), array('status'=>$status) );
     return $code == 200;
   }
 
@@ -165,7 +165,7 @@ Class Twitter extends tmhUtilities
     {
       if( empty($user) )
         $user = $this->ci->auth_user;
-      $code = $this->oAuth->request( 'GET', $this->oAuth->url('1/users/show'), array('user_id'=>$user->tw_id) );
+      $code = $this->oAuth->request( 'GET', $this->oAuth->url('1.1/users/show.json'), array('user_id'=>$user->tw_id) );
       if( $code == 200 )
       {
         self::$_USER_INFO = json_decode($this->oAuth->response['response']);
