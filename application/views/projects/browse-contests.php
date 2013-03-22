@@ -106,7 +106,7 @@
                 }
               ?>
               <div class="row">
-                <div class="span12 element text-center <?= ($systemProject->project_display) ? 'highlight' : '' ?>">
+                <div class="span12 element text-center <?= ($systemProject->project_display) ? 'highlight' : '' ?> <?= ($timeLeft == 0) ? 'ended' : '' ?>">
                   <div class="row">
                     <div class="span6 text-left">
                       <div class="project-name">
