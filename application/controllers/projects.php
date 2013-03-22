@@ -169,7 +169,7 @@ class Projects extends CI_Controller
     $this->db->order_by($sort_expr, $direction_expr);
 
     $data['projects'] = $this->db->get('projects')->result();
-
+error_log($this->db->last_query());
     // paginator
     $this->load->library('pagination');
 
