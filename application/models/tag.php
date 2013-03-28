@@ -109,11 +109,16 @@ class Tag extends BaseModel
    *
    * If $tagType is null, return the tag with the lowest type.
    *
+   * If $allowMulti is true, allow (and force) an array return.  Else
+   * return the first element of the return array.
+   *
    * @param string
+   * @param string|integer
    * @param bool
-   * @return integer
+   * @param bool
+   * @return integer|array
    */
-  public static function getTagId($tag, $tagType = null, $createType = false)
+  public static function getTagId($tag, $tagType = null, $createType = false, $allowMulti = false)
   {
     // array adapter
     if (is_array($tag))
@@ -122,7 +127,7 @@ class Tag extends BaseModel
 
       foreach ($tag as $key)
       {
-        $id = self::getTagId($key, $tagType, $createType);
+        $id = self::getTagId($key, $tagType, $createType, $allowMulti);
         if ($id !== false)
         {
           $ret[$key] = $id;
@@ -149,11 +154,30 @@ class Tag extends BaseModel
     }
 
     $tagUrl = self::createTagURL($tag);
-    $data = $ci->db->where('tag_url', $tagUrl)->order_by('tag_type')->limit(1)->get('tags')->row();
+    $ci->db->from('tags')->where('tag_url', $tagUrl);
 
-    if ($data && (!empty($data->id)))
+    // if an existing tag is found, return before we can try creating a
+    // new tag
+    if ($allowMulti)
     {
-      return $data->id;
+      // may return more than one integer, but the return value must be
+      // an array
+      $data = $ci->db->select('id')->get()->result();
+      if (count($data))
+      {
+        return extract_subelements_from_array($data, 'id');
+      }
+
+    }
+    else
+    {
+      // must only return a single integer
+      $data = $ci->db->order_by('tag_type')->limit(1)->get()->row();
+      if ($data && (!empty($data->id)))
+      {
+        return $data->id;
+      }
+
     }
 
     if ($createType)
@@ -341,7 +365,9 @@ class Tag extends BaseModel
 
       }
 
-      $data = $ci->db->select('tl.project_id')->from('tag_links AS tl')->where('tl.tag_id', $tag_id)->get()->result();
+      $tag_id = (is_array($tag_id)) ? $tag_id : array($tag_id);
+
+      $data = $ci->db->select('tl.project_id')->from('tag_links AS tl')->where_in('tl.tag_id', $tag_id)->get()->result();
       return extract_subelements_from_array($data, 'project_id');
     }, func_get_args());
   }
@@ -622,6 +648,9 @@ class Tag extends BaseModel
    * bp_project_visibility (AS v).  $join is not escaped in any way, but
    * it will be prepended with 'ON'.
    *
+   * If an element of $tag_ids is also an array, treat it as a series of
+   * integer elements and handle with 'IN'.
+   *
    * @param array
    * @param array
    * @param string
@@ -638,10 +667,21 @@ class Tag extends BaseModel
     $buf .= "bp_project_visibility AS v {$join}\n";
 
     $tag_ids = (empty($tag_ids)) ? array() : $tag_ids;
-    $tag_ids = (is_integer($tag_ids)) ? array($tag_ids) : sanitize_integer_array($tag_ids);
+    $tag_ids = (is_integer($tag_ids)) ? array($tag_ids) : $tag_ids;
     foreach ($tag_ids as $tag_id)
     {
-      $buf .= "INNER JOIN bp_project_tags AS t{$tag_id} ON v.project_id = t{$tag_id}.project_id AND t{$tag_id}.tag_id = {$tag_id}\n";
+      if (is_array($tag_id))
+      {
+        $tag_id_str = implode(',', sanitize_integer_array($tag_id));
+        $tag_id = key($tag_id);
+      }
+      else
+      {
+        $tag_id = (int)$tag_id;
+        $tag_id_str = $tag_id;
+      }
+
+      $buf .= "INNER JOIN bp_project_tags AS t{$tag_id} ON v.project_id = t{$tag_id}.project_id AND t{$tag_id}.tag_id IN ({$tag_id_str})\n";
     }
 
     $buf .= 'WHERE v.project_auth_required = 0 AND v.project_visible = 1 AND v.project_deleted = 0';

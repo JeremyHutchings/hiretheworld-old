@@ -34,7 +34,7 @@ class Tags extends CI_Controller
   {
     // get tag ids
     $segments = explode('/', substr(current_url(), strlen(site_url($base_url))));
-    $tagIds = $this->tag->getTagId($segments);
+    $tagIds = $this->tag->getTagId($segments, null, false, true);
 
     $data['tagIds'] = $tagIds;
 
@@ -59,7 +59,17 @@ class Tags extends CI_Controller
     {
       unset($lastTags[$tag]);
     }
-    $lastTags = empty($lastTags) ? array() : array_combine(array_keys($lastTags), array_values($this->tag->synthesizeTagNames(array_flip($lastTags))));
+
+    // do something like array_combine(array_keys($lastTags), array_values($this->tag->synthesizeTagNames(array_flip($lastTags))));
+    $lastTags = array();
+    if (!empty($lastTags))
+    {
+      foreach ($lastTags as $key => $value)
+      {
+        $lastTags[$key] = $this->tag->synthesizeTagNames($key);
+      }
+
+    }
 
     $tagGroupCounts = $this->tag->tagGroupCountProjectIds($tagIds);
     $filterTags = $this->tag->synthesizeTagNames($tagGroupCounts, 'tag_url', 'tag_url');
