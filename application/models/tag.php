@@ -673,7 +673,7 @@ class Tag extends BaseModel
       if (is_array($tag_id))
       {
         $tag_id_str = implode(',', sanitize_integer_array($tag_id));
-        $tag_id = key($tag_id);
+        $tag_id = current($tag_id);
       }
       else
       {
