@@ -666,7 +666,6 @@ function get_assets($path)
 
       /* assets for admin controller */
     case 'admin/welcome':
-      $assets['style_version'] = 2;
       break;
     case 'admin/surveys':
       $assets['style_sheets'] = array('admin/report.css');
