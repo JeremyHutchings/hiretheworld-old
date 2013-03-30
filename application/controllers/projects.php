@@ -152,6 +152,7 @@ class Projects extends CI_Controller
     $this->db->order_by('IF(project_global_status = ' . SystemProject::$_GLOBAL_STATUS['open'] . ', 0, 1)', 'ASC', false);
     $this->db->order_by('project_rank', 'DESC');
     $this->db->order_by('IF(project_global_status = ' . SystemProject::$_GLOBAL_STATUS['open'] . ', project_featured, 0)', 'DESC', false);
+    $this->db->order_by('project_display', 'DESC');
 
     switch ($sort)
     {
@@ -169,7 +170,6 @@ class Projects extends CI_Controller
     $this->db->order_by($sort_expr, $direction_expr);
 
     $data['projects'] = $this->db->get('projects')->result();
-
     // paginator
     $this->load->library('pagination');
 
