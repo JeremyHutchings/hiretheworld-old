@@ -857,5 +857,23 @@ class Tasks extends CI_Controller {
       $this->db->query("call backfillNewContestPages();");
     }
   }
+
+  /** 
+  * Make sure all contests are saved properly
+  */
+  public function contestStarted($verification = null)
+  {
+    $this->load->model('project');
+    $now = date('Y-m-d H:i:s');
+    $ten_ago = date('Y-m-d H:i:s', strtotime('10 minutes ago'));
+    $projects = $this->project->get( array('start_date IS NOT NULL' => null, 'start_date <=' => $now, 'start_date >' => $ten_ago) );
+    foreach( $projects as $project )
+    {
+      $this->project->clear();
+      $this->project->load( $project );
+      $this->project->save();
+    }
+
+  }
 }
 ?>
