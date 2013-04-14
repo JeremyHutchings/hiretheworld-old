@@ -2242,7 +2242,7 @@ class Admin extends CI_Controller {
     $this->transferLedgerCredits($default, $id, null, 'default', $note);
 
     // if this is a refund for a design contest
-    if( $is_refund );
+    if( $is_refund )
     {
       $project_id = $this->input->post('refund_project_id');
       $this->load->model('project');
