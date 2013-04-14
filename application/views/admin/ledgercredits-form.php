@@ -41,6 +41,9 @@
     <?= form_label( 'This is a refund for a design contest', 'refund' ) ?>
     <?= form_checkbox( array('name'=>'refund', 'id'=>'refund')) ?>
     <br />
+    <?= form_label( 'This is a prize for a refunded contest', 'refund_prize' ) ?>
+    <?= form_checkbox( array('name'=>'refund_prize', 'id'=>'refund_prize')) ?>
+    <br />
     <span class="hide" id="refund-data">
       <?= form_label( 'Project Id', 'refund_project_id' ) ?>
       <?= form_input( array('name'=>'refund_project_id', 'id'=>'refund_project_id')) ?>

@@ -47,7 +47,7 @@ $(function()
   });
 
   // For handling refunds in the ledger form
-  $('#refund').click(function(ev) {
+  $('#refund, #refund-prize').click(function(ev) {
     $('#refund-data').toggle();
   });
 });

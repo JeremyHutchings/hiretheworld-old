@@ -1106,6 +1106,11 @@ class Notification extends BaseModel
       'parent' => '',
       'email' => 'emails/complaint-against',
       'label' => 'someone submitted copyright complaint against designer'
+    ),
+    '143' => array(
+      'parent' => '',
+      'email' => 'emails/refunded-contest',
+      'label' => 'Prize for a refunded contest'
     )
   );
 

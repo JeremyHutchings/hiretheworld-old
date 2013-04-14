@@ -2233,6 +2233,7 @@ class Admin extends CI_Controller {
     $default = $this->input->post('default');
     $note = $this->input->post('note');
     $is_refund = $this->input->post('refund');
+    $is_refund_prize = $this->input->post('refund_prize');
 
     $note = trim($note);
 
@@ -2262,6 +2263,20 @@ class Admin extends CI_Controller {
       $this->invoice->modified = dbtime();
       $this->invoice->note = $note;
       $this->invoice->save();
+    }
+    elseif( $is_refund_prize )
+    {
+      $project_id = $this->input->post('refund_project_id');
+      $this->load->model('project');
+      $this->project->read( $project_id );
+      $this->load->helper('email');
+
+      $data['user'] = $this->user;
+      $data['subject'] = 'Consolation prize for a refunded contest';
+      $data['view'] = 'emails/refunded-contest';
+      $data['project'] = $this->project;
+      $data['email_type'] = 143;
+      sendEmail($data);
     }
 
     redirect('admin/ledgerCredits/' . $id);
