@@ -61,14 +61,15 @@ class Tags extends CI_Controller
     }
 
     // do something like array_combine(array_keys($lastTags), array_values($this->tag->synthesizeTagNames(array_flip($lastTags))));
-    $lastTags = array();
+    $lastTagsSynthesized = array();
     if (!empty($lastTags))
     {
       foreach ($lastTags as $key => $value)
       {
-        $lastTags[$key] = $this->tag->synthesizeTagNames($key);
+        $lastTagsSynthesized[$key] = $this->tag->synthesizeTagNames($key);
       }
 
+      $lastTags = $lastTagsSynthesized;
     }
 
     $tagGroupCounts = $this->tag->tagGroupCountProjectIds($tagIds);
