@@ -23,12 +23,12 @@ $(function()
       $.modal.close();
     }
 
-    if(typeof $.fallr != "undefined")
-    {
-       $.fallr('show', 
-         {
-           content: 'An error has occured. Please try again. If you continue to see this message, please contact us at 1-888-771-9675 or support@hiretheworld.com' 
-         });
-    }
+    // if(typeof $.fallr != "undefined")
+    // {
+    //    $.fallr('show', 
+    //      {
+    //        content: 'An error has occured. Please try again. If you continue to see this message, please contact us at 1-888-771-9675 or support@hiretheworld.com' 
+    //      });
+    // }
   });
 });
