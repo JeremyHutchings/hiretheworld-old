@@ -101,7 +101,6 @@ class htw_analytics {
           //<![CDATA[
             var _kmq = _kmq || [];
             var _kmk = _kmk || '.$this->kmk.";
-
             function _kms(u){
               setTimeout(function(){
                 var d = document, f = d.getElementsByTagName('script')[0],
