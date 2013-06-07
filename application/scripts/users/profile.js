@@ -27,7 +27,7 @@ function saveField(ev) {
   } else {
     form = $(ev.target).parents('form');
   }
-  var field = form.children('input:first, select:first, textarea:first');
+  var field = $('input:first, select:first, textarea:first', form);
   var new_val = $.trim(field.val());
   var placeholder_text = field.attr('placeholder_html') || field.attr('placeholder');
   var orig_field = form.prev('.editable');
