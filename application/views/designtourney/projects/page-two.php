@@ -227,7 +227,7 @@
                 <div id="tagline-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
                   <hr />
                   <a class="pull-right close-button" href="#" data-target="#tagline"><i class="icon-remove-sign" title="Remove option"></i></a>
-                  <?= form_label('What is your ogranization\'s tagline?', 'question_'.$question->id) ?>
+                  <?= form_label('What is your organization\'s tagline?', 'question_'.$question->id) ?>
                   <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
                 </div>
               <? endif ?>
