@@ -25,7 +25,7 @@
 
   // mysql credentials
   // - these only need to be for a read-only user
-  $db_creds['hostname'] = 'localhost';
+  $db_creds['hostname'] = 'b403f1da2b939a1942cdc9d6e333d4ec7051309b.rackspaceclouddb.com';
   $db_creds['username'] = 'geocode';
   $db_creds['password'] = 'geocode';
   $db_creds['database'] = 'geocode';

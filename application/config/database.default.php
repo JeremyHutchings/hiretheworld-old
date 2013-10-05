@@ -175,7 +175,7 @@ $db['stage'] = array(
 
 $db['prod'] = array(
   'dsn' => '',
-  'hostname' => 'localhost',
+  'hostname' => 'b403f1da2b939a1942cdc9d6e333d4ec7051309b.rackspaceclouddb.com',
   'username' => 'htw_usr',
   'password' => 'nwkLGO.K@A1]',
   'database' => 'htw_live',
