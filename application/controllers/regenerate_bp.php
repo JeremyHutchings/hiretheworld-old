@@ -48,12 +48,12 @@ class Regenerate_BP extends CI_Controller
       SELECT
         t.user_id,
         MAX(t.modified) AS modified,
-        TIMESTAMPDIFF(SECOND, MAX(t.modified), NOW()) AS atdf,
-        IF(TIMESTAMPDIFF(SECOND, MAX(t.modified), NOW()) < (5 * 60), 1, 0) AS online
+        TIMESTAMPDIFF(SECOND, MAX(t.modified), \''.dbtime().'\') AS atdf,
+        IF(TIMESTAMPDIFF(SECOND, MAX(t.modified), \''.dbtime().'\') < (5 * 60), 1, 0) AS online
 
       FROM
       (
-        SELECT * FROM session_length where modified > TIMESTAMPADD(HOUR, -24, NOW())
+        SELECT * FROM session_length where modified > TIMESTAMPADD(HOUR, -24, \''.dbtime().'\')
       ) AS t
 
       GROUP BY t.user_id;
@@ -1054,7 +1054,7 @@ class Regenerate_BP extends CI_Controller
 
     // add columns to comment time stats table
     $this->createRatingColumns('bp_comment_time_stats', array(
-      'bayes_next' => "ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes, date), NOW()))"
+      'bayes_next' => "ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes, date), '".dbtime()."')"
     ));
 
     $this->createAbsTimeDiff('bp_comment_time_stats', 'user_id', array(
@@ -2371,7 +2371,7 @@ class Regenerate_BP extends CI_Controller
 
     // add columns to comment time stats table
     $this->createRatingColumns('bp_session_stats', array(
-      'bayes_next' => "IF((bayes_diff IS NULL) OR (TIMESTAMPDIFF(SECOND, modified, NOW()) < ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes_diff, modified), NOW()))), TIMESTAMPDIFF(SECOND, modified, NOW()), ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes_diff, modified), NOW())))"
+      'bayes_next' => "IF((bayes_diff IS NULL) OR (TIMESTAMPDIFF(SECOND, modified, '".dbtime()."') < ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes_diff, modified), '".dbtime()."'))), TIMESTAMPDIFF(SECOND, modified, '".dbtime()."'), ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes_diff, modified), '".dbtime()."')))"
     ));
 
     $this->createAbsTimeDiff('bp_session_stats', 'user_id', array(
@@ -2924,8 +2924,8 @@ class Regenerate_BP extends CI_Controller
         LEAST(((num_rated * 100 * 100 ) / (num_entries * 70)), 100) * 0.50 AS a,
         LEAST(((designer_cmnt_cnt * 100 * 100 ) / (num_designers * 50)), 100) * 0.10 AS b,
         LEAST((contest_cmnt_cnt / 5) * 100, 100) * 0.36 AS c,
-        LEAST(TIMESTAMPDIFF(SECOND, d.last_rated, NOW()) / (2 * 60 * 60) * 100, 100) * 0.02 as d,
-        LEAST(ABS(TIMESTAMPDIFF(SECOND, LEAST(NOW(), DATE_ADD(d.start_date, INTERVAL d.length DAY)), last_online)) / (1 * 60 * 60) * 100, 100) * 0.02 as e
+        LEAST(TIMESTAMPDIFF(SECOND, d.last_rated, \''.dbtime().'\') / (2 * 60 * 60) * 100, 100) * 0.02 as d,
+        LEAST(ABS(TIMESTAMPDIFF(SECOND, LEAST(\''.dbtime().'\', DATE_ADD(d.start_date, INTERVAL d.length DAY)), last_online)) / (1 * 60 * 60) * 100, 100) * 0.02 as e
 
       FROM projects AS p
       INNER JOIN dt_projects AS d ON p.project_job_id = d.id AND p.project_type = 2
@@ -3558,7 +3558,7 @@ class Regenerate_BP extends CI_Controller
 
     // normal function start
     $this->createRatingColumns($table, array(
-      "atdf_$field" => "ABS(TIMESTAMPDIFF(SECOND, NOW(), $field))"
+      "atdf_$field" => "ABS(TIMESTAMPDIFF(SECOND, '".dbtime()."', $field))"
     ));
 
     if( $normalize )

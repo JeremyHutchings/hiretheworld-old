@@ -156,7 +156,7 @@ class Rating extends BaseModel
       $end = "GROUP BY r.id, r.name";
     }
 
-    if ($enforce_rules) $end = "AND (DATEDIFF(NOW(), v.date)>=7 or exists (SELECT * FROM `summary_rating` p where p.source_id=v.source_id and p.user_type!=v.user_type)) $end";
+    if ($enforce_rules) $end = "AND (DATEDIFF('".dbtime()."', v.date)>=7 or exists (SELECT * FROM `summary_rating` p where p.source_id=v.source_id and p.user_type!=v.user_type)) $end";
     if ($projectId) $end = "AND v.project_id = $projectId $end";
     if ($sourceId) $end = "AND v.source_id = $sourceId $end";
     if ($userType) $end = "AND v.user_type = '$userType' $end";
