@@ -16,7 +16,7 @@ class Tasks extends CI_Controller {
     $this->load->helper('script_auth');
     script_auth();
 
-    ini_set('memory_limit', '256M');
+    ini_set('memory_limit', '-1');
   }
 
   function contestEnded( $verification = null )
