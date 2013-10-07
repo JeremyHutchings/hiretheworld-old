@@ -717,38 +717,38 @@ class SystemProject extends BaseModel
     //$ci->db->where('project_date <=', dbtime(time() + $filter->time_high));
     if ($filter->time_low != -1)
     {
-      $ci->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, \''.dbtime().'\')) >=', $filter->time_low);
+      $ci->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, \''.dbtime().'\')) >=', $filter->time_low, false);
     }
     if ($filter->time_high != -1)
     {
-      $ci->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, \''.dbtime().'\')) <=', $filter->time_high);
+      $ci->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, \''.dbtime().'\')) <=', $filter->time_high, false);
     }
 
     if ($filter->amount_low != -1)
     {
-      $ci->db->where("(project_amount IS NULL OR project_amount >=" . (int)$filter->amount_low . ")");
+      $ci->db->where("(project_amount IS NULL OR project_amount >=" . (int)$filter->amount_low . ")", false);
     }
     if ($filter->amount_high != -1)
     {
-      $ci->db->where("(project_amount IS NULL OR project_amount <=" . (int)$filter->amount_high . ")");
+      $ci->db->where("(project_amount IS NULL OR project_amount <=" . (int)$filter->amount_high . ")", false);
     }
 
     if ($filter->total_low != -1)
     {
-      $ci->db->where("(project_total IS NULL OR project_total >=" . (int)$filter->total_low . ")");
+      $ci->db->where("(project_total IS NULL OR project_total >=" . (int)$filter->total_low . ")", false);
     }
     if ($filter->total_high != -1)
     {
-      $ci->db->where("(project_total IS NULL OR project_total <=" . (int)$filter->total_high . ")");
+      $ci->db->where("(project_total IS NULL OR project_total <=" . (int)$filter->total_high . ")", false);
     }
 
     if ($filter->entries_low != -1)
     {
-      $ci->db->where('project_entries >=', $filter->entries_low);
+      $ci->db->where('project_entries >=', $filter->entries_low, false);
     }
     if ($filter->entries_high != -1)
     {
-      $ci->db->where('project_entries <=', $filter->entries_high);
+      $ci->db->where('project_entries <=', $filter->entries_high, false);
     }
     if( !empty( $search_term ) )
     {

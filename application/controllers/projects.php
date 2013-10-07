@@ -157,7 +157,7 @@ class Projects extends CI_Controller
     switch ($sort)
     {
       case 'time' :
-        $sort_expr = 'ABS(TIMESTAMPDIFF(SECOND, project_date, \''.dbtime().'\'))';
+        $sort_expr = 'ABS(TIMESTAMPDIFF(SECOND, project_date, NOW()))';
         break;
       case 'entries' :
         $sort_expr = 'project_entries';
