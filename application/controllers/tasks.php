@@ -21,7 +21,7 @@ class Tasks extends CI_Controller {
     $ci->session->batch_write = false;
 
     // bump memory limit for the entire controller
-    ini_set('memory_limit', '512M');
+    ini_set('memory_limit', '-1');
   }
 
   /**
