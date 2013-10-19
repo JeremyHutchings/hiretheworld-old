@@ -47,6 +47,12 @@ class Portfolios extends CI_Controller {
       return;
     }
 
+    if ($this->pSet->owner()->banned || ($this->pSet->owner()->private && !$this->pSet->owner()->loggedIn()))
+    {
+      show_404();
+      return;
+    }
+
     $data['owner'] = $this->pSet->owner();
     $data['owns'] = ($this->auth_user->exists()) && ($this->pSet->owner()->id == $this->auth_user->id);
 
