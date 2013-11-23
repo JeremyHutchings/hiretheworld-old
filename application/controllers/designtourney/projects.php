@@ -2245,7 +2245,6 @@ class Projects extends CI_Controller {
         $this->promoCode->randomCode();
         $this->promoCode->description = 'promo code for ending a contest';
         $this->promoCode->project_id = $global_id;
-        $this->promoCode->date = dbtime();
         $this->promoCode->save();
 
         // Since this the first time we are generating the code

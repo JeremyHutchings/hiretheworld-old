@@ -3344,7 +3344,7 @@ class HTW_User extends BaseProject
         // and invitee id is their ID.
         if ($ci->input->post('contest-ballot'))
         {
-          $ci->db->query('INSERT IGNORE INTO users_cc_referrals (inviter_id, invitee_id, created) VALUES('.$this->id.', '.$this->id.', \''.dbtime().'\')');
+          $ci->db->query('INSERT IGNORE INTO users_cc_referrals (inviter_id, invitee_id, created) VALUES('.$this->id.', '.$this->id.', NOW())');
         }
 
         // If this user was referred, connect them
@@ -3353,7 +3353,7 @@ class HTW_User extends BaseProject
         {
           if($ci->db->where('id', $inviter)->get('users')->num_rows() > 0)
           {
-            $ci->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id, created) VALUES('.$inviter.', '.$this->id.', \''.dbtime().'\')');
+            $ci->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id, created) VALUES('.$inviter.', '.$this->id.', NOW())');
 
             $ci->load->model('UserConnection', 'userconnection', true);
             $this->userconnection->primary_user_id = $inviter;
@@ -3372,7 +3372,7 @@ class HTW_User extends BaseProject
         {
           if($ci->db->where('id', $contest_inviter)->get('users')->num_rows() > 0)
           {
-            $ci->db->query('INSERT IGNORE INTO users_cc_referrals (inviter_id, invitee_id, created) VALUES('.$contest_inviter.', '.$this->id.', \''.dbtime().'\')');
+            $ci->db->query('INSERT IGNORE INTO users_cc_referrals (inviter_id, invitee_id, created) VALUES('.$contest_inviter.', '.$this->id.', NOW())');
 
             $userConnection = $ci->load->model_temp('UserConnection', true);
             $userConnection->primary_user_id = $contest_inviter;

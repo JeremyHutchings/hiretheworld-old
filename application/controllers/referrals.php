@@ -395,7 +395,7 @@ class Referrals extends CI_Controller {
 
           $message_id = $this->db->insert_id();
 
-          $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address, created, message_id) VALUES('.$user->id.', '.$this->db->escape($email).', \''.dbtime().'\',"'.$message_id.'")');
+          $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address, created, message_id) VALUES('.$user->id.', '.$this->db->escape($email).', NOW(),"'.$message_id.'")');
           $data['recipients'] = $email;
           $data['pending'] = true;
           $data['subject'] = $user->displayName(false).' has invited you to HiretheWorld!';

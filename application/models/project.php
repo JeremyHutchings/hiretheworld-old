@@ -303,7 +303,7 @@ class Project extends BaseProject
     if($hide_private)
       $ci->db->join('projects_features', 'dt_projects.id = projects_features.source_id AND site = 2 AND projects_features.feature_id IN (3, 4, 10, 11)', 'left')->where('projects_features.feature_id IS NULL');
 
-    $ci->db->select('dt_projects.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date, ABS( DATEDIFF( \''.dbtime().'\', ADDDATE(dt_projects.start_date, dt_projects.length) ) ) as sort, IF(ADDDATE(dt_projects.start_date, dt_projects.length) <= \''.dbtime().'\', "0", "1") as active', false);
+    $ci->db->select('dt_projects.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date, ABS( DATEDIFF( NOW(), ADDDATE(dt_projects.start_date, dt_projects.length) ) ) as sort, IF(ADDDATE(dt_projects.start_date, dt_projects.length) <= NOW(), "0", "1") as active', false);
     $ci->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
     $ci->db->join('categories', 'dt_project_types.category_id = categories.id');
     $ci->db->group_by('dt_projects.id');

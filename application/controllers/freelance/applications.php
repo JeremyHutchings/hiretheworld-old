@@ -363,7 +363,6 @@ class Applications extends CI_Controller
 
         $this->comment->date = dbtime();
         $this->comment->body = $coverLetter;
-        $this->comment->date = dbtime();
 
         if( $save_comment )
         {

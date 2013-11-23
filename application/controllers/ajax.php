@@ -753,7 +753,6 @@ Email='.$this->auth_user->email_address;
       $this->comment->freelancer_id = (empty($freelancer_id)) ? null : $freelancer_id;
       $this->comment->user_id = $this->auth_user->id;
       $this->comment->body = $this->input->post('body');
-      $this->comment->date = dbtime();
 
       if ($this->comment->save())
       {

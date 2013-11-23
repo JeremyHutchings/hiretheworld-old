@@ -827,7 +827,6 @@ class File extends BaseModel
       }
     }
 
-    $this->date = dbtime();
     $this->save();
 
     $response = array(

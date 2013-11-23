@@ -717,11 +717,11 @@ class SystemProject extends BaseModel
     //$ci->db->where('project_date <=', dbtime(time() + $filter->time_high));
     if ($filter->time_low != -1)
     {
-      $ci->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, \''.dbtime().'\')) >=', $filter->time_low);
+      $ci->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) >=', $filter->time_low);
     }
     if ($filter->time_high != -1)
     {
-      $ci->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, \''.dbtime().'\')) <=', $filter->time_high);
+      $ci->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) <=', $filter->time_high);
     }
 
     if ($filter->amount_low != -1)
@@ -778,7 +778,7 @@ class SystemProject extends BaseModel
       $ci->db->order_by($sort_order);
 
       // if we order-by, we also want to calculate ts_diff
-      $ci->db->select('*, ABS(TIMESTAMPDIFF(SECOND, project_date, \''.dbtime().'\')) AS project_tsdiff');
+      $ci->db->select('*, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
     }
     else
     {
@@ -809,7 +809,7 @@ class SystemProject extends BaseModel
 
     $this->createJobFilterQuery($filter, $search_term);
 
-    $ci->db->select('COUNT(*) AS num_rows, ABS(TIMESTAMPDIFF(SECOND, project_date, \''.dbtime().'\')) AS project_tsdiff');
+    $ci->db->select('COUNT(*) AS num_rows, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
 
     // this should actually be the num_rows property (and not the
     // num_rows() function

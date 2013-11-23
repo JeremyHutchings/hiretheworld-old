@@ -1134,7 +1134,6 @@ class Admin extends CI_Controller {
 
     $this->load->model('promocode', 'promoCode', true);
     $this->promoCode->populate( $this->input );
-    $this->promoCode->date = dbtime();
     if( $this->promoCode->save() )
     {
       $this->session->set_usermsg(2, 'Promo code "'.$this->promoCode->code.'" is now active!');
@@ -1463,7 +1462,7 @@ class Admin extends CI_Controller {
     {
       if($add)
       {
-        $this->db->query('INSERT INTO `mkt_metadata_users`(user_id, last_checked_date) VALUES('.$userId.', \''.dbtime().'\'');
+        $this->db->query('INSERT INTO `mkt_metadata_users`(user_id, last_checked_date) VALUES('.$userId.', NOW())');
         if(!empty($niches))
         {
           foreach ($niches as $niche_id)
