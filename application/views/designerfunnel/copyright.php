@@ -27,7 +27,7 @@
     <div class="row">
 
       <div class="span3 offset2 handwriting" id="thanks">
-        Thanks for helping us speard the message that <span class="not-cool">copying isn't cool!</span>
+        Thanks for helping us spread the message that <span class="not-cool">copying isn't cool!</span>
       </div>
 
       <form method="post" action="<?= site_url('designer_funnel/processCopyrightAgree')?>" class="span2">
