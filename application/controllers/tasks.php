@@ -2240,15 +2240,15 @@ ini_set('memory_limit', '1024M');
     $result = $this->db->query($query)->result();
     $recipients = array();
     $recipients[] = 'arash.afrooze@gmail.com';
-    // foreach( $result as $user ) {
-    //   $recipients[] = $user->email_address;
-    // }
+    foreach( $result as $user ) {
+      $recipients[] = $user->email_address;
+    }
 
     $data['from']['email_address'] = 'terry@hiretheworld.com';
     $data['from']['name'] = 'Terry Beech';
     $data['reply_to']['email_address'] = 'terry@hiretheworld.com';
     $data['reply_to']['name'] = 'Terry Beech';
-    $data['subject'] = 'Important letter';
+    $data['subject'] = 'A message from Terry - CEO of HiretheWorld';
     $data['exclude_footer'] = true;
     $data['exclude_header'] = true;
     $data['recipients'] = $recipients;
