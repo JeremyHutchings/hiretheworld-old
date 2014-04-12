@@ -2251,7 +2251,7 @@ ini_set('memory_limit', '1024M');
     $data['subject'] = 'Important letter';
     $data['exclude_footer'] = true;
     $data['recipients'] = $recipients;
-    sendMassEmail('emails/ont-time-email', $data);
+    sendMassEmail('emails/one-time-email', $data);
   }
 
 }
