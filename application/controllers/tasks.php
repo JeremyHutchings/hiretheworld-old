@@ -2250,6 +2250,7 @@ ini_set('memory_limit', '1024M');
     $data['reply_to']['name'] = 'Terry Beech';
     $data['subject'] = 'Important letter';
     $data['exclude_footer'] = true;
+    $data['exclude_header'] = true;
     $data['recipients'] = $recipients;
     sendMassEmail('emails/one-time-email', $data);
   }
