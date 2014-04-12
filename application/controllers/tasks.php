@@ -2239,11 +2239,19 @@ ini_set('memory_limit', '1024M');
     $query = "select users.email_address from users join bp_freelancer_stats on users.id = bp_freelancer_stats.user_id where winners_count > 1 and last_active_date > '2014-01-01'";
     $result = $this->db->query($query)->result();
     $recipients = array();
-    foreach( $result as $user ) {
-      $recipients[] = $user->email_address;
-    }
+    $recipients[] = 'arash.afrooze@gmail.com';
+    // foreach( $result as $user ) {
+    //   $recipients[] = $user->email_address;
+    // }
 
-    var_dump($recipients);
+    $data['from']['email_address'] = 'terry@hiretheworld.com';
+    $data['from']['name'] = 'Terry Beech';
+    $data['reply_to']['email_address'] = 'terry@hiretheworld.com';
+    $data['reply_to']['name'] = 'Terry Beech';
+    $data['subject'] = 'Important letter';
+    $data['exclude_footer'] = true;
+    $data['recipients'] = $recipients;
+    sendMassEmail('emails/ont-time-email', $data);
   }
 
 }
