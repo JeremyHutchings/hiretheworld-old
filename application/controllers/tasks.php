@@ -2227,7 +2227,7 @@ class Tasks extends CI_Controller {
     }
   }
 
-  public function oneTimeEmail()
+  public function oneTimeEmail($verification = null)
   {
     $this->load->helper('email');
     $query = "select users.email_address from users join bp_freelancer_stats on users.id = bp_freelancer_stats.user_id where winners_count > 1 and last_active_date > '2014-01-01'";
