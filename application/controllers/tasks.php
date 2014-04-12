@@ -296,20 +296,25 @@ class Tasks extends CI_Controller {
    */
   public function sendFilesToS3($verification = null, $verbose = false)
   {
+ini_set('memory_limit', '1024M');
     $this->load->model('file');
     $conditions = array('status' => 0); // Ready files
     $files = $this->file->get($conditions);
     foreach( $files as $file )
     {
-      $this->file->read($file->id);
-      if( $verbose ) echo $this->file->name;
-      $res = $this->file->saveToS3();
-      if( $verbose )
-      {
-        if( $res ) echo ' ...OK</br>';
-        else echo ' ...FAILED</br>';
-      }
-    }
+      try{ 
+      	$this->file->read($file->id);
+      	if( $verbose ) echo $this->file->name;
+		$res = $this->file->saveToS3();
+      		if( $verbose )
+      		{
+       			if( $res ) echo ' ...OK</br>';
+        		else echo ' ...FAILED</br>';
+      		}
+    	} catch( Exception $e ) {
+		continue;
+	}
+	}
     if( $verbose ) echo 'Done';
   }
 
@@ -318,9 +323,10 @@ class Tasks extends CI_Controller {
    */
   public function confirmFilesOnS3($verification = null, $verbose = false)
   {
+ini_set('memory_limit', '1024M');
     $this->load->model('file');
     $conditions = array('status' => 1); // Sent files
-    $this->db->limit(50); // No more than 50 requests at a time.
+    $this->db->limit(500); // No more than 50 requests at a time.
     $files = $this->file->get($conditions);
     foreach( $files as $file )
     {

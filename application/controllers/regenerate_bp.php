@@ -375,7 +375,6 @@ class Regenerate_BP extends CI_Controller
     $this->process_counters();
     $this->process_earned();
     $this->process_comments();
-    $this->process_ratings();
     $this->process_entries();
     $this->process_social();
     $this->process_skills();
@@ -385,6 +384,7 @@ class Regenerate_BP extends CI_Controller
 
     $this->process_search();
     $this->process_project_stats();
+    //$this->process_ratings();
 
     // bulk rename temporary tables into real tables
     if (!$this->bulkRename())
