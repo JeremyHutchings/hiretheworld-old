@@ -2233,4 +2233,12 @@ ini_set('memory_limit', '1024M');
     }
   }
 
+  public function oneTimeEmail()
+  {
+    $this->load->helper('email');
+    $query = "select users.email_address from users join bp_freelancer_stats on users.id = bp_freelancer_stats.user_id where winners_count > 1 and last_active_date > '2014-01-01'";
+    $result = $this->db->query($query);
+    var_dump($query);
+  }
+
 }
