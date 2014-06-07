@@ -148,6 +148,9 @@ class Paypal_Lib {
 	{
 		// parse the paypal URL
 		$url_parsed = parse_url($this->paypal_url);
+		$payment_complete = true;
+		$correct_receiver = true;
+
 
 		// generate the post string from the _POST vars aswell as load the
 		// _POST vars into an arry so we can play with them from the calling
@@ -163,6 +166,11 @@ class Paypal_Lib {
                 $value = str_replace("\n", "\r\n", $value);
                 $this->ipn_data[$field] = $value;
                 $post_string .= $field.'='.urlencode(stripslashes($value)).'&';
+                if( strtolower($field) == 'payment_status' && strtolower($value) != 'completed' ) {
+                	$payment_complete = false;
+                } elseif( strtolower($field) == 'receiver_email' && strtolower($value) != 'paypal@designtourney.com' ) {
+                	$correct_receiver = false;
+                } 
 
             }
         }
@@ -170,7 +178,8 @@ class Paypal_Lib {
 		$post_string.="cmd=_notify-validate"; // append ipn command
 
 		// open the connection to paypal
-    $fp = fsockopen('ssl://'.$url_parsed['host'],"443",$err_num,$err_str,30);
+		$fp = fsockopen('ssl://'.$url_parsed['host'],"443",$err_num,$err_str,30);
+		
 		if(!$fp)
 		{
 			// could not open the connection.  If loggin is on, the error message
@@ -196,22 +205,28 @@ class Paypal_Lib {
 			fclose($fp); // close connection
 		}
 
-		if (eregi("VERIFIED",$this->ipn_response))
+		if (preg_match("/VERIFIED/i", $this->ipn_response))
 		{
 			// Valid IPN transaction.
-			$this->log_ipn_results(true);
-			return true;
+			if( !$payment_complete ) {
+				$this->last_error = 'Payment Not Complete';
+			} elseif( !$correct_receiver ) {
+				$this->last_error = 'Invalid Receiver';
+			}
+			$validation_resp = ( $payment_complete && $correct_receiver );
+			$this->log_ipn_results($validation_resp, $post_string);
+			return $validation_resp;
 		}
 		else
 		{
 			// Invalid IPN transaction.  Check the log for details.
 			$this->last_error = 'IPN Validation Failed.';
-			$this->log_ipn_results(false);
+			$this->log_ipn_results(false, $post_string);
 			return false;
 		}
 	}
 
-	function log_ipn_results($success)
+	function log_ipn_results($success, $post_string = false)
 	{
 		if (!$this->ipn_log) return;  // is logging turned off?
 
@@ -229,6 +244,7 @@ class Paypal_Lib {
 
 		// Log the response from the paypal server
 		$text .= "\nIPN Response from Paypal Server:\n ".$this->ipn_response;
+		if( $post_string !== false ) $text .= "\nPOST STRING SENT: \n ".$post_string;
 
 		// Write to log
 		$fp=fopen($this->ipn_log_file,'a');
