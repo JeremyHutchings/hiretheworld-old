@@ -1268,6 +1268,14 @@ class Projects extends CI_Controller {
           else
           {
             // paypal validation needs to succeed or else we should stop processing
+            $this->load->helper('email');
+            $ipn_fail_user = new stdClass;
+            $ipn_fail_user->email_address = 'arash@hiretheworld.com';
+            $data['user'] = $ipn_fail_user;
+            $data['subject'] = 'IPN Verification Failure';
+            $data['view'] = 'emails/admin/ipn_fail';
+            $data['email_type'] = 103;
+            sendEmail($data);
             return;
           }
 
