@@ -1273,7 +1273,7 @@ class Projects extends CI_Controller {
             $ipn_fail_user->email_address = 'arash@hiretheworld.com';
             $data['user'] = $ipn_fail_user;
             $data['subject'] = 'IPN Verification Failure';
-            $data['view'] = 'emails/admin/ipn_fail';
+            $data['view'] = 'emails/admin/ipn-fail';
             $data['email_type'] = 103;
             sendEmail($data);
             return;
