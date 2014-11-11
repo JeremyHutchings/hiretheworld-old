@@ -207,7 +207,6 @@
         </ul>
         <ul class="span2">
           <li class="title visible-phone"><b class="span2">COMMUNITY</b></li>
-          <li><a href="/forum/">Forum</a></li>
           <li><a href="/browse/people/">Browse Designers</a></li>
           <li><a href="/skills/">Browse Skills</a></li>
           <li><a href="/browse/projects/">Browse Projects</a></li>

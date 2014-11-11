@@ -1,4 +1,7 @@
 <?php
+header("HTTP/1.1 301 Moved Permanently"); 
+header("Location: https://hiretheworld.com");
+return;
 define('APPLICATION', 'Vanilla');
 define('APPLICATION_VERSION', '2.0.18.1');
 /*

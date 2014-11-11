@@ -38,7 +38,6 @@
         </ul>
         <ul class="span2">
           <li class="title visible-phone"><b class="span2">COMMUNITY</b></li>
-          <li><a href="<?= site_url('forum') ?>">Forum</a></li>
           <li><a href="<?= site_url('browse/people/') ?>">Browse Designers</a></li>
           <li><a href="<?= site_url('skills/') ?>">Browse Skills</a></li>
           <li><a href="<?= site_url('browse/projects/') ?>">Browse Projects</a></li>

@@ -137,13 +137,6 @@
         <? endif ?>
         </h5>
       <h5>
-        <a href="/forum/">Forum</a>
-        <? $forumCount = $this->auth_user->countUnreadDiscussions() ?>
-        <? if( $forumCount > 0 ): ?>
-          <a href="/forum/" class="badge badge-info"><?= intval($forumCount) ?></a>
-        <? endif ?>
-      </h5>
-      <h5>
         <? if ($this->auth_user->hasRole('client') || !$this->auth_user->hasRole('provider')): ?>
           <a href="/blog/">Blog</a>
         <? else: ?>

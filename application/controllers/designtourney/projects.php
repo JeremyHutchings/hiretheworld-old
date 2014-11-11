@@ -733,7 +733,7 @@ class Projects extends CI_Controller {
       $data['rating'] = 'no';
     }
 
-    $data['prizes'] = prepare_for_dropdown($this->project->prizes(true), array('Winner $1 ( $2 )', 'prize_rank', 'amount'), 'prize_rank');
+    $data['prizes'] = prepare_for_dropdown($this->project->prizes(true), array('Winner $1 ( $$2 )', 'prize_rank', 'amount'), 'prize_rank');
     $data['entryObject'] = $this->entry;
     $data['project'] = $this->project;
     $data['page_number'] = $page_number;
