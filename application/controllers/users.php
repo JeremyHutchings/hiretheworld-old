@@ -514,6 +514,7 @@ class Users extends CI_Controller {
     {
       $this->history->push($redirect);
     }
+
     $data['login_action'] = $this->input->get('login_action');
     $data['view'] = 'users/login';
     $data['assets'] = get_assets('users/login');

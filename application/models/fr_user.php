@@ -247,7 +247,7 @@ class FR_User extends HTW_User
    *
    * @return {integer}
    */
-  public function numberOfContractors()
+  public function numberOfContractors( $conditions = null )
   {
     $ci = &get_instance();
 

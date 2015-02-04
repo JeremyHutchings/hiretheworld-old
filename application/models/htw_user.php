@@ -617,7 +617,7 @@ class HTW_User extends BaseProject
    *
    * @return {array} : a list of jobs satisfying giving filters
    */
-  public function count( $conditions = null )
+  public function count( $conditions = null, $field = null, $force = false )
   {
     $conditions = self::parseConditions( $conditions );
     return parent::count( $conditions );

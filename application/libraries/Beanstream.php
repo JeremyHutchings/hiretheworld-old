@@ -5,7 +5,7 @@ class Beanstream
 
   // DEV merchant ID
   var $_production_merchantId = '117493279';
-  var $_development_merchantId = '117493342';
+  var $_development_merchantId = '300201205';
   var $_serviceVersion = '1.1';
   var $_operationTypes = array('new profile'=>'N','modify profile'=>'M','payment'=>'BACKEND','query'=>'Q');
   var $_passCode = 'F2Bd8215CFA94d4AaAcB5C3EaFe974f1';

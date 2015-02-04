@@ -1251,7 +1251,7 @@ class Projects extends CI_Controller {
           // and we have already started the contest, then skip this
           if( $purpose == 'publish' && $this->project->published() )
             return;
-          
+
           $this->load->library('paypal_lib');
           if( $this->paypal_lib->validate_ipn() )
           {
