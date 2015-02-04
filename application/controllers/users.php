@@ -3225,22 +3225,21 @@ class Users extends CI_Controller {
   */
   public function saveAddress()
   {
+    $this->load->model('country');
     $address = $this->auth_user->address();
-    if( $address->exists() )
-    {
+    $this->country->read( array('code'=>$this->input->post('country_code')) );
+
+    // If we have an address from before and no new country, then don't save anything
+    if( $address->exists() && !$this->country->exists() ) {
       $data['success'] = true;
-    }
-    else
-    {
+    } else {
       $address->populate( $this->input->post() );
       $address->user_id = $this->auth_user->id;
-      $this->load->model('country');
       $data['success'] = false;
 
       // If we have a country_code instead of a coutnry_id
       if( $this->input->post('country_code') )
       {
-        $this->country->read( array('code'=>$this->input->post('country_code')) );
         $address->country_id = $this->country->id;
       }
 
