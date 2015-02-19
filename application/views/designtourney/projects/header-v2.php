@@ -15,6 +15,12 @@
   <input type="hidden" name="project_id" value="<?= $project->id ?>" />
   <input type="hidden" name="is_blind" id="is_blind" value="<?= ($project->has('ps') && (!$project->ended())) ? 1 : 0 ?>" />
   <input type="hidden" name="entry_count" id="entry_count" value="<?= $project->numberOfEntries() ?>" />
+  <?
+    if( $project->status('Moderation') ) {
+      echo '<input type="hidden" id="in_moderation" value="true" />';
+      echo '<input type="hidden" id="verification_number" value="'.$project->owner()->address()->phone_number.'" />';
+    }
+  ?>
   <? if( $page == 'entries' ): ?>
     <input type="hidden" id="uri" value="project/<?= url_title($project->name) .'/'. $project->id ?>" />
   <? elseif( $page == 'rating' ): ?>

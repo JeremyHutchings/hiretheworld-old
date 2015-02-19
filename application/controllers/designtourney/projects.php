@@ -1295,6 +1295,14 @@ class Projects extends CI_Controller {
         }
       } #  end case $type
 
+      // Do we need to put this contest in moderation? If it's a new
+      // credit card we do
+      if( !$this->paymentMethod->exists() && !$externalFunded ) {
+        $put_in_moderation = true;
+      } else {
+        $put_in_moderation = false;
+      }
+
       // Do we have a payment method
       if( !$this->paymentMethod->exists() )
       {
@@ -1342,8 +1350,9 @@ class Projects extends CI_Controller {
               // additional processing if we're not confident in the
               // payment - do this first so that this message is at the
               // bottom of the stack
-              if (!$paymentConfident)
+              if ($put_in_moderation)
               {
+                $this->project->verification_code = randomString(5);
                 $this->project->start_date = null;
                 $this->project->changeStatus(project::$_STATUS['Moderation']);
 
@@ -1357,7 +1366,7 @@ class Projects extends CI_Controller {
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation
-                if (ENVIRONMENT == 'production')
+                if ( true || ENVIRONMENT == 'production')
                 {
                   $this->load->helper('email');
 
@@ -1368,19 +1377,19 @@ class Projects extends CI_Controller {
                   $data['email_type'] = 86;
                   sendEmail($data);
 
-                  $usernameLink = url_title($this->auth_user->user_name);
-                  $usernameHtml = $this->auth_user->_html->user_name;
+                  // $usernameLink = url_title($this->auth_user->user_name);
+                  // $usernameHtml = $this->auth_user->_html->user_name;
 
-                  $data['user']->clear();
-                  $data['user']->email_address = 'moderation@hiretheworld.com';
-                  $data['subject'] = 'Contest in moderation for Payment Verification';
-                  $data['usernameLink'] = $usernameLink;
-                  $data['usernameHtml'] = $usernameHtml;
+                  // $data['user']->clear();
+                  // $data['user']->email_address = 'moderation@hiretheworld.com';
+                  // $data['subject'] = 'Contest in moderation for Payment Verification';
+                  // $data['usernameLink'] = $usernameLink;
+                  // $data['usernameHtml'] = $usernameHtml;
 
-                  $data['view'] = 'emails/admin/contest-moderation';
-                  $data['project'] = $this->project;
-                  $data['email_type'] = 87;
-                  sendEmail($data, false);
+                  // $data['view'] = 'emails/admin/contest-moderation';
+                  // $data['project'] = $this->project;
+                  // $data['email_type'] = 87;
+                  // sendEmail($data, false);
                 }
 
                 // do not tweet this contest: check for !isset

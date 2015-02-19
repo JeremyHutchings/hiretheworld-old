@@ -1,3 +1,10 @@
+<div id="verification" style="display:none">
+  <h3 class="span-full text-center">We need to verify you payment before publishing your contest</h3>
+  <p class="no-entries">We will call you at <strong><?= $project->owner()->address()->phone_number ?></strong> with instructions. If you do not have access to this number, please email us at support@retargeter.com or call us at 1.888.771.9675</p>
+  <p class="no-entries">
+    <a href="#" data-number="2" class="btn btn-success btn-xlarge" id="call_now">Call now!</a>
+  </p>
+</div>
 <?= ( isset($project) and $this->auth_user->owns($project) and !$project->status('Complete') ) ? form_hidden('enable-rating', '1') : '' ?>
 <? if ( isset($prizes) ): ?>
   <div id="winner_selection" class="winner_selector">

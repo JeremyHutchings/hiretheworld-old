@@ -95,7 +95,12 @@ $(document).ready(function() {
     });
 
     // Do we have any entries at all, yet ?
-    if( $('input#entry_count').val() == 0 && is_rating == 'no')
+    if( $('input#in_moderation').length > 0 )
+    {
+      $('#verification').show();
+    }
+
+    else if( $('input#entry_count').val() == 0 && is_rating == 'no')
     {
       //
       // No, we have no entries at all yet.
