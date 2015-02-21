@@ -58,6 +58,7 @@ class Settings extends CI_Controller {
     $data['guy'] = $this->guy;
 
     $this->load->model('notification', 'notification', true);
+    $this->dt_user->read($this->auth_user->id);
     $this->load->view('includes/main', $data);
   }
 
@@ -427,7 +428,7 @@ class Settings extends CI_Controller {
     $this->load->model('designerfunnel', 'guy', true);
     $this->guy->read($this->auth_user->id);
     $data['guy'] = $this->guy;
-    
+
     $this->load->view('includes/main', $data);
   }
 

@@ -86,6 +86,8 @@ class Project extends BaseProject
   var $hot_or_not_friends;
   /** @var integer */
   var $hot_or_not_entry_rating;
+  /** @var string */
+  var $verification_code;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */

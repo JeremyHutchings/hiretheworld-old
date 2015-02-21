@@ -265,6 +265,21 @@ $(document).ready(function() {
     url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
     $.getScript(url+='?'+token);
     setupSocialHandlers();
+
+    // Payment verification
+    if( $('#call_now').length ) {
+      $('#call_now').click(function(ev) {
+        ev.preventDefault();
+        $('#verification').fadeOut();
+        $('#secure_code').fadeIn();
+      });
+
+      $('#verify_now').click(function(ev) {
+        ev.preventDefault();
+        var code = $('#secure_digits').val();
+        window.location.href = $('#base_url').val() + 'designtourney/projects/verify?code='+code+'&id='+project_id;
+      });
+    }
   });
 
   $('.design-contests .desc').hide();

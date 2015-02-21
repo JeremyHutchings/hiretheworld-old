@@ -5,6 +5,13 @@
     <a href="#" data-number="2" class="btn btn-success btn-xlarge" id="call_now">Call now!</a>
   </p>
 </div>
+<div id="secure_code" style="display:none">
+  <p class="no-entries">We are calling you right now. Once the call is placed, please enter the code that is being read to you in the box below and click "Verify now"</p>
+  <p class="no-entries">
+    <input type="text" id="secure_digits" style="margin-bottom: -5px;" />
+    <a href="#" data-number="2" class="btn btn-success btn-large" id="verify_now">Verify now!</a>
+  </p>
+</div>
 <?= ( isset($project) and $this->auth_user->owns($project) and !$project->status('Complete') ) ? form_hidden('enable-rating', '1') : '' ?>
 <? if ( isset($prizes) ): ?>
   <div id="winner_selection" class="winner_selector">

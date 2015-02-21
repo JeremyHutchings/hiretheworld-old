@@ -18,6 +18,20 @@ class Projects extends CI_Controller {
     $this->load->model('category', 'category', true);
   }
 
+  public function verify()
+  {
+    $code = $this->input->get('code');
+    $id = $this->input->get('id');
+    $this->project->read($id);
+    if( strtolower($code) == strtolower($this->project->verification_code) ) {
+      $this->adminApprove($this->project->id, true);
+    } else {
+      $this->session->set_usermsg(4, 'You entered an invalid code.');
+      redirect(createProjectURL($this->project));
+      return;
+    }
+  }
+
   public function index()
   {
     if( $this->auth_user->loggedIn() )
@@ -353,9 +367,9 @@ class Projects extends CI_Controller {
    *
    * @param int
    */
-  public function adminApprove($id)
+  public function adminApprove($id, $forced = false)
   {
-    if ($this->auth_user->isAdministrator())
+    if ($forced || $this->auth_user->isAdministrator())
     {
       $this->project->read($id);
 
@@ -407,7 +421,13 @@ class Projects extends CI_Controller {
       return;
     }
 
-    redirect('admin/designContests');
+    if( $forced ) {
+      redirect(createProjectURL($this->project));
+      return;
+    } else {
+      redirect('admin/designContests');
+      return;
+    }
   }
 
   /**
