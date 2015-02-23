@@ -270,8 +270,14 @@ $(document).ready(function() {
     if( $('#call_now').length ) {
       $('#call_now').click(function(ev) {
         ev.preventDefault();
-        $('#verification').fadeOut();
-        $('#secure_code').fadeIn();
+        $.ajax({
+          url: $('#base_url').val() + 'designtourney/projects/callNumber/'+project_id,
+          type: 'get'
+        });
+
+        $('#verification').fadeOut(function() {
+          $('#secure_code').fadeIn();
+        });
       });
 
       $('#verify_now').click(function(ev) {

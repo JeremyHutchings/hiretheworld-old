@@ -26,6 +26,8 @@ class Projects extends CI_Controller {
     if( strtolower($code) == strtolower($this->project->verification_code) ) {
       $this->adminApprove($this->project->id, true);
     } else {
+      $this->project->verification_counter++;
+      $this->project->save();
       $this->session->set_usermsg(4, 'You entered an invalid code.');
       redirect(createProjectURL($this->project));
       return;
@@ -1372,7 +1374,7 @@ class Projects extends CI_Controller {
               // bottom of the stack
               if ($put_in_moderation)
               {
-                $this->project->verification_code = randomString(5);
+                $this->project->verification_code = randomString(5, true);
                 $this->project->start_date = null;
                 $this->project->changeStatus(project::$_STATUS['Moderation']);
 
@@ -1418,6 +1420,9 @@ class Projects extends CI_Controller {
 
               $this->project->save();
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
+              if( $this->project->status('Moderation') ) {
+                $this->session->set_usermsg(3, 'Please verify your payment to start your contest!');
+              }
             }
           }
           $redirect = createProjectURL($this->project);
@@ -3172,6 +3177,35 @@ class Projects extends CI_Controller {
     $data['page_description'] = 'View a copyright infringement';
     $data['page_title'] = 'Copyright infringement complaint';
     $this->load->view('includes/main', $data);
+  }
+
+  public function callNumber($id)
+  {
+    $this->project->read($id);
+    $this->load->library('twilio');
+    $phone_number = $this->project->owner()->address()->country()->country_code . $this->project->owner()->address()->phone_number;
+    $phone_number = str_replace('+', '', $phone_number);
+    $phone_number = str_replace(' ', '', $phone_number);
+    $phone_number = str_replace('-', '', $phone_number);
+    $phone_number = '+'.$phone_number;
+
+    if( $this->twilio->call($phone_number, $id) !== false ) {
+      $this->project->verification_counter++;
+      $this->project->save();
+    }
+  }
+
+  public function twilioURL($id)
+  {
+    $this->project->read($id);
+    $code = str_split($this->project->verification_code);
+    $message = '';
+    foreach($code as $digit) {
+      $message .= '<Say voice="alice">'.$digit.'</Say>';
+    }
+echo '<?xml version="1.0" encoding="UTF-8"?>
+<Response><Say voice="alice">This is an automated call from Hire The World. Please enter the following code into the verification box.</Say><Pause length="1"/>'.$message.'<Say voice="alice">One more time, the code is</Say>'.$message.'<Say voice="alice">Thank you for using Hire the World. Good bye</Say></Response>';
+    return;
   }
 
 /**********************************************************

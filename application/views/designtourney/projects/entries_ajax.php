@@ -1,9 +1,22 @@
+<?
+  $phone_number = $project->owner()->address()->country()->country_code . $project->owner()->address()->phone_number;
+  $phone_number = str_replace('+', '', $phone_number);
+  $phone_number = str_replace(' ', '', $phone_number);
+  $phone_number = str_replace('-', '', $phone_number);
+
+  $phone_number = '+'.$phone_number;
+?>
 <div id="verification" style="display:none">
-  <h3 class="span-full text-center">We need to verify you payment before publishing your contest</h3>
-  <p class="no-entries">We will call you at <strong><?= $project->owner()->address()->phone_number ?></strong> with instructions. If you do not have access to this number, please email us at support@retargeter.com or call us at 1.888.771.9675</p>
-  <p class="no-entries">
-    <a href="#" data-number="2" class="btn btn-success btn-xlarge" id="call_now">Call now!</a>
-  </p>
+  <? if($project->verification_counter < 5): ?>
+    <h3 class="span-full text-center">We need to verify you payment before publishing your contest</h3>
+    <p class="no-entries">We will call you at <strong><?= $phone_number ?></strong> with instructions. If you do not have access to this number, please email us at support@retargeter.com or call us at 1.888.771.9675</p>
+    <p class="no-entries">
+      <a href="#" data-number="2" class="btn btn-success btn-xlarge" id="call_now">Call now!</a>
+    </p>
+  <? else: ?>
+    <h3 class="span-full text-center">We need to verify you payment before publishing your contest</h3>
+    <p class="no-entries">Please email us at support@retargeter.com or call us at 1.888.771.9675 to verify your payment.</p>
+  <? endif ?>
 </div>
 <div id="secure_code" style="display:none">
   <p class="no-entries">We are calling you right now. Once the call is placed, please enter the code that is being read to you in the box below and click "Verify now"</p>

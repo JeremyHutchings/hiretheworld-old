@@ -305,7 +305,7 @@
    * @return {string}
    */
    // randomString
-   function randomString($length = 5)
+   function randomString($length = 5, $number_only=false)
   {
 
     // start with a blank password
@@ -316,6 +316,10 @@
     // or add special characters such as exclamation marks, this is where
     // you should do it
     $possible = "2346789bcdfghjkmnpqrtvwxyzBCDFGHJKLMNPQRTVWXYZ";
+
+    if( $number_only ) {
+      $possible = '1324096785';
+    }
 
     // we refer to the length of $possible a few times, so let's grab it now
     $maxlength = strlen($possible);
