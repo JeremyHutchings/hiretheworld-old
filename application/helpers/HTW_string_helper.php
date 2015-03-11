@@ -318,7 +318,7 @@
     $possible = "2346789bcdfghjkmnpqrtvwxyzBCDFGHJKLMNPQRTVWXYZ";
 
     if( $number_only ) {
-      $possible = '1324096785';
+      $possible = '1234567890';
     }
 
     // we refer to the length of $possible a few times, so let's grab it now

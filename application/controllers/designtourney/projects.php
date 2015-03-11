@@ -1388,7 +1388,7 @@ class Projects extends CI_Controller {
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation
-                if ( true || ENVIRONMENT == 'production')
+                if (ENVIRONMENT == 'production')
                 {
                   $this->load->helper('email');
 
