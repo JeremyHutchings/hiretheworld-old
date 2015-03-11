@@ -290,8 +290,6 @@ class Entries extends CI_Controller {
         $this->session->set_usermsg(4, 'The file you attempted to upload is not an image. Please upload an image file.');
         $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
       }
-      $this->file->release();
-
       // Log that we successfully submitted a logo
       $ci = &get_instance();
       $ci->load->model_only('systemlog');
@@ -312,6 +310,7 @@ class Entries extends CI_Controller {
       $this->session->set_usermsg(4, $this->upload->display_errors());
       $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
     }
+    $this->file->release();
 
     redirect();
   }
