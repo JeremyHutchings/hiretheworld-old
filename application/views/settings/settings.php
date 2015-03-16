@@ -5,7 +5,7 @@
     HiretheWorld will not share your personal information. Read our <a href = "http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy.</a>
   </div>
 
-  <? if( $this->auth_user->hasRole('Client') && $this->dt_user->numberOfContests('client', 'Moderation') == 0 ): ?>
+  <? if( !$this->auth_user->hasRole('Client') || ($this->auth_user->hasRole('Client') && $this->dt_user->numberOfContests('client', 'Moderation') == 0 )): ?>
     <? if ( $this->auth_user->hasRole('Client') ): ?>
       <div class = "span-19 last prepend-top ">
         <?= form_label('Company Name (optional):', 'company_name') ?>
