@@ -15,7 +15,7 @@
     </p>
   <? else: ?>
     <h3 class="span-full text-center">We need to verify you payment before publishing your contest</h3>
-    <p class="no-entries">Please email us at support@retargeter.com or call us at 1.888.771.9675 to verify your payment.</p>
+    <p class="no-entries">Please email us at support@hiretheworld.com or call us at 1.888.771.9675 to verify your payment.</p>
   <? endif ?>
 </div>
 <div id="secure_code" style="display:none">
