@@ -8,13 +8,13 @@
 ?>
 <div id="verification" style="display:none">
   <? if($project->verification_counter < 5): ?>
-    <h3 class="span-full text-center">We need to verify you payment before publishing your contest</h3>
-    <p class="no-entries">We will call you at <strong><?= $phone_number ?></strong> with instructions. If you do not have access to this number, please email us at support@retargeter.com or call us at 1.888.771.9675</p>
+    <h3 class="span-full text-center">Please take a moment to verify you payment, before we can publish your contest</h3>
+    <p class="no-entries">When ready, click the button below and we will call you at <strong><?= $phone_number ?></strong> with instructions. If you do not have access to this number, please email us at support@hiretheworld.com or call us at 1.888.771.9675</p>
     <p class="no-entries">
       <a href="#" data-number="2" class="btn btn-success btn-xlarge" id="call_now">Call now!</a>
     </p>
   <? else: ?>
-    <h3 class="span-full text-center">We need to verify you payment before publishing your contest</h3>
+    <h3 class="span-full text-center">Please take a moment to verify you payment, before we can publish your contest</h3>
     <p class="no-entries">Please email us at support@hiretheworld.com or call us at 1.888.771.9675 to verify your payment.</p>
   <? endif ?>
 </div>
