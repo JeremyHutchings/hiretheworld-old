@@ -217,7 +217,7 @@
                           <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-cc" class="span3 hide provinceCode required"' ) ?>
                           <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-cc', 'class'=>'span3 provinceCode', 'placeholder'=>'Province/State') ) ?>
                           <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'span3 required', 'value'=>$this->auth_user->address()->zip_code, 'placeholder'=>'Postal/Zip Code') ) ?>
-                          <?= form_input( array('name'=>'phone', 'id'=>'phone-cc', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required span6', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
+                          <?= form_input( array('name'=>'phone', 'id'=>'phone-cc', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required span6', 'title' => 'Please DO NOT include your country code.<br>Only type your area code and phone number', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
                         </div>
                       </div>
                     </div>
@@ -237,7 +237,7 @@
                   <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode-paypal" class="required span3"' ) ?>
                   <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-paypal" class="hide provinceCode required span3"' ) ?>
                   <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-paypal', 'class'=>'input-large provinceCode span3', 'placeholder'=>'Province/State') ) ?>
-                  <?= form_input( array('name'=>'phone', 'id'=>'phone-paypal', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required span6', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
+                  <?= form_input( array('name'=>'phone', 'id'=>'phone-paypal', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required span6', 'title'=>'Please DO NOT include your country code.<br>Only type your area code and phone number', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
                 </div>
                 <div class="row">
                   <div class="span11">

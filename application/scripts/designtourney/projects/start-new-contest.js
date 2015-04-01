@@ -601,6 +601,23 @@ $(function() {
     }, 0);
   });
 
+  // Show tooltip to not include country code
+  $('input[name="phone"]').qtip({
+    show: {
+      event: 'focusin'
+    },
+    hide: {
+      event: 'focusout'
+    },
+    style: {
+      classes : 'ui-tooltip-dark ui-tooltip-tipsy'
+    },
+    position: {
+      my: 'top center',
+      at: 'bottom center'
+    }
+  });
+
   // If any of the phone number fields are
   // filled in, make both of them the same
   $('#payment-box-cc, #payment-box-paypal').on('change', 'input[name="phone"]', function(ev) {
