@@ -122,10 +122,16 @@ class Settings extends CI_Controller {
   {
    $this->checkLogged('Please log in to save your settings');
    
-   $this->auth_user->address()->phone_number = $this->input->post('phone_number');
-   $this->auth_user->address()->save();
+   $this->load->model('project', 'project', true);
+   $this->project->read($this->input->post('project_id'));
+   if( !$this->project->exists() ) {
+      $data['success'] = false;
+    } else {
+      $this->project->owner()->address()->phone_number = $this->input->post('phone_number');
+      $this->project->owner()->address()->save();
+     $data['success'] = true;
+   }
 
-   $data['success'] = true;
    view_json_response($data);
 
   }

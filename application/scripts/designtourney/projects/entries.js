@@ -8,14 +8,14 @@ function voteUp (element) {
   $(element).remove();
 }
 
-function saveNumber() {
+function saveNumber(project_id) {
   var number = $('input', '#vpe').val();
 
   $.ajax({
     type: 'post',
     dataType: 'json',
     url: $('#base_url').val() + 'settings/saveNumber/',
-    data: { phone_number: number},
+    data: { phone_number: number, project_id: project_id},
     success: function(resp) {
       if( resp.success ) {
         window.location.reload();
@@ -317,7 +317,7 @@ $(document).ready(function() {
 
       $('input', '#vpe').keypress(function(ev) {
         if( ev.keyCode ===13) {
-          saveNumber();
+          saveNumber(project_id);
         }
       });
 
@@ -326,7 +326,7 @@ $(document).ready(function() {
           $('#vp').show();
           $('#vpe').hide();
         } else {
-          saveNumber();
+          saveNumber(project_id);
         }
       });
     }
