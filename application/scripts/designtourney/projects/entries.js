@@ -1,3 +1,4 @@
+var orig_number = '';
 function voteUp (element) {
   var total = parseInt($(element).parent().next().text()) + 1;
   var up_image = $('#base_url').val()+'application/images/projects/thumbs-up.png';
@@ -305,6 +306,10 @@ $(document).ready(function() {
 
       $('#edit-verification-number').click(function(ev) {
         ev.preventDefault();
+        if( orig_number == '' ) {
+          orig_number = $('input', '#vpe').val();
+        }
+
         $('#vp').hide();
         $('#vpe').show();
         $('input[name="vpe"]', '#vpe').focus();
@@ -317,7 +322,12 @@ $(document).ready(function() {
       });
 
       $('input', '#vpe').focusout(function(ev) {
-        saveNumber();
+        if( $('input', '#vpe').val() == orig_number) {
+          $('#vp').show();
+          $('#vpe').hide();
+        } else {
+          saveNumber();
+        }
       });
     }
   });
