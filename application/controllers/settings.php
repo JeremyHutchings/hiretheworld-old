@@ -120,19 +120,21 @@ class Settings extends CI_Controller {
 
   public function saveNumber()
   {
-   $this->checkLogged('Please log in to save your settings');
+    $this->checkLogged('Please log in to save your settings');
    
-   $this->load->model('project', 'project', true);
-   $this->project->read($this->input->post('project_id'));
-   if( !$this->project->exists() ) {
+    $this->load->model('project', 'project', true);
+    $this->project->read($this->input->post('project_id'));
+    if( !$this->project->exists() ) {
       $data['success'] = false;
+      $this->session->set_usermsg(4, "Could not update phone number!");
     } else {
       $this->project->owner()->address()->phone_number = $this->input->post('phone_number');
       $this->project->owner()->address()->save();
-     $data['success'] = true;
-   }
+      $data['success'] = true;
+      $this->session->set_usermsg(2, "Phone number updated!");
+    }
 
-   view_json_response($data);
+    view_json_response($data);
 
   }
 

@@ -17,9 +17,7 @@ function saveNumber(project_id) {
     url: $('#base_url').val() + 'settings/saveNumber/',
     data: { phone_number: number, project_id: project_id},
     success: function(resp) {
-      if( resp.success ) {
-        window.location.reload();
-      }
+      window.location.reload();
     }
 
   })
@@ -313,11 +311,18 @@ $(document).ready(function() {
         $('#vp').hide();
         $('#vpe').show();
         $('input[name="vpe"]', '#vpe').focus();
+        $('#call_now').hide();
       });
 
       $('input', '#vpe').keypress(function(ev) {
         if( ev.keyCode ===13) {
-          saveNumber(project_id);
+          if( $('input', '#vpe').val() == orig_number) {
+            $('#vp').show();
+            $('#vpe').hide();
+            $('#call_now').show();
+          } else {
+            saveNumber(project_id);
+          }
         }
       });
 
@@ -325,6 +330,7 @@ $(document).ready(function() {
         if( $('input', '#vpe').val() == orig_number) {
           $('#vp').show();
           $('#vpe').hide();
+          $('#call_now').show();
         } else {
           saveNumber(project_id);
         }
