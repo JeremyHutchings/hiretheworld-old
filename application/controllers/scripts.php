@@ -206,7 +206,7 @@ class Scripts extends CI_Controller {
    */
   function updateUserBadges($pass = null)
   {
-    ini_set('memory_limit', '256M');
+    ini_set('memory_limit', '512M');
 
     $this->load->model('htw_user', 'user', true);
     $this->load->model('paymentmethod', 'paymentMethod', true);

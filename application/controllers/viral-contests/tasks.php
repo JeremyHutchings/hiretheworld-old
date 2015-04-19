@@ -21,7 +21,7 @@ class Tasks extends CI_Controller {
     // controller, this controller isn't meant for normal users
     $ci->session->batch_write = false;
 
-    ini_set('memory_limit', '256M');
+    ini_set('memory_limit', '512M');
   }
 
   function youtubeStats( $verification = null )

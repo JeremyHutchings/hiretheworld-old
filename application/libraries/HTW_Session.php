@@ -565,7 +565,7 @@ class HTW_Session extends CI_Session
         last_activity >= ' . $expire_bot_window . ' AND
         old_session_id IS NULL AND
         (
-          ip_address = "50.57.110.189" OR
+          ip_address = "104.130.202.124" OR
           user_agent LIKE "Wget%" OR
           user_agent LIKE "curl%" OR
           user_agent LIKE "Java%" OR

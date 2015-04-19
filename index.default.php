@@ -38,7 +38,7 @@
   {
     switch ($_SERVER['SERVER_ADDR'])
     {
-      case '50.57.110.189' :
+      case '104.130.202.124' :
         if (!isset($_SERVER['HTTPS']))
         {
           header('Location: https://www.hiretheworld.com/');

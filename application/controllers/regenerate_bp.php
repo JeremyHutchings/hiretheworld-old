@@ -26,6 +26,7 @@ class Regenerate_BP extends CI_Controller
     // disable session batch write because we make echo a lot in this
     // controller, this controller isn't meant for normal users
     $ci->session->batch_write = false;
+    ini_set('memory_limit', '512M');
   }
 
   public function index()
