@@ -228,6 +228,7 @@
                   <div class="span11">
                     <button type="submit" class="btn btn-success btn-xlarge pull-right" id="pay-and-start">Pay &amp; Start Project</button>
                   </div>
+                  <div class="span11 text-right"><em>All amounts are in US dollars</em></div>
                 </div>
                 <?= form_hidden('email', $project->owner()->email_address) ?>
               </form>
@@ -243,6 +244,7 @@
                   <div class="span11">
                     <button type="submit" class="btn btn-success btn-xlarge pull-right" id="continue-to-paypal">Continue to PayPal</button>
                   </div>
+                  <div class="span11 text-right"><em>All amounts are in US dollars</em></div>
                 </div>
               </form>
             </div>

@@ -7,6 +7,23 @@ function voteUp (element) {
   $(element).remove();
 }
 
+function saveNumber() {
+  var number = $('input', '#vpe').val();
+
+  $.ajax({
+    type: 'post',
+    dataType: 'json',
+    url: $('#base_url').val() + 'settings/saveNumber/',
+    data: { phone_number: number},
+    success: function(resp) {
+      if( resp.success ) {
+        window.location.reload();
+      }
+    }
+
+  })
+}
+
 $(document).ready(function() {
   var project_id = $('input[name="project_id"]').val();
   var page = parseInt($('input#page_number').val());
@@ -284,6 +301,23 @@ $(document).ready(function() {
         ev.preventDefault();
         var code = $('#secure_digits').val();
         window.location.href = $('#base_url').val() + 'designtourney/projects/verify?code='+code+'&id='+project_id;
+      });
+
+      $('#edit-verification-number').click(function(ev) {
+        ev.preventDefault();
+        $('#vp').hide();
+        $('#vpe').show();
+        $('input[name="vpe"]', '#vpe').focus();
+      });
+
+      $('input', '#vpe').keypress(function(ev) {
+        if( ev.keyCode ===13) {
+          saveNumber();
+        }
+      });
+
+      $('input', '#vpe').focusout(function(ev) {
+        saveNumber();
       });
     }
   });

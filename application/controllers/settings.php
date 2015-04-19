@@ -118,6 +118,18 @@ class Settings extends CI_Controller {
     $this->load->view('settings/email-change', $data);
   }
 
+  public function saveNumber()
+  {
+   $this->checkLogged('Please log in to save your settings');
+   
+   $this->auth_user->address()->phone_number = $this->input->post('phone_number');
+   $this->auth_user->address()->save();
+
+   $data['success'] = true;
+   view_json_response($data);
+
+  }
+
   public function saveSetting()
   {
     $this->checkLogged('Please log in to save your settings');
