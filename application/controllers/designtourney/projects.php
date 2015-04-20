@@ -1765,7 +1765,7 @@ class Projects extends CI_Controller {
    */
   public function mine($user_type = 'client', $tab = 'all')
   {
-    ini_set('memory_limit', '64M');
+    ini_set('memory_limit', '128M');
     if( !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
