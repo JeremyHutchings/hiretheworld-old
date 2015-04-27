@@ -9,13 +9,13 @@
 <div id="verification" style="display:none">
   <? if($project->verification_counter < 5): ?>
     <h3 class="span-full text-center">Please take a moment to verify you payment, before we can publish your contest</h3>
-    <p class="no-entries">When ready, click the button below and we will call you at <span id="vpe" class="hide"><strong>+<?= $project->owner()->address()->country()->country_code ?>&nbsp;&nbsp;</strong><input type="text" style="margin-top: 5px;" name="vpe" value="<?= $project->owner()->address()->phone_number ?>" /></span><strong id="vp"><?= $phone_number ?></strong> with instructions. If your phone number is incorrect, <a href="#" id="edit-verification-number">click here to change it</a>. If you have trouble verifying your payment, please email us at support@hiretheworld.com or call us at 1.888.771.9675</p>
+    <p class="no-entries">When ready, click the button below and we will call you at <span id="vpe" class="hide"><strong>+<?= $project->owner()->address()->country()->country_code ?>&nbsp;&nbsp;</strong><input type="text" style="margin-top: 5px;" name="vpe" value="<?= $project->owner()->address()->phone_number ?>" /></span><strong id="vp"><?= $phone_number ?></strong> with instructions. If your phone number is incorrect, <a href="#" id="edit-verification-number">click here to change it</a>. If you have trouble verifying your payment, please email us at support@hiretheworld.com</p>
     <p class="no-entries">
       <a href="#" data-number="2" class="btn btn-success btn-xlarge" id="call_now">Call now!</a>
     </p>
   <? else: ?>
     <h3 class="span-full text-center">Please take a moment to verify you payment, before we can publish your contest</h3>
-    <p class="no-entries">Please email us at support@hiretheworld.com or call us at 1.888.771.9675 to verify your payment.</p>
+    <p class="no-entries">Please email us at support@hiretheworld.com to verify your payment.</p>
   <? endif ?>
 </div>
 <div id="secure_code" style="display:none">
