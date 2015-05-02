@@ -20,7 +20,7 @@
   <script src="//www.youtube.com/player_api"></script>
   <script src="<?= site_url('application/scripts/modernizr-2.5.3-respond-1.1.0.min.js') ?>"></script>
 </head>
-<body <?= $corp_microdata ?>>
+<body <?= isset($corp_microdata) ? $corp_microdata : '' ?>>
 <!--[if lt IE 7]><p class=chromeframe>Your browser is <em>ancient!</em> <a href="http://browsehappy.com/">Upgrade to a different browser</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to experience this site.</p><![endif]-->
     <? include('mkt/static/new-wrapper/includes/header.php'); ?>
 

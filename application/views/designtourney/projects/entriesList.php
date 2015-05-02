@@ -10,7 +10,7 @@
     <? if ( isset( $designer ) ): ?>
       <input type="hidden" name="designer_id" value="<?= $designer->id ?>" />
     <? endif ?>
-    <? if ( $this->auth_user->owns($project) and $project->ended() and !$project->winnersSelected() and !$project->refunded ): ?>
+    <? if ( $this->auth_user->owns($project) and !$project->status('Moderation') and $project->ended() and !$project->winnersSelected() and !$project->refunded ): ?>
       <?
         $end_date = strtotime($project->end_date().' + 7 days');
         $end_date = dbtime($end_date);

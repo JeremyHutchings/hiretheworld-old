@@ -169,7 +169,12 @@
           </li>
           <li>
             <a href="#extend" id="add-time-link" class="action-link">
-              <? if( $project->ended() ): ?>
+              <? if ( $project->status('Moderation') ): ?>
+                <span class="large"><?= $project->length ?> days</span>
+                <i class="icon-sort-down icon-large pull-right"></i>
+                <br class="clearFix" />
+                <span class="space-right">Remaining</span>
+              <? elseif( $project->ended() ): ?>
                 <span class="large"><?= dateShort($project->end_date()) ?></span>
                 <i class="icon-sort-down icon-large pull-right"></i>
                 <br class="clearFix" />
