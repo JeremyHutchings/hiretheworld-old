@@ -33,7 +33,7 @@ class S3 {
   var $_container_bucket = '';
 
   // The API access point URL
-  var $S3_URL = "https://54.231.32.0/";
+  var $S3_URL = "https://s3.amazonaws.com/";
 
   // list of valid actions (validation not implemented yet)
   var $verbs = array("GET"=>1, "DELETE"=>1, "PUT"=>1);
@@ -239,7 +239,7 @@ class S3 {
 
   function getPrivateURL($bucket, $object)
   {
-    $S3_URL = "http://54.231.32.0";
+    $S3_URL = "http://s3.amazonaws.com";
     $expires = time() + 60 * 60 * 24;
 
     $stringToSign = "GET\n\n\n$expires\n/$bucket/$object";
