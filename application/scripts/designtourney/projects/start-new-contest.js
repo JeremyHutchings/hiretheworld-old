@@ -1,5 +1,12 @@
 $(function() {
 
+  // Show coming soon modal
+  $('#coming-soon-announcement').modal('show');
+  $('.project-type-choice a[href="#"]').click(function(ev) {
+    ev.preventDefault();
+    $('#coming-soon-announcement').modal('show');
+  });
+
   // Don't cache any ajax calls
   $.ajaxSetup({ cache: false });
 
