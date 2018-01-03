@@ -44,7 +44,7 @@
           <p class="span2 offset3 handwriting slanted arrow-right-on-bb visible-desktop">
                 Got questions?
           <p class="span3 text-center" style="margin-left: -15px">
-            <a href="<?= site_url('contact-us') ?>" style="color: #dcdcdc;">Contac Us</a>a>
+            <a href="<?= site_url('contact-us') ?>" style="color: #dcdcdc;">Contact Us</a>
             <!-- <br />
             <small>9am to 5pm PST</small> -->
           </p>
