@@ -752,8 +752,12 @@ class Project extends BaseProject
    */
   public function approve()
   {
+    if ($this->status != self::$_STATUS['Moderation']) {
+      return false;
+    }
     $this->length += diff('now', $this->start_date)->days + 1;
     $this->status = self::$_STATUS['Open'];
+    $this->saved = dbtime();
     if ($this->save())
     {
       $ci = &get_instance();

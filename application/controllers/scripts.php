@@ -279,8 +279,10 @@ class Scripts extends CI_Controller {
   {
     // invoice ids to cancel
     $invids = array(
-    9399 
-    );
+15956, 15957
+);
+
+
 
     if (empty($invids))
     {

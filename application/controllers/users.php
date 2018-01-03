@@ -2339,6 +2339,7 @@ class Users extends CI_Controller {
       $data['page_description'] = '';
       $data['filter_tab'] = 'withdrawals';
       $data['withdrawal_methods'] = prepare_for_dropdown(withdrawalMethod::$_TYPES, 'name', 'type');
+      unset($data['withdrawal_methods'][2]);
       $data['types'] = withdrawalMethod::$_TYPES;
       $data['assets'] = get_assets('users/withdrawalMethods');
       $data['sidebar']    = '';
