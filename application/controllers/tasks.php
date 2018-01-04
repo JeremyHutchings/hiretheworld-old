@@ -2243,8 +2243,6 @@ ini_set('memory_limit', '1024M');
     foreach( $result as $user ) {
       $recipients[] = $user->email_address;
     }
-    $recipients = array();
-    $recipients[] = 'arash.afrooze@gmail.com';
     $data['from']['email_address'] = 'info@hiretheworld.com';
     $data['from']['name'] = 'HiretheWorld Team';
     $data['reply_to']['email_address'] = 'info@hiretheworld.com';
