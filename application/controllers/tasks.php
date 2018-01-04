@@ -2236,16 +2236,15 @@ ini_set('memory_limit', '1024M');
   public function oneTimeEmail($verification = null)
   {
     $this->load->helper('email');
-    $query = "select users.email_address from users where last_active_date > '2017-01-01' and user_type_id = 2;";
+    $query = "select users.email_address from users where last_active > '2017-01-01' and user_type_id = 2;";
     $result = $this->db->query($query)->result();
     $recipients = array();
-    var_dump($recipients);
-    exit;
     $recipients[] = 'arash.afrooze@gmail.com';
     foreach( $result as $user ) {
       $recipients[] = $user->email_address;
     }
-
+        var_dump($recipients);
+    exit;
     $data['from']['email_address'] = 'terry@hiretheworld.com';
     $data['from']['name'] = 'Terry Beech';
     $data['reply_to']['email_address'] = 'terry@hiretheworld.com';
