@@ -2235,14 +2235,12 @@ ini_set('memory_limit', '1024M');
 
   public function oneTimeEmail($verification = null)
   {
-	$url = 'https://www.paypal.com/cgi-bin/webscr';
-	$url = parse_url($url);
-	var_dump($url);
-exit;
     $this->load->helper('email');
-    $query = "select users.email_address from users join bp_freelancer_stats on users.id = bp_freelancer_stats.user_id where winners_count > 1 and last_active_date > '2014-01-01'";
+    $query = "select users.email_address from users where last_active_date > '2017-01-01' and user_type_id = 2;";
     $result = $this->db->query($query)->result();
     $recipients = array();
+    var_dump($recipients);
+    exit;
     $recipients[] = 'arash.afrooze@gmail.com';
     foreach( $result as $user ) {
       $recipients[] = $user->email_address;
