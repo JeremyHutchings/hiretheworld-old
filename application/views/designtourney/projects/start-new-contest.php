@@ -1,10 +1,6 @@
 <div id="coming-soon-announcement" class="modal hide">
   <p class="modal-body">
-    As many of you know, the design of HiretheWorld has remained basically the same for the last 3 years. We have heard your suggestions around improving our systems and have decided to raise new funds to take on this work. We will temporarily not be taking on new contests as we do this work. We want to thank you for all of your great work to date, and are excited to share the new site with you in the very near future.
-    <br>
-    Hope everyone has an amazing 2018!
-    <br><br>
-    From your friends at Team HiretheWorld. 
+    HiretheWorld.com is undergoing a revamp of our services and payment systems and will re-open in the new year. If you're interested in designing for us, please <a href="<?= site_url('users/signup') ?>">sign up</a>. If you're interested in working with us, please <a href="<?= site_url('contact-us') ?>">contact us</a>. 
   </p>
 </div>
 <div id="start-new-contest">
