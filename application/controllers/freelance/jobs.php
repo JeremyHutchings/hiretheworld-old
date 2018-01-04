@@ -474,6 +474,8 @@ class Jobs extends CI_Controller {
    */
   public function new_job( $id = null, $skill_id = null)
   {
+    redirect('start-a-design-contest');
+    return;
     $step = $this->input->get('step');
     $clear_cookie = $this->input->get('clear_old_job');
 
