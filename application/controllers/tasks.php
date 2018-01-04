@@ -2243,13 +2243,13 @@ ini_set('memory_limit', '1024M');
     foreach( $result as $user ) {
       $recipients[] = $user->email_address;
     }
-        var_dump($recipients);
-    exit;
-    $data['from']['email_address'] = 'terry@hiretheworld.com';
-    $data['from']['name'] = 'Terry Beech';
-    $data['reply_to']['email_address'] = 'terry@hiretheworld.com';
-    $data['reply_to']['name'] = 'Terry Beech';
-    $data['subject'] = 'A message from Terry - CEO of HiretheWorld';
+    $recipients = array();
+    $recipients[] = 'arash.afrooze@gmail.com';
+    $data['from']['email_address'] = 'info@hiretheworld.com';
+    $data['from']['name'] = 'HiretheWorld Team';
+    $data['reply_to']['email_address'] = 'info@hiretheworld.com';
+    $data['reply_to']['name'] = 'HiretheWorld Team';
+    $data['subject'] = 'Update from HiretheWorld';
     $data['exclude_footer'] = true;
     $data['exclude_header'] = true;
     $data['recipients'] = $recipients;
