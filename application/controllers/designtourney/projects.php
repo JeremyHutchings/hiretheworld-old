@@ -2539,6 +2539,10 @@ class Projects extends CI_Controller {
     // choosing the type of contest
     if( !empty($project_type_name) )
     {
+      // Temporarily redirect the entire funnel back to the begining 
+      redirect('start-a-design-contest');
+      return;
+
       $this->load->model('projecttype', 'pt');
       if( is_numeric($project_type_name) )
       {
@@ -2566,6 +2570,9 @@ class Projects extends CI_Controller {
       if( !empty($project_id) && is_numeric($project_id) )
       {
         $this->project->read( $project_id );
+        // Temporarily redirect the entire funnel back to the begining 
+        redirect('start-a-design-contest');
+        return;
       }
 
       // Initialize the project features and budget types
