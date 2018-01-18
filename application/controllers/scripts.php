@@ -24,7 +24,7 @@ class Scripts extends CI_Controller {
   {
     $this->load->model('withdrawal', 'withdrawal', true);
 
-    $withdrawals = $this->db->query("SELECT `withdrawals`.* FROM `withdrawals` where `withdrawals`.`status` = " .withdrawal::$_STATUS['Requested']. " AND `withdrawals`.`date` >= '". $start_date. "' and `withdrawals`.`date` <= '". $end_date. "'");
+    $withdrawals = $this->db->query("SELECT `withdrawals`.* FROM `withdrawals` where `withdrawals`.`status` = " .withdrawal::$_STATUS['Requested']. " AND `withdrawals`.`date` >= '". $start_date. "' and `withdrawals`.`date` <= '". $end_date. "'")->result();
     foreach( $withdrawals as $withdrawal ) 
     {
       $this->withdrawal->read($withdrawal->id);
