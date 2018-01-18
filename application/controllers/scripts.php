@@ -20,6 +20,20 @@ class Scripts extends CI_Controller {
     ini_set('memory_limit', '512M');
   }
 
+  function batchProcessWithdrawals($start_date, $end_date, $pass = null) 
+  {
+    $this->load->model('withdrawal', 'withdrawal', true);
+
+    $withdrawals = $this->db->query("SELECT `withdrawals`.* FROM `withdrawals` where `withdrawals`.`status` = withdrawal::$_STATUS['Requested'] AND `withdrawals`.`date` >= '$start_date' and `withdrawals`.`date` <= '$end_date'");
+    // $withdrawals = $this->withdrawal->get( array('status'=>withdrawal::$_STATUS['Requested'], 'date') );
+    var_dump($withdrawals);
+    // $this->withdrawal->read($id);
+    // if( $this->withdrawal->exists() )
+    // {
+    //   $this->withdrawal->status = withdrawal::$_STATUS['Processed'];
+    //   $this->withdrawal->save();
+    // }
+  }
   function createEntryThumb($entryId, $pass = null)
   {
     $this->load->model('entry');
