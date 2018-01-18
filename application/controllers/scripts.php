@@ -24,15 +24,17 @@ class Scripts extends CI_Controller {
   {
     $this->load->model('withdrawal', 'withdrawal', true);
 
-    $withdrawals = $this->db->query("SELECT `withdrawals`.* FROM `withdrawals` where `withdrawals`.`status` = withdrawal::$_STATUS['Requested'] AND `withdrawals`.`date` >= '$start_date' and `withdrawals`.`date` <= '$end_date'");
-    // $withdrawals = $this->withdrawal->get( array('status'=>withdrawal::$_STATUS['Requested'], 'date') );
-    var_dump($withdrawals);
-    // $this->withdrawal->read($id);
-    // if( $this->withdrawal->exists() )
-    // {
-    //   $this->withdrawal->status = withdrawal::$_STATUS['Processed'];
-    //   $this->withdrawal->save();
-    // }
+    $withdrawals = $this->db->query("SELECT `withdrawals`.* FROM `withdrawals` where `withdrawals`.`status` = " .withdrawal::$_STATUS['Requested']. " AND `withdrawals`.`date` >= '". $start_date. "' and `withdrawals`.`date` <= '". $end_date. "'");
+    foreach( $withdrawals as $withdrawal ) 
+    {
+      $this->withdrawal->read($withdrawal->id);
+      if( $this->withdrawal->exists() )
+      {
+        $this->withdrawal->status = withdrawal::$_STATUS['Processed'];
+        $this->withdrawal->save();
+      }
+    }
+
   }
   function createEntryThumb($entryId, $pass = null)
   {
