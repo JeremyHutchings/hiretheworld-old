@@ -40,7 +40,7 @@ class Scripts extends CI_Controller {
   function withdrawables($pass)
   {
     $user_ids = $this->db->query("SELECT DISTINCT(secondary_user_id) FROM invoices where secondary_user_id is NOT NULL")->result();
-    $this->load->model('user', 'user', true);
+    $this->load->model('htw_user', 'user', true);
 
     echo '<table><tr><th>User ID</th><th>User Name</th><th>Amount</th></tr>';
     foreach($user_ids as $user_id)
