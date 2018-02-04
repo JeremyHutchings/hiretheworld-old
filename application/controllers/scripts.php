@@ -36,6 +36,22 @@ class Scripts extends CI_Controller {
     }
 
   }
+
+  function withdrawables($pass)
+  {
+    $user_ids = $this->db->query("SELECT DISTINCT(secondary_user_id) FROM invoices where secondary_user_id is NOT NULL")->result();
+    $this->load->model('user', 'user', true);
+
+    echo '<table><tr><th>User ID</th><th>User Name</th><th>Amount</th></tr>';
+    foreach($user_ids as $user_id)
+    {
+      $this->user->read($user_id);
+      $this->user->withdrawable = $this->user->withdrawable();
+      echo '<tr><td>'.$this->user->id.'</td><td>'.$this->user->user_name.'</td><td>'.$this->user->withdrawable.'</td></tr>';    
+    }
+    echo '</table>';
+
+  }
   function createEntryThumb($entryId, $pass = null)
   {
     $this->load->model('entry');
