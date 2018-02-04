@@ -41,14 +41,19 @@ class Scripts extends CI_Controller {
   {
     $users = $this->db->query("SELECT DISTINCT(secondary_user_id) as user_id FROM invoices where secondary_user_id is NOT NULL")->result();
     $this->load->model('htw_user', 'user', true);
+    $total = 0;
 
     echo '<table><tr><th>User ID</th><th>User Name</th><th>Amount</th></tr>';
     foreach($users as $user)
     {
       $this->user->read($user->user_id);
       $this->user->withdrawable = $this->user->withdrawable();
-      echo '<tr><td>'.$this->user->id.'</td><td>'.$this->user->user_name.'</td><td>'.$this->user->withdrawable.'</td></tr>';    
+      if ( $this->user->withdrawable > 0 ) {
+        $total += $this->user->withdrawable;
+        echo '<tr><td>'.$this->user->id.'</td><td>'.$this->user->user_name.'</td><td>'.$this->user->withdrawable.'</td></tr>';    
+      }
     }
+    echo '<tr><td>Total: </td><td>'.$total.'</td></tr>';
     echo '</table>';
 
   }
