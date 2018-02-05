@@ -42,7 +42,7 @@ class Scripts extends CI_Controller {
     $users = $this->db->query("SELECT DISTINCT(secondary_user_id) as user_id FROM invoices where secondary_user_id is NOT NULL")->result();
     $this->load->model('dt_user', 'user', true);
     $total = 0;
-    $fraud_user_ids = [24970, 4402, 23986, 24595, 25783,25806, 25899, 24693, 25118, 25474, 26388, 25865, 25783, 25806,25899, 24693, 25118, 25474, 26388, 25865, 29685, 29310, 28422, 30511, 30129, 30871, 31006, 32063, 33254, 33510, 34289, 35014];
+    $fraud_user_ids = array(24970, 4402, 23986, 24595, 25783,25806, 25899, 24693, 25118, 25474, 26388, 25865, 25783, 25806,25899, 24693, 25118, 25474, 26388, 25865, 29685, 29310, 28422, 30511, 30129, 30871, 31006, 32063, 33254, 33510, 34289, 35014);
 
     echo '<table><tr><th>User ID</th><th>User Name</th><th>Amount</th></tr>';
     foreach($users as $user)
