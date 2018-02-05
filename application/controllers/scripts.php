@@ -51,7 +51,7 @@ class Scripts extends CI_Controller {
       $this->user->withdrawable = $this->user->withdrawable();
       if ( $this->user->withdrawable > 0 ) {
         $this->user->hasFraud = false;
-        $contests = $this->user->contests('provider');
+        $contests = $this->user->tourneysWon();
         foreach($contests as $contest) {
           if( in_array($contest->owner_id, $fraud_user_ids) ) {
             $this->user->hasFraud = true;
