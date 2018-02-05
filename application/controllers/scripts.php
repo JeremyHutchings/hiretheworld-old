@@ -53,7 +53,7 @@ class Scripts extends CI_Controller {
         $this->user->hasFraud = false;
         $contests = $this->user->contests('provider');
         foreach($contests as $contest) {
-          if( in_array($contest->owner_id, fraud_user_ids) ) {
+          if( in_array($contest->owner_id, $fraud_user_ids) ) {
             $this->user->hasFraud = true;
           }
         }
