@@ -44,7 +44,7 @@ class Scripts extends CI_Controller {
     $total = 0;
     $fraud_user_ids = array(24970, 4402, 23986, 24595, 25783,25806, 25899, 24693, 25118, 25474, 26388, 25865, 25783, 25806,25899, 24693, 25118, 25474, 26388, 25865, 29685, 29310, 28422, 30511, 30129, 30871, 31006, 32063, 33254, 33510, 34289, 35014, 18621);
 
-    echo '<table><tr><th>User ID</th><th>User Name</th><th>Amount</th></tr>';
+    echo '<table><tr><th>User ID</th><th>User Name</th><th>Amount</th><th>Has Fraud</th></tr>';
     foreach($users as $user)
     {
       $this->user->read($user->user_id);
@@ -58,13 +58,13 @@ class Scripts extends CI_Controller {
           }
         }
         $total += $this->user->withdrawable;
-        if($this->user->hasFraud) {
-          echo '<strong>';
+        echo '<tr><td><a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->id.'</a></td><td>'.$this->user->user_name.'</td><td>'.$this->user->withdrawable.'</td><td>';
+        if( $this->user->hasFraud ) {
+          echo 'YES';
+        } else {
+          echo 'NO';
         }
-        echo '<tr><td><a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->id.'</a></td><td>'.$this->user->user_name.'</td><td>'.$this->user->withdrawable.'</td></tr>'; 
-        if($this->user->hasFraud) {
-          echo '</strong>';
-        }   
+        echo '</td></tr>';    
       }
     }
     echo '<tr><td>Total: </td><td>'.$total.'</td></tr>';
